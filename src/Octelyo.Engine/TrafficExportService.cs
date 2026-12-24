@@ -236,6 +236,89 @@ public static class TrafficExportService
         WriteAtomicUtf8(path, content, emitBom: true, allowOverwrite);
     }
 
+    public static string ToBudgetsJson(
+        IReadOnlyList<BudgetDefinition> budgets,
+        IReadOnlyList<BudgetHistoryEntry> history,
+        DateTimeOffset? exportedAtUtc = null)
+    {
+        ArgumentNullException.ThrowIfNull(budgets);
+        ArgumentNullException.ThrowIfNull(history);
+
+        var payload = new
+        {
+            formatVersion = FormatVersion,
+            product = "Octelyo",
+            exportKind = "budgets",
+            exportedAtUtc = (exportedAtUtc ?? DateTimeOffset.UtcNow).ToString("O", CultureInfo.InvariantCulture),
+            unit = "bytes",
+            budgets = budgets.Select(b => new
+            {
+                id = b.Id,
+                name = b.Name,
+                isEnabled = b.IsEnabled,
+                limitBytes = b.LimitBytes,
+                displayUnit = b.DisplayUnit.ToString(),
+                period = b.PeriodKind.ToString(),
+                resetDay = b.ResetDay,
+                direction = b.Direction.ToString(),
+                scope = b.ScopeKind.ToString(),
+                interfaceName = b.InterfaceName,
+                thresholdsPercent = b.ThresholdsPercent,
+                notificationsEnabled = b.NotificationsEnabled,
+                limitRevision = b.LimitRevision,
+                createdUtc = b.CreatedUtc.ToString("O", CultureInfo.InvariantCulture),
+                updatedUtc = b.UpdatedUtc.ToString("O", CultureInfo.InvariantCulture)
+            }),
+            history = history.Select(h => new
+            {
+                budgetId = h.BudgetId,
+                budgetName = h.BudgetName,
+                eventKind = h.EventKind,
+                periodStartUtc = h.PeriodStartUtc.ToString("O", CultureInfo.InvariantCulture),
+                periodEndUtc = h.PeriodEndUtc.ToString("O", CultureInfo.InvariantCulture),
+                consumedBytes = h.ConsumedBytes,
+                limitBytes = h.LimitBytes,
+                thresholdPercent = h.ThresholdPercent,
+                isPartialData = h.IsPartialData,
+                createdUtc = h.CreatedUtc.ToString("O", CultureInfo.InvariantCulture)
+            })
+        };
+
+        return JsonSerializer.Serialize(payload, JsonOptions);
+    }
+
+    public static string ToBudgetsHistoryCsv(IReadOnlyList<BudgetHistoryEntry> history, DateTimeOffset? exportedAtUtc = null)
+    {
+        ArgumentNullException.ThrowIfNull(history);
+        var sb = new StringBuilder();
+        var exported = (exportedAtUtc ?? DateTimeOffset.UtcNow).ToString("O", CultureInfo.InvariantCulture);
+        sb.AppendLine(CultureInfo.InvariantCulture, $"# Octelyo Budgets History Export v{FormatVersion};ExportedAtUtc={exported};Unit=bytes");
+        sb.AppendLine("CreatedUtc,BudgetId,BudgetName,EventKind,ThresholdPercent,ConsumedBytes,LimitBytes,PeriodStartUtc,PeriodEndUtc,IsPartialData,Unit,FormatVersion");
+        foreach (var h in history)
+        {
+            sb.AppendLine(string.Join(",",
+                CsvField(h.CreatedUtc.ToString("O", CultureInfo.InvariantCulture)),
+                CsvField(h.BudgetId),
+                CsvField(h.BudgetName),
+                CsvField(h.EventKind),
+                h.ThresholdPercent?.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
+                h.ConsumedBytes.ToString(CultureInfo.InvariantCulture),
+                h.LimitBytes.ToString(CultureInfo.InvariantCulture),
+                CsvField(h.PeriodStartUtc.ToString("O", CultureInfo.InvariantCulture)),
+                CsvField(h.PeriodEndUtc.ToString("O", CultureInfo.InvariantCulture)),
+                h.IsPartialData ? "true" : "false",
+                CsvField("bytes"),
+                FormatVersion.ToString(CultureInfo.InvariantCulture)));
+        }
+        return sb.ToString();
+    }
+
+    public static void WriteBudgetsJsonFile(string path, IReadOnlyList<BudgetDefinition> budgets, IReadOnlyList<BudgetHistoryEntry> history, bool allowOverwrite = false, DateTimeOffset? exportedAtUtc = null) =>
+        WriteAtomicUtf8(path, ToBudgetsJson(budgets, history, exportedAtUtc), emitBom: false, allowOverwrite);
+
+    public static void WriteBudgetsHistoryCsvFile(string path, IReadOnlyList<BudgetHistoryEntry> history, bool allowOverwrite = false, DateTimeOffset? exportedAtUtc = null) =>
+        WriteAtomicUtf8(path, ToBudgetsHistoryCsv(history, exportedAtUtc), emitBom: true, allowOverwrite);
+
     private static void WriteAtomicUtf8(string path, string content, bool emitBom, bool allowOverwrite)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
