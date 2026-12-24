@@ -21,6 +21,7 @@ public sealed partial class MainWindowViewModel
     private readonly INotificationService notificationService = PlatformNotificationServiceFactory.Create();
     private bool suppressWidgetSettingHandlers;
     private string? editingBudgetId;
+    private string? pendingDeleteBudgetId;
 
     public event Action<AppSettings>? WidgetSettingsChanged;
     public event Action? ResetWidgetPositionRequested;
@@ -35,7 +36,14 @@ public sealed partial class MainWindowViewModel
 
     // --- Budget Form Observable State ---
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowBudgetsEmptyState))]
     private bool isBudgetFormOpen;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPendingDeleteBudget))]
+    private string pendingDeleteBudgetName = string.Empty;
+
+    public bool HasPendingDeleteBudget => !string.IsNullOrWhiteSpace(pendingDeleteBudgetId);
 
     [ObservableProperty]
     private string budgetFormTitle = string.Empty;
@@ -137,10 +145,16 @@ public sealed partial class MainWindowViewModel
     public string BudgetsHistoryTitle => L.Get("Budgets.HistoryTitle");
     public string BudgetsHistoryEmpty => L.Get("Budgets.HistoryEmpty");
     public string BudgetsEmptyHint => L.Get("Budgets.EmptyHint");
+    public string BudgetsDeleteConfirmPrompt => L.Format("Budgets.DeleteConfirmPrompt", PendingDeleteBudgetName);
+    public string BudgetsDeleteConfirmButton => L.Get("Budgets.DeleteConfirmButton");
 
     public string SettingsNotificationsTitle => L.Get("Settings.Notifications.Title");
     public string SettingsNotificationsDesc => L.Get("Settings.Notifications.Desc");
-    public string SettingsNotificationsBackend => L.Format("Settings.Notifications.BackendLabel", notificationService.BackendName);
+    public string SettingsNotificationsBackend => L.Format(
+        "Settings.Notifications.BackendLabel",
+        notificationService.IsNativeSupported
+            ? OperatingSystem.IsWindows() ? "Windows" : notificationService.BackendName
+            : notificationService.BackendName);
     public string SettingsNotificationsTestButton => L.Get("Settings.Notifications.TestButton");
     public string SettingsWidgetEnabledLabel => L.Get("Settings.Widget.EnabledLabel");
     public string SettingsWidgetEnabledDesc => L.Get("Settings.Widget.EnabledDesc");
@@ -233,7 +247,7 @@ public sealed partial class MainWindowViewModel
             Severity: NotificationSeverity.Info,
             TimestampUtc: DateTimeOffset.UtcNow));
 
-        if (result.Status == NotificationDeliveryStatus.Delivered)
+        if (result.Status is NotificationDeliveryStatus.AcceptedBySystem or NotificationDeliveryStatus.Displayed)
         {
             ShowToast(L.Format("Settings.Notifications.TestSent", result.Channel));
         }
@@ -451,6 +465,35 @@ public sealed partial class MainWindowViewModel
         {
             _ = collectorManager.ReloadBudgetsAsync();
         }
+    }
+
+    [RelayCommand]
+    public void RequestDeleteBudget(string budgetId)
+    {
+        if (IsDemoMode || string.IsNullOrWhiteSpace(budgetId) || !File.Exists(paths.BudgetsDatabasePath)) return;
+        using var bStore = new BudgetStore(paths.BudgetsDatabasePath);
+        var b = bStore.GetBudget(budgetId);
+        if (b is null) return;
+        pendingDeleteBudgetId = budgetId;
+        PendingDeleteBudgetName = b.Name;
+        OnPropertyChanged(nameof(HasPendingDeleteBudget));
+        OnPropertyChanged(nameof(BudgetsDeleteConfirmPrompt));
+    }
+
+    [RelayCommand]
+    public void CancelDeleteBudget()
+    {
+        pendingDeleteBudgetId = null;
+        PendingDeleteBudgetName = string.Empty;
+        OnPropertyChanged(nameof(HasPendingDeleteBudget));
+    }
+
+    [RelayCommand]
+    public void ConfirmDeleteBudget()
+    {
+        var id = pendingDeleteBudgetId;
+        CancelDeleteBudget();
+        if (!string.IsNullOrWhiteSpace(id)) DeleteBudget(id);
     }
 
     [RelayCommand]

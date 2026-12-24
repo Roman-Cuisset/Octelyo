@@ -201,4 +201,84 @@ public sealed partial class MainWindow : Window
             vm.PreviewImportFile(localPath);
         }
     }
+
+    private async void OnPickBackupDirClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel vm) return;
+        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        {
+            Title = vm.SettingsDataAutoBackupDirLabel,
+            AllowMultiple = false
+        });
+        if (folders.Count > 0 && folders[0].TryGetLocalPath() is string localPath)
+        {
+            vm.SetAutoBackupDirectory(localPath);
+        }
+    }
+
+    private async void OnPickRestoreBackupClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel vm) return;
+        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = vm.SettingsDataRestorePickButton,
+            AllowMultiple = false,
+            FileTypeFilter = [new FilePickerFileType("Octelyo Backup ZIP") { Patterns = ["*.zip"] }]
+        });
+        if (files.Count > 0 && files[0].TryGetLocalPath() is string localPath)
+        {
+            vm.PreviewRestoreBackup(localPath);
+        }
+    }
+
+    private async void OnExportBudgetsCsvClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel vm) return;
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = vm.SettingsDataExportBudgetsCsv,
+            SuggestedFileName = $"octelyo-budgets-{DateTime.Now:yyyyMMdd-HHmm}.csv",
+            DefaultExtension = "csv",
+            ShowOverwritePrompt = true,
+            FileTypeChoices = [new FilePickerFileType("CSV") { Patterns = ["*.csv"] }]
+        });
+        if (file?.TryGetLocalPath() is string localPath)
+        {
+            vm.ExportBudgetsCsv(localPath, allowOverwrite: true);
+        }
+    }
+
+    private async void OnExportBudgetsJsonClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel vm) return;
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = vm.SettingsDataExportBudgetsJson,
+            SuggestedFileName = $"octelyo-budgets-{DateTime.Now:yyyyMMdd-HHmm}.json",
+            DefaultExtension = "json",
+            ShowOverwritePrompt = true,
+            FileTypeChoices = [new FilePickerFileType("JSON") { Patterns = ["*.json"] }]
+        });
+        if (file?.TryGetLocalPath() is string localPath)
+        {
+            vm.ExportBudgetsJson(localPath, allowOverwrite: true);
+        }
+    }
+
+    private async void OnExportDiagnosticsClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel vm) return;
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = vm.SettingsDataDiagnosticsExportButton,
+            SuggestedFileName = $"octelyo-diagnostics-{DateTime.Now:yyyyMMdd-HHmm}.json",
+            DefaultExtension = "json",
+            ShowOverwritePrompt = true,
+            FileTypeChoices = [new FilePickerFileType("JSON") { Patterns = ["*.json"] }]
+        });
+        if (file?.TryGetLocalPath() is string localPath)
+        {
+            vm.ExportDiagnosticsJson(localPath);
+        }
+    }
 }

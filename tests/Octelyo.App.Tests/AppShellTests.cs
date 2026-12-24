@@ -126,7 +126,7 @@ public sealed class AppShellTests
             Assert.Equal("Overview", vm.HomeTitle);
 
             vm.SelectedLanguage = vm.Languages.First(l => l.Code == "ja");
-            Assert.Equal("Home", vm.NavHome);
+            Assert.Equal("ホーム", vm.NavHome);
 
             // 7. Capture headless renders of M2 views into artifacts/m2-screenshots/
             var captureDir = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "artifacts", "m2-screenshots"));

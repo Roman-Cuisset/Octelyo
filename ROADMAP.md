@@ -8,8 +8,8 @@
 | **M2** | Interface graphique et identité visuelle (logo définitif) | `0.2.0 Alpha` | Validé (`434a819`) |
 | **M3** | Collecte continue, historique persistant et statistiques réelles | `0.3.0 Alpha` | Validé (consolidé en M4) |
 | **M4** | Surveillance par application (consolidation ABI, PID, agrégation, persistance) | `0.4.0 Alpha` | Consolidé (qualification ETW élevée à exécuter) |
-| **M5** | Budgets, notifications et widget | `0.5.0 Alpha` | Implémenté et qualifié x64 (CI ARM64 à confirmer) |
-| **M6** | Paramètres, données et internationalisation (15 langues) | `0.6.0 Alpha` | Planifié |
+| **M5** | Budgets, notifications et widget | `0.5.0 Alpha` | Validé (consolidé en M6) |
+| **M6** | Paramètres, données, sauvegardes et internationalisation (15 langues) | `0.6.0 Alpha` | Implémenté et qualifié x64 (CI ARM64 à confirmer) |
 | **M7** | Installation et optimisation | `0.9.0 Beta` | Planifié |
 | **M8** | Qualification finale Windows | `1.0.0` | Planifié |
 | **M9** | Collecteur Linux et intégration système | Prévisionnel | Planifié |
@@ -42,3 +42,22 @@ Points identifiés lors de la revue des captures d'écran `0.4.0-alpha` (aucune 
 - Contraste accru du champ de recherche dans Applications.
 - Procédure guidée et compréhensible d'activation des privilèges ETW (`Performance Log Users` / mode Administrateur).
 - Clarification du graphique circulaire de la fiche application afin de distinguer explicitement la répartition **réception / envoi** de la **part de l'application dans le trafic total attribué**.
+
+## Backlog M7 (préparation `0.9.0-beta`)
+
+- Installateurs MSI et ZIP Windows.
+- Préparation WinGet.
+- Démarrage automatique avec la session.
+- Vérification et installation des mises à jour avec consentement explicite.
+- Désinstallation standard et complète.
+- Optimisation mémoire du widget (référence M5 : 113,21 Mo vs objectif ≤ 80 Mo) et de l'interface principale (157,93 Mo).
+- Mesures CPU stabilisées et profilage Avalonia, Skia et polices.
+- Accessibilité approfondie.
+- Qualification réelle des notifications (session interactive prolongée).
+- Vérifications ETW élevées, VPN actif et pertes sous charge (si non réalisables sans modification non autorisée de l'environnement).
+
+## Obligations M8 (`1.0.0`)
+
+- Qualification finale native Windows x64 et ARM64.
+- Collecte continue prolongée de 72 heures.
+- Intégration éventuelle d'OctetLedger v0.13.0 dès sa disponibilité (décision séparée).

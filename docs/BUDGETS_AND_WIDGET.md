@@ -4,9 +4,11 @@ Ce document décrit l'architecture, les garanties d'exactitude, le comportement 
 
 ## 1. Stockage isolé (`octelyo-budgets.db`)
 
-- Base SQLite dédiée : `%LOCALAPPDATA%\Octelyo\octelyo-budgets.db` (`application_id = 0x4F435442`, `user_version = 1`).
+- Base SQLite dédiée : `%LOCALAPPDATA%\Octelyo\octelyo-budgets.db` (`application_id = 0x4F435442`, `user_version = 2`).
 - **Pourquoi séparée d'`octelyo.db` ?** `TrafficDatabaseSchema.Validate` dans `OctetLedger.Core` v0.12.0 rejette strictement toute table inconnue. Conserver une base sœur évite toute modification ou duplication du sous-module.
-- Sauvegarde pré-migration automatique et migration transactionnelle (`PRAGMA journal_mode = WAL`, `PRAGMA synchronous = FULL`, `PRAGMA foreign_keys = ON`).
+- Vérification d'identité stricte avant toute modification : refuse toute base étrangère non vide même lorsque `application_id = 0`.
+- Validation stricte des valeurs et énumérations persistées (les données corrompues lèvent une erreur explicite sans repli silencieux).
+- Sauvegarde pré-migration automatique avec contrôle `PRAGMA integrity_check` avant migration transactionnelle v1 → v2 (`PRAGMA journal_mode = WAL`, `PRAGMA synchronous = FULL`, `PRAGMA foreign_keys = ON`).
 - Aucun budget n'est créé automatiquement au premier lancement.
 - Les budgets sont **strictement informatifs** : Octelyo ne bloque, ne ralentit et ne modifie jamais les connexions réseau.
 - Le mode démonstration n'écrit jamais dans `octelyo-budgets.db` et ne déclenche jamais de notification réelle.
@@ -35,18 +37,18 @@ Conformément à la décision M5, les **budgets par application sont volontairem
   - Hebdomadaire : ≥ 2 h couvertes, ≥ 3 % écoulé, ≥ 25 % de couverture.
   - Mensuel : ≥ 6 h couvertes, ≥ 2 % écoulé, ≥ 20 % de couverture.
   - En dessous : la prévision affiche explicitement **« Données insuffisantes »**.
-- **Formule** : `prévision = consommé + (consommé / secondes_couvertes) × secondes_restantes`.
+- **Formule principale (M6)** : extrapolation de la période complète basée exclusivement sur la couverture réelle mesurée (algèbre d'intervalles fusionnés moins interruptions fusionnées, exclusion stricte des seaux futurs) : `prévision = (consommé / secondes_couvertes) × durée_totale_période`. Elle inclut implicitement une estimation des intervalles passés non mesurés (`EstimatedUnmeasuredPastBytes`), strictement séparée de la consommation réellement mesurée et jamais inscrite dans l'historique. Aucun dépassement réel ni notification ne sont déclenchés sur la seule base d'une prévision.
 
-## 4. Notifications natives et déduplication
+## 4. Notifications natives, file transactionnelle et déduplication
 
 - Abstraction multiplateforme : `INotificationService` (`PlatformNotificationServiceFactory`).
 - **Windows** : `WindowsShellNotificationService` via l'API native `Shell_NotifyIconW` (`NIF_INFO` + `NIIF_RESPECT_QUIET_TIME`).
-  - Sur Windows 10/11, le Shell affiche les notifications `NIF_INFO` via le centre de notifications tout en respectant le mode Ne pas déranger / Assistant de concentration.
-  - Ne nécessite **aucun certificat payant**, **aucun MSIX**, **aucune modification du registre**, **aucun pilote**, **aucun paquet NuGet** et **aucun processus permanent supplémentaire**.
-  - Exécuté directement par le collecteur autonome (`octelyo-collector`) : fonctionne même fenêtre principale fermée.
-  - **Anti-avalanche** : si plusieurs seuils sont franchis simultanément (ex. saut de 0 % à 120 %), une **seule** notification consolidée est émise pour le seuil le plus élevé, et tous les seuils inférieurs sont enregistrés comme traités dans `budget_notification_log`.
-  - **Renommage vs modification de limite** : renommer un budget ne réinitialise pas la déduplication ; modifier la limite, la période, le jour de renouvellement, le sens, le périmètre ou les seuils incrémente `limit_revision`.
-  - **Limites connues Windows** : en session non interactive (Session 0 / service sans bureau), ou si les notifications d'application sont désactivées dans les paramètres Windows, `Shell_NotifyIconW` peut échouer ou être silencieux ; le résultat exact (`Delivered`, `Unavailable`, `Failed`, `SuppressedOrQuiet`) est alors journalisé honnêtement sans crash.
+  - Délégué `WndProc` statique épinglé pendant toute la durée de vie du processus, enregistrement/désenregistrement de classe avec compteur de références et vérification explicite de `ERROR_CLASS_ALREADY_EXISTS` (1410).
+  - Identifiant de notification déterministe FNV-1a (immunisé contre `Math.Abs(int.MinValue)`), troncature Unicode sûre (respectant les paires de substitution UTF-16).
+  - **États de livraison honnêtes** : distingue `AcceptedBySystem` (l'API système a accepté la demande, sans prouver l'affichage ni la lecture), `Displayed` (callback natif `NIN_BALLOONSHOW` reçu), `SuppressedOrQuiet` (`NIN_BALLOONHIDE` / muet / Ne pas déranger), `TemporaryFailure`, `Unavailable`, `Failed`, `Unknown` (`UnknownAfterRestart`) et `Expired`.
+  - **File asynchrone bornée et évaluation non bloquante** : le collecteur exécute l'évaluation et l'envoi hors du thread principal de collecte/IPC avec annulation propre et expiration (`6 h` max).
+  - **Outbox transactionnelle (schéma v2)** : l'événement de franchissement de seuil et la ligne de notification `Pending` sont enregistrés atomiquement *avant* l'appel système. En cas d'échec temporaire, nouvelles tentatives limitées (`4` max) avec temporisation exponentielle (`30 s → 2 min → 10 min → 30 min`). En cas d'interruption pendant l'état `Sending`, la ligne passe explicitement en `UnknownAfterRestart` pour éviter les répétitions aveugles.
+  - Les notifications émises par `octelyo-collector` utilisent la langue choisie par l'utilisateur même lorsque l'interface principale est fermée.
 - **Linux / macOS** : `UnsupportedPlatformNotificationService` (repli honnête jusqu'à M9/M11).
 
 ## 5. Architecture du widget bureau

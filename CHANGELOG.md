@@ -3,6 +3,28 @@
 Toutes les modifications notables d'Octelyo sont documentées dans ce fichier.
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le versionnement sémantique.
 
+## [0.6.0-alpha] - 2026-12-24 (Mission 6)
+
+### Consolidé (revue technique M5)
+- **`BudgetEvaluationService`** : correction de `ComputeCoveredSeconds()` lorsque les interruptions couvrent toute la période (algèbre d'intervalles fusionnés moins interruptions fusionnées, déduplication multi-interfaces, exclusion stricte des seaux futurs, gestion des archives journalières et portée d'interruption spécifique à l'interface).
+- **Prévisions** : extrapolation de la période complète `(consommé / couvert) × durée_totale` incluant `EstimatedUnmeasuredPastBytes` strictement séparé des données réelles ; aucun dépassement ni alerte sur la seule base d'une prévision ; somme 128 bits saturante contre les débordements.
+- **`BudgetStore` (schéma v2)** : vérification d'identité stricte refusant toute base étrangère non vide avec `application_id = 0`, validation stricte des énumérations et JSON persistés, sauvegarde pré-migration vérifiée par `PRAGMA integrity_check`, outbox transactionnelle (`Pending → Sending → AcceptedBySystem/Displayed/TemporaryFailure/UnknownAfterRestart/Expired`), nouvelles tentatives limitées (4 max, backoff exponentiel) et renouvellement de période idempotent.
+- **`WindowsShellNotificationService`** : délégué `WndProc` statique épinglé, enregistrement/désenregistrement de classe avec compteur de références et vérification de `ERROR_CLASS_ALREADY_EXISTS` (1410), hachage FNV-1a (sans risque `Math.Abs(int.MinValue)`), troncature Unicode sûre sur `Rune`, suivi des callbacks natifs `NIN_BALLOON*`, états honnêtes (`AcceptedBySystem` vs `Displayed`), file asynchrone bornée et évaluation budgétaire non bloquante côté collecteur avec annulation propre.
+
+### Ajouté
+- **Sauvegardes complètes portables** (`OctelyoBackupService`) : archives ZIP avec `manifest.json` versionné (tailles, SHA-256 précisant qu'il garantit l'intégrité et non l'authenticité), instantanés SQLite WAL-safe (`BackupDatabase`), écriture atomique et vérification intégrale avant finalisation.
+- **Sauvegardes hebdomadaires automatiques** (désactivées par défaut, rotation conservant les 5 dernières automatiques sans jamais supprimer les sauvegardes manuelles, dossier personnalisable).
+- **Restauration sécurisée** avec garde-fous complets (traversée de répertoire, liens symboliques, archives corrompues/surdimensionnées, identité des bases, schémas futurs, contrôle d'intégrité SQLite, espace disque, sauvegarde de sécurité préalable, journal de récupération `restore-journal.json`, retour arrière automatique, réinitialisation `adapter_state` à `long.MaxValue` et expiration des notifications en attente).
+- **Politique de conservation configurable** pour les données par application avec confirmation explicite en cas de réduction irréversible.
+- **Exports des budgets** (CSV UTF-8 BOM anti-formule et JSON), **suppression sélective** (global, applications, budgets, réinitialisation complète) avec confirmation explicite, et **diagnostics locaux anonymisés** avec aperçu avant export.
+- **Internationalisation complète des 15 langues** alignées sur Moneta (`fr-FR`, `en-US`, `ru`, `de`, `es`, `it`, `pt`, `pl`, `be`, `uk`, `nl`, `cs`, `zh-Hans`, `ja`, `tr`), **508 clés** par langue, parité stricte, paramètres `{N}` vérifiés, Unicode NFC, et notifications du collecteur localisées même interface principale fermée.
+- Documentation dédiée [docs/BACKUP_AND_RESTORE.md](docs/BACKUP_AND_RESTORE.md) et mise à jour de [docs/BUDGETS_AND_WIDGET.md](docs/BUDGETS_AND_WIDGET.md).
+
+### Amélioré (retouches UI M4/M5)
+- **Budgets** : suppression du bouton Annuler redondant, masquage de l'état vide pendant la création du premier budget, confirmation avant suppression.
+- **Paramètres** : traduction de tous les interrupteurs Activé/Désactivé (y compris futurs réglages désactivés), retrait des numéros de missions et du jargon technique dans l'interface utilisateur, onglet **Données** complet et **À propos** honnête (dépôt privé).
+- **Applications** : descriptions sans troncature, séparateur redimensionnable (`GridSplitter`), catégories et états réseau traduits, contraste renforcé du champ de recherche, légende explicite sous le graphique circulaire.
+
 ## [0.5.0-alpha] - 2026-12-24 (Mission 5)
 
 ### Ajouté

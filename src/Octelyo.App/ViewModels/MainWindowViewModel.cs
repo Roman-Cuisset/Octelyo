@@ -391,6 +391,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         suppressPerAppToggleHandler = false;
 
         InitializeM5SettingsState(initialSettings);
+        InitializeM6DataState(initialSettings);
 
         // Pre-check consent on a fresh first-run dialog ONLY (persisted CollectionConsentGranted stays false until confirmed).
         onboardingConsentChecked = !initialSettings.OnboardingCompleted || initialSettings.CollectionConsentGranted;
@@ -486,7 +487,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
     public bool SplitHasData => (HomeDownloadTotal + HomeUploadTotal) > 0;
     public bool ShowAppsEmptyState => FilteredApps.Count == 0;
-    public bool ShowBudgetsEmptyState => BudgetCards.Count == 0;
+    public bool ShowBudgetsEmptyState => BudgetCards.Count == 0 && !IsBudgetFormOpen;
     public bool ShowStatsEmptyState => StatRows.Count == 0;
     public bool HasSelectedApp => SelectedAppRow is not null;
 
@@ -1578,7 +1579,12 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
                     Id = d.Id,
                     Name = d.Name,
                     Description = d.Description,
-                    Status = d.Status,
+                    Status = d.Status switch
+                    {
+                        "Up" => L.Get("Interface.Status.Up"),
+                        "Down" => L.Get("Interface.Status.Down"),
+                        _ => d.Status
+                    },
                     ClassificationLabel = L.Get($"Interface.Class.{d.Classification}"),
                     InclusionLabel = d.IsIncludedInTotal ? L.Get("Settings.Collection.Included") : L.Get("Settings.Collection.Excluded"),
                     ReasonLabel = L.Get($"Interface.Reason.{d.ReasonCode}"),
@@ -2054,7 +2060,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
                 FilteredApps.Add(new AppRowView(
                     a.AppId,
                     a.DisplayName,
-                    a.Category,
+                    TranslateAppCategory(a.Category),
                     initials,
                     FormatService.FormatBytes(a.DownloadBytes, AutoUnitsEnabled, SelectedUnitSystem),
                     FormatService.FormatBytes(a.UploadBytes, AutoUnitsEnabled, SelectedUnitSystem),
@@ -2136,7 +2142,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             FilteredApps.Add(new AppRowView(
                 a.AppKey,
                 a.DisplayName,
-                a.Category,
+                TranslateAppCategory(a.Category),
                 BuildInitials(a.DisplayName),
                 FormatService.FormatBytes(a.BytesReceived, AutoUnitsEnabled, SelectedUnitSystem),
                 FormatService.FormatBytes(a.BytesSent, AutoUnitsEnabled, SelectedUnitSystem),
@@ -2167,6 +2173,14 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
         SelectedAppRow = FilteredApps.FirstOrDefault(x => x.AppId == prevId) ?? FilteredApps.FirstOrDefault();
         OnPropertyChanged(nameof(ShowAppsEmptyState));
+    }
+
+    private static string TranslateAppCategory(string raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return L.Get("Applications.Category.Other");
+        var key = $"Applications.Category.{raw}";
+        var val = L.Get(key);
+        return string.Equals(val, key, StringComparison.Ordinal) ? raw : val;
     }
 
     private static string BuildInitials(string name)
