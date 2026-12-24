@@ -71,6 +71,8 @@ public sealed class PerAppMonitoringTests : IDisposable
         Assert.Equal(300, totals.UnidentifiedBytes);
 
         var batch = agg.Drain(t0.AddSeconds(30));
+        Assert.True(batch.BatchId > 0);
+        Assert.Equal(1, agg.InFlightBatchCount);
         Assert.Equal(3, batch.Buckets.Count);
         var bRow = Assert.Single(batch.Buckets, b => b.Identity.AppKey == "app:browser");
         Assert.Equal(1600, bRow.BytesReceived);
@@ -87,10 +89,171 @@ public sealed class PerAppMonitoringTests : IDisposable
         Assert.Equal(2500, iv.VpnBytesSent);
         Assert.Equal(300, iv.UnidentifiedBytesReceived);
 
-        // Drain is empty after flushing.
+        agg.ConfirmBatch(batch.BatchId);
+        Assert.Equal(0, agg.InFlightBatchCount);
+
+        // Drain is empty after confirming flush.
         var empty = agg.Drain(t0.AddSeconds(35));
         Assert.Empty(empty.Buckets);
         Assert.Empty(empty.Intervals);
+    }
+
+    [Fact]
+    public void EtwAbiLayoutMatchesWindowsSdkExactSizesAndOffsets()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+
+        var layout = WindowsEtwAppTrafficCollector.GetAbiLayoutReport();
+        Assert.Equal(48, layout.WnodeHeaderSize);
+        Assert.Equal(120, layout.EventTracePropertiesSize);
+        Assert.Equal(116, layout.EventTracePropertiesLoggerNameOffset);
+        Assert.Equal(48, layout.EventTraceHeaderSize);
+        Assert.Equal(88, layout.EventTraceSize);
+        Assert.Equal(172, layout.TimeZoneInformationSize);
+        Assert.Equal(280, layout.TraceLogfileHeaderSize);
+        Assert.Equal(448, layout.EventTraceLogfileWSize);
+        Assert.Equal(32, layout.EventTraceLogfileWCurrentEventOffset);
+        Assert.Equal(120, layout.EventTraceLogfileWLogfileHeaderOffset);
+        Assert.Equal(424, layout.EventTraceLogfileWEventRecordCallbackOffset);
+        Assert.Equal(80, layout.EventHeaderSize);
+        Assert.Equal(112, layout.EventRecordSize);
+        Assert.Equal(86, layout.EventRecordUserDataLengthOffset);
+        Assert.Equal(96, layout.EventRecordUserDataOffset);
+    }
+
+    [Fact]
+    public void LoopbackFilterCoversIpv4Ipv6AndIpv4MappedIpv6()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+
+        static uint Ipv4Net(byte a, byte b, byte c, byte d) => (uint)(a | (b << 8) | (c << 16) | (d << 24));
+        Assert.True(WindowsEtwAppTrafficCollector.IsLoopbackIpv4(Ipv4Net(127, 0, 0, 1), Ipv4Net(127, 0, 0, 1)));
+        Assert.True(WindowsEtwAppTrafficCollector.IsLoopbackIpv4(Ipv4Net(127, 0, 1, 5), Ipv4Net(127, 0, 0, 1)));
+        Assert.False(WindowsEtwAppTrafficCollector.IsLoopbackIpv4(Ipv4Net(8, 8, 8, 8), Ipv4Net(192, 168, 0, 10)));
+        Assert.False(WindowsEtwAppTrafficCollector.IsLoopbackIpv4(Ipv4Net(127, 0, 0, 1), Ipv4Net(192, 168, 0, 10)));
+
+        Span<byte> v6Loopback = stackalloc byte[16];
+        v6Loopback[15] = 1;
+        Assert.True(WindowsEtwAppTrafficCollector.IsLoopbackIpv6Address(v6Loopback));
+
+        Span<byte> v4MappedLoopback = stackalloc byte[16];
+        v4MappedLoopback[10] = 0xFF;
+        v4MappedLoopback[11] = 0xFF;
+        v4MappedLoopback[12] = 127;
+        v4MappedLoopback[15] = 1;
+        Assert.True(WindowsEtwAppTrafficCollector.IsLoopbackIpv6Address(v4MappedLoopback));
+
+        Span<byte> v4MappedPublic = stackalloc byte[16];
+        v4MappedPublic[10] = 0xFF;
+        v4MappedPublic[11] = 0xFF;
+        v4MappedPublic[12] = 8;
+        v4MappedPublic[13] = 8;
+        v4MappedPublic[14] = 8;
+        v4MappedPublic[15] = 8;
+        Assert.False(WindowsEtwAppTrafficCollector.IsLoopbackIpv6Address(v4MappedPublic));
+
+        Span<byte> v6Public = stackalloc byte[16];
+        v6Public[0] = 0x20;
+        v6Public[1] = 0x01;
+        v6Public[15] = 1;
+        Assert.False(WindowsEtwAppTrafficCollector.IsLoopbackIpv6Address(v6Public));
+    }
+
+    [Fact]
+    public void VpnHeuristicDistinguishesExactDaemonsHelpersAndUncertainNames()
+    {
+        var (d1, u1) = ProcessIdentityResolver.ClassifyVpnExecutable("tailscaled.exe");
+        Assert.True(d1);
+        Assert.False(u1);
+
+        var (d2, u2) = ProcessIdentityResolver.ClassifyVpnExecutable("wireguard.exe");
+        Assert.True(d2);
+        Assert.False(u2);
+
+        var (d3, u3) = ProcessIdentityResolver.ClassifyVpnExecutable("openvpn.exe");
+        Assert.True(d3);
+        Assert.False(u3);
+
+        // GUI / helper binaries must NOT be treated as tunnel daemons.
+        Assert.Equal((false, false), ProcessIdentityResolver.ClassifyVpnExecutable("tailscale-ipn.exe"));
+        Assert.Equal((false, false), ProcessIdentityResolver.ClassifyVpnExecutable("openvpn-gui.exe"));
+        Assert.Equal((false, false), ProcessIdentityResolver.ClassifyVpnExecutable("customvpn-installer.exe"));
+
+        // Unknown binary containing VPN marker is flagged uncertain (not silently assumed).
+        Assert.Equal((false, true), ProcessIdentityResolver.ClassifyVpnExecutable("acmetunnelservice.exe"));
+        Assert.Equal((false, false), ProcessIdentityResolver.ClassifyVpnExecutable("msedge.exe"));
+    }
+
+    [Fact]
+    public void AggregatorTwoPhasePersistenceHandlesRetryPartialInheritanceRateSharingAndBounds()
+    {
+        var fakeTicks = 0L;
+        var agg = new AppTrafficAggregator(
+            maxPendingBuckets: 20,
+            maxPendingIntervals: 20,
+            maxLiveRateApps: 20,
+            maxSeenApps: 20,
+            monotonicTimestampProvider: () => fakeTicks);
+
+        var t0 = new DateTimeOffset(2026, 12, 24, 15, 0, 0, TimeSpan.Zero);
+        var browser = new AppIdentityInfo("app:b", "Browser", "browser.exe", Category: "Browser");
+
+        // 1. Report loss BEFORE any bucket exists in minute t0 -> later bucket MUST inherit IsPartial = true!
+        agg.RecordLossDelta(eventsLostDelta: 3, buffersLostDelta: 0, t0.AddSeconds(5), "etw_events_lost");
+        agg.Record(browser, 4_000, isSend: false, isUdp: false, t0.AddSeconds(10));
+        agg.Record(browser, 1_000, isSend: true, isUdp: false, t0.AddSeconds(12));
+
+        // 2. Non-destructive multi-consumer live rate snapshot (Dashboard + M5 Widget read identical rates!).
+        fakeTicks += System.Diagnostics.Stopwatch.Frequency * 2; // +2.0s monotonic
+        var consumer1 = agg.GetCurrentRateSnapshot(t0.AddSeconds(14));
+        var consumer2 = agg.GetCurrentRateSnapshot(t0.AddSeconds(14).AddMilliseconds(200));
+        Assert.Single(consumer1);
+        Assert.Single(consumer2);
+        Assert.Equal(2_000.0, consumer1[0].DownloadBytesPerSecond, precision: 2);
+        Assert.Equal(consumer1[0].DownloadBytesPerSecond, consumer2[0].DownloadBytesPerSecond, precision: 2);
+
+        // 3. Two-phase persistence retry on simulated SQLite write lock (ZERO loss, ZERO duplication!).
+        var dbPath = Path.Combine(tempDir, "retry-apps.db");
+        using var store = new AppTrafficHistoryStore(dbPath);
+        var pending = agg.Drain(t0.AddSeconds(20));
+        Assert.Equal(1, agg.InFlightBatchCount);
+        Assert.True(Assert.Single(pending.Buckets).IsPartial); // inherited from earlier loss!
+
+        // Hold an exclusive SQLite write lock on a second connection to force lock failure.
+        using (var locker = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={dbPath};Pooling=False;Default Timeout=1"))
+        {
+            locker.Open();
+            using var lockTx = locker.BeginTransaction(deferred: false);
+            using (var touch = locker.CreateCommand())
+            {
+                touch.Transaction = lockTx;
+                touch.CommandText = "UPDATE app_identity SET is_hidden = is_hidden;";
+                touch.ExecuteNonQuery();
+            }
+
+            Assert.Throws<Microsoft.Data.Sqlite.SqliteException>(() => store.SaveBatch(pending));
+            agg.RequeueBatch(pending.BatchId);
+            Assert.Equal(0, agg.InFlightBatchCount);
+        }
+
+        // Release lock and retry -> exact single copy persisted!
+        var retried = agg.Drain(t0.AddSeconds(25));
+        store.SaveBatch(retried);
+        agg.ConfirmBatch(retried.BatchId);
+
+        var q = store.Query(StatsPeriod.Today, t0.AddMinutes(5), AppMonitoringState.Active, timeZone: TimeZoneInfo.Utc);
+        Assert.Equal(4_000, q.AttributedDownloadBytes);
+        Assert.Equal(1_000, q.AttributedUploadBytes);
+        Assert.True(q.HasPartialData);
+
+        // 4. Bounded capacity overflow is counted explicitly and never grows unboundedly.
+        for (var i = 0; i < 30; i++)
+        {
+            agg.Record(new AppIdentityInfo($"app:{i}", $"App {i}", $"app{i}.exe"), 100, false, false, t0.AddMinutes(1));
+        }
+        Assert.True(agg.OverflowDroppedEvents > 0);
+        var overflowBatch = agg.Drain(t0.AddMinutes(2));
+        Assert.True(overflowBatch.Buckets.Count <= 20);
     }
 
     [Fact]

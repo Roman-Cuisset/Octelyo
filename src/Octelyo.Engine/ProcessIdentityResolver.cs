@@ -9,22 +9,49 @@ namespace Octelyo.Engine;
 
 /// <summary>
 /// Resolves numeric OS process IDs (PIDs) into stable, privacy-minimal <see cref="AppIdentityInfo"/>.
-/// - Keys PID cache by (PID, ProcessStartTimeTicks) to handle PID reuse cleanly.
-/// - Merges multiprocess applications (same executable path or MSIX package family) under one stable AppKey.
-/// - Classifies known VPN tunnel processes so outer encapsulated traffic is never double-counted with app traffic.
+/// - Keys PID cache by (PID, ProcessStartTimeTicks) to defend against rapid PID reuse.
+/// - NEVER falls back to a stale cached identity when <c>OpenProcess</c> fails (avoids misattributing
+///   a reused or protected process's traffic to an exited process).
+/// - Uses monotonic <see cref="Environment.TickCount64"/> for cache aging and enforces bounded cache sizes.
+/// - Distinguishes exact known VPN tunnel daemons from ambiguous/uncertain VPN-like executables.
 /// - NEVER reads command-line arguments, environment variables, or remote endpoints.
 /// </summary>
 public sealed class ProcessIdentityResolver
 {
+    public const int MaxPidCacheEntries = 2048;
+    public const int MaxPathCacheEntries = 1024;
+    private const long PidCacheTtlMs = 10 * 60 * 1000;
     private const int ProcessQueryLimitedInformation = 0x1000;
     private const int ErrorInsufficientBuffer = 122;
 
-    private static readonly string[] VpnProcessMarkers =
-    [
-        "tailscaled", "tailscale-ipn", "wireguard", "openvpn", "openvpnserv",
-        "nordvpn-service", "nordlynx", "protonvpn", "mullvad-daemon", "warp-svc",
-        "zerotier-one", "vpnclient", "vpnagent", "fortissl", "pangps"
-    ];
+    // Exact executable basenames (without extension, case-insensitive) of known VPN tunnel daemons.
+    // Tight matching reduces false positives (e.g., installer/UI helper binaries).
+    private static readonly HashSet<string> ExactVpnDaemons = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "tailscaled",
+        "wireguard",
+        "openvpn",
+        "openvpnserv",
+        "openvpnserv2",
+        "nordlynx",
+        "nordvpn-service",
+        "protonvpnservice",
+        "protonvpn.wireguardservice",
+        "mullvad-daemon",
+        "warp-svc",
+        "zerotier-one",
+        "zerotier-one_x64",
+        "zerotier-one_arm64",
+        "vpnagent",
+        "pangps",
+        "fortisslvpn",
+        "softethervpn",
+        "vpnserver",
+        "vpnbridge"
+    };
+
+    // Soft markers for executables whose name suggests VPN tooling but isn't a verified tunnel daemon.
+    private static readonly string[] UncertainVpnMarkers = ["vpn", "tunnel", "wireguard", "wintun", "tailscale", "openvpn"];
 
     private static readonly string[] BrowserMarkers = ["chrome", "msedge", "firefox", "brave", "opera", "vivaldi", "arc", "zen"];
     private static readonly string[] MediaMarkers = ["vlc", "spotify", "mpv", "netflix", "plex", "twitch", "obs64", "obs32"];
@@ -34,6 +61,9 @@ public sealed class ProcessIdentityResolver
 
     private readonly ConcurrentDictionary<int, CachedProcessEntry> pidCache = new();
     private readonly ConcurrentDictionary<string, AppIdentityInfo> pathCache = new(StringComparer.OrdinalIgnoreCase);
+
+    private long accessDeniedCount;
+    private long exitedOrUnresolvedCount;
 
     public static readonly AppIdentityInfo SystemIdentity = new(
         "sys:windows-system",
@@ -48,6 +78,11 @@ public sealed class ProcessIdentityResolver
         "unknown",
         Category: "Other",
         IsUnidentified: true);
+
+    public int PidCacheCount => pidCache.Count;
+    public int PathCacheCount => pathCache.Count;
+    public long AccessDeniedCount => Interlocked.Read(ref accessDeniedCount);
+    public long ExitedOrUnresolvedCount => Interlocked.Read(ref exitedOrUnresolvedCount);
 
     public AppIdentityInfo Resolve(uint pid)
     {
@@ -65,10 +100,6 @@ public sealed class ProcessIdentityResolver
         return ResolveManagedFallback(intPid);
     }
 
-    /// <summary>
-    /// Builds a stable, deterministic AppKey from an executable path or package family name.
-    /// Never uses raw PID as a permanent historical identifier.
-    /// </summary>
     public static string ComputeStableAppKey(string? executablePath, string? packageFamilyName, string fallbackName)
     {
         var source = !string.IsNullOrWhiteSpace(packageFamilyName)
@@ -81,19 +112,37 @@ public sealed class ProcessIdentityResolver
         return $"app:{Convert.ToHexString(hash)[..16].ToLowerInvariant()}";
     }
 
-    public static bool IsVpnExecutable(string executableName)
+    public static (bool IsVpnProcess, bool IsVpnUncertain) ClassifyVpnExecutable(string executableName)
     {
         var baseName = Path.GetFileNameWithoutExtension(executableName);
-        if (string.IsNullOrWhiteSpace(baseName)) return false;
-        foreach (var marker in VpnProcessMarkers)
+        if (string.IsNullOrWhiteSpace(baseName)) return (false, false);
+
+        if (ExactVpnDaemons.Contains(baseName))
+        {
+            return (true, false);
+        }
+
+        // Known GUI/helper binaries are clearly not tunnel daemons.
+        if (baseName.EndsWith("-ui", StringComparison.OrdinalIgnoreCase) ||
+            baseName.EndsWith("-installer", StringComparison.OrdinalIgnoreCase) ||
+            baseName.Equals("tailscale-ipn", StringComparison.OrdinalIgnoreCase) ||
+            baseName.Equals("openvpn-gui", StringComparison.OrdinalIgnoreCase))
+        {
+            return (false, false);
+        }
+
+        foreach (var marker in UncertainVpnMarkers)
         {
             if (baseName.Contains(marker, StringComparison.OrdinalIgnoreCase))
             {
-                return true;
+                return (false, true);
             }
         }
-        return false;
+
+        return (false, false);
     }
+
+    public static bool IsVpnExecutable(string executableName) => ClassifyVpnExecutable(executableName).IsVpnProcess;
 
     public static string ClassifyCategory(string executableName, bool isSystem, bool isVpn)
     {
@@ -110,14 +159,31 @@ public sealed class ProcessIdentityResolver
 
     public void PruneExitedProcesses()
     {
-        if (pidCache.Count < 128) return;
-        var nowTicks = DateTimeOffset.UtcNow.UtcTicks;
-        var cutoffTicks = TimeSpan.FromMinutes(10).Ticks;
-        foreach (var kvp in pidCache)
+        var nowMs = Environment.TickCount64;
+        if (pidCache.Count > 64)
         {
-            if (nowTicks - kvp.Value.LastVerifiedTicks > cutoffTicks)
+            foreach (var kvp in pidCache)
             {
-                pidCache.TryRemove(kvp.Key, out _);
+                if (nowMs - kvp.Value.LastVerifiedTickMs > PidCacheTtlMs)
+                {
+                    pidCache.TryRemove(kvp.Key, out _);
+                }
+            }
+        }
+
+        if (pidCache.Count > MaxPidCacheEntries)
+        {
+            foreach (var old in pidCache.OrderBy(k => k.Value.LastVerifiedTickMs).Take(pidCache.Count - MaxPidCacheEntries / 2))
+            {
+                pidCache.TryRemove(old.Key, out _);
+            }
+        }
+
+        if (pathCache.Count > MaxPathCacheEntries)
+        {
+            foreach (var key in pathCache.Keys.Take(pathCache.Count - MaxPathCacheEntries / 2))
+            {
+                pathCache.TryRemove(key, out _);
             }
         }
     }
@@ -127,43 +193,49 @@ public sealed class ProcessIdentityResolver
         var handle = NativeOpenProcess(ProcessQueryLimitedInformation, false, (uint)pid);
         if (handle == IntPtr.Zero)
         {
-            // Keep brief cached hit only if we have no handle (process may have just exited!).
-            if (pidCache.TryGetValue(pid, out var recent) &&
-                (DateTimeOffset.UtcNow.UtcTicks - recent.LastVerifiedTicks) < TimeSpan.FromSeconds(15).Ticks)
-            {
-                return recent.Identity;
-            }
+            var err = Marshal.GetLastWin32Error();
+            if (err == 5) Interlocked.Increment(ref accessDeniedCount);
+            else Interlocked.Increment(ref exitedOrUnresolvedCount);
+
+            // Safety guarantee: NEVER fall back to a stale cached identity when OpenProcess fails.
+            // A different/protected process may have reused the PID.
+            pidCache.TryRemove(pid, out _);
             return UnidentifiedIdentity;
         }
 
         try
         {
             var startTicks = TryGetProcessStartTicksWindows(handle);
-            var nowTicks = DateTimeOffset.UtcNow.UtcTicks;
+            var nowMs = Environment.TickCount64;
 
-            if (pidCache.TryGetValue(pid, out var cached) &&
-                startTicks != 0 &&
+            if (startTicks != 0 &&
+                pidCache.TryGetValue(pid, out var cached) &&
                 cached.StartTimeTicks == startTicks)
             {
-                // Update last verified timestamp in-place for PID reuse accuracy.
-                pidCache[pid] = cached with { LastVerifiedTicks = nowTicks };
+                pidCache[pid] = cached with { LastVerifiedTickMs = nowMs };
                 return cached.Identity;
             }
 
+            // If start time is unavailable (or changed), do NOT reuse a cached PID entry.
             var exePath = TryGetProcessImagePathWindows(handle);
             var pkgFamily = TryGetPackageFamilyNameWindows(handle);
             if (string.IsNullOrWhiteSpace(exePath) && string.IsNullOrWhiteSpace(pkgFamily))
             {
+                Interlocked.Increment(ref exitedOrUnresolvedCount);
                 return UnidentifiedIdentity;
             }
 
             var identity = BuildIdentityFromLocalMetadata(exePath, pkgFamily);
-            pidCache[pid] = new CachedProcessEntry(startTicks, nowTicks, identity);
+            if (startTicks != 0)
+            {
+                if (pidCache.Count >= MaxPidCacheEntries) PruneExitedProcesses();
+                pidCache[pid] = new CachedProcessEntry(startTicks, nowMs, identity);
+            }
             return identity;
         }
         finally
         {
-            NativeCloseHandle(handle);
+            _ = NativeCloseHandle(handle);
         }
     }
 
@@ -174,31 +246,41 @@ public sealed class ProcessIdentityResolver
             using var proc = Process.GetProcessById(pid);
             long startTicks = 0;
             try { startTicks = proc.StartTime.ToUniversalTime().Ticks; } catch { }
-            var nowTicks = DateTimeOffset.UtcNow.UtcTicks;
+            var nowMs = Environment.TickCount64;
 
-            if (pidCache.TryGetValue(pid, out var cached) && startTicks != 0 && cached.StartTimeTicks == startTicks)
+            if (startTicks != 0 &&
+                pidCache.TryGetValue(pid, out var cached) &&
+                cached.StartTimeTicks == startTicks)
             {
-                pidCache[pid] = cached with { LastVerifiedTicks = nowTicks };
+                pidCache[pid] = cached with { LastVerifiedTickMs = nowMs };
                 return cached.Identity;
             }
 
             string? exePath = null;
             try { exePath = proc.MainModule?.FileName; } catch { }
             var fallbackName = proc.ProcessName;
+            var (isVpn, isVpnUncertain) = ClassifyVpnExecutable(fallbackName);
             var identity = !string.IsNullOrWhiteSpace(exePath)
                 ? BuildIdentityFromLocalMetadata(exePath, null)
                 : new AppIdentityInfo(
                     ComputeStableAppKey(null, null, fallbackName),
                     NormalizeDisplayName(fallbackName),
                     fallbackName,
-                    Category: ClassifyCategory(fallbackName, isSystem: false, isVpn: IsVpnExecutable(fallbackName)),
-                    IsVpnProcess: IsVpnExecutable(fallbackName));
+                    Category: ClassifyCategory(fallbackName, isSystem: false, isVpn),
+                    IsVpnProcess: isVpn,
+                    IsVpnUncertain: isVpnUncertain);
 
-            pidCache[pid] = new CachedProcessEntry(startTicks, nowTicks, identity);
+            if (startTicks != 0)
+            {
+                if (pidCache.Count >= MaxPidCacheEntries) PruneExitedProcesses();
+                pidCache[pid] = new CachedProcessEntry(startTicks, nowMs, identity);
+            }
             return identity;
         }
         catch
         {
+            Interlocked.Increment(ref exitedOrUnresolvedCount);
+            pidCache.TryRemove(pid, out _);
             return UnidentifiedIdentity;
         }
     }
@@ -241,7 +323,7 @@ public sealed class ProcessIdentityResolver
                 : Path.GetFileNameWithoutExtension(exeName)));
 
         var isSystem = IsSystemExecutable(exePath, exeName);
-        var isVpn = IsVpnExecutable(exeName);
+        var (isVpn, isVpnUncertain) = ClassifyVpnExecutable(exeName);
         var category = ClassifyCategory(exeName, isSystem, isVpn);
         var appKey = ComputeStableAppKey(exePath, packageFamilyName, exeName);
 
@@ -255,10 +337,13 @@ public sealed class ProcessIdentityResolver
             packageFamilyName,
             isSystem,
             isVpn,
-            IsUnidentified: false);
+            IsUnidentified: false,
+            IsHidden: false,
+            IsVpnUncertain: isVpnUncertain);
 
         if (!string.IsNullOrEmpty(cacheKey))
         {
+            if (pathCache.Count >= MaxPathCacheEntries) PruneExitedProcesses();
             pathCache[cacheKey] = info;
         }
         return info;
@@ -370,7 +455,6 @@ public sealed class ProcessIdentityResolver
         }
         catch (EntryPointNotFoundException)
         {
-            // Older OS without packaged-app API.
         }
         catch (DllNotFoundException)
         {
@@ -378,7 +462,7 @@ public sealed class ProcessIdentityResolver
         return null;
     }
 
-    private sealed record CachedProcessEntry(long StartTimeTicks, long LastVerifiedTicks, AppIdentityInfo Identity);
+    private sealed record CachedProcessEntry(long StartTimeTicks, long LastVerifiedTickMs, AppIdentityInfo Identity);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct FileTime

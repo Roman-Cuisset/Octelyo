@@ -68,3 +68,31 @@ Lorsque le propriétaire souhaitera faire évoluer le moteur commun (v0.13+), da
 2. Assouplir `ContainsMarker` dans `NetworkInterfaceSelector` pour détecter les préfixes Unix suivis de chiffres (`tailscale0`, `wg0`, `tun0`, `utun3`, `docker0`, `veth*`, `br-*`).
 3. Extraire `CollectorTaskManager` (spécifique Windows) hors de `OctetLedger.Core` pour une bibliothèque multiplateforme pure.
 4. Permettre un `application_id` SQLite configurable si un schéma distinct devient souhaitable.
+
+## Mutualisation future des moteurs multiplateformes et applicatifs dans `OctetLedger` (décision M4)
+
+Il a été décidé qu'`OctetLedger` deviendra à terme la source commune des moteurs de mesure réseau (Windows, Linux, macOS) utilisés par Octelyo. Octelyo conservera son interface Avalonia, ses budgets, ses notifications, son widget et ses préférences utilisateur.
+
+**Aucune modification n'est effectuée dans `OctetLedger` pendant la consolidation M4.**
+
+### Composants transférables vers `OctetLedger` (aucune dépendance UI / Avalonia)
+
+| Composant actuel (`Octelyo.Engine` / `Octelyo.Abstractions`) | Rôle | Transfert futur |
+|---|---|---|
+| `AppMonitoringContracts.cs` (`IAppTrafficCollector`, `AppIdentityInfo`, `AppTrafficBucket`, `AppFlushBatch`, `AppMonitoringStatusSnapshot`) | Contrats indépendants de l'OS | Oui (cœur commun) |
+| `AppTrafficAggregator.cs` | Agrégation bornée, persistance deux phases, débits monotones multi-consommateurs | Oui (cœur commun) |
+| `ProcessIdentityResolver.cs` | Identité stable hachée non-PID, anti-réutilisation PID, heuristique VPN | Oui (adaptateurs OS séparés) |
+| `WindowsEtwAppTrafficCollector.cs` | Backend Windows ETW `Microsoft-Windows-Kernel-Network` | Oui (`OctetLedger.Platform.Windows` ou `#if`) |
+| `AppTrafficHistoryStore.cs` | Stockage SQLite par application et rétention | Oui (optionnel ou dédié) |
+| `OctetLedgerHistoryImporter.cs`, `AppIconService.cs`, `Octelyo.App`, `Octelyo.Localization` | Produit Octelyo | **Restent dans Octelyo** |
+
+### Contrats à stabiliser avant migration
+
+- Interface `IAppTrafficCollector` strictement indépendante de l'OS et de l'UI (pas de référence Avalonia, pas d'icônes, pas de localisation dans le moteur).
+- Confirmation explicite de persistance (`DrainPendingBatch` → `ConfirmBatchPersisted` / `RequeueBatchAfterFailure`).
+- Instantanés de débits non destructifs multi-consommateurs basés sur horloge monotone.
+- Compteurs de diagnostic non sensibles (`DecodeErrors`, `InvalidEvents`, `UnrecognizedEvents`, `OverflowDroppedEvents`).
+
+### Contrainte de licence
+
+`Octelyo` est sous **GNU GPL v3.0**, tandis qu'`OctetLedger.Core` est sous **MIT**. Tout déplacement de code de surveillance par application depuis Octelyo vers OctetLedger nécessite une publication/contribution volontaire sous licence **MIT** par son auteur/titulaire des droits (Roman Cuisset) afin de préserver la licence MIT d'OctetLedger.

@@ -36,7 +36,8 @@ public sealed record AppIdentityInfo(
     bool IsSystemProcess = false,
     bool IsVpnProcess = false,
     bool IsUnidentified = false,
-    bool IsHidden = false);
+    bool IsHidden = false,
+    bool IsVpnUncertain = false);
 
 public sealed record AppTrafficBucket(
     AppIdentityInfo Identity,
@@ -65,7 +66,8 @@ public sealed record AppMonitoringIntervalInfo(
 
 public sealed record AppFlushBatch(
     IReadOnlyList<AppTrafficBucket> Buckets,
-    IReadOnlyList<AppMonitoringIntervalInfo> Intervals);
+    IReadOnlyList<AppMonitoringIntervalInfo> Intervals,
+    long BatchId = 0);
 
 public sealed record AppLiveRateSnapshot(
     string AppKey,
@@ -88,7 +90,12 @@ public sealed record AppMonitoringStatusSnapshot(
     int TrackedApplications,
     DateTimeOffset? LastFlushUtc,
     bool HasVpnProcessTraffic,
-    long UnidentifiedBytesTotal);
+    long UnidentifiedBytesTotal,
+    long DecodeErrors = 0,
+    long InvalidEvents = 0,
+    long UnrecognizedEvents = 0,
+    long TimestampFallbacks = 0,
+    long OverflowDroppedEvents = 0);
 
 public sealed record AppTrafficSummaryItem(
     string AppKey,
@@ -179,6 +186,8 @@ public interface IAppTrafficCollector : IDisposable
     bool StartCapture();
     void StopCapture();
     AppFlushBatch DrainPendingBatch(DateTimeOffset nowUtc);
+    void ConfirmBatchPersisted(long batchId) { }
+    void RequeueBatchAfterFailure(long batchId) { }
     AppMonitoringStatusSnapshot GetStatusSnapshot(bool enabled, DateTimeOffset? lastFlushUtc);
     IReadOnlyList<AppLiveRateSnapshot> GetCurrentRates(DateTimeOffset nowUtc);
 }

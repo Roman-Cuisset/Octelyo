@@ -7,7 +7,7 @@
 | **M1** | Fondations et moteur commun | `0.1.0 Alpha` | Validé (`f5775ed`) |
 | **M2** | Interface graphique et identité visuelle (logo définitif) | `0.2.0 Alpha` | Validé (`434a819`) |
 | **M3** | Collecte continue, historique persistant et statistiques réelles | `0.3.0 Alpha` | Validé (consolidé en M4) |
-| **M4** | Surveillance par application | `0.4.0 Alpha` | Livré (code & tests ; capture ETW réelle soumise aux privilèges Windows) |
+| **M4** | Surveillance par application (consolidation ABI, PID, agrégation, persistance) | `0.4.0 Alpha` | Consolidé (qualification ETW élevée & native ARM64 à exécuter) |
 | **M5** | Budgets, notifications et widget | `0.5.0 Alpha` | Planifié |
 | **M6** | Paramètres, données et internationalisation (15 langues) | `0.6.0 Alpha` | Planifié |
 | **M7** | Installation et optimisation | `0.9.0 Beta` | Planifié |
@@ -30,3 +30,15 @@ Ces valeurs sont des **cibles** et non des résultats acquis :
 - Collecteur seul : ~20 Mo RAM (max souhaité 40 Mo), CPU moyen ~0,1 % (max souhaité 0,5 %).
 - Interface graphique ouverte : ~100 Mo RAM (max souhaité 180 Mo).
 - Démarrage de l'interface : cible 1 s (max souhaité 2 s).
+
+## Backlog d'améliorations UI et ergonomiques (post-M4 Alpha)
+
+Points identifiés lors de la revue des captures d'écran `0.4.0-alpha` (aucune refonte graphique engagée en M4) :
+
+- Descriptions tronquées dans les cartes de synthèse et sous-titres.
+- Colonnes redimensionnables dans les tableaux Statistiques et Applications.
+- Traduction complète des catégories applicatives (`Browser`, `Dev`, `System`, `Other`, `Media`, `Comms`, `Sync`).
+- Traduction des états réseau (`Up` / `Down`).
+- Contraste accru du champ de recherche dans Applications.
+- Procédure guidée et compréhensible d'activation des privilèges ETW (`Performance Log Users` / mode Administrateur).
+- Clarification du graphique circulaire de la fiche application afin de distinguer explicitement la répartition **réception / envoi** de la **part de l'application dans le trafic total attribué**.

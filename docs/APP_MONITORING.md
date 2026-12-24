@@ -62,3 +62,39 @@ Quatre notions distinctes ne sont **jamais** mélangées ni soustraites artifici
   - Journaux de qualité (`app_monitoring_interval`) : **90 jours**.
 - Les applications désinstallées restent conservées dans `app_identity` afin de préserver l'intégrité historique.
 - Masquer une application (`is_hidden = 1`) la retire uniquement de l'affichage sans jamais modifier les totaux historiques.
+
+## 6. Vérification ABI Windows SDK (`10.0.26100.0`)
+
+Toutes les structures non managées de `WindowsEtwAppTrafficCollector.cs` ont été vérifiées contre `evntrace.h`, `evntcons.h`, `wmistr.h`, `minwinbase.h` et `timezoneapi.h` et sont protégées par le test unitaire automatisé `EtwAbiLayoutMatchesWindowsSdkExactSizesAndOffsets` :
+
+| Structure / champ | Taille / offset SDK 64-bit | Statut |
+|---|---:|---|
+| `WNODE_HEADER` | `48` o | Vérifié (`Marshal.SizeOf`) |
+| `EVENT_TRACE_PROPERTIES` / `LoggerNameOffset` | `120` o / offset `116` | Vérifié |
+| `EVENT_TRACE_HEADER` | `48` o | Corrigé (ancien décalage `+8` o supprimé) |
+| `EVENT_TRACE` | `88` o | Corrigé (aligné sur le SDK) |
+| `TIME_ZONE_INFORMATION` | `172` o | Typé explicitement (plus de `byte[280]`) |
+| `TRACE_LOGFILE_HEADER` | `280` o | Typé explicitement |
+| `EVENT_TRACE_LOGFILEW` | `448` o | Vérifié |
+| `CurrentEvent` / `LogfileHeader` / `EventRecordCallback` | offsets `32` / `120` / `424` | Corrigé (`EventRecordCallback` était à `432`) |
+| `EVENT_HEADER` / `EVENT_RECORD` (`UserDataLength`, `UserData`) | `80` o / `112` o (`86`, `96`) | Vérifié |
+
+Notes techniques complémentaires :
+- Convention d'appel callback explicite : `[UnmanagedFunctionPointer(CallingConvention.Winapi)]`.
+- Horodatages : `ClientContext = 1` (QPC) est automatiquement converti en `FILETIME` UTC par `ProcessTrace` lorsque `PROCESS_TRACE_MODE_EVENT_RECORD` est actif sans `PROCESS_TRACE_MODE_RAW_TIMESTAMP`. En cas d'horodatage hors plage, repli vers `DateTimeOffset.UtcNow` avec incrément de `TimestampFallbackCount`.
+- Filtrage loopback éphémère en mémoire : IPv4 `127.0.0.0/8`, IPv6 `::1`, et IPv4-mapped IPv6 `::ffff:127.0.0.0/104`.
+- Persistance en deux phases : `DrainPendingBatch()` conserve le lot en vol (`inFlightBatches`) jusqu'à `ConfirmBatchPersisted(batchId)` ou `RequeueBatchAfterFailure(batchId)` en cas d'erreur SQLite (verrou, disque plein).
+- Débits instantanés : `GetCurrentRateSnapshot()` utilise une horloge monotone (`Stopwatch.GetTimestamp`) et publie un instantané immuable partagé sans réinitialisation destructive entre plusieurs consommateurs (tableau de bord + futur widget M5).
+
+## 7. Procédure manuelle minimale de qualification ETW réelle
+
+Sur un poste Windows standard (non élevé), la capture ETW temps réel est bloquée par l'OS (`ERROR_ACCESS_DENIED = 5`). Pour exécuter une qualification réelle sans modifier de politique système via Octelyo :
+
+1. Ouvrir un terminal PowerShell **en tant qu'Administrateur** (ou depuis un compte déjà membre de `Performance Log Users`).
+2. Exécuter le test unitaire dédié :
+   ```powershell
+   dotnet test tests/Octelyo.Engine.Tests/Octelyo.Engine.Tests.csproj -c Release --filter "FullyQualifiedName~WindowsEtwCollectorHandlesPrivilegesHonestlyWithoutCrashing"
+   ```
+3. Démarrer le collecteur dans un dossier isolé avec `PerAppMonitoringEnabled = true`, effectuer un téléchargement/upload TCP et UDP IPv4/IPv6 connu (ex. fichier HTTPS + flux QUIC/DNS) puis comparer les volumes attribués dans `octelyo-apps.db` aux compteurs physiques `octelyo.db` (en tenant compte des en-têtes/LAN/encapsulation VPN).
+4. Tester successivement avec et sans VPN (Tailscale / WireGuard / OpenVPN) afin de vérifier la séparation du trafic `tailscaled.exe` / `wireguard.exe` / `openvpn.exe`.
+5. Vérifier l'absence de données sensibles (URL, DNS, IP distante, port, ligne de commande) dans `octelyo-apps.db`, les exports CSV/JSON et `collector.log`.

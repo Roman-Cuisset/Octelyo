@@ -384,7 +384,9 @@ internal sealed class CollectorRuntime : IDisposable
         if (appCollector is null)
         {
             var scopeHash = paths is OctelyoPlatformPaths p ? p.ScopeHash : paths.DataDirectory.GetHashCode(StringComparison.Ordinal).ToString("x8", CultureInfo.InvariantCulture);
-            appCollector = PlatformAppTrafficCollectorFactory.Create(scopeHash);
+            // Collector holds exclusive collector.lock for this data directory, so replacing a stale
+            // crashed session bearing the exact directory-scoped name is safe and cannot affect other instances.
+            appCollector = PlatformAppTrafficCollectorFactory.Create(scopeHash, excludeLoopback: true, allowReplaceExistingSession: true);
         }
 
         var started = appCollector.StartCapture();
@@ -428,10 +430,11 @@ internal sealed class CollectorRuntime : IDisposable
     private void FlushAppTrafficLocked()
     {
         if (appCollector is null || !appCollector.IsRunning) return;
+        AppFlushBatch? batch = null;
         try
         {
             var nowUtc = DateTimeOffset.UtcNow;
-            var batch = appCollector.DrainPendingBatch(nowUtc);
+            batch = appCollector.DrainPendingBatch(nowUtc);
             if (batch.Buckets.Count == 0 && batch.Intervals.Count == 0) return;
 
             var appsDbPath = paths is OctelyoPlatformPaths p
@@ -439,11 +442,17 @@ internal sealed class CollectorRuntime : IDisposable
                 : Path.Combine(paths.DataDirectory, OctelyoPlatformPaths.AppsDatabaseFileName);
             appsStore ??= new AppTrafficHistoryStore(appsDbPath);
             appsStore.SaveBatch(batch);
+            appCollector.ConfirmBatchPersisted(batch.BatchId);
             lastAppFlushUtc = nowUtc;
         }
         catch (Exception ex) when (ex is SqliteException or InvalidDataException or IOException or UnauthorizedAccessException)
         {
-            logger.Write($"per-app flush error: {ex.Message}");
+            if (batch is { BatchId: > 0 })
+            {
+                // Preserve uncommitted buckets in memory so the next cycle retries without silent loss.
+                appCollector.RequeueBatchAfterFailure(batch.BatchId);
+            }
+            logger.Write($"per-app flush error (batch retained for retry): {ex.Message}");
             try { appsStore?.Dispose(); } catch { }
             appsStore = null;
         }

@@ -5,6 +5,12 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le ve
 
 ## [0.4.0-alpha] - 2026-12-24 (Mission 4)
 
+### Consolidé (revue technique v0.4.0-alpha)
+- **ABI Windows ETW vérifiée contre le SDK `10.0.26100.0`** (`evntrace.h`, `evntcons.h`) : correction du décalage `+8` octets sur `EventRecordCallback` (`EVENT_TRACE_HEADER` 48 o, `EVENT_TRACE` 88 o, `TRACE_LOGFILE_HEADER` 280 o typé, `EVENT_TRACE_LOGFILEW` 448 o, `EventRecordCallback` à l'offset `424`), convention d'appel `CallingConvention.Winapi`, et test ABI automatisé.
+- **Cycle de vie & diagnostics ETW** : détection de sortie inattendue de `ProcessTrace` y compris avec le code `0`, génération de cycle de vie contre les courses Stop/Start, protection contre l'arrêt d'une session étrangère (`allowReplaceExistingSession`), rétention du delegate callback jusqu'à fin de thread, filtrage loopback IPv4-mapped IPv6 (`::ffff:127.0.0.0/104`), compteurs non sensibles (`InvalidEventCount`, `UnrecognizedEventCount`, `DecodeErrorCount`, `TimestampFallbackCount`, `IgnoredControlEventCount`).
+- **Résolution PID & classification VPN** : suppression du fallback de cache 15 s sur `OpenProcess` échoué (anti-réattribution sur réutilisation de PID), horloge monotone `Environment.TickCount64`, bornes mémoire explicites (`2048` PID, `1024` chemins), heuristique VPN exacte avec distinction `IsVpnUncertain`.
+- **Agrégation & persistance fiable** : confirmation en deux phases (`DrainPendingBatch` → `ConfirmBatchPersisted` / `RequeueBatchAfterFailure`) conservant les lots en cas d'échec SQLite, héritage `IsPartial` pour les événements arrivant après une perte dans la même minute, instantanés de débits non destructifs multi-consommateurs sur horloge monotone, bornes mémoire explicites (`8192` lots, `1440` intervalles, `2048` apps débit, `4096` apps vues) et documentation de la future mutualisation dans `OctetLedger`.
+
 ### Ajouté
 - Surveillance réseau par application désactivée par défaut (`IAppTrafficCollector`, `WindowsEtwAppTrafficCollector`) utilisant l'API native Windows ETW (`Microsoft-Windows-Kernel-Network`, TCP/UDP IPv4/IPv6) sans pilote noyau ni dépendance NuGet supplémentaire.
 - Résolveur d'identité stable `ProcessIdentityResolver` (clé hachée non-PID, gestion de la réutilisation des PID via heure de démarrage, regroupement multiprocessus et MSIX/UWP, détection des processus VPN pour éviter le double comptage).
