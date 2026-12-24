@@ -162,7 +162,7 @@ public sealed record AppSettings(
     bool AutoStartEnabled = false,
     bool AutoUnitsEnabled = true,
     WindowPlacement? MainWindowPlacement = null,
-    int SchemaVersion = 4,
+    int SchemaVersion = 5,
     UnitSystem UnitSystem = UnitSystem.BinaryIec,
     bool UseBitsForRates = false,
     bool ShowVirtualInterfaces = false,
@@ -170,4 +170,9 @@ public sealed record AppSettings(
     IReadOnlyList<string>? SelectedInterfaceIds = null,
     int CollectorIntervalSeconds = 60,
     bool BudgetNotificationsEnabled = true,
-    WidgetPlacement? WidgetPlacement = null);
+    WidgetPlacement? WidgetPlacement = null,
+    string? AutoBackupDirectory = null,
+    DateTimeOffset? AutoBackupLastUtc = null,
+    int AppRetentionRawDays = 30,
+    int AppRetentionDailyDays = 730,
+    int AppRetentionIntervalDays = 90);

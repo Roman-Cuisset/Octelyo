@@ -838,6 +838,33 @@ public sealed class AppTrafficHistoryStore : IDisposable
     private static string FormatUtc(DateTimeOffset utc) =>
         utc.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture);
 
+    public void BackupTo(string destinationPath)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(destinationPath);
+        var fullDest = Path.GetFullPath(destinationPath);
+        var dir = Path.GetDirectoryName(fullDest);
+        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+        using var dst = new SqliteConnection(new SqliteConnectionStringBuilder
+        {
+            DataSource = fullDest,
+            Mode = SqliteOpenMode.ReadWriteCreate,
+            Cache = SqliteCacheMode.Private,
+            Pooling = false
+        }.ToString());
+        dst.Open();
+        connection.BackupDatabase(dst);
+    }
+
+    public void ClearAllHistory()
+    {
+        using var tx = connection.BeginTransaction(deferred: false);
+        using var cmd = connection.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText = "DELETE FROM app_traffic_minute; DELETE FROM app_traffic_day; DELETE FROM app_monitoring_interval; DELETE FROM app_identity;";
+        cmd.ExecuteNonQuery();
+        tx.Commit();
+    }
+
     public void Dispose() => connection.Dispose();
 
     private sealed class AppAccumulator(AppIdentityInfo identity)

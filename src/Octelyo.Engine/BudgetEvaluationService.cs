@@ -4,17 +4,24 @@ namespace Octelyo.Engine;
 
 /// <summary>
 /// Deterministic, offline budget evaluator and local consumption forecaster.
-/// - All volume accounting runs strictly in integer bytes (never rounded display values).
+/// - All volume accounting runs strictly in integer bytes (saturating 128-bit sum, never rounded display values).
 /// - Handles DST transitions, leap years, and custom monthly/weekly reset days.
-/// - Never treats collection outages as zero consumption when estimating end-of-period usage.
-/// - Deduplicates notifications persistently by (budget, period_start_utc, threshold, limit_revision)
-///   and collapses simultaneous threshold crossings into a single consolidated notification.
+/// - Computes true covered duration via exact interval merging minus merged collection gaps (never reintroduces
+///   covered seconds when gaps cover the whole elapsed period, never double-counts simultaneous interfaces,
+///   and strictly excludes buckets after the evaluation timestamp).
+/// - Primary forecast extrapolates total period consumption from observed rate over real covered time,
+///   explicitly including estimated unmeasured past intervals without ever inserting estimates into history.
+/// - Persists threshold crossings transactionally BEFORE dispatching notifications (outbox pattern with
+///   bounded retries, exponential backoff, expiration, and crash-safe UnknownAfterRestart handling).
 /// </summary>
 public static class BudgetEvaluationService
 {
     public const int DefaultThreshold1 = 50;
     public const int DefaultThreshold2 = 80;
     public const int DefaultThreshold3 = 100;
+    public const int MaxNotificationAttempts = 4;
+    public static readonly TimeSpan NotificationExpiryWindow = TimeSpan.FromHours(6);
+    public static readonly TimeSpan StaleSendingThreshold = TimeSpan.FromMinutes(2);
     public static readonly IReadOnlyList<int> DefaultThresholds = [DefaultThreshold1, DefaultThreshold2, DefaultThreshold3];
 
     public static BudgetPeriodBounds ResolvePeriodBounds(
@@ -113,25 +120,39 @@ public static class BudgetEvaluationService
         DateTimeOffset nowUtc,
         AppSettings? settings = null)
     {
-        var filteredBuckets = FilterBucketsForBudget(allBuckets, budget, period, settings);
-        long dlBytes = 0;
-        long ulBytes = 0;
+        var effectiveNow = nowUtc < period.StartUtc
+            ? period.StartUtc
+            : nowUtc > period.EndUtc
+                ? period.EndUtc
+                : nowUtc;
+
+        // Strictly exclude any bucket starting at or after the evaluation instant.
+        var filteredBuckets = FilterBucketsForBudget(allBuckets, budget, period, effectiveNow, settings);
+
+        Int128 dlSum = 0;
+        Int128 ulSum = 0;
         foreach (var b in filteredBuckets)
         {
-            dlBytes = checked(dlBytes + Math.Max(0, b.BytesReceived));
-            ulBytes = checked(ulBytes + Math.Max(0, b.BytesSent));
+            dlSum += Math.Max(0L, b.BytesReceived);
+            ulSum += Math.Max(0L, b.BytesSent);
         }
 
-        var consumed = budget.Direction switch
+        var dlBytes = ClampToLong(dlSum);
+        var ulBytes = ClampToLong(ulSum);
+        var consumedSum = budget.Direction switch
         {
-            BudgetDirectionKind.Download => dlBytes,
-            BudgetDirectionKind.Upload => ulBytes,
-            _ => checked(dlBytes + ulBytes)
+            BudgetDirectionKind.Download => dlSum,
+            BudgetDirectionKind.Upload => ulSum,
+            _ => dlSum + ulSum
         };
+        var consumed = ClampToLong(consumedSum);
 
-        var usagePct = budget.LimitBytes <= 0 ? 0 : consumed / (double)budget.LimitBytes * 100.0;
+        var usagePct = budget.LimitBytes <= 0
+            ? 0.0
+            : (double)consumedSum / budget.LimitBytes * 100.0;
         var remaining = Math.Max(0L, budget.LimitBytes - consumed);
         var exceeded = Math.Max(0L, consumed - budget.LimitBytes);
+        var isExactLimit = budget.LimitBytes > 0 && consumed == budget.LimitBytes;
 
         var thresholds = BudgetUnitHelper.NormalizeThresholds(budget.ThresholdsPercent);
         var crossed = thresholds.Where(t => usagePct >= t).ToArray();
@@ -142,18 +163,28 @@ public static class BudgetEvaluationService
         {
             status = BudgetStatusKind.Disabled;
         }
-        else if (consumed > budget.LimitBytes || usagePct >= 100.0)
+        else if (consumed >= budget.LimitBytes)
         {
+            // Both exact limit reached and exceeded are real measured threshold states (never from forecast alone).
             status = BudgetStatusKind.Exceeded;
         }
         else
         {
-            var warningThreshold = thresholds.Where(t => t < 100).DefaultIfEmpty(80).Max();
-            // If user configured 50/80/100, warning triggers at 80%; if only 50/100, triggers at 50%.
-            status = usagePct >= warningThreshold ? BudgetStatusKind.NearThreshold : BudgetStatusKind.Normal;
+            var warningThresholds = thresholds.Where(t => t < 100).ToArray();
+            if (warningThresholds.Length > 0)
+            {
+                var warningThreshold = warningThresholds[^1];
+                status = usagePct >= warningThreshold ? BudgetStatusKind.NearThreshold : BudgetStatusKind.Normal;
+            }
+            else
+            {
+                status = BudgetStatusKind.Normal;
+            }
         }
 
-        var (forecast, isPartial) = ComputeForecast(budget.PeriodKind, period, filteredBuckets, history, consumed, nowUtc);
+        var scopedHistory = ScopeHistoryForBudget(history, budget);
+        var (forecast, isPartial) = ComputeForecast(budget.PeriodKind, period, filteredBuckets, scopedHistory, consumed, nowUtc);
+        var isIndicativeRemaining = isPartial && budget.IsEnabled && consumed < budget.LimitBytes;
 
         return new BudgetEvaluation(
             budget,
@@ -170,7 +201,10 @@ public static class BudgetEvaluationService
             forecast,
             HasTrafficData: filteredBuckets.Length > 0,
             IsPartialData: isPartial,
-            EvaluatedAtUtc: nowUtc);
+            EvaluatedAtUtc: nowUtc,
+            IsSyntheticDemo: false,
+            IsLimitExactlyReached: isExactLimit,
+            IsIndicativeRemaining: isIndicativeRemaining);
     }
 
     public static (BudgetForecast Forecast, bool IsPartial) ComputeForecast(
@@ -190,8 +224,13 @@ public static class BudgetEvaluationService
         var totalSeconds = Math.Max(1.0, (period.EndUtc - period.StartUtc).TotalSeconds);
         var elapsedSeconds = Math.Max(0.0, (effectiveNow - period.StartUtc).TotalSeconds);
 
-        // Compute covered duration from real bucket intervals (capped to elapsedSeconds, never inflating past window).
-        var coveredSeconds = ComputeCoveredSeconds(bucketsInPeriod, history, period.StartUtc, effectiveNow, elapsedSeconds);
+        var eligibleBuckets = bucketsInPeriod
+            .Where(b => b.MinuteUtc >= period.StartUtc && b.MinuteUtc < effectiveNow)
+            .ToArray();
+        var hasDailyArchive = eligibleBuckets.Any(b => b.IsDailyArchive);
+
+        // Exact covered seconds via merged collection intervals minus merged collection gaps.
+        var coveredSeconds = ComputeCoveredSeconds(eligibleBuckets, history, period.StartUtc, effectiveNow, elapsedSeconds);
         var coverageRatio = elapsedSeconds > 0 ? Math.Clamp(coveredSeconds / elapsedSeconds, 0.0, 1.0) : 0.0;
 
         var hasUnknownGap = history is not null && (
@@ -200,19 +239,34 @@ public static class BudgetEvaluationService
                 g.StartUtc < effectiveNow && (g.EndUtc is null || g.EndUtc.Value > period.StartUtc)) ||
             (history.TrackingStartedUtc.HasValue && history.TrackingStartedUtc.Value > period.StartUtc.AddMinutes(5)));
 
-        var isPartial = hasUnknownGap || (elapsedSeconds >= 300 && coverageRatio < 0.90);
+        // If a daily archive overlaps a still-running partial day, sub-day precision cannot be verified.
+        var hasPartialDailyArchive = hasDailyArchive && eligibleBuckets.Any(b =>
+            b.IsDailyArchive && b.MinuteUtc.AddSeconds(Math.Min(Math.Max(0.0, b.IntervalSeconds), 86400.0)) > effectiveNow);
+
+        var isPartial = hasUnknownGap || hasPartialDailyArchive || (elapsedSeconds >= 300 && coverageRatio < 0.90);
 
         if (effectiveNow >= period.EndUtc)
         {
+            var completeConfidence = coverageRatio >= 0.85 && !hasUnknownGap
+                ? BudgetForecastConfidence.High
+                : coverageRatio >= 0.50
+                    ? BudgetForecastConfidence.Moderate
+                    : eligibleBuckets.Length > 0
+                        ? BudgetForecastConfidence.Low
+                        : BudgetForecastConfidence.InsufficientData;
+
             return (new BudgetForecast(
-                IsAvailable: bucketsInPeriod.Count > 0,
-                ProjectedTotalBytes: bucketsInPeriod.Count > 0 ? consumedBytes : null,
+                IsAvailable: eligibleBuckets.Length > 0,
+                ProjectedTotalBytes: eligibleBuckets.Length > 0 ? consumedBytes : null,
                 CoverageRatio: coverageRatio,
                 ElapsedSeconds: elapsedSeconds,
                 CoveredSeconds: coveredSeconds,
                 TotalPeriodSeconds: totalSeconds,
-                Confidence: coverageRatio >= 0.85 ? BudgetForecastConfidence.High : BudgetForecastConfidence.Moderate,
-                ReasonCode: bucketsInPeriod.Count > 0 ? "period_completed" : "insufficient_data"), isPartial);
+                Confidence: completeConfidence,
+                ReasonCode: eligibleBuckets.Length > 0 ? "period_completed" : "insufficient_data",
+                IsEstimate: isPartial,
+                EstimatedUnmeasuredPastBytes: null,
+                IncludesDailyArchiveApproximation: hasDailyArchive), isPartial);
         }
 
         var (minCoveredSec, minElapsedFraction, minCoverage) = periodKind switch
@@ -224,7 +278,8 @@ public static class BudgetEvaluationService
         };
 
         var elapsedFraction = elapsedSeconds / totalSeconds;
-        if (bucketsInPeriod.Count == 0 ||
+        if (eligibleBuckets.Length == 0 ||
+            coveredSeconds <= 0.0 ||
             coveredSeconds < minCoveredSec ||
             elapsedFraction < minElapsedFraction ||
             coverageRatio < minCoverage)
@@ -237,22 +292,34 @@ public static class BudgetEvaluationService
                 CoveredSeconds: coveredSeconds,
                 TotalPeriodSeconds: totalSeconds,
                 Confidence: BudgetForecastConfidence.InsufficientData,
-                ReasonCode: "insufficient_data"), isPartial);
+                ReasonCode: "insufficient_data",
+                IsEstimate: true,
+                EstimatedUnmeasuredPastBytes: null,
+                IncludesDailyArchiveApproximation: hasDailyArchive), isPartial);
         }
 
-        // Key fairness rule: divide strictly by actually covered seconds so outages never pull the forecast down as zero traffic.
+        // Full-period extrapolation:
+        // observedRateBps = consumedBytes / coveredSeconds
+        // projectedTotal = observedRateBps * totalPeriodSeconds
+        //                = consumedBytes + observedRateBps * unmeasuredElapsed + observedRateBps * remaining
+        // Outages never count as zero consumption; estimated unmeasured past bytes are kept strictly separate.
         var observedRateBps = consumedBytes / coveredSeconds;
-        var remainingSeconds = Math.Max(0.0, totalSeconds - elapsedSeconds);
-        var projectedDouble = consumedBytes + observedRateBps * remainingSeconds;
-        var projectedBytes = projectedDouble > long.MaxValue / 2
-            ? long.MaxValue / 2
-            : (long)Math.Round(projectedDouble, MidpointRounding.AwayFromZero);
+        var unmeasuredPastSeconds = Math.Max(0.0, elapsedSeconds - coveredSeconds);
+        var estimatedUnmeasuredPast = ClampDoubleToLong(observedRateBps * unmeasuredPastSeconds);
+        var projectedBytes = ClampDoubleToLong(observedRateBps * totalSeconds);
 
-        var confidence = coverageRatio >= 0.85 && elapsedFraction >= 0.25
+        var confidence = coverageRatio >= 0.85 && elapsedFraction >= 0.25 && !hasPartialDailyArchive
             ? BudgetForecastConfidence.High
             : coverageRatio >= 0.50
                 ? BudgetForecastConfidence.Moderate
                 : BudgetForecastConfidence.Low;
+
+        var reason = confidence switch
+        {
+            BudgetForecastConfidence.High => "ok_high",
+            BudgetForecastConfidence.Moderate => "ok_moderate",
+            _ => "ok_low"
+        };
 
         return (new BudgetForecast(
             IsAvailable: true,
@@ -262,12 +329,17 @@ public static class BudgetEvaluationService
             CoveredSeconds: coveredSeconds,
             TotalPeriodSeconds: totalSeconds,
             Confidence: confidence,
-            ReasonCode: confidence == BudgetForecastConfidence.High ? "ok_high" : confidence == BudgetForecastConfidence.Moderate ? "ok_moderate" : "ok_low"), isPartial);
+            ReasonCode: reason,
+            IsEstimate: true,
+            EstimatedUnmeasuredPastBytes: unmeasuredPastSeconds >= 60.0 ? estimatedUnmeasuredPast : null,
+            IncludesDailyArchiveApproximation: hasDailyArchive), isPartial);
     }
 
     /// <summary>
-    /// Evaluates active budgets, persists period rollover history, deduplicates crossed thresholds,
-    /// and sends at most ONE consolidated notification per budget per evaluation cycle to avoid notification avalanches.
+    /// Evaluates active budgets, persists period rollovers and threshold crossings transactionally
+    /// BEFORE attempting notification delivery, recovers stale Sending states as UnknownAfterRestart,
+    /// retries temporary failures with exponential backoff, and collapses simultaneous thresholds
+    /// into at most ONE consolidated notification per budget.
     /// </summary>
     public static int EvaluateAndNotify(
         BudgetStore budgetStore,
@@ -276,128 +348,201 @@ public static class BudgetEvaluationService
         AppSettings settings,
         DateTimeOffset nowUtc,
         TimeZoneInfo? timeZone = null,
-        Func<BudgetEvaluation, int, NotificationMessage>? messageFormatter = null)
+        Func<BudgetEvaluation, int, NotificationMessage>? messageFormatter = null,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(budgetStore);
         ArgumentNullException.ThrowIfNull(trafficStore);
         ArgumentNullException.ThrowIfNull(notifier);
         ArgumentNullException.ThrowIfNull(settings);
 
+        // Mark any Sending rows interrupted by an unexpected restart as UnknownAfterRestart
+        // so we never blindly spam duplicate notifications after a crash.
+        budgetStore.RecoverStaleSendingNotifications(nowUtc - StaleSendingThreshold, nowUtc);
+        budgetStore.ExpireStaleNotifications(nowUtc);
+
         var budgets = budgetStore.GetAllBudgets();
         if (budgets.Count == 0) return 0;
 
         var evaluations = EvaluateAll(budgets, trafficStore, nowUtc, timeZone, settings);
-        var sentCount = 0;
+        var evalByBudget = evaluations.ToDictionary(e => e.Budget.Id, StringComparer.Ordinal);
+        var acceptedCount = 0;
 
         foreach (var eval in evaluations)
         {
+            if (cancellationToken.IsCancellationRequested) break;
             var b = eval.Budget;
             if (!b.IsEnabled) continue;
 
-            // 1. Detect period rollover even after collector restart.
-            var prevState = budgetStore.GetPeriodState(b.Id);
-            if (prevState is not null && prevState.Value.StartUtc < eval.Period.StartUtc)
-            {
-                budgetStore.RecordHistoryEvent(
-                    b.Id,
-                    b.Name,
-                    "period_reset",
-                    prevState.Value.StartUtc,
-                    prevState.Value.EndUtc,
-                    prevState.Value.ConsumedBytes,
-                    b.LimitBytes,
-                    thresholdPercent: null,
-                    isPartialData: prevState.Value.IsPartial,
-                    createdUtc: nowUtc);
-            }
-
-            budgetStore.UpsertPeriodState(
+            // 1. Transactionally record period rollover (idempotent) + update period state.
+            budgetStore.CommitPeriodStateAndRollover(
                 b.Id,
+                b.Name,
                 eval.Period.StartUtc,
                 eval.Period.EndUtc,
                 eval.ConsumedBytes,
+                b.LimitBytes,
                 eval.IsPartialData,
                 nowUtc);
 
-            // 2. Check crossed thresholds against persistent deduplication log.
-            if (eval.CrossedThresholds.Count == 0) continue;
-
-            var alreadyNotified = budgetStore.GetNotifiedThresholds(b.Id, eval.Period.StartUtc, b.LimitRevision);
-            var newlyCrossed = eval.CrossedThresholds.Where(t => !alreadyNotified.Contains(t)).OrderBy(t => t).ToArray();
-            if (newlyCrossed.Length == 0) continue;
-
-            var highestNew = newlyCrossed[^1];
-            var canSend = settings.BudgetNotificationsEnabled && b.NotificationsEnabled;
-
-            NotificationDeliveryResult delivery = new(
-                NotificationDeliveryStatus.SuppressedOrQuiet,
-                notifier.BackendName,
-                canSend ? null : "muted_by_settings");
-
-            if (canSend)
+            // 2. Transactionally record newly crossed threshold events and enqueue outbox notification rows
+            //    BEFORE calling the OS notification API.
+            if (eval.CrossedThresholds.Count > 0)
             {
-                var msg = messageFormatter is not null
-                    ? messageFormatter(eval, highestNew)
-                    : BuildDefaultNotificationMessage(eval, highestNew, nowUtc);
-                delivery = notifier.Send(msg);
-                if (delivery.Status == NotificationDeliveryStatus.Delivered)
+                var known = budgetStore.GetRecordedThresholds(b.Id, eval.Period.StartUtc, b.LimitRevision);
+                var newlyCrossed = eval.CrossedThresholds.Where(t => !known.Contains(t)).OrderBy(t => t).ToArray();
+                if (newlyCrossed.Length > 0)
                 {
-                    sentCount++;
-                }
-            }
+                    var highestNew = newlyCrossed[^1];
+                    var canSend = settings.BudgetNotificationsEnabled && b.NotificationsEnabled;
+                    var expiresUtc = eval.Period.EndUtc < nowUtc.Add(NotificationExpiryWindow)
+                        ? eval.Period.EndUtc
+                        : nowUtc.Add(NotificationExpiryWindow);
 
-            // Record ALL newly crossed thresholds so lower ones never trigger later (anti-avalanche).
-            foreach (var thr in newlyCrossed)
-            {
-                var isPrimary = thr == highestNew;
-                var recorded = budgetStore.TryRecordNotification(
-                    b.Id,
-                    eval.Period.StartUtc,
-                    eval.Period.EndUtc,
-                    thr,
-                    b.LimitRevision,
-                    eval.ConsumedBytes,
-                    b.LimitBytes,
-                    delivery.Channel,
-                    isPrimary ? delivery.Status.ToString() : "CollapsedIntoHigherThreshold",
-                    isPrimary ? delivery.Detail : $"collapsed_into_{highestNew}",
-                    nowUtc);
-
-                if (recorded && isPrimary)
-                {
-                    var kind = thr >= 100 || eval.ConsumedBytes > b.LimitBytes ? "exceeded" : "threshold_reached";
-                    budgetStore.RecordHistoryEvent(
+                    budgetStore.EnqueueCrossedThresholdsTransactionally(
                         b.Id,
                         b.Name,
-                        kind,
                         eval.Period.StartUtc,
                         eval.Period.EndUtc,
+                        newlyCrossed,
+                        highestNew,
+                        b.LimitRevision,
                         eval.ConsumedBytes,
                         b.LimitBytes,
-                        thr,
                         eval.IsPartialData,
+                        canSend,
+                        notifier.BackendName,
+                        expiresUtc,
                         nowUtc);
                 }
             }
         }
 
-        return sentCount;
+        // 3. Dispatch due Pending / TemporaryFailure notifications.
+        var dueNotifications = budgetStore.GetDueNotifications(nowUtc, MaxNotificationAttempts, limit: 16);
+        foreach (var record in dueNotifications)
+        {
+            if (cancellationToken.IsCancellationRequested) break;
+
+            var latestBudget = budgetStore.GetBudget(record.BudgetId);
+            if (latestBudget is null || !latestBudget.IsEnabled || latestBudget.LimitRevision != record.LimitRevision)
+            {
+                budgetStore.UpdateNotificationOutcome(
+                    record.Id, "Expired", notifier.BackendName, "budget_modified_or_deleted", null, nowUtc);
+                continue;
+            }
+
+            if (!settings.BudgetNotificationsEnabled || !latestBudget.NotificationsEnabled)
+            {
+                budgetStore.UpdateNotificationOutcome(
+                    record.Id, "SuppressedOrQuiet", notifier.BackendName, "muted_by_settings", null, nowUtc);
+                continue;
+            }
+
+            if (record.ExpiresUtc.HasValue && record.ExpiresUtc.Value <= nowUtc)
+            {
+                budgetStore.UpdateNotificationOutcome(
+                    record.Id, "Expired", notifier.BackendName, "expired_before_dispatch", null, nowUtc);
+                continue;
+            }
+
+            if (!budgetStore.TryMarkNotificationSending(record.Id, nowUtc))
+            {
+                continue;
+            }
+
+            if (!evalByBudget.TryGetValue(record.BudgetId, out var eval))
+            {
+                eval = EvaluateSingle(
+                    latestBudget,
+                    new BudgetPeriodBounds(record.PeriodStartUtc, record.PeriodEndUtc, record.PeriodStartUtc, record.PeriodEndUtc),
+                    [],
+                    null,
+                    nowUtc,
+                    settings);
+            }
+
+            var msg = messageFormatter is not null
+                ? messageFormatter(eval, record.ThresholdPercent)
+                : BuildDefaultNotificationMessage(eval, record.ThresholdPercent, nowUtc, record.ExpiresUtc);
+
+            NotificationDeliveryResult delivery;
+            try
+            {
+                delivery = notifier.Send(msg, cancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                budgetStore.UpdateNotificationOutcome(
+                    record.Id, "UnknownAfterRestart", notifier.BackendName, "cancelled_during_dispatch", null, nowUtc);
+                break;
+            }
+            catch (Exception ex)
+            {
+                delivery = new NotificationDeliveryResult(NotificationDeliveryStatus.TemporaryFailure, notifier.BackendName, ex.Message);
+            }
+
+            var nextAttempt = ComputeNextRetryUtc(delivery.Status, record.AttemptCount + 1, nowUtc);
+            var statusText = delivery.Status.ToString();
+            if (delivery.Status == NotificationDeliveryStatus.TemporaryFailure && nextAttempt is null)
+            {
+                statusText = NotificationDeliveryStatus.Failed.ToString();
+            }
+
+            budgetStore.UpdateNotificationOutcome(
+                record.Id, statusText, delivery.Channel, delivery.Detail, nextAttempt, nowUtc);
+
+            if (delivery.Status is NotificationDeliveryStatus.AcceptedBySystem or NotificationDeliveryStatus.Displayed)
+            {
+                acceptedCount++;
+            }
+        }
+
+        return acceptedCount;
     }
 
-    private static NotificationMessage BuildDefaultNotificationMessage(BudgetEvaluation eval, int thresholdPercent, DateTimeOffset nowUtc)
+    public static DateTimeOffset? ComputeNextRetryUtc(
+        NotificationDeliveryStatus status,
+        int attemptCount,
+        DateTimeOffset nowUtc)
     {
-        var isExceeded = eval.ConsumedBytes > eval.Budget.LimitBytes || thresholdPercent >= 100;
-        var severity = isExceeded ? NotificationSeverity.Critical : NotificationSeverity.Warning;
+        if (status != NotificationDeliveryStatus.TemporaryFailure || attemptCount >= MaxNotificationAttempts)
+        {
+            return null;
+        }
+
+        // Exponential backoff: 30s -> 2m -> 10m -> 30m
+        var delay = attemptCount switch
+        {
+            <= 1 => TimeSpan.FromSeconds(30),
+            2 => TimeSpan.FromMinutes(2),
+            3 => TimeSpan.FromMinutes(10),
+            _ => TimeSpan.FromMinutes(30)
+        };
+        return nowUtc.Add(delay);
+    }
+
+    private static NotificationMessage BuildDefaultNotificationMessage(
+        BudgetEvaluation eval,
+        int thresholdPercent,
+        DateTimeOffset nowUtc,
+        DateTimeOffset? expiresUtc)
+    {
+        var isExceeded = eval.ConsumedBytes > eval.Budget.LimitBytes;
+        var isReached = eval.ConsumedBytes == eval.Budget.LimitBytes || thresholdPercent >= 100;
+        var severity = isExceeded || isReached ? NotificationSeverity.Critical : NotificationSeverity.Warning;
         var used = FormatBytesCompact(eval.ConsumedBytes, eval.Budget.DisplayUnit);
         var limit = FormatBytesCompact(eval.Budget.LimitBytes, eval.Budget.DisplayUnit);
         var pct = Math.Round(eval.UsagePercent, 1);
 
         var title = isExceeded
             ? $"Octelyo — {eval.Budget.Name} exceeded"
-            : $"Octelyo — {eval.Budget.Name} ({thresholdPercent}%)";
+            : isReached
+                ? $"Octelyo — {eval.Budget.Name} limit reached"
+                : $"Octelyo — {eval.Budget.Name} ({thresholdPercent}%)";
         var body = $"{used} / {limit} ({pct:0.#}%)";
         var tag = $"octelyo-budget-{eval.Budget.Id}-{thresholdPercent}";
-        return new NotificationMessage(tag, title, body, severity, nowUtc);
+        return new NotificationMessage(tag, title, body, severity, nowUtc, expiresUtc);
     }
 
     private static string FormatBytesCompact(long bytes, BudgetDisplayUnit unit)
@@ -410,11 +555,16 @@ public static class BudgetEvaluationService
         IReadOnlyList<TrafficBucketInfo> allBuckets,
         BudgetDefinition budget,
         BudgetPeriodBounds period,
+        DateTimeOffset effectiveNowUtc,
         AppSettings? settings)
     {
         if (allBuckets.Count == 0) return [];
 
-        var inPeriod = allBuckets.Where(b => b.MinuteUtc >= period.StartUtc && b.MinuteUtc < period.EndUtc);
+        // Strictly exclude buckets at or after effectiveNowUtc (no future data leakage).
+        var inPeriod = allBuckets.Where(b =>
+            b.MinuteUtc >= period.StartUtc &&
+            b.MinuteUtc < period.EndUtc &&
+            b.MinuteUtc < effectiveNowUtc);
 
         if (budget.ScopeKind == BudgetScopeKind.SpecificInterface && !string.IsNullOrWhiteSpace(budget.InterfaceId))
         {
@@ -434,40 +584,160 @@ public static class BudgetEvaluationService
             .ToArray();
     }
 
-    private static double ComputeCoveredSeconds(
+    private static CollectionHistoryInfo? ScopeHistoryForBudget(CollectionHistoryInfo? history, BudgetDefinition budget)
+    {
+        if (history is null) return null;
+        if (budget.ScopeKind != BudgetScopeKind.SpecificInterface || string.IsNullOrWhiteSpace(budget.InterfaceId))
+        {
+            return history;
+        }
+
+        var relevantGaps = history.Gaps
+            .Where(g => string.IsNullOrEmpty(g.InterfaceId) ||
+                        string.Equals(g.InterfaceId, budget.InterfaceId, StringComparison.OrdinalIgnoreCase))
+            .ToArray();
+        return new CollectionHistoryInfo(history.LastSuccessUtc, relevantGaps, history.TrackingStartedUtc, history.RawHistoryFromUtc);
+    }
+
+    /// <summary>
+    /// Computes real covered duration inside [startUtc, effectiveNowUtc] using exact interval algebra:
+    /// 1. Intersect every bucket interval with [startUtc, effectiveNowUtc].
+    /// 2. Merge overlapping bucket intervals across simultaneous interfaces (no double counting).
+    /// 3. Intersect and merge explicit collection gaps inside [startUtc, effectiveNowUtc].
+    /// 4. Subtract merged gap intervals from merged bucket intervals (never falls back to bucket sum when gap covers everything).
+    /// </summary>
+    public static double ComputeCoveredSeconds(
         IReadOnlyList<TrafficBucketInfo> bucketsInPeriod,
         CollectionHistoryInfo? history,
         DateTimeOffset startUtc,
         DateTimeOffset effectiveNowUtc,
         double elapsedSeconds)
     {
-        if (elapsedSeconds <= 0 || bucketsInPeriod.Count == 0) return 0;
+        if (elapsedSeconds <= 0 || effectiveNowUtc <= startUtc || bucketsInPeriod.Count == 0)
+            return 0.0;
 
-        // Deduplicate by timestamp across multiple interfaces so two NICs never double the covered time.
-        var totalFromBuckets = bucketsInPeriod
-            .GroupBy(b => b.MinuteUtc)
-            .Sum(g =>
+        var rawIntervals = new List<(DateTimeOffset Start, DateTimeOffset End)>(bucketsInPeriod.Count);
+        foreach (var b in bucketsInPeriod)
+        {
+            if (b.MinuteUtc >= effectiveNowUtc) continue;
+            var maxDuration = b.IsDailyArchive ? 86400.0 : 3600.0;
+            var dur = Math.Clamp(b.IntervalSeconds, 0.0, maxDuration);
+            if (dur <= 0.0) continue;
+
+            var s = b.MinuteUtc < startUtc ? startUtc : b.MinuteUtc;
+            var candidateEnd = b.MinuteUtc.AddSeconds(dur);
+            var e = candidateEnd > effectiveNowUtc ? effectiveNowUtc : candidateEnd;
+            if (e > s)
             {
-                var maxInt = g.Max(x => Math.Max(0.0, x.IntervalSeconds));
-                var isArchive = g.Any(x => x.IsDailyArchive);
-                return isArchive ? Math.Min(maxInt, 86400.0) : Math.Min(maxInt, 3600.0);
-            });
+                rawIntervals.Add((s, e));
+            }
+        }
 
-        // Also subtract any explicit collection gaps inside [startUtc, effectiveNowUtc] if bucket coverage looked optimistic.
-        var gapSeconds = 0.0;
+        if (rawIntervals.Count == 0) return 0.0;
+
+        var mergedCovered = MergeIntervals(rawIntervals);
+
+        var gapIntervals = new List<(DateTimeOffset Start, DateTimeOffset End)>();
         if (history is not null)
         {
             foreach (var gap in history.Gaps)
             {
                 if (gap.Reason is not ("unknown_collection_gap" or "unknown_coverage")) continue;
                 var gs = gap.StartUtc < startUtc ? startUtc : gap.StartUtc;
-                var ge = (gap.EndUtc ?? effectiveNowUtc) > effectiveNowUtc ? effectiveNowUtc : (gap.EndUtc ?? effectiveNowUtc);
-                if (ge > gs) gapSeconds += (ge - gs).TotalSeconds;
+                var rawEnd = gap.EndUtc ?? effectiveNowUtc;
+                var ge = rawEnd > effectiveNowUtc ? effectiveNowUtc : rawEnd;
+                if (ge > gs)
+                {
+                    gapIntervals.Add((gs, ge));
+                }
             }
         }
 
-        var maxAllowed = Math.Max(0.0, elapsedSeconds - Math.Min(gapSeconds, elapsedSeconds));
-        return Math.Clamp(totalFromBuckets, 0.0, Math.Min(elapsedSeconds, maxAllowed > 0 ? maxAllowed : totalFromBuckets));
+        var mergedGaps = gapIntervals.Count > 0 ? MergeIntervals(gapIntervals) : [];
+        var coveredAfterGaps = SubtractIntervals(mergedCovered, mergedGaps);
+        return Math.Clamp(coveredAfterGaps, 0.0, elapsedSeconds);
+    }
+
+    private static List<(DateTimeOffset Start, DateTimeOffset End)> MergeIntervals(List<(DateTimeOffset Start, DateTimeOffset End)> intervals)
+    {
+        if (intervals.Count <= 1) return intervals;
+        intervals.Sort((a, b) => a.Start.CompareTo(b.Start));
+        var merged = new List<(DateTimeOffset Start, DateTimeOffset End)>(intervals.Count);
+        var cur = intervals[0];
+        for (var i = 1; i < intervals.Count; i++)
+        {
+            var next = intervals[i];
+            if (next.Start <= cur.End)
+            {
+                if (next.End > cur.End) cur = (cur.Start, next.End);
+            }
+            else
+            {
+                merged.Add(cur);
+                cur = next;
+            }
+        }
+        merged.Add(cur);
+        return merged;
+    }
+
+    private static double SubtractIntervals(
+        List<(DateTimeOffset Start, DateTimeOffset End)> covered,
+        List<(DateTimeOffset Start, DateTimeOffset End)> gaps)
+    {
+        if (covered.Count == 0) return 0.0;
+        if (gaps.Count == 0) return covered.Sum(x => (x.End - x.Start).TotalSeconds);
+
+        double total = 0.0;
+        var gIdx = 0;
+        foreach (var seg in covered)
+        {
+            var cursor = seg.Start;
+            while (gIdx < gaps.Count && gaps[gIdx].End <= cursor)
+            {
+                gIdx++;
+            }
+
+            var j = gIdx;
+            while (j < gaps.Count && gaps[j].Start < seg.End)
+            {
+                var gap = gaps[j];
+                if (gap.Start > cursor)
+                {
+                    total += (gap.Start - cursor).TotalSeconds;
+                }
+                if (gap.End >= seg.End)
+                {
+                    cursor = seg.End;
+                    break;
+                }
+                if (gap.End > cursor)
+                {
+                    cursor = gap.End;
+                }
+                j++;
+            }
+
+            if (cursor < seg.End)
+            {
+                total += (seg.End - cursor).TotalSeconds;
+            }
+        }
+        return total;
+    }
+
+    private static long ClampToLong(Int128 value)
+    {
+        if (value <= 0) return 0;
+        if (value >= long.MaxValue) return long.MaxValue;
+        return (long)value;
+    }
+
+    private static long ClampDoubleToLong(double value)
+    {
+        if (!double.IsFinite(value) || value <= 0) return 0;
+        if (value >= long.MaxValue / 2.0) return long.MaxValue / 2;
+        return (long)Math.Round(value, MidpointRounding.AwayFromZero);
     }
 
     private static DateTimeOffset ToLocalMidnightUtc(DateTime localDate, TimeZoneInfo timeZone)

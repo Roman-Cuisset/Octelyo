@@ -3,6 +3,7 @@ using System.Text.Json;
 using Microsoft.Data.Sqlite;
 using Octelyo.Abstractions;
 using Octelyo.Engine;
+using Octelyo.Localization;
 
 var options = CollectorOptions.Parse(args);
 if (options is null)
@@ -152,6 +153,8 @@ internal sealed class CollectorRuntime : IDisposable
     private IReadOnlyList<LiveRateSnapshot> lastLiveRates = [];
     private DateTimeOffset lastRateSampleUtc = DateTimeOffset.MinValue;
     private bool appStartAttemptedThisEnable;
+    private Task? budgetEvalTask;
+    private DateTimeOffset lastAutoBackupCheckUtc = DateTimeOffset.MinValue;
 
     public CollectorRuntime(
         IPlatformPaths paths,
@@ -170,6 +173,7 @@ internal sealed class CollectorRuntime : IDisposable
         this.intervalSeconds = Math.Clamp(intervalSeconds, 5, 3600);
         isPaused = startPaused;
         cachedSettings = SafeLoadSettings();
+        L.Initialize(cachedSettings.LanguageCode, cachedSettings.RegionalFormatCode);
     }
 
     public async Task RunLoopAsync(CancellationToken token)
@@ -181,8 +185,9 @@ internal sealed class CollectorRuntime : IDisposable
                 SyncAppMonitoringStateLocked();
                 CollectOnceSafe();
                 FlushAppTrafficSafe();
-                EvaluateBudgetsSafe();
+                EvaluateBudgetsSafe(token);
                 RunRetentionIfDue();
+                RunAutomaticBackupIfDue();
             }
 
             int delaySec;
@@ -243,6 +248,7 @@ internal sealed class CollectorRuntime : IDisposable
                     {
                         var prevPerApp = cachedSettings.PerAppMonitoringEnabled;
                         cachedSettings = SafeLoadSettings();
+                        L.Initialize(cachedSettings.LanguageCode, cachedSettings.RegionalFormatCode);
                         intervalSeconds = Math.Clamp(cachedSettings.CollectorIntervalSeconds, 5, 3600);
                         if (!cachedSettings.CollectionConsentGranted)
                         {
@@ -267,12 +273,13 @@ internal sealed class CollectorRuntime : IDisposable
                     lock (sync)
                     {
                         cachedSettings = SafeLoadSettings();
+                        L.Initialize(cachedSettings.LanguageCode, cachedSettings.RegionalFormatCode);
                         try { budgetStore?.Dispose(); } catch { }
                         budgetStore = null;
                     }
                     if (ShouldCollect())
                     {
-                        EvaluateBudgetsSafe();
+                        EvaluateBudgetsSafe(shutdownCts.Token);
                     }
                     return Task.FromResult(new IpcResponse(true, "{\"reloaded\":true}", ProtocolVersion: IpcProtocol.CurrentVersion));
 
@@ -551,7 +558,11 @@ internal sealed class CollectorRuntime : IDisposable
             {
                 try
                 {
-                    var appRet = appsStore.ApplyRetention(DateTimeOffset.UtcNow);
+                    var appRet = appsStore.ApplyRetention(
+                        DateTimeOffset.UtcNow,
+                        Math.Clamp(cachedSettings.AppRetentionRawDays, 1, 365),
+                        Math.Clamp(cachedSettings.AppRetentionDailyDays, 30, 3650),
+                        Math.Clamp(cachedSettings.AppRetentionIntervalDays, 7, 730));
                     lastAppRetentionDayLocal = todayLocal;
                     if (appRet.RawMinutesArchived > 0 || appRet.DailyRowsPurged > 0)
                     {
@@ -566,39 +577,126 @@ internal sealed class CollectorRuntime : IDisposable
         }
     }
 
-    private void EvaluateBudgetsSafe()
+    private void EvaluateBudgetsSafe(CancellationToken cancellationToken)
     {
+        AppSettings cfg;
+        string budgetsDbPath;
+        string mainDbPath;
         lock (sync)
         {
             if (isPaused || !cachedSettings.CollectionConsentGranted || store is null)
                 return;
 
-            var budgetsDbPath = paths is OctelyoPlatformPaths p
+            // Never spawn overlapping budget evaluations or stall collection/IPC/shutdown.
+            if (budgetEvalTask is { IsCompleted: false })
+                return;
+
+            budgetsDbPath = paths is OctelyoPlatformPaths p
                 ? p.BudgetsDatabasePath
                 : Path.Combine(paths.DataDirectory, OctelyoPlatformPaths.BudgetsDatabaseFileName);
             if (!File.Exists(budgetsDbPath))
                 return;
 
-            try
+            mainDbPath = paths.DatabasePath;
+            cfg = cachedSettings;
+
+            budgetEvalTask = Task.Run(() =>
             {
-                budgetStore ??= new BudgetStore(budgetsDbPath);
-                var notified = BudgetEvaluationService.EvaluateAndNotify(
-                    budgetStore,
-                    store,
-                    notificationService,
-                    cachedSettings,
-                    DateTimeOffset.UtcNow);
-                if (notified > 0)
+                try
                 {
-                    logger.Write($"budget notification delivered count={notified} backend={notificationService.BackendName}");
+                    L.Initialize(cfg.LanguageCode, cfg.RegionalFormatCode);
+                    using var evalBudgetStore = new BudgetStore(budgetsDbPath);
+                    using var evalTrafficStore = new OctetLedgerTrafficHistoryStore(mainDbPath);
+                    var accepted = BudgetEvaluationService.EvaluateAndNotify(
+                        evalBudgetStore,
+                        evalTrafficStore,
+                        notificationService,
+                        cfg,
+                        DateTimeOffset.UtcNow,
+                        messageFormatter: FormatLocalizedBudgetNotification,
+                        cancellationToken: cancellationToken);
+                    if (accepted > 0)
+                    {
+                        logger.Write($"budget notification accepted count={accepted} lang={L.LanguageCode} backend={notificationService.BackendName}");
+                    }
                 }
-            }
-            catch (Exception ex) when (ex is SqliteException or InvalidDataException or IOException or UnauthorizedAccessException)
+                catch (Exception ex) when (ex is SqliteException or InvalidDataException or IOException or UnauthorizedAccessException or OperationCanceledException)
+                {
+                    if (ex is not OperationCanceledException)
+                    {
+                        logger.Write($"budget eval warning: {ex.Message}");
+                    }
+                }
+            }, CancellationToken.None);
+        }
+    }
+
+    private static NotificationMessage FormatLocalizedBudgetNotification(BudgetEvaluation eval, int thresholdPercent)
+    {
+        var isExceeded = eval.ConsumedBytes > eval.Budget.LimitBytes;
+        var isReached = eval.ConsumedBytes == eval.Budget.LimitBytes || thresholdPercent >= 100;
+        var severity = isExceeded || isReached ? NotificationSeverity.Critical : NotificationSeverity.Warning;
+        var unit = eval.Budget.DisplayUnit;
+        var usedVal = BudgetUnitHelper.ConvertFromBytes(eval.ConsumedBytes, unit);
+        var limitVal = BudgetUnitHelper.ConvertFromBytes(eval.Budget.LimitBytes, unit);
+        var unitText = unit switch
+        {
+            BudgetDisplayUnit.MiB => L.Get("Unit.MiB"),
+            BudgetDisplayUnit.GiB => L.Get("Unit.GiB"),
+            BudgetDisplayUnit.TiB => L.Get("Unit.TiB"),
+            BudgetDisplayUnit.MB => L.Get("Unit.MB"),
+            BudgetDisplayUnit.GB => L.Get("Unit.GB"),
+            BudgetDisplayUnit.TB => L.Get("Unit.TB"),
+            _ => unit.ToString()
+        };
+        var usedText = $"{L.FormatNumber(usedVal, "0.##")} {unitText}";
+        var limitText = $"{L.FormatNumber(limitVal, "0.##")} {unitText}";
+        var pctText = L.FormatNumber(Math.Round(eval.UsagePercent, 1), "0.#");
+
+        var title = isExceeded
+            ? L.Format("Notification.Budget.ExceededTitle", eval.Budget.Name)
+            : isReached
+                ? L.Format("Notification.Budget.ReachedTitle", eval.Budget.Name)
+                : L.Format("Notification.Budget.ThresholdTitle", eval.Budget.Name, thresholdPercent);
+        var body = eval.IsPartialData
+            ? L.Format("Notification.Budget.BodyPartial", usedText, limitText, pctText)
+            : L.Format("Notification.Budget.Body", usedText, limitText, pctText);
+        var tag = $"octelyo-budget-{eval.Budget.Id}-{thresholdPercent}";
+        return new NotificationMessage(tag, title, body, severity, eval.EvaluatedAtUtc, eval.EvaluatedAtUtc.Add(BudgetEvaluationService.NotificationExpiryWindow));
+    }
+
+    private void RunAutomaticBackupIfDue()
+    {
+        var now = DateTimeOffset.UtcNow;
+        AppSettings cfg;
+        lock (sync)
+        {
+            if ((now - lastAutoBackupCheckUtc).TotalMinutes < 30) return;
+            lastAutoBackupCheckUtc = now;
+            cfg = cachedSettings;
+        }
+        if (!cfg.AutomaticBackups) return;
+
+        try
+        {
+            var platformPaths = paths as OctelyoPlatformPaths ?? new OctelyoPlatformPaths(paths.DataDirectory);
+            var backupService = new OctelyoBackupService(platformPaths, settingsStore);
+            if (!OctelyoBackupService.IsAutomaticBackupDue(cfg, now)) return;
+
+            var result = backupService.CreateBackup(isAutomatic: true, customDirectory: cfg.AutoBackupDirectory, nowUtc: now);
+            if (result.Succeeded)
             {
-                logger.Write($"budget eval warning: {ex.Message}");
-                try { budgetStore?.Dispose(); } catch { }
-                budgetStore = null;
+                lock (sync) cachedSettings = SafeLoadSettings();
+                logger.Write($"auto backup created file={result.ArchivePath} bytes={result.ArchiveBytes}");
             }
+            else
+            {
+                logger.Write($"auto backup skipped/failed: {result.Error}");
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SqliteException or InvalidDataException)
+        {
+            logger.Write($"auto backup warning: {ex.Message}");
         }
     }
 
@@ -708,8 +806,10 @@ internal sealed class CollectorRuntime : IDisposable
 
     public void Dispose()
     {
+        Task? pendingEval;
         lock (sync)
         {
+            pendingEval = budgetEvalTask;
             StopAppMonitoringLocked(flushRemaining: true);
             appCollector?.Dispose();
             appCollector = null;
@@ -720,6 +820,8 @@ internal sealed class CollectorRuntime : IDisposable
             store?.Dispose();
             store = null;
         }
+        try { pendingEval?.Wait(TimeSpan.FromSeconds(2)); } catch { }
+        if (notificationService is IDisposable d) d.Dispose();
     }
 }
 

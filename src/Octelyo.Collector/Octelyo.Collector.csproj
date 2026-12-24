@@ -9,5 +9,6 @@
   <ItemGroup>
     <ProjectReference Include="..\Octelyo.Abstractions\Octelyo.Abstractions.csproj" />
     <ProjectReference Include="..\Octelyo.Engine\Octelyo.Engine.csproj" />
+    <ProjectReference Include="..\Octelyo.Localization\Octelyo.Localization.csproj" />
   </ItemGroup>
 </Project>

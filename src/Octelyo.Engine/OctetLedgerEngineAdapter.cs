@@ -21,7 +21,7 @@ public sealed class OctetLedgerEngineInfo
     {
         var attr = typeof(OctetLedgerEngineInfo).Assembly
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
-        if (string.IsNullOrWhiteSpace(attr)) return "0.5.0-alpha";
+        if (string.IsNullOrWhiteSpace(attr)) return "0.6.0-alpha";
         var plus = attr.IndexOf('+');
         return plus > 0 ? attr[..plus] : attr;
     }
@@ -318,6 +318,55 @@ public sealed class OctetLedgerTrafficHistoryStore : ITrafficHistoryStore
     }
 
     public string Backup(string destinationPath) => inner.Backup(destinationPath);
+
+    /// <summary>Clears global traffic history rows while keeping the Octelyo schema and identity intact.</summary>
+    public static void ClearAllGlobalHistory(string databasePath)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(databasePath);
+        if (!File.Exists(databasePath)) return;
+        using var conn = new Microsoft.Data.Sqlite.SqliteConnection(new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder
+        {
+            DataSource = Path.GetFullPath(databasePath),
+            Mode = Microsoft.Data.Sqlite.SqliteOpenMode.ReadWrite,
+            Cache = Microsoft.Data.Sqlite.SqliteCacheMode.Private,
+            Pooling = false,
+            DefaultTimeout = 5
+        }.ToString());
+        conn.Open();
+
+        var existingTables = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        using (var probe = conn.CreateCommand())
+        {
+            probe.CommandText = "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%';";
+            using var r = probe.ExecuteReader();
+            while (r.Read()) existingTables.Add(r.GetString(0));
+        }
+
+        string[] knownDataTables =
+        [
+            "traffic_minute",
+            "traffic_archive_day",
+            "application_traffic_hour",
+            "collection_sample",
+            "collection_gap",
+            "collection_archive_day",
+            "collection_state",
+            "adapter_state"
+        ];
+
+        using var tx = conn.BeginTransaction(deferred: false);
+        using var cmd = conn.CreateCommand();
+        cmd.Transaction = tx;
+        foreach (var table in knownDataTables)
+        {
+            if (existingTables.Contains(table))
+            {
+                cmd.CommandText = $"DELETE FROM {table};";
+                cmd.ExecuteNonQuery();
+            }
+        }
+        tx.Commit();
+    }
 
     public void Dispose() => inner.Dispose();
 }

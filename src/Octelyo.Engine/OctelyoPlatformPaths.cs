@@ -17,6 +17,8 @@ public sealed class OctelyoPlatformPaths : IPlatformPaths
     public const string SettingsFileName = "settings.json";
     public const string CollectorLogFileName = "collector.log";
     public const string CollectorLockFileName = "collector.lock";
+    public const string BackupsDirectoryName = "backups";
+    public const string RestoreJournalFileName = "restore-journal.json";
 
     public OctelyoPlatformPaths(string? dataDirectoryOverride = null)
     {
@@ -39,6 +41,8 @@ public sealed class OctelyoPlatformPaths : IPlatformPaths
     public string SettingsPath => Path.Combine(DataDirectory, SettingsFileName);
     public string CollectorLogPath => Path.Combine(DataDirectory, CollectorLogFileName);
     public string CollectorLockPath => Path.Combine(DataDirectory, CollectorLockFileName);
+    public string BackupsDirectory => Path.Combine(DataDirectory, BackupsDirectoryName);
+    public string RestoreJournalPath => Path.Combine(DataDirectory, RestoreJournalFileName);
     public string IpcEndpointName { get; }
 
     public static string ResolveDefaultDataDirectory()

@@ -33,7 +33,9 @@ public sealed record BudgetForecast(
     double TotalPeriodSeconds,
     BudgetForecastConfidence Confidence,
     string ReasonCode,
-    bool IsEstimate = true);
+    bool IsEstimate = true,
+    long? EstimatedUnmeasuredPastBytes = null,
+    bool IncludesDailyArchiveApproximation = false);
 
 public sealed record BudgetEvaluation(
     BudgetDefinition Budget,
@@ -51,7 +53,9 @@ public sealed record BudgetEvaluation(
     bool HasTrafficData,
     bool IsPartialData,
     DateTimeOffset EvaluatedAtUtc,
-    bool IsSyntheticDemo = false);
+    bool IsSyntheticDemo = false,
+    bool IsLimitExactlyReached = false,
+    bool IsIndicativeRemaining = false);
 
 public sealed record BudgetHistoryEntry(
     long Id,
@@ -78,7 +82,11 @@ public sealed record BudgetNotificationRecord(
     string DeliveryChannel,
     string DeliveryStatus,
     string? Detail,
-    DateTimeOffset CreatedUtc);
+    DateTimeOffset CreatedUtc,
+    int AttemptCount = 0,
+    DateTimeOffset? NextAttemptUtc = null,
+    DateTimeOffset? ExpiresUtc = null,
+    DateTimeOffset? LastAttemptUtc = null);
 
 public enum NotificationSeverity
 {
@@ -92,14 +100,31 @@ public sealed record NotificationMessage(
     string Title,
     string Body,
     NotificationSeverity Severity,
-    DateTimeOffset TimestampUtc);
+    DateTimeOffset TimestampUtc,
+    DateTimeOffset? ExpiresAtUtc = null);
 
+/// <summary>
+/// Honest delivery states reflecting what the host OS actually confirms.
+/// Acceptance by a shell API does NOT guarantee the user saw or read the notification.
+/// </summary>
 public enum NotificationDeliveryStatus
 {
-    Delivered,
+    /// <summary>OS API accepted the notification request; visual display and reading are not guaranteed.</summary>
+    AcceptedBySystem,
+    /// <summary>Native callback confirmed the notification was displayed on screen (does not prove reading).</summary>
+    Displayed,
+    /// <summary>Suppressed by user/app settings or OS focus/quiet mode (when detectable).</summary>
     SuppressedOrQuiet,
+    /// <summary>Transient error eligible for bounded retry with backoff.</summary>
+    TemporaryFailure,
+    /// <summary>Notifications are unavailable on this OS or session (e.g. non-interactive Session 0).</summary>
     Unavailable,
-    Failed
+    /// <summary>Permanent or non-retryable delivery failure.</summary>
+    Failed,
+    /// <summary>State cannot be confirmed (e.g. process interrupted between dispatch and acknowledgement).</summary>
+    Unknown,
+    /// <summary>Notification was intentionally dropped because it became obsolete or expired.</summary>
+    Expired
 }
 
 public sealed record NotificationDeliveryResult(
@@ -112,6 +137,7 @@ public interface INotificationService
     string BackendName { get; }
     bool IsNativeSupported { get; }
     NotificationDeliveryResult Send(NotificationMessage message);
+    NotificationDeliveryResult Send(NotificationMessage message, CancellationToken cancellationToken) => Send(message);
 }
 
 public static class BudgetUnitHelper

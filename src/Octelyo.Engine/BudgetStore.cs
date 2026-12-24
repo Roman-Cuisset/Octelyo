@@ -6,7 +6,7 @@ using Octelyo.Abstractions;
 namespace Octelyo.Engine;
 
 /// <summary>
-/// Dedicated SQLite store for Octelyo budgets, persistent notification deduplication,
+/// Dedicated SQLite store for Octelyo budgets, transactional notification outbox/deduplication,
 /// period rollover state, and historical exceedance/renewal events (<c>octelyo-budgets.db</c>).
 /// Kept separate from <c>octelyo.db</c> because <c>OctetLedger.Core</c> v0.12.0 rejects unknown tables
 /// during schema validation. Never shares data with OctetLedger.
@@ -14,7 +14,15 @@ namespace Octelyo.Engine;
 public sealed class BudgetStore : IDisposable
 {
     public const int ApplicationId = 0x4F435442; // 'OCTB'
-    public const int CurrentSchemaVersion = 1;
+    public const int CurrentSchemaVersion = 2;
+
+    private static readonly HashSet<string> ExpectedTables = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "budgets",
+        "budget_notification_log",
+        "budget_history_event",
+        "budget_period_state"
+    };
 
     private readonly SqliteConnection connection;
     private readonly Lock sync = new();
@@ -37,29 +45,35 @@ public sealed class BudgetStore : IDisposable
             Pooling = false,
             DefaultTimeout = 5
         }.ToString());
-        connection.Open();
 
-        EnsureInitialized();
+        try
+        {
+            connection.Open();
+            EnsureInitialized();
+        }
+        catch
+        {
+            connection.Dispose();
+            throw;
+        }
     }
 
     public string DatabasePath { get; }
 
     private void EnsureInitialized()
     {
-        using (var pragma = connection.CreateCommand())
-        {
-            pragma.CommandText = "PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;";
-            pragma.ExecuteNonQuery();
-        }
-
         int appId;
         int userVersion;
+        List<string> existingTables;
+
+        // Probe identity BEFORE enabling WAL or writing anything to a potentially foreign file.
         using (var probe = connection.CreateCommand())
         {
             probe.CommandText = "PRAGMA application_id;";
             appId = Convert.ToInt32(probe.ExecuteScalar(), CultureInfo.InvariantCulture);
             probe.CommandText = "PRAGMA user_version;";
             userVersion = Convert.ToInt32(probe.ExecuteScalar(), CultureInfo.InvariantCulture);
+            existingTables = ReadUserTables(probe);
         }
 
         if (appId != 0 && appId != ApplicationId)
@@ -67,18 +81,42 @@ public sealed class BudgetStore : IDisposable
             throw new InvalidDataException($"Database '{DatabasePath}' is not an Octelyo budgets database (application_id=0x{appId:X8}).");
         }
 
+        if (appId == 0 && existingTables.Count > 0)
+        {
+            var hasForeignTable = existingTables.Any(t => !ExpectedTables.Contains(t));
+            if (hasForeignTable || userVersion == 0)
+            {
+                throw new InvalidDataException($"Database '{DatabasePath}' is a non-empty foreign database (application_id=0) and will not be modified.");
+            }
+        }
+
         if (userVersion > CurrentSchemaVersion)
         {
             throw new InvalidDataException($"Budgets database schema v{userVersion} is newer than supported v{CurrentSchemaVersion}.");
         }
 
-        // Pre-migration backup when upgrading an existing schema version.
-        if (userVersion > 0 && userVersion < CurrentSchemaVersion && File.Exists(DatabasePath))
+        if (userVersion > 0 && existingTables.Count > 0 && existingTables.Any(t => !ExpectedTables.Contains(t)))
         {
-            CreatePreMigrationBackup(userVersion);
+            throw new InvalidDataException($"Database '{DatabasePath}' contains unexpected tables and failed Octelyo budgets identity validation.");
         }
 
-        if (userVersion < CurrentSchemaVersion)
+        using (var pragma = connection.CreateCommand())
+        {
+            pragma.CommandText = "PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;";
+            pragma.ExecuteNonQuery();
+        }
+
+        // Pre-migration backup with integrity verification when upgrading an existing schema version.
+        if (userVersion > 0 && userVersion < CurrentSchemaVersion && File.Exists(DatabasePath))
+        {
+            var backupPath = CreateVerifiedPreMigrationBackup(userVersion);
+            if (backupPath is null)
+            {
+                throw new InvalidDataException($"Failed to create a verified pre-migration backup before migrating budgets database v{userVersion} -> v{CurrentSchemaVersion}.");
+            }
+        }
+
+        if (userVersion == 0)
         {
             using var tx = connection.BeginTransaction(deferred: false);
             using var cmd = connection.CreateCommand();
@@ -98,7 +136,7 @@ public sealed class BudgetStore : IDisposable
                     interface_name TEXT,
                     thresholds_json TEXT NOT NULL,
                     notifications_enabled INTEGER NOT NULL DEFAULT 1,
-                    limit_revision INTEGER NOT NULL DEFAULT 1,
+                    limit_revision INTEGER NOT NULL DEFAULT 1 CHECK (limit_revision >= 1),
                     created_utc TEXT NOT NULL,
                     updated_utc TEXT NOT NULL
                 );
@@ -116,9 +154,15 @@ public sealed class BudgetStore : IDisposable
                     delivery_status TEXT NOT NULL,
                     detail TEXT,
                     created_utc TEXT NOT NULL,
+                    attempt_count INTEGER NOT NULL DEFAULT 0,
+                    next_attempt_utc TEXT,
+                    expires_utc TEXT,
+                    last_attempt_utc TEXT,
                     FOREIGN KEY(budget_id) REFERENCES budgets(id) ON DELETE CASCADE,
                     UNIQUE(budget_id, period_start_utc, threshold_percent, limit_revision)
                 );
+
+                CREATE INDEX IF NOT EXISTS idx_budget_notif_due ON budget_notification_log(delivery_status, next_attempt_utc);
 
                 CREATE TABLE IF NOT EXISTS budget_history_event (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -148,27 +192,70 @@ public sealed class BudgetStore : IDisposable
                 );
 
                 PRAGMA application_id = 1329812546;
-                PRAGMA user_version = 1;
+                PRAGMA user_version = 2;
                 """;
             cmd.ExecuteNonQuery();
             tx.Commit();
         }
+        else if (userVersion == 1)
+        {
+            MigrateV1ToV2();
+        }
     }
 
-    private void CreatePreMigrationBackup(int fromVersion)
+    private void MigrateV1ToV2()
+    {
+        using var tx = connection.BeginTransaction(deferred: false);
+        var columns = ReadTableColumns(tx, "budget_notification_log");
+        if (!columns.Contains("attempt_count"))
+        {
+            ExecInTx(tx, "ALTER TABLE budget_notification_log ADD COLUMN attempt_count INTEGER NOT NULL DEFAULT 0;");
+        }
+        if (!columns.Contains("next_attempt_utc"))
+        {
+            ExecInTx(tx, "ALTER TABLE budget_notification_log ADD COLUMN next_attempt_utc TEXT;");
+        }
+        if (!columns.Contains("expires_utc"))
+        {
+            ExecInTx(tx, "ALTER TABLE budget_notification_log ADD COLUMN expires_utc TEXT;");
+        }
+        if (!columns.Contains("last_attempt_utc"))
+        {
+            ExecInTx(tx, "ALTER TABLE budget_notification_log ADD COLUMN last_attempt_utc TEXT;");
+        }
+        ExecInTx(tx, "CREATE INDEX IF NOT EXISTS idx_budget_notif_due ON budget_notification_log(delivery_status, next_attempt_utc);");
+        // Preserve existing v1 'Delivered' records honestly as 'AcceptedBySystem' (since v1 could not verify visual display).
+        ExecInTx(tx, "UPDATE budget_notification_log SET delivery_status = 'AcceptedBySystem', detail = COALESCE(detail, 'migrated_from_v1_delivered') WHERE delivery_status = 'Delivered';");
+        ExecInTx(tx, "PRAGMA application_id = 1329812546; PRAGMA user_version = 2;");
+        tx.Commit();
+    }
+
+    private string? CreateVerifiedPreMigrationBackup(int fromVersion)
     {
         var dir = Path.GetDirectoryName(DatabasePath) ?? ".";
         var stamp = DateTimeOffset.UtcNow.ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture);
         var backupPath = Path.Combine(dir, $"octelyo-budgets.v{fromVersion}.before-migrate-{stamp}-{Guid.NewGuid():N}.db");
-        using var dst = new SqliteConnection(new SqliteConnectionStringBuilder
+        using (var dst = new SqliteConnection(new SqliteConnectionStringBuilder
         {
             DataSource = backupPath,
             Mode = SqliteOpenMode.ReadWriteCreate,
             Cache = SqliteCacheMode.Private,
             Pooling = false
-        }.ToString());
-        dst.Open();
-        connection.BackupDatabase(dst);
+        }.ToString()))
+        {
+            dst.Open();
+            connection.BackupDatabase(dst);
+            using var check = dst.CreateCommand();
+            check.CommandText = "PRAGMA integrity_check;";
+            var result = Convert.ToString(check.ExecuteScalar(), CultureInfo.InvariantCulture);
+            if (!string.Equals(result, "ok", StringComparison.OrdinalIgnoreCase))
+            {
+                dst.Close();
+                try { File.Delete(backupPath); } catch (IOException) { }
+                return null;
+            }
+        }
+        return backupPath;
     }
 
     public IntegrityCheckInfo CheckIntegrity()
@@ -196,6 +283,27 @@ public sealed class BudgetStore : IDisposable
             }
             var healthy = issues.Count == 1 && string.Equals(issues[0], "ok", StringComparison.OrdinalIgnoreCase);
             return new IntegrityCheckInfo(healthy, issues);
+        }
+    }
+
+    public void BackupTo(string destinationPath)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(destinationPath);
+        var fullDest = Path.GetFullPath(destinationPath);
+        var dir = Path.GetDirectoryName(fullDest);
+        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+
+        lock (sync)
+        {
+            using var dst = new SqliteConnection(new SqliteConnectionStringBuilder
+            {
+                DataSource = fullDest,
+                Mode = SqliteOpenMode.ReadWriteCreate,
+                Cache = SqliteCacheMode.Private,
+                Pooling = false
+            }.ToString());
+            dst.Open();
+            connection.BackupDatabase(dst);
         }
     }
 
@@ -346,7 +454,87 @@ public sealed class BudgetStore : IDisposable
         }
     }
 
-    public HashSet<int> GetNotifiedThresholds(string budgetId, DateTimeOffset periodStartUtc, int limitRevision)
+    /// <summary>
+    /// Atomically checks whether the budget moved to a new period, records a single idempotent
+    /// <c>period_reset</c> history event preserving the historical limit, and updates <c>budget_period_state</c>.
+    /// </summary>
+    public bool CommitPeriodStateAndRollover(
+        string budgetId,
+        string budgetName,
+        DateTimeOffset newPeriodStartUtc,
+        DateTimeOffset newPeriodEndUtc,
+        long consumedBytes,
+        long limitBytes,
+        bool isPartialData,
+        DateTimeOffset nowUtc)
+    {
+        lock (sync)
+        {
+            using var tx = connection.BeginTransaction(deferred: false);
+            var rolledOver = false;
+
+            DateTimeOffset? prevStart = null;
+            DateTimeOffset? prevEnd = null;
+            long prevConsumed = 0;
+            bool prevPartial = false;
+
+            using (var sel = connection.CreateCommand())
+            {
+                sel.Transaction = tx;
+                sel.CommandText = """
+                    SELECT last_period_start_utc, last_period_end_utc, last_consumed_bytes, last_is_partial
+                    FROM budget_period_state WHERE budget_id = $id;
+                    """;
+                sel.Parameters.AddWithValue("$id", budgetId);
+                using var reader = sel.ExecuteReader();
+                if (reader.Read())
+                {
+                    prevStart = ParseUtc(reader.GetString(0));
+                    prevEnd = ParseUtc(reader.GetString(1));
+                    prevConsumed = reader.GetInt64(2);
+                    prevPartial = reader.GetInt32(3) != 0;
+                }
+            }
+
+            if (prevStart.HasValue && prevStart.Value < newPeriodStartUtc.ToUniversalTime())
+            {
+                InsertHistoryEventInTx(
+                    tx, budgetId, budgetName, "period_reset",
+                    prevStart.Value, prevEnd ?? newPeriodStartUtc,
+                    prevConsumed, limitBytes, thresholdPercent: null,
+                    prevPartial, nowUtc);
+                rolledOver = true;
+            }
+
+            using (var up = connection.CreateCommand())
+            {
+                up.Transaction = tx;
+                up.CommandText = """
+                    INSERT INTO budget_period_state (
+                        budget_id, last_period_start_utc, last_period_end_utc, last_consumed_bytes, last_is_partial, updated_utc)
+                    VALUES ($id, $start, $end, $consumed, $partial, $updated)
+                    ON CONFLICT(budget_id) DO UPDATE SET
+                        last_period_start_utc = excluded.last_period_start_utc,
+                        last_period_end_utc = excluded.last_period_end_utc,
+                        last_consumed_bytes = excluded.last_consumed_bytes,
+                        last_is_partial = excluded.last_is_partial,
+                        updated_utc = excluded.updated_utc;
+                    """;
+                up.Parameters.AddWithValue("$id", budgetId);
+                up.Parameters.AddWithValue("$start", FormatUtc(newPeriodStartUtc));
+                up.Parameters.AddWithValue("$end", FormatUtc(newPeriodEndUtc));
+                up.Parameters.AddWithValue("$consumed", consumedBytes);
+                up.Parameters.AddWithValue("$partial", isPartialData ? 1 : 0);
+                up.Parameters.AddWithValue("$updated", FormatUtc(nowUtc));
+                up.ExecuteNonQuery();
+            }
+
+            tx.Commit();
+            return rolledOver;
+        }
+    }
+
+    public HashSet<int> GetRecordedThresholds(string budgetId, DateTimeOffset periodStartUtc, int limitRevision)
     {
         lock (sync)
         {
@@ -357,7 +545,7 @@ public sealed class BudgetStore : IDisposable
                 WHERE budget_id = $id AND period_start_utc = $start AND limit_revision = $rev;
                 """;
             cmd.Parameters.AddWithValue("$id", budgetId);
-            cmd.Parameters.AddWithValue("$start", periodStartUtc.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture));
+            cmd.Parameters.AddWithValue("$start", FormatUtc(periodStartUtc));
             cmd.Parameters.AddWithValue("$rev", limitRevision);
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
@@ -365,6 +553,204 @@ public sealed class BudgetStore : IDisposable
                 result.Add(reader.GetInt32(0));
             }
             return result;
+        }
+    }
+
+    public HashSet<int> GetNotifiedThresholds(string budgetId, DateTimeOffset periodStartUtc, int limitRevision) =>
+        GetRecordedThresholds(budgetId, periodStartUtc, limitRevision);
+
+    /// <summary>
+    /// Atomically persists threshold-crossing history event(s) and outbox notification records BEFORE
+    /// any external shell notification call. Prevents both crash-induced duplicate notifications and
+    /// lost events.
+    /// </summary>
+    public bool EnqueueCrossedThresholdsTransactionally(
+        string budgetId,
+        string budgetName,
+        DateTimeOffset periodStartUtc,
+        DateTimeOffset periodEndUtc,
+        IReadOnlyList<int> newlyCrossedThresholds,
+        int highestThreshold,
+        int limitRevision,
+        long consumedBytes,
+        long limitBytes,
+        bool isPartialData,
+        bool notificationsEnabled,
+        string deliveryChannel,
+        DateTimeOffset expiresUtc,
+        DateTimeOffset createdUtc)
+    {
+        if (newlyCrossedThresholds.Count == 0) return false;
+        lock (sync)
+        {
+            using var tx = connection.BeginTransaction(deferred: false);
+            var insertedPrimary = false;
+
+            foreach (var thr in newlyCrossedThresholds)
+            {
+                var isPrimary = thr == highestThreshold;
+                var status = isPrimary
+                    ? (notificationsEnabled ? "Pending" : "SuppressedOrQuiet")
+                    : "CollapsedIntoHigherThreshold";
+                var detail = isPrimary
+                    ? (notificationsEnabled ? null : "muted_by_settings")
+                    : $"collapsed_into_{highestThreshold}";
+
+                using var cmd = connection.CreateCommand();
+                cmd.Transaction = tx;
+                cmd.CommandText = """
+                    INSERT OR IGNORE INTO budget_notification_log (
+                        budget_id, period_start_utc, period_end_utc, threshold_percent, limit_revision,
+                        consumed_bytes, limit_bytes, delivery_channel, delivery_status, detail, created_utc,
+                        attempt_count, next_attempt_utc, expires_utc, last_attempt_utc)
+                    VALUES (
+                        $id, $start, $end, $thr, $rev, $consumed, $limit, $channel, $status, $detail, $created,
+                        0, $nextAttempt, $expires, NULL);
+                    """;
+                cmd.Parameters.AddWithValue("$id", budgetId);
+                cmd.Parameters.AddWithValue("$start", FormatUtc(periodStartUtc));
+                cmd.Parameters.AddWithValue("$end", FormatUtc(periodEndUtc));
+                cmd.Parameters.AddWithValue("$thr", thr);
+                cmd.Parameters.AddWithValue("$rev", limitRevision);
+                cmd.Parameters.AddWithValue("$consumed", consumedBytes);
+                cmd.Parameters.AddWithValue("$limit", limitBytes);
+                cmd.Parameters.AddWithValue("$channel", deliveryChannel);
+                cmd.Parameters.AddWithValue("$status", status);
+                cmd.Parameters.AddWithValue("$detail", (object?)detail ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("$created", FormatUtc(createdUtc));
+                cmd.Parameters.AddWithValue("$nextAttempt", isPrimary && notificationsEnabled ? FormatUtc(createdUtc) : DBNull.Value);
+                cmd.Parameters.AddWithValue("$expires", FormatUtc(expiresUtc));
+
+                var affected = cmd.ExecuteNonQuery();
+                if (affected > 0 && isPrimary)
+                {
+                    insertedPrimary = true;
+                    var kind = thr >= 100 || consumedBytes > limitBytes ? "exceeded" : "threshold_reached";
+                    InsertHistoryEventInTx(
+                        tx, budgetId, budgetName, kind, periodStartUtc, periodEndUtc,
+                        consumedBytes, limitBytes, thr, isPartialData, createdUtc);
+                }
+            }
+
+            tx.Commit();
+            return insertedPrimary;
+        }
+    }
+
+    public IReadOnlyList<BudgetNotificationRecord> GetDueNotifications(DateTimeOffset nowUtc, int maxAttempts, int limit = 16)
+    {
+        lock (sync)
+        {
+            var list = new List<BudgetNotificationRecord>();
+            using var cmd = connection.CreateCommand();
+            cmd.CommandText = """
+                SELECT id, budget_id, period_start_utc, period_end_utc, threshold_percent, limit_revision,
+                       consumed_bytes, limit_bytes, delivery_channel, delivery_status, detail, created_utc,
+                       attempt_count, next_attempt_utc, expires_utc, last_attempt_utc
+                FROM budget_notification_log
+                WHERE delivery_status IN ('Pending', 'TemporaryFailure')
+                  AND attempt_count < $maxAttempts
+                  AND (next_attempt_utc IS NULL OR next_attempt_utc <= $now)
+                ORDER BY created_utc ASC, id ASC
+                LIMIT $limit;
+                """;
+            cmd.Parameters.AddWithValue("$maxAttempts", Math.Clamp(maxAttempts, 1, 20));
+            cmd.Parameters.AddWithValue("$now", FormatUtc(nowUtc));
+            cmd.Parameters.AddWithValue("$limit", Math.Clamp(limit, 1, 100));
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                list.Add(ReadNotificationRecord(reader));
+            }
+            return list;
+        }
+    }
+
+    public bool TryMarkNotificationSending(long notificationId, DateTimeOffset nowUtc)
+    {
+        lock (sync)
+        {
+            using var cmd = connection.CreateCommand();
+            cmd.CommandText = """
+                UPDATE budget_notification_log
+                SET delivery_status = 'Sending',
+                    attempt_count = attempt_count + 1,
+                    last_attempt_utc = $now
+                WHERE id = $id
+                  AND delivery_status IN ('Pending', 'TemporaryFailure');
+                """;
+            cmd.Parameters.AddWithValue("$id", notificationId);
+            cmd.Parameters.AddWithValue("$now", FormatUtc(nowUtc));
+            return cmd.ExecuteNonQuery() > 0;
+        }
+    }
+
+    public void UpdateNotificationOutcome(
+        long notificationId,
+        string deliveryStatus,
+        string deliveryChannel,
+        string? detail,
+        DateTimeOffset? nextAttemptUtc,
+        DateTimeOffset updatedUtc)
+    {
+        lock (sync)
+        {
+            using var cmd = connection.CreateCommand();
+            cmd.CommandText = """
+                UPDATE budget_notification_log
+                SET delivery_status = $status,
+                    delivery_channel = $channel,
+                    detail = $detail,
+                    next_attempt_utc = $nextAttempt,
+                    last_attempt_utc = $updated
+                WHERE id = $id;
+                """;
+            cmd.Parameters.AddWithValue("$id", notificationId);
+            cmd.Parameters.AddWithValue("$status", deliveryStatus);
+            cmd.Parameters.AddWithValue("$channel", deliveryChannel);
+            cmd.Parameters.AddWithValue("$detail", (object?)detail ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("$nextAttempt", nextAttemptUtc.HasValue ? FormatUtc(nextAttemptUtc.Value) : DBNull.Value);
+            cmd.Parameters.AddWithValue("$updated", FormatUtc(updatedUtc));
+            cmd.ExecuteNonQuery();
+        }
+    }
+
+    public int RecoverStaleSendingNotifications(DateTimeOffset olderThanUtc, DateTimeOffset nowUtc)
+    {
+        lock (sync)
+        {
+            using var cmd = connection.CreateCommand();
+            cmd.CommandText = """
+                UPDATE budget_notification_log
+                SET delivery_status = 'UnknownAfterRestart',
+                    detail = 'interrupted_during_dispatch',
+                    next_attempt_utc = NULL,
+                    last_attempt_utc = $now
+                WHERE delivery_status = 'Sending'
+                  AND (last_attempt_utc IS NULL OR last_attempt_utc <= $cutoff);
+                """;
+            cmd.Parameters.AddWithValue("$cutoff", FormatUtc(olderThanUtc));
+            cmd.Parameters.AddWithValue("$now", FormatUtc(nowUtc));
+            return cmd.ExecuteNonQuery();
+        }
+    }
+
+    public int ExpireStaleNotifications(DateTimeOffset nowUtc)
+    {
+        lock (sync)
+        {
+            using var cmd = connection.CreateCommand();
+            cmd.CommandText = """
+                UPDATE budget_notification_log
+                SET delivery_status = 'Expired',
+                    detail = 'expired_before_dispatch',
+                    next_attempt_utc = NULL
+                WHERE delivery_status IN ('Pending', 'TemporaryFailure')
+                  AND expires_utc IS NOT NULL
+                  AND expires_utc <= $now;
+                """;
+            cmd.Parameters.AddWithValue("$now", FormatUtc(nowUtc));
+            return cmd.ExecuteNonQuery();
         }
     }
 
@@ -387,13 +773,15 @@ public sealed class BudgetStore : IDisposable
             cmd.CommandText = """
                 INSERT OR IGNORE INTO budget_notification_log (
                     budget_id, period_start_utc, period_end_utc, threshold_percent, limit_revision,
-                    consumed_bytes, limit_bytes, delivery_channel, delivery_status, detail, created_utc)
+                    consumed_bytes, limit_bytes, delivery_channel, delivery_status, detail, created_utc,
+                    attempt_count, next_attempt_utc, expires_utc, last_attempt_utc)
                 VALUES (
-                    $id, $start, $end, $thr, $rev, $consumed, $limit, $channel, $status, $detail, $created);
+                    $id, $start, $end, $thr, $rev, $consumed, $limit, $channel, $status, $detail, $created,
+                    1, NULL, NULL, $created);
                 """;
             cmd.Parameters.AddWithValue("$id", budgetId);
-            cmd.Parameters.AddWithValue("$start", periodStartUtc.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture));
-            cmd.Parameters.AddWithValue("$end", periodEndUtc.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture));
+            cmd.Parameters.AddWithValue("$start", FormatUtc(periodStartUtc));
+            cmd.Parameters.AddWithValue("$end", FormatUtc(periodEndUtc));
             cmd.Parameters.AddWithValue("$thr", thresholdPercent);
             cmd.Parameters.AddWithValue("$rev", limitRevision);
             cmd.Parameters.AddWithValue("$consumed", consumedBytes);
@@ -401,7 +789,7 @@ public sealed class BudgetStore : IDisposable
             cmd.Parameters.AddWithValue("$channel", deliveryChannel);
             cmd.Parameters.AddWithValue("$status", deliveryStatus);
             cmd.Parameters.AddWithValue("$detail", (object?)detail ?? DBNull.Value);
-            cmd.Parameters.AddWithValue("$created", createdUtc.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture));
+            cmd.Parameters.AddWithValue("$created", FormatUtc(createdUtc));
             return cmd.ExecuteNonQuery() > 0;
         }
     }
@@ -420,26 +808,47 @@ public sealed class BudgetStore : IDisposable
     {
         lock (sync)
         {
-            using var cmd = connection.CreateCommand();
-            cmd.CommandText = """
-                INSERT INTO budget_history_event (
-                    budget_id, budget_name, event_kind, period_start_utc, period_end_utc,
-                    consumed_bytes, limit_bytes, threshold_percent, is_partial_data, created_utc)
-                VALUES (
-                    $id, $name, $kind, $start, $end, $consumed, $limit, $thr, $partial, $created);
-                """;
-            cmd.Parameters.AddWithValue("$id", budgetId);
-            cmd.Parameters.AddWithValue("$name", budgetName);
-            cmd.Parameters.AddWithValue("$kind", eventKind);
-            cmd.Parameters.AddWithValue("$start", periodStartUtc.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture));
-            cmd.Parameters.AddWithValue("$end", periodEndUtc.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture));
-            cmd.Parameters.AddWithValue("$consumed", consumedBytes);
-            cmd.Parameters.AddWithValue("$limit", limitBytes);
-            cmd.Parameters.AddWithValue("$thr", thresholdPercent.HasValue ? thresholdPercent.Value : DBNull.Value);
-            cmd.Parameters.AddWithValue("$partial", isPartialData ? 1 : 0);
-            cmd.Parameters.AddWithValue("$created", createdUtc.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture));
-            cmd.ExecuteNonQuery();
+            using var tx = connection.BeginTransaction(deferred: false);
+            InsertHistoryEventInTx(
+                tx, budgetId, budgetName, eventKind, periodStartUtc, periodEndUtc,
+                consumedBytes, limitBytes, thresholdPercent, isPartialData, createdUtc);
+            tx.Commit();
         }
+    }
+
+    private void InsertHistoryEventInTx(
+        SqliteTransaction tx,
+        string budgetId,
+        string budgetName,
+        string eventKind,
+        DateTimeOffset periodStartUtc,
+        DateTimeOffset periodEndUtc,
+        long consumedBytes,
+        long limitBytes,
+        int? thresholdPercent,
+        bool isPartialData,
+        DateTimeOffset createdUtc)
+    {
+        using var cmd = connection.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText = """
+            INSERT INTO budget_history_event (
+                budget_id, budget_name, event_kind, period_start_utc, period_end_utc,
+                consumed_bytes, limit_bytes, threshold_percent, is_partial_data, created_utc)
+            VALUES (
+                $id, $name, $kind, $start, $end, $consumed, $limit, $thr, $partial, $created);
+            """;
+        cmd.Parameters.AddWithValue("$id", budgetId);
+        cmd.Parameters.AddWithValue("$name", budgetName);
+        cmd.Parameters.AddWithValue("$kind", eventKind);
+        cmd.Parameters.AddWithValue("$start", FormatUtc(periodStartUtc));
+        cmd.Parameters.AddWithValue("$end", FormatUtc(periodEndUtc));
+        cmd.Parameters.AddWithValue("$consumed", consumedBytes);
+        cmd.Parameters.AddWithValue("$limit", limitBytes);
+        cmd.Parameters.AddWithValue("$thr", thresholdPercent.HasValue ? thresholdPercent.Value : DBNull.Value);
+        cmd.Parameters.AddWithValue("$partial", isPartialData ? 1 : 0);
+        cmd.Parameters.AddWithValue("$created", FormatUtc(createdUtc));
+        cmd.ExecuteNonQuery();
     }
 
     public (DateTimeOffset StartUtc, DateTimeOffset EndUtc, long ConsumedBytes, bool IsPartial)? GetPeriodState(string budgetId)
@@ -485,12 +894,42 @@ public sealed class BudgetStore : IDisposable
                     updated_utc = excluded.updated_utc;
                 """;
             cmd.Parameters.AddWithValue("$id", budgetId);
-            cmd.Parameters.AddWithValue("$start", periodStartUtc.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture));
-            cmd.Parameters.AddWithValue("$end", periodEndUtc.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture));
+            cmd.Parameters.AddWithValue("$start", FormatUtc(periodStartUtc));
+            cmd.Parameters.AddWithValue("$end", FormatUtc(periodEndUtc));
             cmd.Parameters.AddWithValue("$consumed", consumedBytes);
             cmd.Parameters.AddWithValue("$partial", isPartialData ? 1 : 0);
-            cmd.Parameters.AddWithValue("$updated", updatedUtc.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture));
+            cmd.Parameters.AddWithValue("$updated", FormatUtc(updatedUtc));
             cmd.ExecuteNonQuery();
+        }
+    }
+
+    /// <summary>Clears historical exceedance events and notification logs while preserving budget definitions.</summary>
+    public void ClearHistoryAndNotifications()
+    {
+        lock (sync)
+        {
+            using var tx = connection.BeginTransaction(deferred: false);
+            ExecInTx(tx, "DELETE FROM budget_notification_log; DELETE FROM budget_history_event; DELETE FROM budget_period_state;");
+            tx.Commit();
+        }
+    }
+
+    /// <summary>Marks any queued pending notifications as Expired (used after backup restore to avoid stale re-alerts).</summary>
+    public int SuppressPendingNotificationsAfterRestore(DateTimeOffset nowUtc)
+    {
+        lock (sync)
+        {
+            using var cmd = connection.CreateCommand();
+            cmd.CommandText = """
+                UPDATE budget_notification_log
+                SET delivery_status = 'Expired',
+                    detail = 'suppressed_after_restore',
+                    next_attempt_utc = NULL,
+                    last_attempt_utc = $now
+                WHERE delivery_status IN ('Pending', 'Sending', 'TemporaryFailure');
+                """;
+            cmd.Parameters.AddWithValue("$now", FormatUtc(nowUtc));
+            return cmd.ExecuteNonQuery();
         }
     }
 
@@ -507,7 +946,7 @@ public sealed class BudgetStore : IDisposable
                 ORDER BY created_utc DESC, id DESC
                 LIMIT $limit;
                 """;
-            cmd.Parameters.AddWithValue("$limit", Math.Clamp(limit, 1, 1000));
+            cmd.Parameters.AddWithValue("$limit", Math.Clamp(limit, 1, 10000));
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
             {
@@ -536,28 +975,17 @@ public sealed class BudgetStore : IDisposable
             using var cmd = connection.CreateCommand();
             cmd.CommandText = """
                 SELECT id, budget_id, period_start_utc, period_end_utc, threshold_percent, limit_revision,
-                       consumed_bytes, limit_bytes, delivery_channel, delivery_status, detail, created_utc
+                       consumed_bytes, limit_bytes, delivery_channel, delivery_status, detail, created_utc,
+                       attempt_count, next_attempt_utc, expires_utc, last_attempt_utc
                 FROM budget_notification_log
                 ORDER BY created_utc DESC, id DESC
                 LIMIT $limit;
                 """;
-            cmd.Parameters.AddWithValue("$limit", Math.Clamp(limit, 1, 1000));
+            cmd.Parameters.AddWithValue("$limit", Math.Clamp(limit, 1, 10000));
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
             {
-                list.Add(new BudgetNotificationRecord(
-                    reader.GetInt64(0),
-                    reader.GetString(1),
-                    ParseUtc(reader.GetString(2)),
-                    ParseUtc(reader.GetString(3)),
-                    reader.GetInt32(4),
-                    reader.GetInt32(5),
-                    reader.GetInt64(6),
-                    reader.GetInt64(7),
-                    reader.GetString(8),
-                    reader.GetString(9),
-                    reader.IsDBNull(10) ? null : reader.GetString(10),
-                    ParseUtc(reader.GetString(11))));
+                list.Add(ReadNotificationRecord(reader));
             }
             return list;
         }
@@ -578,28 +1006,85 @@ public sealed class BudgetStore : IDisposable
         return reader.Read() ? ReadBudget(reader) : null;
     }
 
+    private static BudgetNotificationRecord ReadNotificationRecord(SqliteDataReader r) =>
+        new(
+            r.GetInt64(0),
+            r.GetString(1),
+            ParseUtc(r.GetString(2)),
+            ParseUtc(r.GetString(3)),
+            r.GetInt32(4),
+            r.GetInt32(5),
+            r.GetInt64(6),
+            r.GetInt64(7),
+            r.GetString(8),
+            r.GetString(9),
+            r.IsDBNull(10) ? null : r.GetString(10),
+            ParseUtc(r.GetString(11)),
+            r.FieldCount > 12 ? r.GetInt32(12) : 0,
+            r.FieldCount > 13 && !r.IsDBNull(13) ? ParseUtc(r.GetString(13)) : null,
+            r.FieldCount > 14 && !r.IsDBNull(14) ? ParseUtc(r.GetString(14)) : null,
+            r.FieldCount > 15 && !r.IsDBNull(15) ? ParseUtc(r.GetString(15)) : null);
+
     private static BudgetDefinition ReadBudget(SqliteDataReader r)
     {
+        var id = r.GetString(0);
+        var limitBytes = r.GetInt64(3);
+        if (limitBytes <= 0)
+            throw new InvalidDataException($"Corrupted budget '{id}': limit_bytes must be positive (found {limitBytes}).");
+
+        var unitRaw = r.GetString(4);
+        if (!Enum.TryParse<BudgetDisplayUnit>(unitRaw, ignoreCase: false, out var unit) || !Enum.IsDefined(unit))
+            throw new InvalidDataException($"Corrupted budget '{id}': invalid display_unit '{unitRaw}'.");
+
+        var periodRaw = r.GetString(5);
+        if (!Enum.TryParse<BudgetPeriodKind>(periodRaw, ignoreCase: false, out var period) || !Enum.IsDefined(period))
+            throw new InvalidDataException($"Corrupted budget '{id}': invalid period_kind '{periodRaw}'.");
+
+        var resetDay = r.GetInt32(6);
+        if (period == BudgetPeriodKind.Weekly && resetDay is < 1 or > 7)
+            throw new InvalidDataException($"Corrupted budget '{id}': invalid weekly reset_day {resetDay}.");
+        if (period == BudgetPeriodKind.Monthly && resetDay is < 1 or > 31)
+            throw new InvalidDataException($"Corrupted budget '{id}': invalid monthly reset_day {resetDay}.");
+
+        var dirRaw = r.GetString(7);
+        if (!Enum.TryParse<BudgetDirectionKind>(dirRaw, ignoreCase: false, out var dir) || !Enum.IsDefined(dir))
+            throw new InvalidDataException($"Corrupted budget '{id}': invalid direction '{dirRaw}'.");
+
+        var scopeRaw = r.GetString(8);
+        if (!Enum.TryParse<BudgetScopeKind>(scopeRaw, ignoreCase: false, out var scope) || !Enum.IsDefined(scope))
+            throw new InvalidDataException($"Corrupted budget '{id}': invalid scope_kind '{scopeRaw}'.");
+
         var thresholdsJson = r.GetString(11);
         int[] thresholds;
-        try { thresholds = JsonSerializer.Deserialize<int[]>(thresholdsJson) ?? []; }
-        catch (JsonException) { thresholds = []; }
+        try
+        {
+            thresholds = JsonSerializer.Deserialize<int[]>(thresholdsJson)
+                ?? throw new InvalidDataException($"Corrupted budget '{id}': thresholds_json is null.");
+        }
+        catch (JsonException ex)
+        {
+            throw new InvalidDataException($"Corrupted budget '{id}': invalid thresholds_json '{thresholdsJson}'.", ex);
+        }
+
+        var revision = r.GetInt32(13);
+        if (revision < 1)
+            throw new InvalidDataException($"Corrupted budget '{id}': invalid limit_revision {revision}.");
 
         return new BudgetDefinition(
-            Id: r.GetString(0),
+            Id: id,
             Name: r.GetString(1),
             IsEnabled: r.GetInt32(2) != 0,
-            LimitBytes: r.GetInt64(3),
-            DisplayUnit: Enum.TryParse<BudgetDisplayUnit>(r.GetString(4), out var unit) ? unit : BudgetDisplayUnit.GiB,
-            PeriodKind: Enum.TryParse<BudgetPeriodKind>(r.GetString(5), out var period) ? period : BudgetPeriodKind.Monthly,
-            ResetDay: r.GetInt32(6),
-            Direction: Enum.TryParse<BudgetDirectionKind>(r.GetString(7), out var dir) ? dir : BudgetDirectionKind.Total,
-            ScopeKind: Enum.TryParse<BudgetScopeKind>(r.GetString(8), out var scope) ? scope : BudgetScopeKind.AllIncludedInterfaces,
+            LimitBytes: limitBytes,
+            DisplayUnit: unit,
+            PeriodKind: period,
+            ResetDay: resetDay,
+            Direction: dir,
+            ScopeKind: scope,
             InterfaceId: r.IsDBNull(9) ? null : r.GetString(9),
             InterfaceName: r.IsDBNull(10) ? null : r.GetString(10),
             ThresholdsPercent: BudgetUnitHelper.NormalizeThresholds(thresholds),
             NotificationsEnabled: r.GetInt32(12) != 0,
-            LimitRevision: r.GetInt32(13),
+            LimitRevision: revision,
             CreatedUtc: ParseUtc(r.GetString(14)),
             UpdatedUtc: ParseUtc(r.GetString(15)));
     }
@@ -610,6 +1095,14 @@ public sealed class BudgetStore : IDisposable
             throw new ArgumentException("Budget name is required.", nameof(b));
         if (b.LimitBytes <= 0)
             throw new ArgumentOutOfRangeException(nameof(b), "Budget limit must be positive.");
+        if (!Enum.IsDefined(b.DisplayUnit))
+            throw new ArgumentOutOfRangeException(nameof(b), "Invalid display unit.");
+        if (!Enum.IsDefined(b.PeriodKind))
+            throw new ArgumentOutOfRangeException(nameof(b), "Invalid period kind.");
+        if (!Enum.IsDefined(b.Direction))
+            throw new ArgumentOutOfRangeException(nameof(b), "Invalid direction.");
+        if (!Enum.IsDefined(b.ScopeKind))
+            throw new ArgumentOutOfRangeException(nameof(b), "Invalid scope kind.");
         if (b.ScopeKind == BudgetScopeKind.SpecificInterface && string.IsNullOrWhiteSpace(b.InterfaceId))
             throw new ArgumentException("Specific interface scope requires an interface ID.", nameof(b));
     }
@@ -636,6 +1129,37 @@ public sealed class BudgetStore : IDisposable
 
         return !existing.ThresholdsPercent.SequenceEqual(updated.ThresholdsPercent);
     }
+
+    private static List<string> ReadUserTables(SqliteCommand cmd)
+    {
+        cmd.CommandText = "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%';";
+        var list = new List<string>();
+        using var r = cmd.ExecuteReader();
+        while (r.Read()) list.Add(r.GetString(0));
+        return list;
+    }
+
+    private HashSet<string> ReadTableColumns(SqliteTransaction tx, string tableName)
+    {
+        var cols = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        using var cmd = connection.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText = $"PRAGMA table_info({tableName});";
+        using var r = cmd.ExecuteReader();
+        while (r.Read()) cols.Add(r.GetString(1));
+        return cols;
+    }
+
+    private void ExecInTx(SqliteTransaction tx, string sql)
+    {
+        using var cmd = connection.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText = sql;
+        cmd.ExecuteNonQuery();
+    }
+
+    private static string FormatUtc(DateTimeOffset value) =>
+        value.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture);
 
     private static DateTimeOffset ParseUtc(string raw) =>
         DateTimeOffset.Parse(raw, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind).ToUniversalTime();
