@@ -149,12 +149,12 @@
                     Padding="10,8"
                     Margin="2,10,2,0"
                     IsVisible="{Binding EffectiveSidebarExpanded}">
-              <DockPanel>
-                <TextBlock DockPanel.Dock="Right" Text="{Binding NavShortcutHint}" FontSize="10.5" FontWeight="SemiBold"
-                           Foreground="{DynamicResource OctelyoTextMutedBrush}" VerticalAlignment="Center" />
-                <TextBlock Text="{Binding AppTagline}" FontSize="10.5" Margin="0,0,8,0"
-                           Foreground="{DynamicResource OctelyoTextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
-              </DockPanel>
+              <StackPanel Spacing="3">
+                <TextBlock Text="{Binding AppTagline}" FontSize="10.5" TextWrapping="Wrap"
+                           Foreground="{DynamicResource OctelyoTextSecondaryBrush}" />
+                <TextBlock Text="{Binding NavShortcutHint}" FontSize="10" FontWeight="SemiBold"
+                           Foreground="{DynamicResource OctelyoTextMutedBrush}" />
+              </StackPanel>
             </Border>
 
             <!-- 5 Primary Navigation Sections -->
@@ -1735,7 +1735,7 @@
                         <TextBlock Text="{Binding AppWordmark}" FontFamily="{DynamicResource OctelyoDisplayFontFamily}"
                                    FontSize="28" FontWeight="Bold" />
                         <TextBlock Classes="muted" Text="{Binding VersionBadge}" />
-                        <TextBlock Classes="cardBody" Text="{Binding SettingsAboutDesc}" />
+                        <TextBlock Classes="cardBody" Text="{Binding SettingsAboutDesc}" TextWrapping="Wrap" />
                       </StackPanel>
                     </StackPanel>
                     <Border Height="1" Background="{DynamicResource OctelyoBorderSubtleBrush}" />
@@ -1813,7 +1813,7 @@
             </StackPanel>
 
             <Border Classes="cardSubtle">
-              <TextBlock Classes="muted" Text="{Binding OnboardingDefaultsNote}" />
+              <TextBlock Classes="muted" Text="{Binding OnboardingDefaultsNote}" TextWrapping="Wrap" />
             </Border>
 
             <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">

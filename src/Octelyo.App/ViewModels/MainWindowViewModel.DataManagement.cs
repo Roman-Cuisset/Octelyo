@@ -210,16 +210,35 @@ public sealed partial class MainWindowViewModel
         IsBackupBusy = true;
         try
         {
-            var customDir = string.IsNullOrWhiteSpace(AutoBackupDirectoryText) ? null : AutoBackupDirectoryText;
-            var result = await Task.Run(() => CreateBackupService().CreateBackup(isAutomatic: false, customDirectory: customDir));
-            if (result.Succeeded)
+            // Coordinate briefly with collector so pending app batches are flushed and all 3 SQLite DBs +
+            // settings.json represent a mutually consistent snapshot.
+            var wasRunning = liveRuntimeEnabled && IsCollectionEnabled;
+            if (wasRunning)
             {
-                RefreshDataSummaries();
-                ShowToast(L.Format("Settings.Data.Backup.CreatedToast", Path.GetFileName(result.ArchivePath ?? "")));
+                await collectorManager.PauseAsync();
+                await Task.Delay(120);
             }
-            else
+
+            try
             {
-                ShowToast(L.Format("Settings.Data.Backup.FailedToast", result.Error ?? "unknown"));
+                var customDir = string.IsNullOrWhiteSpace(AutoBackupDirectoryText) ? null : AutoBackupDirectoryText;
+                var result = await Task.Run(() => CreateBackupService().CreateBackup(isAutomatic: false, customDirectory: customDir));
+                if (result.Succeeded)
+                {
+                    RefreshDataSummaries();
+                    ShowToast(L.Format("Settings.Data.Backup.CreatedToast", Path.GetFileName(result.ArchivePath ?? "")));
+                }
+                else
+                {
+                    ShowToast(L.Format("Settings.Data.Backup.FailedToast", result.Error ?? "unknown"));
+                }
+            }
+            finally
+            {
+                if (wasRunning)
+                {
+                    await collectorManager.ResumeAsync();
+                }
             }
         }
         finally

@@ -21,7 +21,7 @@ public sealed class OctetLedgerEngineInfo
     {
         var attr = typeof(OctetLedgerEngineInfo).Assembly
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
-        if (string.IsNullOrWhiteSpace(attr)) return "0.9.0-beta.1";
+        if (string.IsNullOrWhiteSpace(attr)) return "1.0.0-rc.1";
         var plus = attr.IndexOf('+');
         return plus > 0 ? attr[..plus] : attr;
     }

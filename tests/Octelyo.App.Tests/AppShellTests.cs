@@ -228,8 +228,10 @@ public sealed class AppShellTests
             var vm = new MainWindowViewModel(paths, store, new FakeNetworkMonitor(), initial, allowAutoOnboarding: true);
 
             Assert.True(vm.IsOnboardingOpen);
-            // Consent checkbox is pre-checked on fresh onboarding dialog, while persisted setting stays false until confirmed.
+            // Consent and collector auto-start checkboxes are pre-checked on fresh onboarding dialog
+            // (auto-start only when supported on OS), while persisted settings stay false until confirmed.
             Assert.True(vm.OnboardingConsentChecked);
+            Assert.Equal(Octelyo.Engine.AutoStartService.IsSupported, vm.OnboardingAutoStartChecked);
             Assert.False(initial.CollectionConsentGranted);
             Assert.False(initial.AutoStartEnabled);
             Assert.False(initial.PerAppMonitoringEnabled);
@@ -238,10 +240,12 @@ public sealed class AppShellTests
             Assert.True(initial.AutoUnitsEnabled);
 
             vm.OnboardingConsentChecked = true;
+            vm.OnboardingAutoStartChecked = false;
             await vm.SaveOnboardingAsync();
             var persisted = store.Load();
             Assert.True(persisted.OnboardingCompleted);
             Assert.True(persisted.CollectionConsentGranted);
+            Assert.False(persisted.AutoStartEnabled);
             Assert.False(persisted.PerAppMonitoringEnabled);
             Assert.False(persisted.DesktopWidgetEnabled);
             Assert.False(persisted.AutomaticUpdateInstall);

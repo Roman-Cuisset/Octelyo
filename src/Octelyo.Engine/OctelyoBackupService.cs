@@ -659,6 +659,8 @@ public sealed class OctelyoBackupService
                     {
                         CollectionConsentGranted = preserveCurrentConsent ? priorSettings.CollectionConsentGranted : s.CollectionConsentGranted,
                         PerAppMonitoringEnabled = s.PerAppMonitoringEnabled && priorSettings.PerAppMonitoringEnabled,
+                        DesktopWidgetEnabled = s.DesktopWidgetEnabled && priorSettings.DesktopWidgetEnabled,
+                        AutoStartEnabled = s.AutoStartEnabled && priorSettings.AutoStartEnabled,
                         AutomaticBackups = s.AutomaticBackups && priorSettings.AutomaticBackups,
                         UpdateCheckEnabled = s.UpdateCheckEnabled && priorSettings.UpdateCheckEnabled,
                         AutomaticUpdateInstall = false
@@ -939,6 +941,16 @@ public sealed class OctelyoBackupService
             if (settings.CollectorIntervalSeconds is < 5 or > 3600)
             {
                 return $"Backup settings.json has out-of-range collector interval ({settings.CollectorIntervalSeconds}s).";
+            }
+            if (settings.RetentionRawDays is < 2 or > 3660)
+            {
+                return $"Backup settings.json has out-of-range global retention ({settings.RetentionRawDays}d).";
+            }
+            if (settings.AppRetentionRawDays is < 1 or > 365 ||
+                settings.AppRetentionDailyDays is < 30 or > 3650 ||
+                settings.AppRetentionIntervalDays is < 7 or > 730)
+            {
+                return "Backup settings.json has out-of-range per-app retention settings.";
             }
             return null;
         }

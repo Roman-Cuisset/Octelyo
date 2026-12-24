@@ -219,10 +219,20 @@ internal sealed class CollectorRuntime : IDisposable
                     return Task.FromResult(new IpcResponse(true, JsonSerializer.Serialize(afterSample, IpcProtocol.JsonOptions), ProtocolVersion: IpcProtocol.CurrentVersion));
 
                 case IpcProtocol.CmdPause:
+                    Task? pendingEval;
                     lock (sync)
                     {
                         isPaused = true;
                         StopAppMonitoringLocked(flushRemaining: true);
+                        pendingEval = budgetEvalTask;
+                    }
+                    // Wait briefly for any background budget evaluation to release its SQLite handles before file swaps.
+                    if (pendingEval is { IsCompleted: false })
+                    {
+                        try { pendingEval.Wait(TimeSpan.FromSeconds(5), ct); } catch { }
+                    }
+                    lock (sync)
+                    {
                         // Release SQLite handles cleanly so backup/restore can swap databases safely.
                         try { store?.Dispose(); } catch { }
                         store = null;
@@ -715,24 +725,40 @@ internal sealed class CollectorRuntime : IDisposable
     {
         var now = DateTimeOffset.UtcNow;
         AppSettings cfg;
+        Task? pendingEval;
         lock (sync)
         {
             if ((now - lastAutoBackupCheckUtc).TotalMinutes < 30) return;
             lastAutoBackupCheckUtc = now;
             cfg = cachedSettings;
+            if (!cfg.AutomaticBackups || !OctelyoBackupService.IsAutomaticBackupDue(cfg, now)) return;
+            pendingEval = budgetEvalTask;
         }
-        if (!cfg.AutomaticBackups) return;
+
+        // Wait briefly for any active background budget evaluation so all 3 DBs are quiescent and mutually consistent.
+        if (pendingEval is { IsCompleted: false })
+        {
+            try { pendingEval.Wait(TimeSpan.FromSeconds(5)); } catch { }
+        }
 
         try
         {
-            var platformPaths = paths as OctelyoPlatformPaths ?? new OctelyoPlatformPaths(paths.DataDirectory);
-            var backupService = new OctelyoBackupService(platformPaths, settingsStore);
-            if (!OctelyoBackupService.IsAutomaticBackupDue(cfg, now)) return;
-
-            var result = backupService.CreateBackup(isAutomatic: true, customDirectory: cfg.AutoBackupDirectory, nowUtc: now);
+            BackupCreateResult result;
+            lock (sync)
+            {
+                if (isPaused || !cachedSettings.AutomaticBackups) return;
+                if (budgetEvalTask is { IsCompleted: false }) return;
+                FlushAppTrafficSafe();
+                var platformPaths = paths as OctelyoPlatformPaths ?? new OctelyoPlatformPaths(paths.DataDirectory);
+                var backupService = new OctelyoBackupService(platformPaths, settingsStore);
+                result = backupService.CreateBackup(isAutomatic: true, customDirectory: cachedSettings.AutoBackupDirectory, nowUtc: now);
+                if (result.Succeeded)
+                {
+                    cachedSettings = SafeLoadSettings();
+                }
+            }
             if (result.Succeeded)
             {
-                lock (sync) cachedSettings = SafeLoadSettings();
                 logger.Write($"auto backup created file={result.ArchivePath} bytes={result.ArchiveBytes}");
             }
             else

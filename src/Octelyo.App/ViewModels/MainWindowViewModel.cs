@@ -400,9 +400,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         InitializeM5SettingsState(initialSettings);
         InitializeM6DataState(initialSettings);
 
-        // Pre-check consent on a fresh first-run dialog ONLY (persisted CollectionConsentGranted stays false until confirmed).
+        // Pre-check consent and collector auto-start on a fresh first-run dialog ONLY
+        // (persisted settings remain false and Windows startup is untouched until confirmed).
         onboardingConsentChecked = !initialSettings.OnboardingCompleted || initialSettings.CollectionConsentGranted;
-        onboardingAutoStartChecked = false;
+        onboardingAutoStartChecked = AutoStartService.IsSupported &&
+            (!initialSettings.OnboardingCompleted || (initialSettings.AutoStartEnabled && initialSettings.CollectionConsentGranted));
         isAutoStartEnabled = initialSettings.AutoStartEnabled && initialSettings.CollectionConsentGranted;
         onboardingUpdateCheckChecked = false;
         isOnboardingOpen = allowAutoOnboarding && !initialSettings.OnboardingCompleted;
@@ -1192,7 +1194,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     public void OpenOnboarding()
     {
         OnboardingConsentChecked = settings.CollectionConsentGranted || !settings.OnboardingCompleted;
-        OnboardingAutoStartChecked = false;
+        OnboardingAutoStartChecked = AutoStartService.IsSupported &&
+            (!settings.OnboardingCompleted || (settings.AutoStartEnabled && settings.CollectionConsentGranted));
         OnboardingUpdateCheckChecked = false;
         IsOnboardingOpen = true;
     }
@@ -1254,14 +1257,17 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         IsOnboardingOpen = false;
         var granted = OnboardingConsentChecked;
         var wantAutoStart = granted && OnboardingAutoStartChecked && AutoStartService.IsSupported;
-        if (wantAutoStart)
+        if (liveRuntimeEnabled)
         {
-            var autoRes = AutoStartService.SetEnabled(true, granted, dataDirectory: paths.DataDirectory, intervalSeconds: settings.CollectorIntervalSeconds);
-            wantAutoStart = autoRes.IsEnabled;
-        }
-        else if (AutoStartService.IsSupported)
-        {
-            AutoStartService.SetEnabled(false, collectionConsentGranted: false);
+            if (wantAutoStart)
+            {
+                var autoRes = AutoStartService.SetEnabled(true, granted, dataDirectory: paths.DataDirectory, intervalSeconds: settings.CollectorIntervalSeconds);
+                wantAutoStart = autoRes.IsEnabled;
+            }
+            else if (AutoStartService.IsSupported)
+            {
+                AutoStartService.SetEnabled(false, collectionConsentGranted: false);
+            }
         }
 
         settings = settingsStore.Update(s => s with
