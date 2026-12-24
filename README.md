@@ -2,7 +2,7 @@
 
 **Surveillance et analyse locale du trafic réseau pour Windows, Linux et macOS.**
 
-> **Statut actuel :** `0.1.0-alpha` (Mission 1 — Fondations, architecture et moteur commun).
+> **Statut actuel :** `0.2.0-alpha` (Mission 2 — Interface graphique, identité visuelle et design system).
 > Ce dépôt est actuellement **privé**. Aucune release ni aucun paquet public n'est publié.
 
 ## Principes
@@ -14,21 +14,20 @@
 - **Moindre privilège** : aucun pilote noyau personnalisé, aucun certificat payant obligatoire.
 - **Licence** : GNU GPL v3.0 (compatible avec les dépendances MIT/Apache-2.0, voir [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 
-## État réel (0.1.0-alpha)
+## État réel (0.2.0-alpha)
 
-### Implémenté (M1)
-- Architecture modulaire : `Octelyo.Abstractions`, `Octelyo.Engine`, `Octelyo.Localization`, `Octelyo.Collector`, `Octelyo.App`.
-- Réutilisation directe de `OctetLedger.Core` v0.12.0 (sous-module Git verrouillé, zéro duplication).
-- Classification réseau et audit VPN/double comptage (synthétique + sonde lecture seule sur l'hôte).
-- Application Avalonia 12 MVVM avec les 5 sections (Accueil, Statistiques, Applications, Budgets, Paramètres), thèmes Clair/Sombre/Système, 4 palettes d'accentuation indépendantes et raccourcis clavier (`Ctrl+1` à `Ctrl+5`).
-- Infrastructure d'internationalisation pour 15 langues (liste alignée sur Moneta), catalogues complets `en-US` et `fr-FR`, repli vers l'anglais, règles de pluriels CLDR, basculement à chaud.
-- Collecteur autonome minimal en ligne de commande (`octelyo-collector --once | --status | --version`), indépendant de l'interface graphique.
-- Suite de tests automatisés (`Octelyo.Engine.Tests` et `Octelyo.App.Tests` avec rendu Avalonia headless).
-- Workflow CI GitHub Actions Windows x64 et ARM64 natif.
+### Implémenté (M1 + M2)
+- Identité visuelle officielle **Octelyo** (`octelyo` en minuscules géométriques arrondies, zéro occurrence d'« octiva ») : déclinaisons SVG/PNG **Premium** et **Ultra-minimal**, fonds clairs/sombre, transparence alpha réelle, `octelyo.ico` Windows multi-résolutions (`16–256 px`), icônes tray, Linux (`hicolor`) et macOS.
+- Design system centralisé Avalonia 12 (`docs/DESIGN_SYSTEM.md`, `DesignTokens.axaml`, `Icons.axaml`, `OctelyoStyles.axaml`) avec 12 combinaisons thème × palette vérifiées WCAG 2.2 AA.
+- Fenêtre principale moderne avec barre de titre personnalisée (redimensionnement et Snap Windows natifs préservés), plein écran `F11`, restauration sécurisée multi-écrans/DPI et barre latérale rétractable (`Ctrl+1` à `Ctrl+5`).
+- 5 sections complètes dans leur structure applicative : **Accueil**, **Statistiques**, **Applications**, **Budgets** et **Paramètres** (5 catégories), plus l'accueil de **première utilisation** respectant le consentement préalable.
+- Contrôles graphiques natifs légers sans dépendance commerciale : `OctelyoLogo`, `TrafficChartControl` (aires/courbes/barres, infobulles régionales, zoom molette), `SparklineControl` et `DonutSplitControl`.
+- Mode démonstration explicite et strictement isolé en mémoire (données synthétiques déterministes jamais écrites dans SQLite).
+- Infrastructure M1 préservée : `OctetLedger.Core` v0.12.0 verrouillé (`a103e57`), collecteur autonome minimal, 15 langues (catalogues `en-US` et `fr-FR` complets pour M2).
+- CI GitHub Actions Windows x64 et ARM64 natif migrée vers les actions Node.js 24 (`checkout@v7`, `setup-dotnet@v6`, `upload-artifact@v7`).
 
 ### Planifié (missions ultérieures)
-- Identité visuelle finale et logo définitif (M2).
-- Collecte complète, IPC local sécurisé, historique et graphiques statistiques (M3).
+- Collecte continue, IPC local sécurisé, historique SQLite et statistiques réelles (M3).
 - Surveillance par application (M4).
 - Budgets, notifications et widget bureau (M5).
 - Traduction complète des 13 langues restantes et gestion avancée des données (M6).

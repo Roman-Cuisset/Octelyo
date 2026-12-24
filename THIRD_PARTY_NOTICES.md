@@ -1,7 +1,9 @@
 # Mentions tierces — Third-Party Notices
 
 Octelyo est distribué sous licence **GNU General Public License v3.0** ([LICENSE](LICENSE)).
-Toutes les bibliothèques tierces utilisées en M1 (`0.1.0-alpha`) utilisent des licences permissives compatibles avec la GPL-3.0.
+Toutes les bibliothèques tierces utilisées en M1/M2 (`0.2.0-alpha`) utilisent des licences permissives compatibles avec la GPL-3.0. Aucune dépendance NuGet supplémentaire n'a été ajoutée en M2.
+
+> **Ressources graphiques originales** : le logo officiel vectorisé (`assets/branding/`), les icônes géométriques d'interface (`src/Octelyo.App/Styles/Icons.axaml`) et les contrôles graphiques natifs (`TrafficChartControl`, `SparklineControl`, `DonutSplitControl`) sont propres à Octelyo et distribués sous **GPL-3.0**. Aucune icône ni police propriétaire n'est redistribuée.
 
 | Composant | Version | Licence | Compatibilité GPL-3.0 | Usage |
 |---|---|---|---|---|

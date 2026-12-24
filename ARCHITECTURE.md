@@ -31,7 +31,7 @@ flowchart TD
 | `Octelyo.Engine` | Adaptateur fin sur `OctetLedger.Core`, classification VPN/hyperviseur enrichie, chemins isolés par OS, stockage atomique `settings.json` | `Octelyo.Abstractions`, `OctetLedger.Core` |
 | `Octelyo.Localization` | Registre des 15 langues (liste Moneta), détection système, règles de pluriels CLDR, catalogues `.resx` (`en-US` repli, `fr-FR`), formats régionaux | Aucune |
 | `Octelyo.Collector` | Processus collecteur indépendant de la GUI, verrou exclusif par dossier de données | `Octelyo.Abstractions`, `Octelyo.Engine` |
-| `Octelyo.App` | Shell Avalonia 12.2.2 MVVM (5 sections, thèmes Clair/Sombre/Système, 4 palettes, raccourcis `Ctrl+1..5`, accessibilité) | `Avalonia` 12.2.2, `CommunityToolkit.Mvvm` 8.4.2 |
+| `Octelyo.App` | Shell Avalonia 12.2.2 MVVM (barre de titre personnalisée, barre latérale rétractable, design system centralisé, 5 sections, 3 thèmes, 4 palettes, graphiques natifs, onboarding consent-first, logo vectoriel officiel) | `Avalonia` 12.2.2, `CommunityToolkit.Mvvm` 8.4.2 |
 
 ## Isolation et coexistence avec OctetLedger
 

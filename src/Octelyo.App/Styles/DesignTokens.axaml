@@ -1,0 +1,121 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Theme-independent spacing, radii, typography & sizes -->
+  <x:Double x:Key="OctelyoSpaceXS">4</x:Double>
+  <x:Double x:Key="OctelyoSpaceSM">8</x:Double>
+  <x:Double x:Key="OctelyoSpaceMD">12</x:Double>
+  <x:Double x:Key="OctelyoSpaceLG">16</x:Double>
+  <x:Double x:Key="OctelyoSpaceXL">24</x:Double>
+  <x:Double x:Key="OctelyoSpaceXXL">32</x:Double>
+
+  <CornerRadius x:Key="OctelyoRadiusSM">6</CornerRadius>
+  <CornerRadius x:Key="OctelyoRadiusMD">8</CornerRadius>
+  <CornerRadius x:Key="OctelyoRadiusLG">12</CornerRadius>
+  <CornerRadius x:Key="OctelyoRadiusXL">16</CornerRadius>
+  <CornerRadius x:Key="OctelyoRadiusPill">999</CornerRadius>
+
+  <FontFamily x:Key="OctelyoFontFamily">Segoe UI Variable Text, Segoe UI, Inter, Noto Sans, PingFang SC, Hiragino Sans, Microsoft YaHei, Yu Gothic, sans-serif</FontFamily>
+  <FontFamily x:Key="OctelyoDisplayFontFamily">Segoe UI Variable Display, Segoe UI Variable Text, Segoe UI, Inter, Noto Sans, sans-serif</FontFamily>
+
+  <x:Double x:Key="OctelyoTitleBarHeight">40</x:Double>
+  <x:Double x:Key="OctelyoSidebarExpandedWidth">236</x:Double>
+  <x:Double x:Key="OctelyoSidebarCompactWidth">68</x:Double>
+
+  <!-- Theme-specific semantic palettes (WCAG 2.2 AA tuned) -->
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Dark">
+      <Color x:Key="OctelyoBgColor">#0F172A</Color>
+      <Color x:Key="OctelyoSurfaceColor">#151F33</Color>
+      <Color x:Key="OctelyoSurfaceElevatedColor">#1C2942</Color>
+      <Color x:Key="OctelyoTextPrimaryColor">#F8FAFC</Color>
+      <Color x:Key="OctelyoTextSecondaryColor">#9EB0C7</Color>
+
+      <SolidColorBrush x:Key="OctelyoBgBrush" Color="#0F172A" />
+      <SolidColorBrush x:Key="OctelyoTitleBarBrush" Color="#0B1221" />
+      <SolidColorBrush x:Key="OctelyoSidebarBrush" Color="#0B1221" />
+      <SolidColorBrush x:Key="OctelyoSurfaceBrush" Color="#151F33" />
+      <SolidColorBrush x:Key="OctelyoSurfaceElevatedBrush" Color="#1C2942" />
+      <SolidColorBrush x:Key="OctelyoSurfaceSubtleBrush" Color="#111A2C" />
+      <SolidColorBrush x:Key="OctelyoBorderBrush" Color="#26344E" />
+      <SolidColorBrush x:Key="OctelyoBorderSubtleBrush" Color="#1E2B42" />
+      <SolidColorBrush x:Key="OctelyoTextPrimaryBrush" Color="#F8FAFC" />
+      <SolidColorBrush x:Key="OctelyoTextSecondaryBrush" Color="#9EB0C7" />
+      <SolidColorBrush x:Key="OctelyoTextMutedBrush" Color="#7D91AB" />
+      <SolidColorBrush x:Key="OctelyoNavHoverBrush" Color="#1B2740" />
+      <SolidColorBrush x:Key="OctelyoControlBgBrush" Color="#1A263D" />
+      <SolidColorBrush x:Key="OctelyoControlHoverBrush" Color="#233351" />
+      <SolidColorBrush x:Key="OctelyoGridLineBrush" Color="#202F49" />
+      <SolidColorBrush x:Key="OctelyoTooltipBgBrush" Color="#0B1221" />
+      <SolidColorBrush x:Key="OctelyoOverlayBackdropBrush" Color="#B0060B16" />
+
+      <SolidColorBrush x:Key="OctelyoSuccessBrush" Color="#34D399" />
+      <SolidColorBrush x:Key="OctelyoSuccessTintBrush" Color="#1F34D399" />
+      <SolidColorBrush x:Key="OctelyoWarningBrush" Color="#FBBF24" />
+      <SolidColorBrush x:Key="OctelyoWarningTintBrush" Color="#1FFBBF24" />
+      <SolidColorBrush x:Key="OctelyoDangerBrush" Color="#F87171" />
+      <SolidColorBrush x:Key="OctelyoDangerTintBrush" Color="#1FF87171" />
+      <SolidColorBrush x:Key="OctelyoInfoBrush" Color="#38BDF8" />
+      <SolidColorBrush x:Key="OctelyoInfoTintBrush" Color="#1F38BDF8" />
+      <SolidColorBrush x:Key="OctelyoDemoTintBrush" Color="#26F59E0B" />
+      <SolidColorBrush x:Key="OctelyoDemoTextBrush" Color="#FCD34D" />
+      <SolidColorBrush x:Key="OctelyoDemoBorderBrush" Color="#66F59E0B" />
+      <SolidColorBrush x:Key="OctelyoCloseHoverBrush" Color="#E11D48" />
+      <SolidColorBrush x:Key="OctelyoDisabledTextBrush" Color="#64748B" />
+      <SolidColorBrush x:Key="OctelyoAccentFgBrush" Color="#0B1221" />
+    </ResourceDictionary>
+
+    <ResourceDictionary x:Key="Light">
+      <Color x:Key="OctelyoBgColor">#F5F7FA</Color>
+      <Color x:Key="OctelyoSurfaceColor">#FFFFFF</Color>
+      <Color x:Key="OctelyoSurfaceElevatedColor">#F8FAFC</Color>
+      <Color x:Key="OctelyoTextPrimaryColor">#0F172A</Color>
+      <Color x:Key="OctelyoTextSecondaryColor">#475569</Color>
+
+      <SolidColorBrush x:Key="OctelyoBgBrush" Color="#F5F7FA" />
+      <SolidColorBrush x:Key="OctelyoTitleBarBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="OctelyoSidebarBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="OctelyoSurfaceBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="OctelyoSurfaceElevatedBrush" Color="#F8FAFC" />
+      <SolidColorBrush x:Key="OctelyoSurfaceSubtleBrush" Color="#F1F5F9" />
+      <SolidColorBrush x:Key="OctelyoBorderBrush" Color="#D8E0EB" />
+      <SolidColorBrush x:Key="OctelyoBorderSubtleBrush" Color="#E8EDF4" />
+      <SolidColorBrush x:Key="OctelyoTextPrimaryBrush" Color="#0F172A" />
+      <SolidColorBrush x:Key="OctelyoTextSecondaryBrush" Color="#475569" />
+      <SolidColorBrush x:Key="OctelyoTextMutedBrush" Color="#64748B" />
+      <SolidColorBrush x:Key="OctelyoNavHoverBrush" Color="#EEF2F7" />
+      <SolidColorBrush x:Key="OctelyoControlBgBrush" Color="#F1F5F9" />
+      <SolidColorBrush x:Key="OctelyoControlHoverBrush" Color="#E2E8F0" />
+      <SolidColorBrush x:Key="OctelyoGridLineBrush" Color="#E5EAF1" />
+      <SolidColorBrush x:Key="OctelyoTooltipBgBrush" Color="#0F172A" />
+      <SolidColorBrush x:Key="OctelyoOverlayBackdropBrush" Color="#660F172A" />
+
+      <SolidColorBrush x:Key="OctelyoSuccessBrush" Color="#15803D" />
+      <SolidColorBrush x:Key="OctelyoSuccessTintBrush" Color="#1A15803D" />
+      <SolidColorBrush x:Key="OctelyoWarningBrush" Color="#B45309" />
+      <SolidColorBrush x:Key="OctelyoWarningTintBrush" Color="#1AB45309" />
+      <SolidColorBrush x:Key="OctelyoDangerBrush" Color="#DC2626" />
+      <SolidColorBrush x:Key="OctelyoDangerTintBrush" Color="#1ADC2626" />
+      <SolidColorBrush x:Key="OctelyoInfoBrush" Color="#0369A1" />
+      <SolidColorBrush x:Key="OctelyoInfoTintBrush" Color="#1A0369A1" />
+      <SolidColorBrush x:Key="OctelyoDemoTintBrush" Color="#1AF59E0B" />
+      <SolidColorBrush x:Key="OctelyoDemoTextBrush" Color="#92400E" />
+      <SolidColorBrush x:Key="OctelyoDemoBorderBrush" Color="#66D97706" />
+      <SolidColorBrush x:Key="OctelyoCloseHoverBrush" Color="#E11D48" />
+      <SolidColorBrush x:Key="OctelyoDisabledTextBrush" Color="#94A3B8" />
+      <SolidColorBrush x:Key="OctelyoAccentFgBrush" Color="#FFFFFF" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+
+  <!-- Dynamic Accent Palette defaults (updated at runtime by ThemeService.ApplyPalette) -->
+  <Color x:Key="OctelyoAccentPrimaryColor">#14B8A6</Color>
+  <Color x:Key="OctelyoAccentSecondaryColor">#818CF8</Color>
+  <SolidColorBrush x:Key="OctelyoAccentPrimaryBrush" Color="#14B8A6" />
+  <SolidColorBrush x:Key="OctelyoAccentSecondaryBrush" Color="#818CF8" />
+  <SolidColorBrush x:Key="OctelyoAccentPrimaryTextBrush" Color="#5EEAD4" />
+  <SolidColorBrush x:Key="OctelyoAccentSecondaryTextBrush" Color="#A5B4FC" />
+  <SolidColorBrush x:Key="OctelyoAccentTintBrush" Color="#2414B8A6" />
+  <SolidColorBrush x:Key="OctelyoAccentSecondaryTintBrush" Color="#24818CF8" />
+  <SolidColorBrush x:Key="OctelyoDownloadBrush" Color="#14B8A6" />
+  <SolidColorBrush x:Key="OctelyoUploadBrush" Color="#818CF8" />
+  <SolidColorBrush x:Key="OctelyoFocusBorderBrush" Color="#5EEAD4" />
+</ResourceDictionary>

@@ -1,0 +1,34 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Original geometric 24x24 vector icons authored for Octelyo (GPL-3.0) -->
+  <StreamGeometry x:Key="IconHome">M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z</StreamGeometry>
+  <StreamGeometry x:Key="IconStatistics">M4 19h16M7 16v-5M12 16V7M17 16v-8</StreamGeometry>
+  <StreamGeometry x:Key="IconApplications">M4 4h6.5v6.5H4V4zm9.5 0H20v6.5h-6.5V4zM4 13.5h6.5V20H4v-6.5zm9.5 0H20V20h-6.5v-6.5z</StreamGeometry>
+  <StreamGeometry x:Key="IconBudgets">M12 3a9 9 0 1 0 9 9M12 3v9h9M16.5 3.5L21 8</StreamGeometry>
+  <StreamGeometry x:Key="IconSettings">M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.14.66.66 1.18 1.51 1.25H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z</StreamGeometry>
+
+  <StreamGeometry x:Key="IconDownload">M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14</StreamGeometry>
+  <StreamGeometry x:Key="IconUpload">M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5M5 19h14</StreamGeometry>
+  <StreamGeometry x:Key="IconActivity">M3 12h4l2.5-6 5 12 2.5-6H21</StreamGeometry>
+  <StreamGeometry x:Key="IconWifi">M5 12.55a11 11 0 0 1 14 0M8.5 16.05a6 6 0 0 1 7 0M12 19.5h.01</StreamGeometry>
+  <StreamGeometry x:Key="IconShield">M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3zm-2.5 9l2 2 3.5-4</StreamGeometry>
+  <StreamGeometry x:Key="IconDatabase">M4 7c0-1.66 3.58-3 8-3s8 1.34 8 3-3.58 3-8 3-8-1.34-8-3zm0 0v10c0 1.66 3.58 3 8 3s8-1.34 8-3V7m-16 5c0 1.66 3.58 3 8 3s8-1.34 8-3</StreamGeometry>
+  <StreamGeometry x:Key="IconSidebarToggle">M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm5 0v14</StreamGeometry>
+  <StreamGeometry x:Key="IconSearch">M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm10 2l-4.35-4.35</StreamGeometry>
+  <StreamGeometry x:Key="IconPlus">M12 5v14M5 12h14</StreamGeometry>
+  <StreamGeometry x:Key="IconExport">M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2</StreamGeometry>
+  <StreamGeometry x:Key="IconRefresh">M20 11a8 8 0 1 0-2.34 5.66L20 14m0-3v-4m0 4h-4</StreamGeometry>
+  <StreamGeometry x:Key="IconInfo">M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zm0-10v4m0-8h.01</StreamGeometry>
+  <StreamGeometry x:Key="IconWarning">M12 3L2.5 20h19L12 3zm0 6v5m0 3.5h.01</StreamGeometry>
+  <StreamGeometry x:Key="IconCheck">M5 12.5l4.5 4.5L19 7.5</StreamGeometry>
+  <StreamGeometry x:Key="IconSparkle">M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9L12 3z</StreamGeometry>
+  <StreamGeometry x:Key="IconSun">M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0-13v2m0 14v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M3 12h2m14 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41</StreamGeometry>
+  <StreamGeometry x:Key="IconMoon">M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z</StreamGeometry>
+  <StreamGeometry x:Key="IconMonitor">M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm4 15h8m-4-3v3</StreamGeometry>
+
+  <!-- Window chrome glyphs -->
+  <StreamGeometry x:Key="IconWinMin">M5 12h14</StreamGeometry>
+  <StreamGeometry x:Key="IconWinMax">M6 6h12v12H6z</StreamGeometry>
+  <StreamGeometry x:Key="IconWinRestore">M8 6h10v10M6 8h10v10H6z</StreamGeometry>
+  <StreamGeometry x:Key="IconWinClose">M6 6l12 12M18 6L6 18</StreamGeometry>
+</ResourceDictionary>

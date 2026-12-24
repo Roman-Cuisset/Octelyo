@@ -46,7 +46,13 @@
 | `BoundedCollectorLog` | Interne CLI/Core | Utilise un mutex préfixé `Local\` (à abstraire lors de M9 Linux / M11 macOS) |
 | `UpdateChecker` | Spécifique CLI | URL codée en dur vers `Roman-Cuisset/octet-ledger` |
 
-## Évolution recommandée (sans modification de `main` OctetLedger en M1)
+## Résolution du SDK .NET
+
+- `Octelyo/global.json` épingle `10.0.100` avec `rollForward: "latestFeature"` (build reproductible sur tout SDK .NET 10.x).
+- `deps/octet-ledger/global.json` épingle `10.0.405` avec `rollForward: "latestPatch"` et n'est **jamais modifié** par Octelyo.
+- Lors des compilations depuis la racine d'Octelyo, le SDK résout `global.json` depuis le répertoire courant (`Octelyo/global.json`). Les deux projets restent ainsi compatibles sans modification du sous-module.
+
+## Évolution recommandée (sans modification de `main` OctetLedger en M1/M2)
 
 Lorsque le propriétaire souhaitera faire évoluer le moteur commun (v0.13+), dans une branche isolée d'OctetLedger :
 1. Ajouter les métadonnées NuGet (`PackageId`, `Version`, `IsPackable=true`) à `OctetLedger.Core`.

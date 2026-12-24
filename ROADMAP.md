@@ -4,8 +4,8 @@
 
 | Jalon | Intitulé | Version cible | Statut |
 |---|---|---|---|
-| **M1** | Fondations et moteur commun | `0.1.0 Alpha` | En cours de clôture |
-| **M2** | Interface graphique et identité visuelle (logo définitif) | `0.2.0 Alpha` | Planifié |
+| **M1** | Fondations et moteur commun | `0.1.0 Alpha` | Validé (`f5775ed`) |
+| **M2** | Interface graphique et identité visuelle (logo définitif) | `0.2.0 Alpha` | En cours de clôture |
 | **M3** | Collecte, historique et statistiques | `0.3.0 Alpha` | Planifié |
 | **M4** | Surveillance par application | `0.4.0 Alpha` | Planifié |
 | **M5** | Budgets, notifications et widget | `0.5.0 Alpha` | Planifié |

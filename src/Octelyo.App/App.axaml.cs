@@ -37,11 +37,20 @@ public sealed partial class App : Application
         ThemeService.ApplyTheme(settings.ThemeMode, this);
         ThemeService.ApplyPalette(settings.AccentPalette, this);
 
-        var viewModel = new MainWindowViewModel(paths, settingsStore, monitor, settings);
+        var viewModel = new MainWindowViewModel(
+            paths,
+            settingsStore,
+            monitor,
+            settings,
+            allowAutoOnboarding: true);
+
+        ActualThemeVariantChanged += (_, _) => viewModel.OnSystemThemeChanged();
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new MainWindow { DataContext = viewModel };
+            var window = new MainWindow { DataContext = viewModel };
+            WindowPlacementService.ApplyToWindow(window, settings.MainWindowPlacement);
+            desktop.MainWindow = window;
         }
 
         base.OnFrameworkInitializationCompleted();

@@ -9,6 +9,15 @@ public enum AppSection
     Settings
 }
 
+public enum SettingsCategory
+{
+    Appearance,
+    General,
+    Collection,
+    Data,
+    About
+}
+
 public enum AppThemeMode
 {
     System,
@@ -24,6 +33,49 @@ public enum AccentPaletteId
     Emerald
 }
 
+public enum StatsPeriod
+{
+    Today,
+    Yesterday,
+    Last7Days,
+    Last30Days,
+    CurrentMonth,
+    PreviousMonth,
+    CurrentYear,
+    PreviousYear,
+    AllHistory,
+    Custom
+}
+
+public enum TrafficDirectionFilter
+{
+    Total,
+    Download,
+    Upload
+}
+
+public enum ChartStyleMode
+{
+    Area,
+    Line,
+    Bar
+}
+
+public enum BudgetPeriodKind
+{
+    Daily,
+    Weekly,
+    Monthly
+}
+
+public sealed record WindowPlacement(
+    int X,
+    int Y,
+    double Width,
+    double Height,
+    bool IsMaximized = false,
+    bool HasPosition = false);
+
 public sealed record AppSettings(
     string? LanguageCode = null,
     string? RegionalFormatCode = null,
@@ -32,4 +84,16 @@ public sealed record AppSettings(
     string? PreferredInterfaceId = null,
     int RetentionRawDays = 90,
     bool AutomaticBackups = false,
-    int SchemaVersion = 1);
+    bool SidebarCollapsed = false,
+    AppSection LastSection = AppSection.Home,
+    bool ReduceAnimations = false,
+    bool OnboardingCompleted = false,
+    bool CollectionConsentGranted = false,
+    bool UpdateCheckEnabled = false,
+    bool AutomaticUpdateInstall = false,
+    bool PerAppMonitoringEnabled = false,
+    bool DesktopWidgetEnabled = false,
+    bool AutoStartEnabled = false,
+    bool AutoUnitsEnabled = true,
+    WindowPlacement? MainWindowPlacement = null,
+    int SchemaVersion = 2);
