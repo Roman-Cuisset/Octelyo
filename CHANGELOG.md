@@ -3,6 +3,28 @@
 Toutes les modifications notables d'Octelyo sont documentées dans ce fichier.
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le versionnement sémantique.
 
+## [0.5.0-alpha] - 2026-12-24 (Mission 5)
+
+### Ajouté
+- **Budgets réseau multi-instances** (`BudgetStore` sur base isolée `octelyo-budgets.db`, schéma v1, sauvegarde pré-migration et contrôle d'intégrité) : création, modification, activation/suspension et suppression de plusieurs budgets simultanément, sans aucun budget pré-créé au premier lancement et sans jamais bloquer ou ralentir le réseau.
+- Configuration complète par budget : nom, limite exacte en octets entiers, unité (`Mio/Gio/Tio` ou `Mo/Go/To`), période quotidienne, hebdomadaire ou mensuelle avec jour de renouvellement personnalisable (gestion années bissextiles et transitions DST), sens du trafic (`Total`, `Descendant`, `Montant`), périmètre global physique ou interface spécifique, seuils personnalisables (`50 / 80 / 100 %` par défaut) et activation/désactivation des notifications.
+- **Prévisions locales déterministes** (`BudgetEvaluationService`) : estimation de fin de période basée exclusivement sur la couverture réelle mesurée (jamais d'extrapolation aveugle si données insuffisantes, jamais d'assimilation des interruptions à zéro consommation) et indication explicite des données partielles.
+- **Historique persistant** des seuils atteints, dépassements et renouvellements de période (conservé après suppression de budget et résistant aux redémarrages du collecteur).
+- **Notifications natives multiplateformes** (`INotificationService`, `WindowsShellNotificationService` via `Shell_NotifyIconW` / `NIF_INFO` + `NIIF_RESPECT_QUIET_TIME` sans certificat payant, sans MSIX, sans modification du registre ni processus supplémentaire), exécutées directement par `octelyo-collector` même fenêtre principale fermée.
+- Déduplication persistante par `(budget, période, seuil, limit_revision)` et regroupement anti-avalanche lorsqu'un dépassement franchit plusieurs seuils simultanément.
+- **Widget bureau indépendant** (`DesktopWidgetWindow`, `WidgetViewModel`, `WidgetRateChartControl`, `DesktopShellCoordinator`), désactivé par défaut, réutilisant exclusivement l'IPC local sécurisé du collecteur unique (zéro second collecteur, zéro dépendance ETW), supportant la fermeture réelle de la fenêtre principale sans la maintenir en mémoire, le mode `--widget`, deux modes à chaud (**Compact** / **Graphique**), déplacement libre, position mémorisée multi-écrans avec récupération si écran déconnecté, « Toujours au premier plan », thèmes clair/sombre/système et 4 palettes.
+- Intégration complète des budgets actifs sur le tableau de bord **Accueil**, paramètres **Notifications** (avec bouton de test) et **Widget bureau** dans **Paramètres → Général**.
+- Documentation dédiée [docs/BUDGETS_AND_WIDGET.md](docs/BUDGETS_AND_WIDGET.md) et tests automatisés M5 (**90/90 tests** réussis).
+
+### Corrigé
+- Correction du test `StatisticsExportImportTests.ImporterPreventsMinuteDayOverlapCrossInterfaceDayOverlapAndReimportAfterArchive` (dépendant du fuseau horaire local sur runner natif ARM64 CI en UTC-8).
+- Mise à jour des chaînes de version (`v0.5.0-alpha`), des avertissements obsolètes Avalonia 12 (`WindowDecorations`, `PlaceholderText`) et du libellé d'action budget (`Suspendre` / `Activer`).
+
+### Non inclus / reporté
+- Budgets par application : volontairement reportés jusqu'à qualification ETW élevée réelle (M4) afin de ne jamais présenter une estimation partielle comme une mesure exacte.
+- Notifications natives Linux et macOS (repli honnête jusqu'à M9/M11).
+- Finalisation des 13 langues complémentaires (M6).
+
 ## [0.4.0-alpha] - 2026-12-24 (Mission 4)
 
 ### Consolidé (revue technique v0.4.0-alpha)

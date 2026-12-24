@@ -72,6 +72,7 @@ public sealed record AppRowView(
     public bool ShowInitialsFallback => !HasIcon;
 }
 public sealed record BudgetCardView(
+    string BudgetId,
     string Name,
     string PeriodLabel,
     string UsedText,
@@ -82,7 +83,20 @@ public sealed record BudgetCardView(
     string StatusText,
     double UsagePercent,
     bool IsWarning,
-    bool IsDemo);
+    bool IsDemo,
+    bool IsExceeded = false,
+    bool IsEnabled = true,
+    string PercentText = "",
+    string RemainingLabel = "",
+    string ResetDateText = "",
+    string ScopeAndDirectionText = "",
+    bool IsPartialData = false,
+    string ToggleActionText = "")
+{
+    public bool IsNormal => IsEnabled && !IsWarning && !IsExceeded;
+    public bool IsDisabled => !IsEnabled;
+    public bool CanMutate => !IsDemo;
+}
 
 public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 {
@@ -193,6 +207,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(SplitHasData))]
     [NotifyPropertyChangedFor(nameof(ShowAppsEmptyState))]
     [NotifyPropertyChangedFor(nameof(ShowBudgetsEmptyState))]
+    [NotifyPropertyChangedFor(nameof(ShowHomeBudgetsEmpty))]
+    [NotifyPropertyChangedFor(nameof(CanCreateRealBudget))]
     [NotifyPropertyChangedFor(nameof(ShowStatsEmptyState))]
     [NotifyPropertyChangedFor(nameof(CanExportStats))]
     private bool isDemoMode;
@@ -373,6 +389,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         suppressPerAppToggleHandler = true;
         isPerAppMonitoringEnabled = initialSettings.PerAppMonitoringEnabled;
         suppressPerAppToggleHandler = false;
+
+        InitializeM5SettingsState(initialSettings);
 
         // Pre-check consent on a fresh first-run dialog ONLY (persisted CollectionConsentGranted stays false until confirmed).
         onboardingConsentChecked = !initialSettings.OnboardingCompleted || initialSettings.CollectionConsentGranted;
@@ -807,7 +825,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     {
         SelectedSection = section;
         settings = settingsStore.Update(s => s with { LastSection = section });
-        if (section is AppSection.Home or AppSection.Statistics or AppSection.Applications)
+        if (section is AppSection.Home or AppSection.Statistics or AppSection.Applications or AppSection.Budgets)
         {
             RefreshRealHistoryIfPresent();
             RefreshDataViews();
@@ -869,6 +887,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         PaletteVersion++;
         RebuildThemeAndPaletteChoices();
         settings = settingsStore.Update(s => s with { ThemeMode = mode });
+        WidgetSettingsChanged?.Invoke(settings);
     }
 
     [RelayCommand]
@@ -879,6 +898,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         PaletteVersion++;
         RebuildThemeAndPaletteChoices();
         settings = settingsStore.Update(s => s with { AccentPalette = palette });
+        WidgetSettingsChanged?.Invoke(settings);
     }
 
     [RelayCommand]
@@ -1250,6 +1270,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
         L.SetLanguage(value.Code);
         settings = settingsStore.Update(s => s with { LanguageCode = value.Code });
+        WidgetSettingsChanged?.Invoke(settings);
     }
 
     partial void OnSelectedAppPeriodChanged(PeriodChoice? value)
@@ -1343,6 +1364,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     {
         settings = settingsStore.Update(s => s with { AutoUnitsEnabled = value });
         RefreshFormattedValues();
+        WidgetSettingsChanged?.Invoke(settings);
     }
 
     partial void OnSelectedUnitSystemChoiceChanged(UnitSystemChoice? value)
@@ -1351,12 +1373,14 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         SelectedUnitSystem = value.System;
         settings = settingsStore.Update(s => s with { UnitSystem = value.System });
         RefreshFormattedValues();
+        WidgetSettingsChanged?.Invoke(settings);
     }
 
     partial void OnUseBitsForRatesChanged(bool value)
     {
         settings = settingsStore.Update(s => s with { UseBitsForRates = value });
         RefreshFormattedValues();
+        WidgetSettingsChanged?.Invoke(settings);
     }
 
     partial void OnIsCollectionEnabledChanged(bool value)
@@ -2154,12 +2178,15 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
     private void RefreshBudgetsView()
     {
-        BudgetCards.Clear();
         if (!IsDemoMode)
         {
-            OnPropertyChanged(nameof(ShowBudgetsEmptyState));
+            RefreshRealBudgets();
             return;
         }
+
+        BudgetCards.Clear();
+        HomeBudgetCards.Clear();
+        BudgetHistoryRows.Clear();
 
         foreach (var b in DemoDataProvider.GetSampleBudgets())
         {
@@ -2169,20 +2196,32 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
                 BudgetPeriodKind.Weekly => L.Get("Budgets.Period.Weekly"),
                 _ => L.Get("Budgets.Period.Monthly")
             };
-            BudgetCards.Add(new BudgetCardView(
-                b.Name,
-                periodLabel,
-                FormatService.FormatBytes(b.UsedBytes, AutoUnitsEnabled, SelectedUnitSystem),
-                FormatService.FormatBytes(b.LimitBytes, AutoUnitsEnabled, SelectedUnitSystem),
-                FormatService.FormatBytes(b.RemainingBytes, AutoUnitsEnabled, SelectedUnitSystem),
-                FormatService.FormatPercent(b.AlertThresholdPercent),
-                FormatService.FormatBytes(b.ForecastBytes, AutoUnitsEnabled, SelectedUnitSystem),
-                b.IsWarning ? L.Get("Budgets.Status.Warning") : L.Get("Budgets.Status.Ok"),
-                b.UsagePercent,
-                b.IsWarning,
-                IsDemo: true));
+            var card = new BudgetCardView(
+                BudgetId: b.BudgetId,
+                Name: b.Name,
+                PeriodLabel: periodLabel,
+                UsedText: FormatService.FormatBytes(b.UsedBytes, AutoUnitsEnabled, SelectedUnitSystem),
+                LimitText: FormatService.FormatBytes(b.LimitBytes, AutoUnitsEnabled, SelectedUnitSystem),
+                RemainingText: FormatService.FormatBytes(b.RemainingBytes, AutoUnitsEnabled, SelectedUnitSystem),
+                ThresholdText: L.Format("Budgets.ThresholdsLabel", FormatService.FormatPercent(b.AlertThresholdPercent)),
+                ForecastText: L.Format("Budgets.ForecastEstimate", FormatService.FormatBytes(b.ForecastBytes, AutoUnitsEnabled, SelectedUnitSystem)),
+                StatusText: b.IsExceeded ? L.Get("Budgets.Status.Exceeded") : b.IsWarning ? L.Get("Budgets.Status.NearThreshold") : L.Get("Budgets.Status.Normal"),
+                UsagePercent: b.UsagePercent,
+                IsWarning: b.IsWarning && !b.IsExceeded,
+                IsDemo: true,
+                IsExceeded: b.IsExceeded,
+                IsEnabled: true,
+                PercentText: FormatService.FormatPercent(b.UsagePercent),
+                RemainingLabel: L.Get("Budgets.Remaining"),
+                ResetDateText: L.Format("Budgets.ResetDateLabel", L.FormatDate(DateTimeOffset.Now.AddDays(7), "d")),
+                ScopeAndDirectionText: L.Get("Budgets.Direction.Total"));
+            BudgetCards.Add(card);
+            if (HomeBudgetCards.Count < 4) HomeBudgetCards.Add(card);
         }
         OnPropertyChanged(nameof(ShowBudgetsEmptyState));
+        OnPropertyChanged(nameof(ShowHomeBudgetsEmpty));
+        OnPropertyChanged(nameof(HasBudgetHistory));
+        OnPropertyChanged(nameof(CanCreateRealBudget));
     }
 
     private void UpdateCollectorDiagnosticText()
@@ -2204,6 +2243,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         RebuildThemeAndPaletteChoices();
         RebuildChartOptionChoices();
         RebuildInterfaceChoices();
+        RebuildBudgetFormChoices();
 
         UnitSystemChoices.Clear();
         UnitSystemChoices.Add(new(UnitSystem.BinaryIec, L.Get("Settings.UnitSystem.Binary")));

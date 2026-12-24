@@ -1,0 +1,102 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Octelyo.App.ViewModels"
+        xmlns:ctrl="using:Octelyo.App.Controls"
+        x:Class="Octelyo.App.Views.DesktopWidgetWindow"
+        x:DataType="vm:WidgetViewModel"
+        Title="{Binding OpenMainLabel}"
+        Width="256"
+        Height="74"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowDecorations="None"
+        TransparencyLevelHint="None"
+        Topmost="{Binding AlwaysOnTop}"
+        Background="Transparent"
+        Icon="avares://Octelyo/Assets/octelyo.ico">
+
+  <Border Background="{DynamicResource OctelyoSurfaceBrush}"
+          BorderBrush="{DynamicResource OctelyoBorderBrush}"
+          BorderThickness="1"
+          CornerRadius="12"
+          Padding="10,8"
+          PointerPressed="OnWidgetPointerPressed">
+    <Border.ContextMenu>
+      <ContextMenu>
+        <MenuItem Header="{Binding OpenMainLabel}" Command="{Binding OpenMainWindowCommand}" />
+        <Separator />
+        <MenuItem Header="{Binding SwitchToGraphLabel}" Command="{Binding ToggleModeCommand}" IsVisible="{Binding IsCompactMode}" />
+        <MenuItem Header="{Binding SwitchToCompactLabel}" Command="{Binding ToggleModeCommand}" IsVisible="{Binding IsGraphMode}" />
+        <MenuItem Header="{Binding ToggleTopmostLabel}" Command="{Binding ToggleAlwaysOnTopCommand}" />
+        <Separator />
+        <MenuItem Header="{Binding CloseLabel}" Command="{Binding CloseWidgetCommand}" />
+      </ContextMenu>
+    </Border.ContextMenu>
+
+    <Grid RowDefinitions="Auto,Auto,*">
+      <!-- Top tiny bar: Octelyo symbol, live status, quick icon buttons -->
+      <DockPanel Grid.Row="0" Margin="0,0,0,4">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+          <Button Classes="chipBtn" Padding="4,2" Command="{Binding ToggleModeCommand}" ToolTip.Tip="{Binding SwitchModeTooltip}"
+                  AutomationProperties.Name="{Binding SwitchModeTooltip}" BorderThickness="0">
+            <Path Classes="icon" Width="11" Height="11" Data="{StaticResource IconActivity}"
+                  Stroke="{DynamicResource OctelyoTextSecondaryBrush}" />
+          </Button>
+          <Button Classes="chipBtn" Padding="4,2" Command="{Binding ToggleAlwaysOnTopCommand}" ToolTip.Tip="{Binding ToggleTopmostTooltip}"
+                  AutomationProperties.Name="{Binding ToggleTopmostTooltip}" BorderThickness="0"
+                  Classes.selected="{Binding AlwaysOnTop}">
+            <Path Classes="icon" Width="11" Height="11" Data="{StaticResource IconMonitor}"
+                  Stroke="{DynamicResource OctelyoTextSecondaryBrush}" />
+          </Button>
+          <Button Classes="chipBtn" Padding="4,2" Command="{Binding OpenMainWindowCommand}" ToolTip.Tip="{Binding OpenMainTooltip}"
+                  AutomationProperties.Name="{Binding OpenMainTooltip}" BorderThickness="0">
+            <Path Classes="icon" Width="11" Height="11" Data="{StaticResource IconHome}"
+                  Stroke="{DynamicResource OctelyoTextSecondaryBrush}" />
+          </Button>
+          <Button Classes="chipBtn" Padding="4,2" Command="{Binding CloseWidgetCommand}" ToolTip.Tip="{Binding CloseTooltip}"
+                  AutomationProperties.Name="{Binding CloseTooltip}" BorderThickness="0">
+            <Path Classes="icon" Width="10" Height="10" Data="{StaticResource IconWinClose}"
+                  Stroke="{DynamicResource OctelyoTextSecondaryBrush}" />
+          </Button>
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <ctrl:OctelyoLogo Variant="Minimal" Width="16" Height="16" />
+          <Ellipse Width="6" Height="6" VerticalAlignment="Center" IsVisible="{Binding IsLiveAvailable}"
+                   Fill="{DynamicResource OctelyoSuccessBrush}" />
+          <Ellipse Width="6" Height="6" VerticalAlignment="Center" IsVisible="{Binding !IsLiveAvailable}"
+                   Fill="{DynamicResource OctelyoWarningBrush}" />
+          <TextBlock FontSize="10.5" FontWeight="Medium" Foreground="{DynamicResource OctelyoTextMutedBrush}"
+                     Text="{Binding StatusText}" VerticalAlignment="Center" />
+        </StackPanel>
+      </DockPanel>
+
+      <!-- Rates row (shown in both Compact and Graph modes) -->
+      <Grid Grid.Row="1" ColumnDefinitions="*,*" Margin="0,1,0,0">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+          <Path Classes="icon" Width="12" Height="12" Data="{StaticResource IconDownload}"
+                Stroke="{DynamicResource OctelyoDownloadBrush}" />
+          <TextBlock FontSize="13.5" FontWeight="SemiBold" Text="{Binding DownloadRateText}"
+                     Foreground="{DynamicResource OctelyoTextPrimaryBrush}" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center" HorizontalAlignment="Right">
+          <Path Classes="icon" Width="12" Height="12" Data="{StaticResource IconUpload}"
+                Stroke="{DynamicResource OctelyoUploadBrush}" />
+          <TextBlock FontSize="13.5" FontWeight="SemiBold" Text="{Binding UploadRateText}"
+                     Foreground="{DynamicResource OctelyoTextPrimaryBrush}" />
+        </StackPanel>
+      </Grid>
+
+      <!-- Lightweight real-time graph (Graph mode only) -->
+      <Border Grid.Row="2" IsVisible="{Binding IsGraphMode}" Margin="0,8,0,0"
+              Background="{DynamicResource OctelyoSurfaceSubtleBrush}"
+              BorderBrush="{DynamicResource OctelyoBorderSubtleBrush}"
+              BorderThickness="1" CornerRadius="7" Padding="4">
+        <ctrl:WidgetRateChartControl DownloadSamples="{Binding DownloadSamples}"
+                                     UploadSamples="{Binding UploadSamples}"
+                                     Revision="{Binding ChartRevision}"
+                                     Height="68" />
+      </Border>
+    </Grid>
+  </Border>
+</Window>

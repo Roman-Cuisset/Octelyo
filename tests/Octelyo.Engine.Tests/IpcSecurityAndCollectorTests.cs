@@ -206,10 +206,10 @@ public sealed class IpcSecurityAndCollectorTests : IDisposable
         var exe = CollectorProcessManager.FindCollectorExecutable();
         Assert.NotNull(exe);
 
-        // 1. --version matches current product version (0.4.0-alpha*)
+        // 1. --version matches current product version (0.5.0-alpha*)
         var (verCode, verOut, _) = await RunProcessAsync(exe, ["--version"]);
         Assert.Equal(0, verCode);
-        Assert.Contains("0.4.0-alpha", verOut, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("0.5.0-alpha", verOut, StringComparison.OrdinalIgnoreCase);
 
         // 2. Two isolated data dirs run simultaneously without conflict (coexistence model).
         var dirA = Path.Combine(tempDir, "inst-a");

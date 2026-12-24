@@ -10,8 +10,10 @@ using Octelyo.Localization;
 
 namespace Octelyo.App;
 
-public sealed partial class App : Application
+public sealed partial class App : Application, IDisposable
 {
+    private DesktopShellCoordinator? coordinator;
+
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
@@ -37,24 +39,21 @@ public sealed partial class App : Application
         ThemeService.ApplyTheme(settings.ThemeMode, this);
         ThemeService.ApplyPalette(settings.AccentPalette, this);
 
-        var viewModel = new MainWindowViewModel(
-            paths,
-            settingsStore,
-            monitor,
-            settings,
-            allowAutoOnboarding: true,
-            enableLiveRuntime: true);
-
-        ActualThemeVariantChanged += (_, _) => viewModel.OnSystemThemeChanged();
-
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            var window = new MainWindow { DataContext = viewModel };
-            WindowPlacementService.ApplyToWindow(window, settings.MainWindowPlacement);
-            desktop.MainWindow = window;
-            desktop.Exit += (_, _) => viewModel.Dispose();
+            var widgetOnly = desktop.Args?.Any(a => string.Equals(a, "--widget", StringComparison.OrdinalIgnoreCase)) == true;
+            coordinator = new DesktopShellCoordinator(desktop, paths, settingsStore, monitor);
+            ActualThemeVariantChanged += (_, _) => coordinator?.OnSystemThemeChanged();
+            desktop.Exit += (_, _) => coordinator?.Dispose();
+            coordinator.Start(settings, widgetOnly);
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    public void Dispose()
+    {
+        coordinator?.Dispose();
+        coordinator = null;
     }
 }

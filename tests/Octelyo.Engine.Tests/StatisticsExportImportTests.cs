@@ -202,10 +202,14 @@ public sealed class StatisticsExportImportTests : IDisposable
     {
         var sourceDb = Path.Combine(tempDir, "src-overlap.db");
         var targetDb = Path.Combine(tempDir, "dst-overlap.db");
-        var tz = TimeZoneInfo.Utc;
+        var localTz = TimeZoneInfo.Local;
+        var tz = localTz;
 
-        var day1 = new DateTimeOffset(2026, 12, 10, 0, 0, 0, TimeSpan.Zero);
-        var day2 = new DateTimeOffset(2026, 12, 11, 0, 0, 0, TimeSpan.Zero);
+        var day1Local = new DateTime(2026, 12, 10, 0, 0, 0, DateTimeKind.Unspecified);
+        var day2Local = new DateTime(2026, 12, 11, 0, 0, 0, DateTimeKind.Unspecified);
+        var day3Local = new DateTime(2026, 12, 12, 0, 0, 0, DateTimeKind.Unspecified);
+        var day1 = new DateTimeOffset(day1Local, localTz.GetUtcOffset(day1Local)).ToUniversalTime();
+        var day2 = new DateTimeOffset(day2Local, localTz.GetUtcOffset(day2Local)).ToUniversalTime();
 
         using (var src = new TrafficStore(sourceDb))
         {
@@ -254,7 +258,7 @@ public sealed class StatisticsExportImportTests : IDisposable
         Assert.Equal(1, preview3.AmbiguousOverlappingDays);
 
         // Reverse: target has minute row on day3, source has daily archive on day3 -> skipped as ambiguous.
-        var day3 = new DateTimeOffset(2026, 12, 12, 0, 0, 0, TimeSpan.Zero);
+        var day3 = new DateTimeOffset(day3Local, localTz.GetUtcOffset(day3Local)).ToUniversalTime();
         using (var dst = new OctetLedgerTrafficHistoryStore(targetDb))
         {
             dst.CollectCurrent(() => [Wifi("wifi-src", 100_000, 20_000, day3.AddHours(5))]);

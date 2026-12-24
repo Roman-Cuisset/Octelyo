@@ -483,17 +483,25 @@
                               Content="{Binding HomeViewAll}" />
                       <TextBlock Classes="cardTitle" Text="{Binding HomeBudgetsTitle}" VerticalAlignment="Center" />
                     </DockPanel>
-                    <TextBlock Classes="cardBody" Text="{Binding HomeBudgetsEmpty}" IsVisible="{Binding ShowBudgetsEmptyState}" />
-                    <ItemsControl ItemsSource="{Binding BudgetCards}" IsVisible="{Binding !ShowBudgetsEmptyState}">
+                    <TextBlock Classes="cardBody" Text="{Binding HomeBudgetsEmpty}" IsVisible="{Binding ShowHomeBudgetsEmpty}" />
+                    <ItemsControl ItemsSource="{Binding HomeBudgetCards}" IsVisible="{Binding !ShowHomeBudgetsEmpty}">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:BudgetCardView">
-                          <StackPanel Spacing="3" Margin="0,4">
+                          <StackPanel Spacing="4" Margin="0,4">
                             <DockPanel>
-                              <TextBlock DockPanel.Dock="Right" FontSize="11.5" Text="{Binding UsedText}" />
+                              <TextBlock DockPanel.Dock="Right" FontSize="11.5" FontWeight="SemiBold" Text="{Binding PercentText}" />
                               <TextBlock FontSize="12.5" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                             </DockPanel>
                             <ProgressBar Minimum="0" Maximum="100" Value="{Binding UsagePercent}" Height="5"
-                                         CornerRadius="3" Foreground="{DynamicResource OctelyoAccentPrimaryBrush}" />
+                                         CornerRadius="3" Foreground="{DynamicResource OctelyoAccentPrimaryBrush}"
+                                         IsVisible="{Binding IsNormal}" />
+                            <ProgressBar Minimum="0" Maximum="100" Value="{Binding UsagePercent}" Height="5"
+                                         CornerRadius="3" Foreground="{DynamicResource OctelyoWarningBrush}"
+                                         IsVisible="{Binding IsWarning}" />
+                            <ProgressBar Minimum="0" Maximum="100" Value="{Binding UsagePercent}" Height="5"
+                                         CornerRadius="3" Foreground="{DynamicResource OctelyoDangerBrush}"
+                                         IsVisible="{Binding IsExceeded}" />
+                            <TextBlock Classes="muted" FontSize="11" Text="{Binding UsedText}" />
                           </StackPanel>
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
@@ -928,11 +936,8 @@
             <StackPanel Spacing="16" IsVisible="{Binding IsBudgetsSelected}">
               <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                  <Border Classes="badgePlanned" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding PlannedBadgeM5}" FontSize="11" FontWeight="SemiBold"
-                               Foreground="{DynamicResource OctelyoAccentSecondaryTextBrush}" />
-                  </Border>
-                  <Button Classes="primaryBtn" IsEnabled="False" ToolTip.Tip="{Binding BudgetsCreateTooltip}">
+                  <Button Classes="primaryBtn" IsEnabled="{Binding CanCreateRealBudget}"
+                          Command="{Binding OpenCreateBudgetFormCommand}" ToolTip.Tip="{Binding BudgetsCreateTooltip}">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                       <Path Classes="icon" Width="13" Height="13" Data="{StaticResource IconPlus}"
                             Stroke="{DynamicResource OctelyoAccentFgBrush}" />
@@ -946,52 +951,230 @@
                 </StackPanel>
               </DockPanel>
 
+              <!-- Create / Edit Budget Form Card -->
+              <Border Classes="card" IsVisible="{Binding IsBudgetFormOpen}">
+                <StackPanel Spacing="14">
+                  <DockPanel>
+                    <Button DockPanel.Dock="Right" Classes="chipBtn" Content="{Binding BudgetsCancelButton}"
+                            Command="{Binding CancelBudgetFormCommand}" />
+                    <TextBlock Classes="cardTitle" FontSize="16" Text="{Binding BudgetFormTitle}" VerticalAlignment="Center" />
+                  </DockPanel>
+
+                  <Border Classes="bannerWarning" IsVisible="{Binding HasBudgetFormError}">
+                    <TextBlock FontSize="12.5" Foreground="{DynamicResource OctelyoWarningBrush}" Text="{Binding BudgetFormError}" TextWrapping="Wrap" />
+                  </Border>
+
+                  <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="14" RowSpacing="12">
+                    <StackPanel Grid.Row="0" Grid.Column="0" Spacing="5">
+                      <TextBlock Classes="sectionLabel" Text="{Binding BudgetsFormNameLabel}" />
+                      <TextBox Text="{Binding BudgetFormName}" PlaceholderText="{Binding BudgetsFormNamePlaceholder}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="0" Grid.Column="1" Spacing="5">
+                      <TextBlock Classes="sectionLabel" Text="{Binding BudgetsFormLimitLabel}" />
+                      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBox Grid.Column="0" Text="{Binding BudgetFormLimitText}" />
+                        <ComboBox Grid.Column="1" MinWidth="92" ItemsSource="{Binding BudgetUnitChoices}"
+                                  SelectedItem="{Binding BudgetFormUnit}">
+                          <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:BudgetUnitChoice">
+                              <TextBlock Text="{Binding Label}" />
+                            </DataTemplate>
+                          </ComboBox.ItemTemplate>
+                        </ComboBox>
+                      </Grid>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Grid.Column="0" Spacing="5">
+                      <TextBlock Classes="sectionLabel" Text="{Binding BudgetsFormPeriodLabel}" />
+                      <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding BudgetPeriodChoices}"
+                                SelectedItem="{Binding BudgetFormPeriod}">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="vm:BudgetPeriodOption">
+                            <TextBlock Text="{Binding Label}" />
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Grid.Column="1" Spacing="5" IsVisible="{Binding IsBudgetFormMonthly}">
+                      <TextBlock Classes="sectionLabel" Text="{Binding BudgetsFormResetDayMonthlyLabel}" />
+                      <NumericUpDown Minimum="1" Maximum="31" Increment="1" FormatString="0"
+                                     Value="{Binding BudgetFormMonthlyResetDay}" HorizontalAlignment="Stretch" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Grid.Column="1" Spacing="5" IsVisible="{Binding IsBudgetFormWeekly}">
+                      <TextBlock Classes="sectionLabel" Text="{Binding BudgetsFormResetDayWeeklyLabel}" />
+                      <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding BudgetWeekdayChoices}"
+                                SelectedItem="{Binding BudgetFormWeeklyResetDay}">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="vm:BudgetWeekdayOption">
+                            <TextBlock Text="{Binding Label}" />
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="2" Grid.Column="0" Spacing="5">
+                      <TextBlock Classes="sectionLabel" Text="{Binding BudgetsFormDirectionLabel}" />
+                      <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding BudgetDirectionChoices}"
+                                SelectedItem="{Binding BudgetFormDirection}">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="vm:BudgetDirectionOption">
+                            <TextBlock Text="{Binding Label}" />
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="2" Grid.Column="1" Spacing="5">
+                      <TextBlock Classes="sectionLabel" Text="{Binding BudgetsFormThresholdsLabel}" />
+                      <TextBox Text="{Binding BudgetFormThresholdsText}" PlaceholderText="50, 80, 100" />
+                      <TextBlock Classes="muted" FontSize="11" Text="{Binding BudgetsFormThresholdsHint}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="3" Grid.Column="0" Spacing="6">
+                      <CheckBox IsChecked="{Binding BudgetFormUseSpecificInterface}" Content="{Binding BudgetsFormScopeSpecificLabel}" />
+                      <ComboBox HorizontalAlignment="Stretch" IsVisible="{Binding IsBudgetFormSpecificInterface}"
+                                ItemsSource="{Binding BudgetInterfaceChoices}" SelectedItem="{Binding BudgetFormInterface}">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="vm:BudgetInterfaceOption">
+                            <TextBlock Text="{Binding Label}" />
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="3" Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+                      <CheckBox IsChecked="{Binding BudgetFormNotificationsEnabled}" Content="{Binding BudgetsFormNotificationsLabel}" />
+                      <CheckBox IsChecked="{Binding BudgetFormEnabled}" Content="{Binding BudgetsFormEnabledLabel}" />
+                    </StackPanel>
+                  </Grid>
+
+                  <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                    <Button Classes="secondaryBtn" Content="{Binding BudgetsCancelButton}" Command="{Binding CancelBudgetFormCommand}" />
+                    <Button Classes="primaryBtn" Content="{Binding BudgetsSaveButton}" Command="{Binding SaveBudgetFormCommand}" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
               <!-- Empty State when no budgets configured -->
-              <Border Classes="card" IsVisible="{Binding ShowBudgetsEmptyState}" Padding="36">
-                <StackPanel Spacing="12" HorizontalAlignment="Center" MaxWidth="460">
+              <Border Classes="card" IsVisible="{Binding ShowBudgetsEmptyState}" Padding="34">
+                <StackPanel Spacing="10" HorizontalAlignment="Center" MaxWidth="500">
                   <Border Width="48" Height="48" CornerRadius="14" Background="{DynamicResource OctelyoAccentTintBrush}" HorizontalAlignment="Center">
                     <Path Classes="icon" Width="22" Height="22" Data="{StaticResource IconBudgets}"
                           Stroke="{DynamicResource OctelyoAccentPrimaryTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                   </Border>
                   <TextBlock FontSize="17" FontWeight="SemiBold" Text="{Binding BudgetsEmptyTitle}" HorizontalAlignment="Center" />
                   <TextBlock Classes="cardBody" Text="{Binding BudgetsEmptyBody}" TextAlignment="Center" />
-                  <TextBlock Classes="muted" Text="{Binding BudgetsNoticeM5}" TextAlignment="Center" />
+                  <TextBlock Classes="muted" Text="{Binding BudgetsEmptyHint}" TextAlignment="Center" />
                 </StackPanel>
               </Border>
 
-              <!-- Demo Budget Cards -->
+              <!-- Budget Cards -->
               <ItemsControl ItemsSource="{Binding BudgetCards}" IsVisible="{Binding !ShowBudgetsEmptyState}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:BudgetCardView">
                     <Border Classes="card" Margin="0,0,0,12">
-                      <StackPanel Spacing="12">
+                      <StackPanel Spacing="11">
                         <DockPanel>
-                          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Border Classes="badgeDanger" IsVisible="{Binding IsExceeded}">
+                              <TextBlock Text="{Binding StatusText}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource OctelyoDangerBrush}" />
+                            </Border>
                             <Border Classes="badgeWarning" IsVisible="{Binding IsWarning}">
                               <TextBlock Text="{Binding StatusText}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource OctelyoWarningBrush}" />
                             </Border>
-                            <Border Classes="badgeSuccess" IsVisible="{Binding !IsWarning}">
+                            <Border Classes="badgeSuccess" IsVisible="{Binding IsNormal}">
                               <TextBlock Text="{Binding StatusText}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource OctelyoSuccessBrush}" />
+                            </Border>
+                            <Border Classes="badgeNeutral" IsVisible="{Binding IsDisabled}">
+                              <TextBlock Text="{Binding StatusText}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource OctelyoTextMutedBrush}" />
                             </Border>
                             <Border Classes="badgeNeutral">
                               <TextBlock Text="{Binding PeriodLabel}" FontSize="11" Foreground="{DynamicResource OctelyoTextSecondaryBrush}" />
                             </Border>
+                            <Button Classes="chipBtn" Padding="8,3" Content="{Binding ToggleActionText}"
+                                    IsVisible="{Binding CanMutate}"
+                                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ToggleBudgetEnabledCommand}"
+                                    CommandParameter="{Binding BudgetId}" />
+                            <Button Classes="chipBtn" Padding="8,3"
+                                    Content="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).BudgetsEditButton}"
+                                    IsVisible="{Binding CanMutate}"
+                                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).EditBudgetCommand}"
+                                    CommandParameter="{Binding BudgetId}" />
+                            <Button Classes="chipBtn" Padding="8,3"
+                                    Content="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).BudgetsDeleteButton}"
+                                    IsVisible="{Binding CanMutate}"
+                                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).DeleteBudgetCommand}"
+                                    CommandParameter="{Binding BudgetId}" />
                           </StackPanel>
-                          <TextBlock Classes="cardTitle" Text="{Binding Name}" VerticalAlignment="Center" />
+                          <StackPanel Spacing="2">
+                            <TextBlock Classes="cardTitle" Text="{Binding Name}" />
+                            <TextBlock Classes="muted" FontSize="11" Text="{Binding ScopeAndDirectionText}" />
+                          </StackPanel>
                         </DockPanel>
-                        <ProgressBar Minimum="0" Maximum="100" Value="{Binding UsagePercent}" Height="8" CornerRadius="4"
-                                     Foreground="{DynamicResource OctelyoAccentPrimaryBrush}" />
-                        <Grid ColumnDefinitions="*,*,*,*">
-                          <StackPanel Grid.Column="0"><TextBlock Classes="muted" Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).BudgetsUsedLabel}" /><TextBlock FontSize="13" FontWeight="SemiBold" Text="{Binding UsedText}" /></StackPanel>
-                          <StackPanel Grid.Column="1"><TextBlock Classes="muted" Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).BudgetsRemainingLabel}" /><TextBlock FontSize="13" FontWeight="SemiBold" Text="{Binding RemainingText}" /></StackPanel>
-                          <StackPanel Grid.Column="2"><TextBlock Classes="muted" Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).BudgetsThresholdLabel}" /><TextBlock FontSize="13" FontWeight="SemiBold" Text="{Binding ThresholdText}" /></StackPanel>
-                          <StackPanel Grid.Column="3"><TextBlock Classes="muted" Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).BudgetsForecastLabel}" /><TextBlock FontSize="13" FontWeight="SemiBold" Text="{Binding ForecastText}" /></StackPanel>
+
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" VerticalAlignment="Center">
+                          <ProgressBar Grid.Column="0" Minimum="0" Maximum="100" Value="{Binding UsagePercent}" Height="8" CornerRadius="4"
+                                       Foreground="{DynamicResource OctelyoAccentPrimaryBrush}" IsVisible="{Binding IsNormal}" />
+                          <ProgressBar Grid.Column="0" Minimum="0" Maximum="100" Value="{Binding UsagePercent}" Height="8" CornerRadius="4"
+                                       Foreground="{DynamicResource OctelyoWarningBrush}" IsVisible="{Binding IsWarning}" />
+                          <ProgressBar Grid.Column="0" Minimum="0" Maximum="100" Value="{Binding UsagePercent}" Height="8" CornerRadius="4"
+                                       Foreground="{DynamicResource OctelyoDangerBrush}" IsVisible="{Binding IsExceeded}" />
+                          <ProgressBar Grid.Column="0" Minimum="0" Maximum="100" Value="{Binding UsagePercent}" Height="8" CornerRadius="4"
+                                       Foreground="{DynamicResource OctelyoTextMutedBrush}" IsVisible="{Binding IsDisabled}" />
+                          <TextBlock Grid.Column="1" FontSize="12.5" FontWeight="SemiBold" Text="{Binding PercentText}" MinWidth="48" TextAlignment="Right" />
                         </Grid>
+
+                        <Grid ColumnDefinitions="*,*,*,*,*">
+                          <StackPanel Grid.Column="0"><TextBlock Classes="muted" Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).BudgetsUsedLabel}" /><TextBlock FontSize="13" FontWeight="SemiBold" Text="{Binding UsedText}" /></StackPanel>
+                          <StackPanel Grid.Column="1"><TextBlock Classes="muted" Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).BudgetsLimitLabel}" /><TextBlock FontSize="13" FontWeight="SemiBold" Text="{Binding LimitText}" /></StackPanel>
+                          <StackPanel Grid.Column="2"><TextBlock Classes="muted" Text="{Binding RemainingLabel}" /><TextBlock FontSize="13" FontWeight="SemiBold" Text="{Binding RemainingText}" /></StackPanel>
+                          <StackPanel Grid.Column="3"><TextBlock Classes="muted" Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).BudgetsForecastLabel}" /><TextBlock FontSize="13" FontWeight="SemiBold" Text="{Binding ForecastText}" /></StackPanel>
+                          <StackPanel Grid.Column="4"><TextBlock Classes="muted" Text="{Binding ResetDateText}" /><TextBlock FontSize="12" Text="{Binding ThresholdText}" Foreground="{DynamicResource OctelyoTextSecondaryBrush}" /></StackPanel>
+                        </Grid>
+
+                        <Border Classes="bannerWarning" Padding="9,5" IsVisible="{Binding IsPartialData}">
+                          <TextBlock FontSize="11.5" Foreground="{DynamicResource OctelyoWarningBrush}" Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).BudgetsPartialDataNote}" TextWrapping="Wrap" />
+                        </Border>
                       </StackPanel>
                     </Border>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
+
+              <!-- Passive / Forecast / Per-app honesty notice -->
+              <Border Classes="cardSubtle">
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="muted" Text="{Binding BudgetsPassiveNotice}" />
+                  <TextBlock Classes="muted" Text="{Binding BudgetsForecastNote}" />
+                  <TextBlock Classes="muted" Text="{Binding BudgetsPerAppDeferredNote}" />
+                </StackPanel>
+              </Border>
+
+              <!-- Recent Threshold & Renewal History -->
+              <Border Classes="card">
+                <StackPanel Spacing="10">
+                  <TextBlock Classes="cardTitle" Text="{Binding BudgetsHistoryTitle}" />
+                  <TextBlock Classes="muted" Text="{Binding BudgetsHistoryEmpty}" IsVisible="{Binding !HasBudgetHistory}" />
+                  <ItemsControl ItemsSource="{Binding BudgetHistoryRows}" IsVisible="{Binding HasBudgetHistory}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:BudgetHistoryRowView">
+                        <Border BorderBrush="{DynamicResource OctelyoBorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="0,7">
+                          <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Classes="muted" Text="{Binding TimestampText}" VerticalAlignment="Center" />
+                            <StackPanel Spacing="1">
+                              <TextBlock FontSize="12.5" FontWeight="SemiBold" Text="{Binding Title}" />
+                              <TextBlock Classes="muted" FontSize="11.5" Text="{Binding Detail}" />
+                            </StackPanel>
+                          </DockPanel>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
             </StackPanel>
 
             <!-- ==================== 5. SETTINGS (5 Categories) ==================== -->
@@ -1161,15 +1344,68 @@
                         <TextBlock Classes="muted" Text="{Binding SettingsUpdatesDesc}" />
                       </StackPanel>
                     </DockPanel>
+                    <Button Classes="secondaryBtn" HorizontalAlignment="Left"
+                            Command="{Binding OpenOnboardingCommand}" Content="{Binding SettingsReopenOnboarding}" />
+                  </StackPanel>
+                </Border>
+
+                <!-- Budget Notifications Settings (M5) -->
+                <Border Classes="card">
+                  <StackPanel Spacing="12">
                     <DockPanel>
-                      <ToggleSwitch DockPanel.Dock="Right" IsEnabled="False" IsChecked="False" />
+                      <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding BudgetNotificationsEnabled}"
+                                    OnContent="{Binding ToggleSwitchOnText}" OffContent="{Binding ToggleSwitchOffText}"
+                                    AutomationProperties.Name="{Binding SettingsNotificationsTitle}" />
                       <StackPanel Spacing="2" Margin="0,0,16,0">
-                        <TextBlock Classes="cardTitle" Text="{Binding SettingsWidgetLabel}" />
-                        <TextBlock Classes="muted" Text="{Binding SettingsWidgetDesc}" />
+                        <TextBlock Classes="cardTitle" Text="{Binding SettingsNotificationsTitle}" />
+                        <TextBlock Classes="cardBody" Text="{Binding SettingsNotificationsDesc}" />
+                      </StackPanel>
+                    </DockPanel>
+                    <DockPanel>
+                      <Button DockPanel.Dock="Right" Classes="secondaryBtn"
+                              Command="{Binding SendTestNotificationCommand}" Content="{Binding SettingsNotificationsTestButton}" />
+                      <TextBlock Classes="muted" Text="{Binding SettingsNotificationsBackend}" VerticalAlignment="Center" />
+                    </DockPanel>
+                  </StackPanel>
+                </Border>
+
+                <!-- Desktop Widget Settings (M5) -->
+                <Border Classes="card">
+                  <StackPanel Spacing="14">
+                    <DockPanel>
+                      <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding IsDesktopWidgetEnabled}"
+                                    OnContent="{Binding ToggleSwitchOnText}" OffContent="{Binding ToggleSwitchOffText}"
+                                    AutomationProperties.Name="{Binding SettingsWidgetEnabledLabel}" />
+                      <StackPanel Spacing="2" Margin="0,0,16,0">
+                        <TextBlock Classes="cardTitle" Text="{Binding SettingsWidgetEnabledLabel}" />
+                        <TextBlock Classes="cardBody" Text="{Binding SettingsWidgetEnabledDesc}" />
+                      </StackPanel>
+                    </DockPanel>
+                    <StackPanel Spacing="6">
+                      <TextBlock Classes="sectionLabel" Text="{Binding SettingsWidgetModeLabel}" />
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Classes="secondaryBtn" Classes.selected="{Binding IsWidgetCompactMode}"
+                                Content="{Binding SettingsWidgetModeCompact}"
+                                Command="{Binding SelectWidgetModeCommand}"
+                                CommandParameter="{x:Static abs:WidgetDisplayMode.Compact}" />
+                        <Button Classes="secondaryBtn" Classes.selected="{Binding IsWidgetGraphMode}"
+                                Content="{Binding SettingsWidgetModeGraph}"
+                                Command="{Binding SelectWidgetModeCommand}"
+                                CommandParameter="{x:Static abs:WidgetDisplayMode.Graph}" />
+                      </StackPanel>
+                    </StackPanel>
+                    <DockPanel>
+                      <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding WidgetAlwaysOnTop}"
+                                    OnContent="{Binding ToggleSwitchOnText}" OffContent="{Binding ToggleSwitchOffText}"
+                                    AutomationProperties.Name="{Binding SettingsWidgetAlwaysOnTopLabel}" />
+                      <StackPanel Spacing="2" Margin="0,0,16,0">
+                        <TextBlock Classes="cardTitle" Text="{Binding SettingsWidgetAlwaysOnTopLabel}" />
+                        <TextBlock Classes="cardBody" Text="{Binding SettingsWidgetAlwaysOnTopDesc}" />
                       </StackPanel>
                     </DockPanel>
                     <Button Classes="secondaryBtn" HorizontalAlignment="Left"
-                            Command="{Binding OpenOnboardingCommand}" Content="{Binding SettingsReopenOnboarding}" />
+                            Command="{Binding ResetWidgetPositionCommand}"
+                            Content="{Binding SettingsWidgetResetPositionLabel}" />
                   </StackPanel>
                 </Border>
               </StackPanel>

@@ -82,6 +82,58 @@ public enum BudgetPeriodKind
     Monthly
 }
 
+public enum BudgetDirectionKind
+{
+    Total,
+    Download,
+    Upload
+}
+
+public enum BudgetScopeKind
+{
+    AllIncludedInterfaces,
+    SpecificInterface
+}
+
+public enum BudgetDisplayUnit
+{
+    MiB,
+    GiB,
+    TiB,
+    MB,
+    GB,
+    TB
+}
+
+public enum BudgetStatusKind
+{
+    Disabled,
+    Normal,
+    NearThreshold,
+    Exceeded
+}
+
+public enum BudgetForecastConfidence
+{
+    InsufficientData,
+    Low,
+    Moderate,
+    High
+}
+
+public enum WidgetDisplayMode
+{
+    Compact,
+    Graph
+}
+
+public sealed record WidgetPlacement(
+    int X = 0,
+    int Y = 0,
+    bool HasPosition = false,
+    WidgetDisplayMode Mode = WidgetDisplayMode.Compact,
+    bool AlwaysOnTop = true);
+
 public sealed record WindowPlacement(
     int X,
     int Y,
@@ -110,10 +162,12 @@ public sealed record AppSettings(
     bool AutoStartEnabled = false,
     bool AutoUnitsEnabled = true,
     WindowPlacement? MainWindowPlacement = null,
-    int SchemaVersion = 3,
+    int SchemaVersion = 4,
     UnitSystem UnitSystem = UnitSystem.BinaryIec,
     bool UseBitsForRates = false,
     bool ShowVirtualInterfaces = false,
     bool ManualInterfaceSelection = false,
     IReadOnlyList<string>? SelectedInterfaceIds = null,
-    int CollectorIntervalSeconds = 60);
+    int CollectorIntervalSeconds = 60,
+    bool BudgetNotificationsEnabled = true,
+    WidgetPlacement? WidgetPlacement = null);

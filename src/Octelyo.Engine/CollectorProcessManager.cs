@@ -144,6 +144,12 @@ public sealed class CollectorProcessManager : IAsyncDisposable
         return resp.Ok;
     }
 
+    public async Task<bool> ReloadBudgetsAsync(CancellationToken ct = default)
+    {
+        var resp = await ipcClient.SendAsync(new IpcRequest(IpcProtocol.CmdReloadBudgets), ct).ConfigureAwait(false);
+        return resp.Ok;
+    }
+
     public async Task<AppMonitoringStatusSnapshot?> GetAppMonitoringStatusAsync(CancellationToken ct = default)
     {
         var response = await ipcClient.SendAsync(new IpcRequest(IpcProtocol.CmdGetAppStatus), ct).ConfigureAwait(false);

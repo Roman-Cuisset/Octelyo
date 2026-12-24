@@ -13,6 +13,7 @@ public sealed class OctelyoPlatformPaths : IPlatformPaths
     public const string DefaultProductName = "Octelyo";
     public const string DatabaseFileName = "octelyo.db";
     public const string AppsDatabaseFileName = "octelyo-apps.db";
+    public const string BudgetsDatabaseFileName = "octelyo-budgets.db";
     public const string SettingsFileName = "settings.json";
     public const string CollectorLogFileName = "collector.log";
     public const string CollectorLockFileName = "collector.lock";
@@ -34,6 +35,7 @@ public sealed class OctelyoPlatformPaths : IPlatformPaths
     public string DataDirectory { get; }
     public string DatabasePath => Path.Combine(DataDirectory, DatabaseFileName);
     public string AppsDatabasePath => Path.Combine(DataDirectory, AppsDatabaseFileName);
+    public string BudgetsDatabasePath => Path.Combine(DataDirectory, BudgetsDatabaseFileName);
     public string SettingsPath => Path.Combine(DataDirectory, SettingsFileName);
     public string CollectorLogPath => Path.Combine(DataDirectory, CollectorLogFileName);
     public string CollectorLockPath => Path.Combine(DataDirectory, CollectorLockFileName);

@@ -17,8 +17,8 @@
   <data name="App.Name" xml:space="preserve"><value>Octelyo</value></data>
   <data name="App.Wordmark" xml:space="preserve"><value>octelyo</value></data>
   <data name="App.Tagline" xml:space="preserve"><value>Local network traffic monitor</value></data>
-  <data name="App.WindowTitle" xml:space="preserve"><value>Octelyo — Alpha 0.4.0</value></data>
-  <data name="App.VersionBadge" xml:space="preserve"><value>v0.4.0-alpha</value></data>
+  <data name="App.WindowTitle" xml:space="preserve"><value>Octelyo — Alpha 0.5.0</value></data>
+  <data name="App.VersionBadge" xml:space="preserve"><value>v0.5.0-alpha</value></data>
   <data name="App.LogoTooltip" xml:space="preserve"><value>Octelyo — private local traffic monitor</value></data>
   <data name="Win.Minimize" xml:space="preserve"><value>Minimize</value></data>
   <data name="Win.Maximize" xml:space="preserve"><value>Maximize</value></data>
@@ -116,9 +116,9 @@
   <data name="Home.Period.Title" xml:space="preserve"><value>Measurement note</value></data>
   <data name="Home.Period.Body" xml:space="preserve"><value>Physical adapter counters include local LAN traffic and VPN encapsulation overhead. They do not represent exact ISP-billed Internet usage. 100% local SQLite storage isolated from OctetLedger.</value></data>
   <data name="Home.TopApps.Title" xml:space="preserve"><value>Top applications</value></data>
-  <data name="Home.TopApps.Empty" xml:space="preserve"><value>Per-application monitoring is disabled and scheduled for Mission 4 (0.4.0 Alpha).</value></data>
+  <data name="Home.TopApps.Empty" xml:space="preserve"><value>Per-application monitoring is disabled. Enable it in Settings → Collection when needed.</value></data>
   <data name="Home.Budgets.Title" xml:space="preserve"><value>Active budgets</value></data>
-  <data name="Home.Budgets.Empty" xml:space="preserve"><value>No data budget configured. Quota alerts are scheduled for Mission 5 (0.5.0 Alpha).</value></data>
+  <data name="Home.Budgets.Empty" xml:space="preserve"><value>No active budget configured. Create one from the Budgets page.</value></data>
   <data name="Home.OpenOnboarding" xml:space="preserve"><value>First-run guide</value></data>
   <data name="Home.ViewAll" xml:space="preserve"><value>Open</value></data>
 
@@ -243,11 +243,11 @@
 
   <!-- Budgets -->
   <data name="Budgets.Title" xml:space="preserve"><value>Budgets</value></data>
-  <data name="Budgets.Subtitle" xml:space="preserve"><value>Daily, weekly, and monthly data allowances with threshold alerts — scheduled for Mission 5 (0.5.0 Alpha).</value></data>
-  <data name="Budgets.CreateButton" xml:space="preserve"><value>New budget (M5)</value></data>
-  <data name="Budgets.CreateTooltip" xml:space="preserve"><value>Budget creation, alerts, and desktop widget logic are planned for Mission 5.</value></data>
+  <data name="Budgets.Subtitle" xml:space="preserve"><value>Daily, weekly, and monthly data allowances with local forecasts and threshold alerts.</value></data>
+  <data name="Budgets.CreateButton" xml:space="preserve"><value>Create budget</value></data>
+  <data name="Budgets.CreateTooltip" xml:space="preserve"><value>Define a custom data cap with threshold notifications.</value></data>
   <data name="Budgets.Empty.Title" xml:space="preserve"><value>No budgets configured</value></data>
-  <data name="Budgets.Empty.Body" xml:space="preserve"><value>Octelyo ships with zero predefined budgets. In Mission 5 you will be able to create daily, weekly, or monthly limits with custom alert thresholds.</value></data>
+  <data name="Budgets.Empty.Body" xml:space="preserve"><value>Octelyo creates zero budgets automatically. Add a daily, weekly, or monthly allowance to track consumption and receive optional local alerts.</value></data>
   <data name="Budgets.Period.Daily" xml:space="preserve"><value>Daily</value></data>
   <data name="Budgets.Period.Weekly" xml:space="preserve"><value>Weekly</value></data>
   <data name="Budgets.Period.Monthly" xml:space="preserve"><value>Monthly</value></data>
@@ -297,7 +297,7 @@
   <data name="Settings.AutoStart.Label" xml:space="preserve"><value>Launch at sign-in (M7)</value></data>
   <data name="Settings.AutoStart.Desc" xml:space="preserve"><value>System startup registration is deferred to Mission 7.</value></data>
   <data name="Settings.Updates.Label" xml:space="preserve"><value>Check for updates (M7)</value></data>
-  <data name="Settings.Updates.Desc" xml:space="preserve"><value>No network update requests are made in 0.4.0-alpha. Automatic installation remains disabled.</value></data>
+  <data name="Settings.Updates.Desc" xml:space="preserve"><value>No network update requests are made in 0.5.0-alpha. Automatic installation remains disabled.</value></data>
   <data name="Settings.Widget.Label" xml:space="preserve"><value>Desktop widget (M5)</value></data>
   <data name="Settings.Widget.Desc" xml:space="preserve"><value>Optional compact traffic widget — disabled initially.</value></data>
   <data name="Settings.ReopenOnboarding" xml:space="preserve"><value>Review first-run guide</value></data>
@@ -373,7 +373,7 @@
   <data name="Onboarding.Opt.CollectionExplain" xml:space="preserve"><value>Nothing starts before you confirm. Closing the window keeps the independent collector active if authorized; disabling later preserves your history.</value></data>
   <data name="Onboarding.Opt.AutoStart" xml:space="preserve"><value>Launch at sign-in (planned M7 — not activated yet)</value></data>
   <data name="Onboarding.Opt.Updates" xml:space="preserve"><value>Check for updates (planned M7 — not activated yet)</value></data>
-  <data name="Onboarding.DefaultsNote" xml:space="preserve"><value>Always off initially: per-application monitoring (M4), desktop widget (M5), predefined budgets (none), Windows auto-start (M7), automatic updates (M7), telemetry (never exists).</value></data>
+  <data name="Onboarding.DefaultsNote" xml:space="preserve"><value>Always off initially: per-application monitoring, desktop widget, predefined budgets (none), Windows auto-start (M7), automatic updates (M7), telemetry (never exists).</value></data>
   <data name="Onboarding.Action.Skip" xml:space="preserve"><value>Decide later</value></data>
   <data name="Onboarding.Action.Save" xml:space="preserve"><value>Confirm preferences</value></data>
   <data name="Onboarding.SavedNotice" xml:space="preserve"><value>Preferences saved locally. Collection consent updated.</value></data>
@@ -382,4 +382,96 @@
   <data name="Settings.Collection.ToggledOn" xml:space="preserve"><value>Local collector started.</value></data>
   <data name="Settings.Collection.ToggledOff" xml:space="preserve"><value>Local collection stopped. Existing history was preserved.</value></data>
   <data name="Settings.Collection.StartFailed" xml:space="preserve"><value>Could not start the standalone collector executable.</value></data>
+
+  <!-- M5: Budgets, Forecasts, Notifications & Desktop Widget -->
+  <data name="Budgets.EditButton" xml:space="preserve"><value>Edit</value></data>
+  <data name="Budgets.DeleteButton" xml:space="preserve"><value>Delete</value></data>
+  <data name="Budgets.EnableLabel" xml:space="preserve"><value>Resume</value></data>
+  <data name="Budgets.DisableLabel" xml:space="preserve"><value>Pause</value></data>
+  <data name="Budgets.SaveButton" xml:space="preserve"><value>Save budget</value></data>
+  <data name="Budgets.CancelButton" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Budgets.Form.CreateTitle" xml:space="preserve"><value>Create a budget</value></data>
+  <data name="Budgets.Form.EditTitle" xml:space="preserve"><value>Edit budget</value></data>
+  <data name="Budgets.Form.Name" xml:space="preserve"><value>Budget name</value></data>
+  <data name="Budgets.Form.NamePlaceholder" xml:space="preserve"><value>e.g. Monthly home cap</value></data>
+  <data name="Budgets.Form.Limit" xml:space="preserve"><value>Limit</value></data>
+  <data name="Budgets.Form.Unit" xml:space="preserve"><value>Unit</value></data>
+  <data name="Budgets.Form.Period" xml:space="preserve"><value>Period</value></data>
+  <data name="Budgets.Form.ResetDayMonthly" xml:space="preserve"><value>Renewal day of month (1–31)</value></data>
+  <data name="Budgets.Form.ResetDayWeekly" xml:space="preserve"><value>First day of week</value></data>
+  <data name="Budgets.Form.Direction" xml:space="preserve"><value>Traffic direction</value></data>
+  <data name="Budgets.Form.Scope" xml:space="preserve"><value>Network scope</value></data>
+  <data name="Budgets.Form.ScopeAuto" xml:space="preserve"><value>All included physical interfaces</value></data>
+  <data name="Budgets.Form.ScopeSpecific" xml:space="preserve"><value>Specific interface</value></data>
+  <data name="Budgets.Form.Interface" xml:space="preserve"><value>Interface</value></data>
+  <data name="Budgets.Form.Thresholds" xml:space="preserve"><value>Alert thresholds (%)</value></data>
+  <data name="Budgets.Form.ThresholdsHint" xml:space="preserve"><value>Comma-separated percentages, e.g. 50, 80, 100</value></data>
+  <data name="Budgets.Form.NotificationsEnabled" xml:space="preserve"><value>Send notifications for this budget</value></data>
+  <data name="Budgets.Form.Enabled" xml:space="preserve"><value>Budget active</value></data>
+  <data name="Budgets.Form.ValidationName" xml:space="preserve"><value>Please enter a budget name.</value></data>
+  <data name="Budgets.Form.ValidationLimit" xml:space="preserve"><value>Please enter a valid positive limit.</value></data>
+  <data name="Budgets.Form.ValidationThresholds" xml:space="preserve"><value>Enter one or more thresholds between 1 and 1000.</value></data>
+  <data name="Budgets.Form.ValidationInterface" xml:space="preserve"><value>Please select a network interface.</value></data>
+  <data name="Budgets.Direction.Total" xml:space="preserve"><value>Total (↓ + ↑)</value></data>
+  <data name="Budgets.Direction.Download" xml:space="preserve"><value>Download (↓)</value></data>
+  <data name="Budgets.Direction.Upload" xml:space="preserve"><value>Upload (↑)</value></data>
+  <data name="Budgets.Weekday.1" xml:space="preserve"><value>Monday</value></data>
+  <data name="Budgets.Weekday.2" xml:space="preserve"><value>Tuesday</value></data>
+  <data name="Budgets.Weekday.3" xml:space="preserve"><value>Wednesday</value></data>
+  <data name="Budgets.Weekday.4" xml:space="preserve"><value>Thursday</value></data>
+  <data name="Budgets.Weekday.5" xml:space="preserve"><value>Friday</value></data>
+  <data name="Budgets.Weekday.6" xml:space="preserve"><value>Saturday</value></data>
+  <data name="Budgets.Weekday.7" xml:space="preserve"><value>Sunday</value></data>
+  <data name="Budgets.Status.Normal" xml:space="preserve"><value>On track</value></data>
+  <data name="Budgets.Status.NearThreshold" xml:space="preserve"><value>Near limit</value></data>
+  <data name="Budgets.Status.Exceeded" xml:space="preserve"><value>Exceeded</value></data>
+  <data name="Budgets.Status.Disabled" xml:space="preserve"><value>Paused</value></data>
+  <data name="Budgets.LimitLabel" xml:space="preserve"><value>Limit</value></data>
+  <data name="Budgets.ExceededLabel" xml:space="preserve"><value>Exceeded by</value></data>
+  <data name="Budgets.ResetDateLabel" xml:space="preserve"><value>Renews on {0}</value></data>
+  <data name="Budgets.ThresholdsLabel" xml:space="preserve"><value>Thresholds: {0}</value></data>
+  <data name="Budgets.ForecastEstimate" xml:space="preserve"><value>≈ {0} (est.)</value></data>
+  <data name="Budgets.ForecastInsufficient" xml:space="preserve"><value>Insufficient data</value></data>
+  <data name="Budgets.ForecastNote" xml:space="preserve"><value>Local deterministic estimate based on measured coverage only — never treats collection outages as zero usage.</value></data>
+  <data name="Budgets.PartialDataNote" xml:space="preserve"><value>Partial data: some intervals were not collected during this period.</value></data>
+  <data name="Budgets.PerAppDeferredNote" xml:space="preserve"><value>Per-application budgets are deferred until elevated ETW capture is qualified; interface budgets use exact OS counters without admin privileges.</value></data>
+  <data name="Budgets.PassiveNotice" xml:space="preserve"><value>Budgets are strictly informational — Octelyo never blocks, throttles, or alters network connections.</value></data>
+  <data name="Budgets.HistoryTitle" xml:space="preserve"><value>Recent threshold &amp; renewal history</value></data>
+  <data name="Budgets.HistoryEmpty" xml:space="preserve"><value>No threshold alerts or period renewals recorded yet.</value></data>
+  <data name="Budgets.History.threshold_reached" xml:space="preserve"><value>Threshold {0}% reached</value></data>
+  <data name="Budgets.History.exceeded" xml:space="preserve"><value>Budget exceeded ({0}%)</value></data>
+  <data name="Budgets.History.period_reset" xml:space="preserve"><value>Period renewed</value></data>
+  <data name="Budgets.SavedToast" xml:space="preserve"><value>Budget saved locally.</value></data>
+  <data name="Budgets.DeletedToast" xml:space="preserve"><value>Budget deleted.</value></data>
+  <data name="Budgets.EmptyHint" xml:space="preserve"><value>No budget is created automatically. Click “Create budget” to define your first cap.</value></data>
+
+  <data name="Settings.Notifications.Title" xml:space="preserve"><value>Budget notifications</value></data>
+  <data name="Settings.Notifications.Desc" xml:space="preserve"><value>Show native OS notifications when a budget threshold is crossed, even when the main window is closed and the collector runs.</value></data>
+  <data name="Settings.Notifications.BackendLabel" xml:space="preserve"><value>Notification backend: {0}</value></data>
+  <data name="Settings.Notifications.TestButton" xml:space="preserve"><value>Send test notification</value></data>
+  <data name="Settings.Notifications.TestSent" xml:space="preserve"><value>Test notification sent ({0}).</value></data>
+  <data name="Settings.Notifications.TestUnavailable" xml:space="preserve"><value>Native notification unavailable ({0}). Check OS notification settings.</value></data>
+  <data name="Settings.Notifications.TestTitle" xml:space="preserve"><value>Octelyo — Notification test</value></data>
+  <data name="Settings.Notifications.TestBody" xml:space="preserve"><value>Budget alerts are active and respect system Focus Assist / Do Not Disturb.</value></data>
+
+  <data name="Settings.Widget.EnabledLabel" xml:space="preserve"><value>Enable desktop widget</value></data>
+  <data name="Settings.Widget.EnabledDesc" xml:space="preserve"><value>Lightweight floating speed monitor shared with the main collector (off by default). Stays running if you close the main window.</value></data>
+  <data name="Settings.Widget.ModeLabel" xml:space="preserve"><value>Widget mode</value></data>
+  <data name="Settings.Widget.ModeCompact" xml:space="preserve"><value>Compact</value></data>
+  <data name="Settings.Widget.ModeGraph" xml:space="preserve"><value>Graph</value></data>
+  <data name="Settings.Widget.AlwaysOnTopLabel" xml:space="preserve"><value>Always on top</value></data>
+  <data name="Settings.Widget.AlwaysOnTopDesc" xml:space="preserve"><value>Keep the floating widget visible above other desktop windows.</value></data>
+  <data name="Settings.Widget.ResetPosition" xml:space="preserve"><value>Reset widget position</value></data>
+  <data name="Settings.Widget.PositionResetToast" xml:space="preserve"><value>Widget position reset to primary screen.</value></data>
+
+  <data name="Widget.Title" xml:space="preserve"><value>Octelyo Widget</value></data>
+  <data name="Widget.CollectorStopped" xml:space="preserve"><value>Collector stopped</value></data>
+  <data name="Widget.Unavailable" xml:space="preserve"><value>Unavailable</value></data>
+  <data name="Widget.OpenMain" xml:space="preserve"><value>Open Octelyo</value></data>
+  <data name="Widget.SwitchToGraph" xml:space="preserve"><value>Graph mode</value></data>
+  <data name="Widget.SwitchToCompact" xml:space="preserve"><value>Compact mode</value></data>
+  <data name="Widget.ToggleTopmost" xml:space="preserve"><value>Pin on top</value></data>
+  <data name="Widget.Close" xml:space="preserve"><value>Close widget</value></data>
+  <data name="Widget.Live" xml:space="preserve"><value>Live</value></data>
+  <data name="Widget.Paused" xml:space="preserve"><value>Paused</value></data>
 </root>

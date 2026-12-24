@@ -7,8 +7,8 @@
 | **M1** | Fondations et moteur commun | `0.1.0 Alpha` | Validé (`f5775ed`) |
 | **M2** | Interface graphique et identité visuelle (logo définitif) | `0.2.0 Alpha` | Validé (`434a819`) |
 | **M3** | Collecte continue, historique persistant et statistiques réelles | `0.3.0 Alpha` | Validé (consolidé en M4) |
-| **M4** | Surveillance par application (consolidation ABI, PID, agrégation, persistance) | `0.4.0 Alpha` | Consolidé (qualification ETW élevée & native ARM64 à exécuter) |
-| **M5** | Budgets, notifications et widget | `0.5.0 Alpha` | Planifié |
+| **M4** | Surveillance par application (consolidation ABI, PID, agrégation, persistance) | `0.4.0 Alpha` | Consolidé (qualification ETW élevée à exécuter) |
+| **M5** | Budgets, notifications et widget | `0.5.0 Alpha` | Implémenté et qualifié x64 (CI ARM64 à confirmer) |
 | **M6** | Paramètres, données et internationalisation (15 langues) | `0.6.0 Alpha` | Planifié |
 | **M7** | Installation et optimisation | `0.9.0 Beta` | Planifié |
 | **M8** | Qualification finale Windows | `1.0.0` | Planifié |

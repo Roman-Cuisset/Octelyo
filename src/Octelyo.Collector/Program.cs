@@ -137,7 +137,9 @@ internal sealed class CollectorRuntime : IDisposable
 
     private OctetLedgerTrafficHistoryStore? store;
     private AppTrafficHistoryStore? appsStore;
+    private BudgetStore? budgetStore;
     private IAppTrafficCollector? appCollector;
+    private readonly INotificationService notificationService = PlatformNotificationServiceFactory.Create();
     private AppSettings cachedSettings;
     private int intervalSeconds;
     private bool isPaused;
@@ -179,6 +181,7 @@ internal sealed class CollectorRuntime : IDisposable
                 SyncAppMonitoringStateLocked();
                 CollectOnceSafe();
                 FlushAppTrafficSafe();
+                EvaluateBudgetsSafe();
                 RunRetentionIfDue();
             }
 
@@ -259,6 +262,19 @@ internal sealed class CollectorRuntime : IDisposable
                 case IpcProtocol.CmdGetAppRates:
                     var appRates = ReadOnDemandAppRates();
                     return Task.FromResult(new IpcResponse(true, JsonSerializer.Serialize(appRates, IpcProtocol.JsonOptions), ProtocolVersion: IpcProtocol.CurrentVersion));
+
+                case IpcProtocol.CmdReloadBudgets:
+                    lock (sync)
+                    {
+                        cachedSettings = SafeLoadSettings();
+                        try { budgetStore?.Dispose(); } catch { }
+                        budgetStore = null;
+                    }
+                    if (ShouldCollect())
+                    {
+                        EvaluateBudgetsSafe();
+                    }
+                    return Task.FromResult(new IpcResponse(true, "{\"reloaded\":true}", ProtocolVersion: IpcProtocol.CurrentVersion));
 
                 case IpcProtocol.CmdGetInterfaces:
                     var ifaces = monitor.ReadInterfaces(includeFilterDuplicates: false);
@@ -550,6 +566,42 @@ internal sealed class CollectorRuntime : IDisposable
         }
     }
 
+    private void EvaluateBudgetsSafe()
+    {
+        lock (sync)
+        {
+            if (isPaused || !cachedSettings.CollectionConsentGranted || store is null)
+                return;
+
+            var budgetsDbPath = paths is OctelyoPlatformPaths p
+                ? p.BudgetsDatabasePath
+                : Path.Combine(paths.DataDirectory, OctelyoPlatformPaths.BudgetsDatabaseFileName);
+            if (!File.Exists(budgetsDbPath))
+                return;
+
+            try
+            {
+                budgetStore ??= new BudgetStore(budgetsDbPath);
+                var notified = BudgetEvaluationService.EvaluateAndNotify(
+                    budgetStore,
+                    store,
+                    notificationService,
+                    cachedSettings,
+                    DateTimeOffset.UtcNow);
+                if (notified > 0)
+                {
+                    logger.Write($"budget notification delivered count={notified} backend={notificationService.BackendName}");
+                }
+            }
+            catch (Exception ex) when (ex is SqliteException or InvalidDataException or IOException or UnauthorizedAccessException)
+            {
+                logger.Write($"budget eval warning: {ex.Message}");
+                try { budgetStore?.Dispose(); } catch { }
+                budgetStore = null;
+            }
+        }
+    }
+
     private OctetLedgerTrafficHistoryStore EnsureStoreLocked()
     {
         store ??= new OctetLedgerTrafficHistoryStore(paths.DatabasePath);
@@ -663,6 +715,8 @@ internal sealed class CollectorRuntime : IDisposable
             appCollector = null;
             appsStore?.Dispose();
             appsStore = null;
+            budgetStore?.Dispose();
+            budgetStore = null;
             store?.Dispose();
             store = null;
         }
