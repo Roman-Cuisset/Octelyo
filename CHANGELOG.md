@@ -3,6 +3,27 @@
 Toutes les modifications notables d'Octelyo sont documentées dans ce fichier.
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le versionnement sémantique.
 
+## [0.3.0-alpha] - 2026-12-24 (Mission 3)
+
+### Ajouté
+- Collecteur autonome continu (`octelyo-collector`) avec serveur IPC local durci (`LocalIpcServer`), verrou d'instance unique, journal borné (`collector.log`), rétention quotidienne automatique et reconnexion transparente à la réouverture de l'interface.
+- Sécurité IPC Windows (`NamedPipeServerStreamAcl`) : ACL explicite utilisateur courant avec refus explicite `NetworkSid` et `AnonymousSid`, cadrage binaire borné à 256 Kio, liste blanche de commandes, délais d'attente, limite de connexions simultanées et zéro port TCP/UDP.
+- Service de débits instantanés à horloge monotone (`LiveTrafficRateService`) réutilisable par le futur widget M5 (gestion des réinitialisations, veille/hibernation, déconnexions et distinction zéro vs indisponible).
+- Service statistique unique (`TrafficStatisticsService`) alimentant l'Accueil, les Statistiques, les graphiques, le tableau détaillé et les exports (10 périodes dont plage personnalisée, granularité adaptative, comparaison période précédente, gestion des interruptions sans fabrication de données).
+- Rendu graphique conscient des interruptions (`TrafficChartControl` coupe les courbes/aires et barres sur les intervalles manquants).
+- Exports réels **CSV UTF-8 avec BOM** (protection contre l'injection de formules tableur) et **JSON** (métadonnées versionnées, unités explicites, refus d'exporter les données de démonstration).
+- Import sûr d'historique OctetLedger (`OctetLedgerHistoryImporter`) sur copie/fixture : lecture seule, contrôle d'intégrité, prévisualisation des doublons et chevauchements ambigus, sauvegarde préalable et transaction atomique.
+- Consentement réel au premier lancement (case présélectionnée dans la boîte de dialogue, zéro collecte avant confirmation) et bascule d'activation/désactivation dans Paramètres → Collecte préservant l'historique.
+- Mode avancé d'inspection et sélection manuelle des interfaces réseau avec badges de classification et justifications d'exclusion.
+- Préférences d'unités préparant M6 : Binaire (IEC : o/Kio/Mio/Gio/Tio), Décimal (SI : o/ko/Mo/Go/To) et débits en `bit/s`, `kbit/s`, `Mbit/s`, `Gbit/s`.
+- Suite étendue à **70/70 tests** (tests IPC sécurité & ACL, cycle de vie collecteur, coexistence multi-instances, débits monotones, 10 périodes, années bissextiles, rétention, exports CSV/JSON, import OctetLedger, intégration Avalonia headless M3).
+
+### Modifié
+- Version applicative et collecteur portée à `0.3.0-alpha.1`.
+- Carte KPI « Moteur local » de l'Accueil remplacée par « Total du mois » (les diagnostics moteur/schéma/chemins restent accessibles dans Paramètres).
+- Suspension automatique du minuteur de rafraîchissement des débits lorsque la fenêtre est minimisée.
+- Catalogues `en-US` et `fr-FR` enrichis et normalisés NFC pour l'ensemble du périmètre M3.
+
 ## [0.2.0-alpha] - 2026-12-24 (Mission 2)
 
 ### Ajouté

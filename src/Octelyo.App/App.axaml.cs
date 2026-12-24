@@ -42,7 +42,8 @@ public sealed partial class App : Application
             settingsStore,
             monitor,
             settings,
-            allowAutoOnboarding: true);
+            allowAutoOnboarding: true,
+            enableLiveRuntime: true);
 
         ActualThemeVariantChanged += (_, _) => viewModel.OnSystemThemeChanged();
 
@@ -51,6 +52,7 @@ public sealed partial class App : Application
             var window = new MainWindow { DataContext = viewModel };
             WindowPlacementService.ApplyToWindow(window, settings.MainWindowPlacement);
             desktop.MainWindow = window;
+            desktop.Exit += (_, _) => viewModel.Dispose();
         }
 
         base.OnFrameworkInitializationCompleted();

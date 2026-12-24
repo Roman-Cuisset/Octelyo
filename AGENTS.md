@@ -2,7 +2,7 @@
 
 ## Contexte du dépôt
 
-- **Produit** : Octelyo (`0.1.0-alpha`), moniteur réseau local grand public (Windows, Linux, macOS).
+- **Produit** : Octelyo (`0.3.0-alpha`), moniteur réseau local grand public (Windows, Linux, macOS).
 - **Licence** : GNU GPL v3.0.
 - **Moteur commun** : `deps/octet-ledger` (sous-module Git verrouillé sur le tag `v0.12.0`, commit `a103e571b1196e56289b796b7c23a95ff6041cd2`, licence MIT).
 

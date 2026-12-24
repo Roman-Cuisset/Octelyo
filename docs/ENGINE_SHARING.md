@@ -52,7 +52,16 @@
 - `deps/octet-ledger/global.json` épingle `10.0.405` avec `rollForward: "latestPatch"` et n'est **jamais modifié** par Octelyo.
 - Lors des compilations depuis la racine d'Octelyo, le SDK résout `global.json` depuis le répertoire courant (`Octelyo/global.json`). Les deux projets restent ainsi compatibles sans modification du sous-module.
 
-## Évolution recommandée (sans modification de `main` OctetLedger en M1/M2)
+## Audit ciblé M3 (0.3.0-alpha)
+
+Réutilisation directe confirmée sans aucune modification du sous-module `v0.12.0` :
+- **Persistance & rétention** : `TrafficStore` (schéma v6, `application_id = OLDG`, `PRAGMA synchronous = FULL`, `busy_timeout = 5000`, `BEGIN IMMEDIATE` dans `CollectCurrent` pour sérialiser lecture compteur + écriture).
+- **Stratégie historique M3** : `OctetLedger.Core` ne possède pas de table `traffic_hour` dédiée ; `traffic_minute` est donc conservée **90 jours** par défaut (ce qui couvre les ~48 h à la minute ET les agrégats horaires jusqu'à 90 jours sans migration ni duplication de schéma), puis archivée indéfiniment dans `traffic_archive_day` via `ApplyRetention`.
+- **Débits instantanés** : `TrafficRateCalculator` utilise `DateTimeOffset` (horloge murale). Pour M3, `Octelyo.Engine.LiveTrafficRateService` utilise une **horloge monotone** (`Stopwatch.GetTimestamp()` / `GetElapsedTime()`) afin d'être insensible aux changements d'heure/NTP.
+- **Écriture disque** : le collecteur écrit toutes les 60 s par défaut (zéro écriture à chaque rafraîchissement UI ; fenêtre maximale théorique de perte en cas de coupure brutale : ≤ 60 s).
+- **Import** : compatibilité exacte du schéma v6 exploitée par `OctetLedgerHistoryImporter` (lecture seule source, sauvegarde préalable, dédoublonnage strict et signalement des chevauchements ambigus).
+
+## Évolution recommandée (sans modification de `main` OctetLedger en M1/M2/M3)
 
 Lorsque le propriétaire souhaitera faire évoluer le moteur commun (v0.13+), dans une branche isolée d'OctetLedger :
 1. Ajouter les métadonnées NuGet (`PackageId`, `Version`, `IsPackable=true`) à `OctetLedger.Core`.

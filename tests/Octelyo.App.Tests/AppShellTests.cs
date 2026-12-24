@@ -216,7 +216,7 @@ public sealed class AppShellTests
     }
 
     [Fact]
-    public static void FirstRunOnboardingDefaultsKeepOptionalFeaturesDisabledWithoutConsent()
+    public static async Task FirstRunOnboardingDefaultsKeepOptionalFeaturesDisabledWithoutConsent()
     {
         var tempDir = Path.Combine(Path.GetTempPath(), $"octelyo-onb-{Guid.NewGuid():N}");
         Directory.CreateDirectory(tempDir);
@@ -228,6 +228,8 @@ public sealed class AppShellTests
             var vm = new MainWindowViewModel(paths, store, new FakeNetworkMonitor(), initial, allowAutoOnboarding: true);
 
             Assert.True(vm.IsOnboardingOpen);
+            // Consent checkbox is pre-checked on fresh onboarding dialog, while persisted setting stays false until confirmed.
+            Assert.True(vm.OnboardingConsentChecked);
             Assert.False(initial.CollectionConsentGranted);
             Assert.False(initial.AutoStartEnabled);
             Assert.False(initial.PerAppMonitoringEnabled);
@@ -236,7 +238,7 @@ public sealed class AppShellTests
             Assert.True(initial.AutoUnitsEnabled);
 
             vm.OnboardingConsentChecked = true;
-            vm.SaveOnboarding();
+            await vm.SaveOnboardingAsync();
             var persisted = store.Load();
             Assert.True(persisted.OnboardingCompleted);
             Assert.True(persisted.CollectionConsentGranted);

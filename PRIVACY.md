@@ -22,4 +22,8 @@
 - **Linux** : `$XDG_DATA_HOME/Octelyo` (repli `~/.local/share/Octelyo`)
 - **macOS** : `~/Library/Application Support/Octelyo`
 
-Octelyo ne lit pas et ne modifie pas la base de données `%LOCALAPPDATA%\OctetLedger\octetledger.db`.
+Octelyo n'ouvre ni ne modifie jamais automatiquement `%LOCALAPPDATA%\OctetLedger\octetledger.db`. Un import optionnel n'est exécuté que sur une copie/fixture explicitement sélectionnée par l'utilisateur, ouverte en lecture seule.
+
+## Consentement
+
+Aucune collecte continue ne démarre avant confirmation explicite de l'utilisateur. Désactiver la collecte arrête le collecteur tout en conservant les données historiques déjà enregistrées.

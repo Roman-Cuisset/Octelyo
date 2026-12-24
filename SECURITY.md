@@ -1,11 +1,17 @@
 # Politique de sécurité — Octelyo
 
-## Principes de sécurité appliqués dès M1
+## Principes de sécurité appliqués (M1–M3)
 
 - **Moindre privilège** : la collecte réseau standard fonctionne sans droits administrateur et sans pilote noyau personnalisé.
 - **Aucune transmission réseau** : aucune télémétrie, aucune analytique, aucun rapport de plantage automatique, aucun appel serveur.
 - **Isolation locale** : base SQLite, paramètres, journaux et verrou de processus strictement confinés au dossier utilisateur d'Octelyo.
-- **IPC local sécurisé (contrat M3)** : l'interface `IIpcTransport` impose un canal local restreint à l'utilisateur courant (Named Pipe avec ACL Windows / Unix Domain Socket dans un répertoire `0700` sous Linux et macOS).
+- **IPC local durci (implémenté et testé en M3)** :
+  - **Windows** : Named Pipe nommé via hachage SHA-256 du dossier utilisateur, `PipeSecurity` explicite autorisant uniquement le SID de l'utilisateur courant et refusant explicitement `NetworkSid` et `AnonymousSid`, vérification client `PipeOptions.CurrentUserOnly`.
+  - **Linux/macOS** : Unix Domain Socket dans un répertoire utilisateur `0700` (socket `0600`).
+  - **Protocole** : préfixe de longueur 4 octets, plafond strict **256 Kio**, validation JSON stricte, vérification de version de protocole, liste blanche de commandes (zéro exécution arbitraire), délais d'attente, limite de connexions simultanées.
+  - **Zéro port réseau** : vérifié en exécution réelle Windows (`TCP = 0`, `UDP = 0`).
+- **Protection des exports CSV** : neutralisation des préfixes de formules tableur (`=`, `+`, `-`, `@`, `\t`, `\r`, `\n`).
+- **Protection des données** : une base corrompue n'est jamais supprimée automatiquement ; l'import OctetLedger ouvre la source en lecture seule, sauvegarde `octelyo.db` et s'exécute en transaction atomique.
 - **Builds reproductibles** : `Deterministic=true`, `ContinuousIntegrationBuild=true` en CI, `NuGetAuditMode=all`, `TreatWarningsAsErrors=true`.
 - **Absence de secrets** : aucun jeton, certificat ou clé privée dans le dépôt.
 - **Signature de code** : aucun certificat payant obligatoire ; le projet reste auditable et compilable depuis les sources.
@@ -16,4 +22,4 @@ Le dépôt étant actuellement privé, signalez toute vulnérabilité directemen
 
 ## Versions prises en charge
 
-Seule la branche de développement `main` (`0.1.0-alpha`) est active.
+Seule la branche de développement `main` (`0.3.0-alpha`) est active.

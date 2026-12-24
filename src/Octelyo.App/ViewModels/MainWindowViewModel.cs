@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using Avalonia.Media;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Octelyo.Abstractions;
@@ -11,12 +12,28 @@ namespace Octelyo.App.ViewModels;
 
 public sealed record ThemeChoice(AppThemeMode Mode, string Label, bool IsSelected);
 public sealed record PaletteChoice(AccentPaletteId Palette, string Label, IBrush PrimaryBrush, IBrush SecondaryBrush, bool IsSelected);
+public sealed record UnitSystemChoice(UnitSystem System, string Label);
 public sealed record PeriodChoice(StatsPeriod Period, string Label);
 public sealed record DirectionChoice(TrafficDirectionFilter Filter, string Label, bool IsSelected);
 public sealed record ChartStyleChoice(ChartStyleMode Style, string Label, bool IsSelected);
 public sealed record AppSortChoice(string SortKey, string Label);
-public sealed record InterfaceChoice(string? Id, string Label);
-public sealed record StatTableRowView(string PeriodLabel, string DownloadText, string UploadText, string TotalText, bool IsDemo);
+public sealed record InterfaceChoice(string? Id, string Label, bool IsAllDetected = false);
+public sealed record StatTableRowView(string PeriodLabel, string DownloadText, string UploadText, string TotalText, string StatusText, bool IsGap, bool IsDemo);
+public sealed partial class InterfaceListRowView : ObservableObject
+{
+    public string Id { get; init; } = string.Empty;
+    public string Name { get; init; } = string.Empty;
+    public string Description { get; init; } = string.Empty;
+    public string Status { get; init; } = string.Empty;
+    public string ClassificationLabel { get; init; } = string.Empty;
+    public string InclusionLabel { get; init; } = string.Empty;
+    public string ReasonLabel { get; init; } = string.Empty;
+    public bool IsIncluded { get; init; }
+    public bool IsPhysical { get; init; }
+
+    [ObservableProperty]
+    private bool isManuallySelected;
+}
 public sealed record AppRowView(
     string AppId,
     string DisplayName,
@@ -44,17 +61,42 @@ public sealed record BudgetCardView(
     bool IsWarning,
     bool IsDemo);
 
-public sealed partial class MainWindowViewModel : ObservableObject
+public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 {
     private readonly IPlatformPaths paths;
     private readonly ISettingsStore settingsStore;
     private readonly INetworkMonitor networkMonitor;
+    private readonly CollectorProcessManager collectorManager;
+    private readonly LiveTrafficRateService localRateService = new();
+    private readonly bool liveRuntimeEnabled;
+    private readonly DispatcherTimer? liveTimer;
+
     private AppSettings settings;
+    private List<NetworkInterfaceInfo> allDetectedInterfaces = [];
     private List<NetworkInterfaceInfo> physicalInterfaces = [];
     private int activeAdapterCount;
     private string primaryAdapterName = string.Empty;
     private bool autoCompactActive;
+    private bool isWindowActive = true;
+    private bool isPollingBusy;
+    private bool suppressCollectionToggleHandler;
+    private DateTimeOffset lastHistoryRefreshUtc = DateTimeOffset.MinValue;
     private IReadOnlyList<ApplicationTrafficItem> rawDemoApps = [];
+
+    private CollectorIpcSnapshot? lastCollectorSnapshot;
+    private StatsQueryResult? currentRealStats;
+    private double liveDownloadBps;
+    private double liveUploadBps;
+    private bool liveRatesAvailable;
+    private long realTodayDownload;
+    private long realTodayUpload;
+    private long realMonthTotal;
+    private bool hasRealTodayData;
+    private bool hasRealMonthData;
+    private long dbBytes;
+    private int dbTrackedInterfaces;
+    private long dbStoredMinutes;
+    private OctetLedgerImportPreview? pendingImportPreview;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsHomeSelected))]
@@ -95,19 +137,37 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private bool autoUnitsEnabled;
 
     [ObservableProperty]
+    private UnitSystem selectedUnitSystem;
+
+    [ObservableProperty]
+    private UnitSystemChoice? selectedUnitSystemChoice;
+
+    [ObservableProperty]
+    private bool useBitsForRates;
+
+    [ObservableProperty]
+    private bool isCollectionEnabled;
+
+    [ObservableProperty]
+    private bool isManualInterfaceSelection;
+
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(DemoToggleLabel))]
     [NotifyPropertyChangedFor(nameof(CollectionStatusText))]
     [NotifyPropertyChangedFor(nameof(DownloadRateText))]
     [NotifyPropertyChangedFor(nameof(UploadRateText))]
     [NotifyPropertyChangedFor(nameof(TodayTotalText))]
+    [NotifyPropertyChangedFor(nameof(MonthTotalText))]
     [NotifyPropertyChangedFor(nameof(DownloadRateHint))]
     [NotifyPropertyChangedFor(nameof(UploadRateHint))]
     [NotifyPropertyChangedFor(nameof(TodayTotalHint))]
+    [NotifyPropertyChangedFor(nameof(MonthTotalHint))]
     [NotifyPropertyChangedFor(nameof(SplitCenterLabel))]
     [NotifyPropertyChangedFor(nameof(SplitHasData))]
     [NotifyPropertyChangedFor(nameof(ShowAppsEmptyState))]
     [NotifyPropertyChangedFor(nameof(ShowBudgetsEmptyState))]
     [NotifyPropertyChangedFor(nameof(ShowStatsEmptyState))]
+    [NotifyPropertyChangedFor(nameof(CanExportStats))]
     private bool isDemoMode;
 
     [ObservableProperty]
@@ -130,6 +190,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     [ObservableProperty]
     private PeriodChoice? selectedPeriod;
+
+    [ObservableProperty]
+    private DateTimeOffset? customStartDate = DateTimeOffset.Now.Date.AddDays(-6);
+
+    [ObservableProperty]
+    private DateTimeOffset? customEndDate = DateTimeOffset.Now.Date;
 
     [ObservableProperty]
     private InterfaceChoice? selectedInterface;
@@ -183,18 +249,48 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private string statsAverageText = "—";
 
     [ObservableProperty]
+    private string statsGranularityLabel = string.Empty;
+
+    [ObservableProperty]
+    private string statsComparisonText = string.Empty;
+
+    [ObservableProperty]
+    private bool statsHasMissingData;
+
+    [ObservableProperty]
     private bool isCustomPeriodSelected;
+
+    [ObservableProperty]
+    private string collectorDiagnosticText = string.Empty;
+
+    [ObservableProperty]
+    private bool isCollectorRunning;
+
+    [ObservableProperty]
+    private string importPreviewText = string.Empty;
+
+    [ObservableProperty]
+    private bool hasImportPreview;
+
+    [ObservableProperty]
+    private bool canConfirmImport;
+
+    [ObservableProperty]
+    private string integrityStatusText = string.Empty;
 
     public MainWindowViewModel(
         IPlatformPaths paths,
         ISettingsStore settingsStore,
         INetworkMonitor networkMonitor,
         AppSettings initialSettings,
-        bool allowAutoOnboarding = false)
+        bool allowAutoOnboarding = false,
+        bool enableLiveRuntime = false)
     {
         this.paths = paths;
         this.settingsStore = settingsStore;
         this.networkMonitor = networkMonitor;
+        this.liveRuntimeEnabled = enableLiveRuntime;
+        collectorManager = new CollectorProcessManager(paths);
         settings = initialSettings;
 
         selectedSection = initialSettings.LastSection;
@@ -203,9 +299,18 @@ public sealed partial class MainWindowViewModel : ObservableObject
         isSidebarCollapsed = initialSettings.SidebarCollapsed;
         reduceAnimations = initialSettings.ReduceAnimations;
         autoUnitsEnabled = initialSettings.AutoUnitsEnabled;
-        onboardingConsentChecked = initialSettings.CollectionConsentGranted;
-        onboardingAutoStartChecked = initialSettings.AutoStartEnabled;
-        onboardingUpdateCheckChecked = initialSettings.UpdateCheckEnabled;
+        selectedUnitSystem = initialSettings.UnitSystem;
+        useBitsForRates = initialSettings.UseBitsForRates;
+        isManualInterfaceSelection = initialSettings.ManualInterfaceSelection;
+
+        suppressCollectionToggleHandler = true;
+        isCollectionEnabled = initialSettings.CollectionConsentGranted;
+        suppressCollectionToggleHandler = false;
+
+        // Pre-check consent on a fresh first-run dialog ONLY (persisted CollectionConsentGranted stays false until confirmed).
+        onboardingConsentChecked = !initialSettings.OnboardingCompleted || initialSettings.CollectionConsentGranted;
+        onboardingAutoStartChecked = false;
+        onboardingUpdateCheckChecked = false;
         isOnboardingOpen = allowAutoOnboarding && !initialSettings.OnboardingCompleted;
 
         selectedLanguage = L.SupportedLanguages.FirstOrDefault(
@@ -215,10 +320,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
         Languages = new ObservableCollection<LanguageOption>(L.SupportedLanguages);
         ThemeChoices = new ObservableCollection<ThemeChoice>();
         PaletteChoices = new ObservableCollection<PaletteChoice>();
+        UnitSystemChoices = new ObservableCollection<UnitSystemChoice>();
         PeriodChoices = new ObservableCollection<PeriodChoice>();
         DirectionChoices = new ObservableCollection<DirectionChoice>();
         ChartStyleChoices = new ObservableCollection<ChartStyleChoice>();
         InterfaceChoices = new ObservableCollection<InterfaceChoice>();
+        DetectedInterfaces = new ObservableCollection<InterfaceListRowView>();
         AppSortChoices = new ObservableCollection<AppSortChoice>();
         StatRows = new ObservableCollection<StatTableRowView>();
         FilteredApps = new ObservableCollection<AppRowView>();
@@ -227,7 +334,19 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         RefreshAdapters();
         RebuildLocalizedChoices();
+        RefreshRealHistoryIfPresent();
         RefreshDataViews();
+        UpdateCollectorDiagnosticText();
+
+        if (liveRuntimeEnabled)
+        {
+            liveTimer = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background, async (_, _) =>
+            {
+                await PollLiveMetricsAsync();
+            });
+            liveTimer.Start();
+            _ = InitializeLiveCollectorAsync();
+        }
 
         L.LanguageChanged += (_, _) =>
         {
@@ -239,6 +358,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             }
             RebuildLocalizedChoices();
             RefreshDataViews();
+            UpdateCollectorDiagnosticText();
             OnPropertyChanged(string.Empty);
         };
     }
@@ -246,10 +366,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public ObservableCollection<LanguageOption> Languages { get; }
     public ObservableCollection<ThemeChoice> ThemeChoices { get; }
     public ObservableCollection<PaletteChoice> PaletteChoices { get; }
+    public ObservableCollection<UnitSystemChoice> UnitSystemChoices { get; }
     public ObservableCollection<PeriodChoice> PeriodChoices { get; }
     public ObservableCollection<DirectionChoice> DirectionChoices { get; }
     public ObservableCollection<ChartStyleChoice> ChartStyleChoices { get; }
     public ObservableCollection<InterfaceChoice> InterfaceChoices { get; }
+    public ObservableCollection<InterfaceListRowView> DetectedInterfaces { get; }
     public ObservableCollection<AppSortChoice> AppSortChoices { get; }
     public ObservableCollection<StatTableRowView> StatRows { get; }
     public ObservableCollection<AppRowView> FilteredApps { get; }
@@ -257,6 +379,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public ObservableCollection<BudgetCardView> BudgetCards { get; }
 
     public AppSettings CurrentSettings => settings;
+    public StatsQueryResult? CurrentRealStats => currentRealStats;
+    public bool CanExportStats => !IsDemoMode && currentRealStats is { HasAnyData: true };
 
     public bool IsHomeSelected => SelectedSection == AppSection.Home;
     public bool IsStatisticsSelected => SelectedSection == AppSection.Statistics;
@@ -275,7 +399,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public double SidebarWidth => EffectiveSidebarCollapsed ? 68 : 236;
     public string SidebarToggleTooltip => EffectiveSidebarCollapsed ? L.Get("Nav.Expand") : L.Get("Nav.Collapse");
 
-    public bool SplitHasData => IsDemoMode && (HomeDownloadTotal + HomeUploadTotal) > 0;
+    public bool SplitHasData => (HomeDownloadTotal + HomeUploadTotal) > 0;
     public bool ShowAppsEmptyState => FilteredApps.Count == 0;
     public bool ShowBudgetsEmptyState => BudgetCards.Count == 0;
     public bool ShowStatsEmptyState => StatRows.Count == 0;
@@ -318,7 +442,19 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public string HomeTitle => L.Get("Home.Title");
     public string HomeSubtitle => L.Get("Home.Subtitle");
     public string HomeStatusLabel => L.Get("Home.Status.Label");
-    public string CollectionStatusText => IsDemoMode ? L.Get("Home.Status.Demo") : L.Get("Home.Status.Idle");
+    public string CollectionStatusText
+    {
+        get
+        {
+            if (IsDemoMode) return L.Get("Home.Status.Demo");
+            if (lastCollectorSnapshot?.State == CollectorState.Error) return L.Get("Collector.State.Error");
+            if (IsCollectorRunning && (lastCollectorSnapshot?.IsCollecting ?? settings.CollectionConsentGranted))
+                return L.Get("Collector.State.Running");
+            if (!settings.CollectionConsentGranted) return L.Get("Collector.State.ConsentPending");
+            return L.Get("Collector.State.Stopped");
+        }
+    }
+
     public string HomeConnectionLabel => L.Get("Home.Connection.Label");
     public string HomeConnectionSummary => activeAdapterCount <= 0
         ? L.Get("Home.Connection.None")
@@ -329,21 +465,52 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public string HomeKpiDownloadRate => L.Get("Home.Kpi.DownloadRate");
     public string HomeKpiUploadRate => L.Get("Home.Kpi.UploadRate");
     public string HomeKpiTodayTotal => L.Get("Home.Kpi.TodayTotal");
+    public string HomeKpiMonthTotal => L.Get("Home.Kpi.MonthTotal");
     public string HomeKpiEngine => L.Get("Home.Kpi.Engine");
-    public string DownloadRateText => IsDemoMode ? FormatService.FormatBytesPerSecond(DemoDataProvider.GetInstantRates().DownloadBps, AutoUnitsEnabled) : "—";
-    public string UploadRateText => IsDemoMode ? FormatService.FormatBytesPerSecond(DemoDataProvider.GetInstantRates().UploadBps, AutoUnitsEnabled) : "—";
-    public string TodayTotalText => IsDemoMode ? FormatService.FormatBytes(HomeDownloadTotal + HomeUploadTotal, AutoUnitsEnabled) : "—";
-    public string DownloadRateHint => IsDemoMode ? L.Get("Home.Kpi.DemoHint") : L.Get("Home.Kpi.RateHint");
-    public string UploadRateHint => IsDemoMode ? L.Get("Home.Kpi.DemoHint") : L.Get("Home.Kpi.RateHint");
+
+    public string DownloadRateText => IsDemoMode
+        ? FormatService.FormatBytesPerSecond(DemoDataProvider.GetInstantRates().DownloadBps, AutoUnitsEnabled, SelectedUnitSystem, UseBitsForRates)
+        : liveRatesAvailable
+            ? FormatService.FormatBytesPerSecond(liveDownloadBps, AutoUnitsEnabled, SelectedUnitSystem, UseBitsForRates)
+            : "—";
+
+    public string UploadRateText => IsDemoMode
+        ? FormatService.FormatBytesPerSecond(DemoDataProvider.GetInstantRates().UploadBps, AutoUnitsEnabled, SelectedUnitSystem, UseBitsForRates)
+        : liveRatesAvailable
+            ? FormatService.FormatBytesPerSecond(liveUploadBps, AutoUnitsEnabled, SelectedUnitSystem, UseBitsForRates)
+            : "—";
+
+    public string TodayTotalText => IsDemoMode
+        ? FormatService.FormatBytes(HomeDownloadTotal + HomeUploadTotal, AutoUnitsEnabled, SelectedUnitSystem)
+        : hasRealTodayData
+            ? FormatService.FormatBytes(realTodayDownload + realTodayUpload, AutoUnitsEnabled, SelectedUnitSystem)
+            : "—";
+
+    public string MonthTotalText => IsDemoMode
+        ? FormatService.FormatBytes((HomeDownloadTotal + HomeUploadTotal) * 18.4, AutoUnitsEnabled, SelectedUnitSystem)
+        : hasRealMonthData
+            ? FormatService.FormatBytes(realMonthTotal, AutoUnitsEnabled, SelectedUnitSystem)
+            : "—";
+
+    public string DownloadRateHint => IsDemoMode
+        ? L.Get("Home.Kpi.DemoHint")
+        : liveRatesAvailable ? L.Get("Home.Kpi.RateHint") : L.Get("Home.Kpi.RateUnavailable");
+
+    public string UploadRateHint => IsDemoMode
+        ? L.Get("Home.Kpi.DemoHint")
+        : liveRatesAvailable ? L.Get("Home.Kpi.RateHint") : L.Get("Home.Kpi.RateUnavailable");
+
     public string TodayTotalHint => IsDemoMode ? L.Get("Home.Kpi.DemoHint") : L.Get("Home.Kpi.TodayHint");
+    public string MonthTotalHint => IsDemoMode ? L.Get("Home.Kpi.DemoHint") : L.Get("Home.Kpi.MonthHint");
+
     public string SplitCenterLabel => SplitHasData
         ? FormatService.FormatPercent(HomeDownloadTotal / (HomeDownloadTotal + HomeUploadTotal) * 100.0)
         : "—";
     public string HomeDownloadShareText => SplitHasData
-        ? FormatService.FormatBytes(HomeDownloadTotal, AutoUnitsEnabled)
+        ? FormatService.FormatBytes(HomeDownloadTotal, AutoUnitsEnabled, SelectedUnitSystem)
         : L.Get("Metric.NotMeasured");
     public string HomeUploadShareText => SplitHasData
-        ? FormatService.FormatBytes(HomeUploadTotal, AutoUnitsEnabled)
+        ? FormatService.FormatBytes(HomeUploadTotal, AutoUnitsEnabled, SelectedUnitSystem)
         : L.Get("Metric.NotMeasured");
 
     public string HomeChartTitle => L.Get("Home.Chart.Title");
@@ -363,16 +530,22 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public string StatisticsTitle => L.Get("Statistics.Title");
     public string StatisticsSubtitle => L.Get("Statistics.Subtitle");
     public string StatsPeriodLabel => L.Get("Statistics.Period.Label");
+    public string StatsCustomFrom => L.Get("Statistics.CustomFrom");
+    public string StatsCustomTo => L.Get("Statistics.CustomTo");
     public string StatsInterfaceLabel => L.Get("Statistics.Interface.Label");
     public string StatsDirectionLabel => L.Get("Statistics.Direction.Label");
     public string StatsChartStyleLabel => L.Get("Statistics.ChartStyle.Label");
     public string StatsExportLabel => L.Get("Statistics.Export.Label");
-    public string StatsExportTooltip => L.Get("Statistics.Export.Tooltip");
+    public string StatsExportCsvLabel => L.Get("Statistics.Export.Csv");
+    public string StatsExportJsonLabel => L.Get("Statistics.Export.Json");
+    public string StatsExportTooltip => IsDemoMode ? L.Get("Statistics.Export.DemoBlocked") : L.Get("Statistics.Export.Tooltip");
+    public string StatsMissingDataWarning => L.Get("Statistics.MissingDataWarning");
     public string StatsTableTitle => L.Get("Statistics.Table.Title");
     public string StatsColPeriod => L.Get("Statistics.Table.ColPeriod");
     public string StatsColDownload => L.Get("Statistics.Table.ColDownload");
     public string StatsColUpload => L.Get("Statistics.Table.ColUpload");
     public string StatsColTotal => L.Get("Statistics.Table.ColTotal");
+    public string StatsColPrecision => L.Get("Statistics.Table.ColPrecision");
     public string StatsEmpty => L.Get("Statistics.Empty");
     public string StatsPeakLabel => L.Get("Statistics.Summary.Peak");
     public string StatsAverageLabel => L.Get("Statistics.Summary.Average");
@@ -422,6 +595,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public string SettingsLocalePreviewLabel => L.Get("Settings.LocalePreview.Label");
     public string SettingsAutoUnitsLabel => L.Get("Settings.AutoUnits.Label");
     public string SettingsAutoUnitsDesc => L.Get("Settings.AutoUnits.Desc");
+    public string SettingsUnitSystemLabel => L.Get("Settings.UnitSystem.Label");
+    public string SettingsUseBitsLabel => L.Get("Settings.UseBits.Label");
+    public string SettingsUseBitsDesc => L.Get("Settings.UseBits.Desc");
     public string SettingsAutoStartLabel => L.Get("Settings.AutoStart.Label");
     public string SettingsAutoStartDesc => L.Get("Settings.AutoStart.Desc");
     public string SettingsUpdatesLabel => L.Get("Settings.Updates.Label");
@@ -432,19 +608,37 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     public string SettingsCollectionStatusLabel => L.Get("Settings.Collection.StatusLabel");
     public string SettingsCollectionStatusBody => L.Get("Settings.Collection.StatusBody");
+    public string SettingsCollectionEnableLabel => L.Get("Settings.Collection.EnableLabel");
+    public string SettingsCollectionEnableDesc => L.Get("Settings.Collection.EnableDesc");
+    public string SettingsCollectionSampleNow => L.Get("Settings.Collection.SampleNow");
     public string SettingsCollectionPerAppLabel => L.Get("Settings.Collection.PerAppLabel");
     public string SettingsCollectionPerAppDesc => L.Get("Settings.Collection.PerAppDesc");
     public string SettingsCollectionConsentLabel => L.Get("Settings.Collection.ConsentLabel");
+    public string SettingsCollectionDiagnosticsLabel => L.Get("Settings.Collection.Diagnostics");
+    public string SettingsCollectionInterfacesTitle => L.Get("Settings.Collection.InterfacesTitle");
+    public string SettingsCollectionInterfacesNote => L.Get("Settings.Collection.InterfacesNote");
+    public string SettingsCollectionManualMode => L.Get("Settings.Collection.ManualMode");
     public string SettingsCollectionConsentText => settings.CollectionConsentGranted
         ? L.Get("Settings.Collection.ConsentGranted")
         : L.Get("Settings.Collection.ConsentPending");
 
     public string SettingsDataDirLabel => L.Get("Settings.DataDir.Label");
     public string SettingsDataDbPathLabel => L.Get("Settings.Data.DbPath");
+    public string SettingsDataDbStatsLabel => L.Get("Settings.Data.DbStats");
+    public string SettingsDataDbStatsValue => L.Format("Settings.Data.DbStatsValue",
+        FormatService.FormatBytes(dbBytes, AutoUnitsEnabled, SelectedUnitSystem),
+        dbTrackedInterfaces,
+        dbStoredMinutes);
+    public string SettingsDataCheckIntegrity => L.Get("Settings.Data.CheckIntegrity");
     public string SettingsDataRetentionLabel => L.Get("Settings.Data.Retention");
     public string SettingsDataRetentionValue => L.Format("Settings.Data.RetentionValue", settings.RetentionRawDays);
     public string SettingsDataBackupNote => L.Get("Settings.Data.BackupNote");
     public string SettingsDataDemoNote => L.Get("Settings.Data.DemoNote");
+    public string SettingsDataImportTitle => L.Get("Settings.Data.ImportTitle");
+    public string SettingsDataImportNote => L.Get("Settings.Data.ImportNote");
+    public string SettingsDataImportPickButton => L.Get("Settings.Data.ImportPickButton");
+    public string SettingsDataImportConfirmButton => L.Get("Settings.Data.ImportConfirmButton");
+    public string SettingsDataImportCancelButton => L.Get("Settings.Data.ImportCancelButton");
 
     public string SettingsAboutDesc => L.Get("Settings.About.Desc");
     public string SettingsEngineLabel => L.Get("Settings.Engine.Label");
@@ -460,6 +654,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public string OnboardingOptLanguage => L.Get("Onboarding.Opt.Language");
     public string OnboardingOptTheme => L.Get("Onboarding.Opt.Theme");
     public string OnboardingOptCollection => L.Get("Onboarding.Opt.Collection");
+    public string OnboardingOptCollectionExplain => L.Get("Onboarding.Opt.CollectionExplain");
     public string OnboardingOptAutoStart => L.Get("Onboarding.Opt.AutoStart");
     public string OnboardingOptUpdates => L.Get("Onboarding.Opt.Updates");
     public string OnboardingDefaultsNote => L.Get("Onboarding.DefaultsNote");
@@ -468,23 +663,56 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     public string EngineShortVersion => $"OctetLedger {OctetLedgerEngineInfo.PinnedTag}";
     public string EngineDiagnostic =>
-        $"OctetLedger.Core {OctetLedgerEngineInfo.PinnedTag} ({OctetLedgerEngineInfo.PinnedCommit[..7]}) — schema v{OctetLedgerEngineInfo.SchemaVersion}";
+        $"OctetLedger.Core {OctetLedgerEngineInfo.PinnedTag} ({OctetLedgerEngineInfo.PinnedCommit[..7]}) — schema v{OctetLedgerEngineInfo.SchemaVersion} · {OctetLedgerEngineInfo.ProductVersion}";
     public string DataDirectoryPath => paths.DataDirectory;
     public string DatabaseFilePath => paths.DatabasePath;
     public string LocalePreview =>
-        $"{L.FormatDate(DateTimeOffset.Now)} · {FormatService.FormatBytes(1_294_531_072, AutoUnitsEnabled)}";
+        $"{L.FormatDate(DateTimeOffset.Now)} · {FormatService.FormatBytes(1_294_531_072, AutoUnitsEnabled, SelectedUnitSystem)} · {FormatService.FormatBytesPerSecond(6_420_000, AutoUnitsEnabled, SelectedUnitSystem, UseBitsForRates)}";
 #pragma warning restore CA1822
+
+    public void SetWindowActive(bool active)
+    {
+        isWindowActive = active;
+        if (liveTimer is null) return;
+
+        if (active)
+        {
+            if (!liveTimer.IsEnabled) liveTimer.Start();
+            _ = PollLiveMetricsAsync(forceHistoryRefresh: true);
+        }
+        else
+        {
+            // Suspend UI rate polling and animations when minimized or hidden.
+            liveTimer.Stop();
+        }
+    }
 
     [RelayCommand]
     public void Navigate(AppSection section)
     {
         SelectedSection = section;
         settings = settingsStore.Update(s => s with { LastSection = section });
+        if (section is AppSection.Home or AppSection.Statistics)
+        {
+            RefreshRealHistoryIfPresent();
+            RefreshDataViews();
+        }
     }
 
     [RelayCommand]
-    public void SelectSettingsCategory(SettingsCategory category) =>
+    public void SelectSettingsCategory(SettingsCategory category)
+    {
         SelectedSettingsCategory = category;
+        if (category == SettingsCategory.Collection)
+        {
+            RefreshAdapters();
+            RebuildInterfaceChoices();
+        }
+        else if (category == SettingsCategory.Data)
+        {
+            RefreshDbStatusOnly();
+        }
+    }
 
     [RelayCommand]
     public void ToggleSidebar()
@@ -543,6 +771,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     {
         SelectedDirection = filter;
         RebuildChartOptionChoices();
+        RefreshStatsView();
     }
 
     [RelayCommand]
@@ -560,20 +789,180 @@ public sealed partial class MainWindowViewModel : ObservableObject
     }
 
     [RelayCommand]
-    public void RefreshStatus()
+    public async Task RefreshStatusAsync()
     {
         RefreshAdapters();
         RebuildInterfaceChoices();
-        RefreshDataViews();
+        if (liveRuntimeEnabled)
+        {
+            await PollLiveMetricsAsync(forceHistoryRefresh: true);
+        }
+        else
+        {
+            RefreshRealHistoryIfPresent();
+            RefreshDataViews();
+        }
         OnPropertyChanged(nameof(HomeConnectionSummary));
+    }
+
+    [RelayCommand]
+    public async Task SampleNowAsync()
+    {
+        if (liveRuntimeEnabled && await collectorManager.SampleNowAsync())
+        {
+            await PollLiveMetricsAsync(forceHistoryRefresh: true);
+            return;
+        }
+        RefreshRealHistoryIfPresent();
+        RefreshDataViews();
+    }
+
+    [RelayCommand]
+    public void CheckDatabaseIntegrity()
+    {
+        if (!File.Exists(paths.DatabasePath))
+        {
+            IntegrityStatusText = L.Get("Metric.NotMeasured");
+            return;
+        }
+        try
+        {
+            using var store = new OctetLedgerTrafficHistoryStore(paths.DatabasePath);
+            var check = store.CheckIntegrity();
+            IntegrityStatusText = check.IsHealthy
+                ? L.Get("Settings.Data.IntegrityOk")
+                : L.Format("Settings.Data.IntegrityFailed", string.Join("; ", check.Messages));
+        }
+        catch (Exception ex)
+        {
+            IntegrityStatusText = L.Format("Settings.Data.IntegrityFailed", ex.Message);
+        }
+    }
+
+    public void PreviewImportFile(string sourceDatabasePath)
+    {
+        var preview = OctetLedgerHistoryImporter.Preview(sourceDatabasePath, paths.DatabasePath);
+        pendingImportPreview = preview;
+        HasImportPreview = true;
+        CanConfirmImport = preview.IsValid;
+        if (!preview.IsValid)
+        {
+            ImportPreviewText = L.Format("Settings.Data.ImportFailed", preview.Error ?? "Invalid source");
+            return;
+        }
+
+        var lines = new List<string>
+        {
+            $"{Path.GetFileName(preview.SourcePath)} — schema v{preview.SourceSchemaVersion}, {preview.SourceInterfaces} interface(s)",
+            $"+{preview.NewMinuteRowsToImport} minute(s), +{preview.NewDailyRowsToImport} day(s) | dup skipped: {preview.ExactDuplicateMinutes + preview.ExactDuplicateDays} | ambiguous skipped: {preview.AmbiguousOverlappingMinutes}"
+        };
+        lines.AddRange(preview.Warnings);
+        ImportPreviewText = string.Join(Environment.NewLine, lines);
+    }
+
+    [RelayCommand]
+    public void ConfirmImport()
+    {
+        if (pendingImportPreview is null || !pendingImportPreview.IsValid) return;
+
+        var result = OctetLedgerHistoryImporter.Import(pendingImportPreview.SourcePath, paths.DatabasePath);
+        if (result.Succeeded)
+        {
+            ShowToast(L.Format("Settings.Data.ImportSuccess",
+                result.ImportedMinutes, result.ImportedDailyRows, result.SkippedDuplicates, result.SkippedAmbiguous));
+            HasImportPreview = false;
+            CanConfirmImport = false;
+            pendingImportPreview = null;
+            ImportPreviewText = string.Empty;
+            RefreshRealHistoryIfPresent();
+            RefreshDataViews();
+        }
+        else
+        {
+            ShowToast(L.Format("Settings.Data.ImportFailed", result.Error ?? "Unknown error"));
+        }
+    }
+
+    [RelayCommand]
+    public void CancelImport()
+    {
+        pendingImportPreview = null;
+        HasImportPreview = false;
+        CanConfirmImport = false;
+        ImportPreviewText = string.Empty;
+    }
+
+    public bool ExportStatsCsv(string destinationPath, bool allowOverwrite = true)
+    {
+        if (IsDemoMode)
+        {
+            ShowToast(L.Get("Statistics.Export.DemoBlocked"));
+            return false;
+        }
+        if (currentRealStats is null || !currentRealStats.HasAnyData)
+        {
+            ShowToast(L.Get("Statistics.Empty"));
+            return false;
+        }
+        try
+        {
+            TrafficExportService.WriteCsvFile(destinationPath, currentRealStats, allowOverwrite);
+            ShowToast(L.Format("Statistics.Export.Saved", Path.GetFileName(destinationPath)));
+            return true;
+        }
+        catch (Exception ex)
+        {
+            ShowToast(L.Format("Statistics.Export.Failed", ex.Message));
+            return false;
+        }
+    }
+
+    public bool ExportStatsJson(string destinationPath, bool allowOverwrite = true)
+    {
+        if (IsDemoMode)
+        {
+            ShowToast(L.Get("Statistics.Export.DemoBlocked"));
+            return false;
+        }
+        if (currentRealStats is null || !currentRealStats.HasAnyData)
+        {
+            ShowToast(L.Get("Statistics.Empty"));
+            return false;
+        }
+        try
+        {
+            TrafficExportService.WriteJsonFile(destinationPath, currentRealStats, allowOverwrite);
+            ShowToast(L.Format("Statistics.Export.Saved", Path.GetFileName(destinationPath)));
+            return true;
+        }
+        catch (Exception ex)
+        {
+            ShowToast(L.Format("Statistics.Export.Failed", ex.Message));
+            return false;
+        }
+    }
+
+    [RelayCommand]
+    public void ApplyManualInterfaceSelection()
+    {
+        var ids = DetectedInterfaces.Where(r => r.IsManuallySelected).Select(r => r.Id).ToArray();
+        settings = settingsStore.Update(s => s with
+        {
+            ManualInterfaceSelection = IsManualInterfaceSelection,
+            SelectedInterfaceIds = ids
+        });
+        RefreshAdapters();
+        RefreshRealHistoryIfPresent();
+        RefreshDataViews();
+        if (liveRuntimeEnabled) _ = collectorManager.ReloadSettingsAsync();
     }
 
     [RelayCommand]
     public void OpenOnboarding()
     {
-        OnboardingConsentChecked = settings.CollectionConsentGranted;
-        OnboardingAutoStartChecked = settings.AutoStartEnabled;
-        OnboardingUpdateCheckChecked = settings.UpdateCheckEnabled;
+        OnboardingConsentChecked = settings.CollectionConsentGranted || !settings.OnboardingCompleted;
+        OnboardingAutoStartChecked = false;
+        OnboardingUpdateCheckChecked = false;
         IsOnboardingOpen = true;
     }
 
@@ -582,25 +971,58 @@ public sealed partial class MainWindowViewModel : ObservableObject
     {
         IsOnboardingOpen = false;
         settings = settingsStore.Update(s => s with { OnboardingCompleted = true });
+        OnPropertyChanged(nameof(SettingsCollectionConsentText));
+        OnPropertyChanged(nameof(CollectionStatusText));
     }
 
     [RelayCommand]
-    public void SaveOnboarding()
+    public async Task SaveOnboardingAsync()
     {
-        // Note: Saving preferences records user intent cleanly without launching any unimplemented collector/auto-start.
         IsOnboardingOpen = false;
+        var granted = OnboardingConsentChecked;
         settings = settingsStore.Update(s => s with
         {
             OnboardingCompleted = true,
-            CollectionConsentGranted = OnboardingConsentChecked,
-            AutoStartEnabled = OnboardingAutoStartChecked,
-            UpdateCheckEnabled = OnboardingUpdateCheckChecked,
-            PerAppMonitoringEnabled = false,
-            DesktopWidgetEnabled = false,
+            CollectionConsentGranted = granted,
+            AutoStartEnabled = false,       // Deferred to M7
+            UpdateCheckEnabled = false,     // Deferred to M7
+            PerAppMonitoringEnabled = false, // Deferred to M4
+            DesktopWidgetEnabled = false,   // Deferred to M5
             AutomaticUpdateInstall = false
         });
+
+        suppressCollectionToggleHandler = true;
+        IsCollectionEnabled = granted;
+        suppressCollectionToggleHandler = false;
+
         OnPropertyChanged(nameof(SettingsCollectionConsentText));
-        ShowToast(L.Get("Onboarding.SavedNotice"));
+        OnPropertyChanged(nameof(CollectionStatusText));
+
+        if (liveRuntimeEnabled)
+        {
+            if (granted)
+            {
+                var ok = await collectorManager.EnsureStartedAsync(settings.CollectorIntervalSeconds);
+                IsCollectorRunning = ok;
+                ShowToast(ok ? L.Get("Onboarding.SavedWithStart") : L.Get("Settings.Collection.StartFailed"));
+                if (ok)
+                {
+                    await collectorManager.SampleNowAsync();
+                    await PollLiveMetricsAsync(forceHistoryRefresh: true);
+                }
+            }
+            else
+            {
+                await collectorManager.PauseAsync();
+                IsCollectorRunning = false;
+                ShowToast(L.Get("Onboarding.SavedWithoutStart"));
+            }
+            UpdateCollectorDiagnosticText();
+        }
+        else
+        {
+            ShowToast(L.Get("Onboarding.SavedNotice"));
+        }
     }
 
     [RelayCommand]
@@ -640,11 +1062,41 @@ public sealed partial class MainWindowViewModel : ObservableObject
     partial void OnAutoUnitsEnabledChanged(bool value)
     {
         settings = settingsStore.Update(s => s with { AutoUnitsEnabled = value });
+        RefreshFormattedValues();
+    }
+
+    partial void OnSelectedUnitSystemChoiceChanged(UnitSystemChoice? value)
+    {
+        if (value is null || value.System == SelectedUnitSystem) return;
+        SelectedUnitSystem = value.System;
+        settings = settingsStore.Update(s => s with { UnitSystem = value.System });
+        RefreshFormattedValues();
+    }
+
+    partial void OnUseBitsForRatesChanged(bool value)
+    {
+        settings = settingsStore.Update(s => s with { UseBitsForRates = value });
+        RefreshFormattedValues();
+    }
+
+    partial void OnIsCollectionEnabledChanged(bool value)
+    {
+        if (suppressCollectionToggleHandler) return;
+        settings = settingsStore.Update(s => s with { CollectionConsentGranted = value });
+        OnPropertyChanged(nameof(SettingsCollectionConsentText));
+        OnPropertyChanged(nameof(CollectionStatusText));
+        if (liveRuntimeEnabled)
+        {
+            _ = ApplyCollectionToggleAsync(value);
+        }
+    }
+
+    partial void OnIsManualInterfaceSelectionChanged(bool value)
+    {
+        settings = settingsStore.Update(s => s with { ManualInterfaceSelection = value });
+        RefreshAdapters();
+        RefreshRealHistoryIfPresent();
         RefreshDataViews();
-        OnPropertyChanged(nameof(LocalePreview));
-        OnPropertyChanged(nameof(DownloadRateText));
-        OnPropertyChanged(nameof(UploadRateText));
-        OnPropertyChanged(nameof(TodayTotalText));
     }
 
     partial void OnSelectedPeriodChanged(PeriodChoice? value)
@@ -653,29 +1105,264 @@ public sealed partial class MainWindowViewModel : ObservableObject
         RefreshStatsView();
     }
 
+    partial void OnCustomStartDateChanged(DateTimeOffset? value)
+    {
+        if (IsCustomPeriodSelected) RefreshStatsView();
+    }
+
+    partial void OnCustomEndDateChanged(DateTimeOffset? value)
+    {
+        if (IsCustomPeriodSelected) RefreshStatsView();
+    }
+
+    partial void OnSelectedInterfaceChanged(InterfaceChoice? value)
+    {
+        RefreshStatsView();
+    }
+
     partial void OnAppSearchQueryChanged(string value) => ApplyAppsFilterAndSort();
     partial void OnSelectedAppSortChanged(AppSortChoice? value) => ApplyAppsFilterAndSort();
     partial void OnSelectedAppRowChanged(AppRowView? value) => OnPropertyChanged(nameof(HasSelectedApp));
+
+    private async Task InitializeLiveCollectorAsync()
+    {
+        try
+        {
+            var running = await collectorManager.IsRunningAsync();
+            if (!running && settings.CollectionConsentGranted && settings.OnboardingCompleted)
+            {
+                running = await collectorManager.EnsureStartedAsync(settings.CollectorIntervalSeconds);
+            }
+            IsCollectorRunning = running;
+            await PollLiveMetricsAsync(forceHistoryRefresh: true);
+        }
+        catch
+        {
+            // Collector startup errors are surfaced honestly in status.
+        }
+    }
+
+    private async Task ApplyCollectionToggleAsync(bool enabled)
+    {
+        if (enabled)
+        {
+            var started = await collectorManager.EnsureStartedAsync(settings.CollectorIntervalSeconds);
+            IsCollectorRunning = started;
+            ShowToast(started ? L.Get("Settings.Collection.ToggledOn") : L.Get("Settings.Collection.StartFailed"));
+            if (started)
+            {
+                await collectorManager.SampleNowAsync();
+                await PollLiveMetricsAsync(forceHistoryRefresh: true);
+            }
+        }
+        else
+        {
+            await collectorManager.PauseAsync();
+            await collectorManager.RequestShutdownAsync();
+            IsCollectorRunning = false;
+            lastCollectorSnapshot = null;
+            liveRatesAvailable = false;
+            liveDownloadBps = 0;
+            liveUploadBps = 0;
+            ShowToast(L.Get("Settings.Collection.ToggledOff"));
+        }
+        UpdateCollectorDiagnosticText();
+        OnPropertyChanged(nameof(CollectionStatusText));
+        OnPropertyChanged(nameof(DownloadRateText));
+        OnPropertyChanged(nameof(UploadRateText));
+        OnPropertyChanged(nameof(DownloadRateHint));
+        OnPropertyChanged(nameof(UploadRateHint));
+    }
+
+    private async Task PollLiveMetricsAsync(bool forceHistoryRefresh = false)
+    {
+        if (isPollingBusy || !isWindowActive) return;
+        isPollingBusy = true;
+        try
+        {
+            // 1. Query collector IPC if running
+            var snap = await collectorManager.GetStatusAsync();
+            lastCollectorSnapshot = snap;
+            IsCollectorRunning = snap is not null;
+
+            // 2. Live instant rates (from collector IPC when active, else local monotonic monitor if viewing Home)
+            if (snap is not null)
+            {
+                var rates = await collectorManager.GetLiveRatesAsync();
+                if (rates is not null && rates.Count > 0)
+                {
+                    var ifaces = networkMonitor.ReadInterfaces(includeFilterDuplicates: false);
+                    (liveDownloadBps, liveUploadBps, liveRatesAvailable) = LiveTrafficRateService.AggregateSelected(
+                        rates, ifaces, settings.ManualInterfaceSelection, settings.SelectedInterfaceIds, settings.PreferredInterfaceId);
+                }
+            }
+            else if (IsHomeSelected && !IsDemoMode)
+            {
+                var ifaces = networkMonitor.ReadInterfaces(includeFilterDuplicates: false);
+                var rates = localRateService.Update(ifaces);
+                (liveDownloadBps, liveUploadBps, liveRatesAvailable) = LiveTrafficRateService.AggregateSelected(
+                    rates, ifaces, settings.ManualInterfaceSelection, settings.SelectedInterfaceIds, settings.PreferredInterfaceId);
+            }
+
+            // 3. Periodically refresh SQLite history views (every 10s, or on demand)
+            if (forceHistoryRefresh || (DateTimeOffset.UtcNow - lastHistoryRefreshUtc).TotalSeconds >= 10)
+            {
+                RefreshRealHistoryIfPresent();
+                RefreshDataViews();
+                lastHistoryRefreshUtc = DateTimeOffset.UtcNow;
+            }
+
+            UpdateCollectorDiagnosticText();
+            OnPropertyChanged(nameof(CollectionStatusText));
+            OnPropertyChanged(nameof(DownloadRateText));
+            OnPropertyChanged(nameof(UploadRateText));
+            OnPropertyChanged(nameof(DownloadRateHint));
+            OnPropertyChanged(nameof(UploadRateHint));
+            OnPropertyChanged(nameof(SettingsDataDbStatsValue));
+        }
+        catch
+        {
+            // Keep UI responsive on transient IPC/read failures.
+        }
+        finally
+        {
+            isPollingBusy = false;
+        }
+    }
 
     private void RefreshAdapters()
     {
         try
         {
-            var all = networkMonitor.ReadInterfaces();
-            physicalInterfaces = all
+            allDetectedInterfaces = networkMonitor.ReadInterfaces(includeFilterDuplicates: false).ToList();
+            physicalInterfaces = allDetectedInterfaces
                 .Where(i => string.Equals(i.Status, "Up", StringComparison.OrdinalIgnoreCase) &&
                             i.IsPhysicalByEngine)
                 .ToList();
             activeAdapterCount = physicalInterfaces.Count;
-            var primary = networkMonitor.SelectPrimary(all, settings.PreferredInterfaceId);
+            var primary = networkMonitor.SelectPrimary(allDetectedInterfaces, settings.PreferredInterfaceId);
             primaryAdapterName = primary?.Name ?? (physicalInterfaces.Count > 0 ? physicalInterfaces[0].Name : string.Empty);
+
+            var described = OctetLedgerNetworkMonitor.DescribeInterfaces(
+                allDetectedInterfaces,
+                settings.ManualInterfaceSelection,
+                settings.SelectedInterfaceIds,
+                settings.PreferredInterfaceId);
+
+            DetectedInterfaces.Clear();
+            foreach (var d in described)
+            {
+                DetectedInterfaces.Add(new InterfaceListRowView
+                {
+                    Id = d.Id,
+                    Name = d.Name,
+                    Description = d.Description,
+                    Status = d.Status,
+                    ClassificationLabel = L.Get($"Interface.Class.{d.Classification}"),
+                    InclusionLabel = d.IsIncludedInTotal ? L.Get("Settings.Collection.Included") : L.Get("Settings.Collection.Excluded"),
+                    ReasonLabel = L.Get($"Interface.Reason.{d.ReasonCode}"),
+                    IsIncluded = d.IsIncludedInTotal,
+                    IsPhysical = d.IsPhysicalByEngine,
+                    IsManuallySelected = settings.SelectedInterfaceIds?.Contains(d.Id, StringComparer.OrdinalIgnoreCase)
+                                         ?? d.IsIncludedInTotal
+                });
+            }
         }
         catch
         {
+            allDetectedInterfaces = [];
             physicalInterfaces = [];
             activeAdapterCount = 0;
             primaryAdapterName = string.Empty;
+            DetectedInterfaces.Clear();
         }
+    }
+
+    private void RefreshDbStatusOnly()
+    {
+        if (!File.Exists(paths.DatabasePath))
+        {
+            dbBytes = 0;
+            dbTrackedInterfaces = 0;
+            dbStoredMinutes = 0;
+            OnPropertyChanged(nameof(SettingsDataDbStatsValue));
+            return;
+        }
+        try
+        {
+            using var store = new OctetLedgerTrafficHistoryStore(paths.DatabasePath);
+            var st = store.GetStatus();
+            dbBytes = st.DatabaseBytes;
+            dbTrackedInterfaces = st.TrackedInterfaces;
+            dbStoredMinutes = st.StoredMinutes;
+            OnPropertyChanged(nameof(SettingsDataDbStatsValue));
+        }
+        catch { }
+    }
+
+    private void RefreshRealHistoryIfPresent()
+    {
+        if (!File.Exists(paths.DatabasePath))
+        {
+            hasRealTodayData = false;
+            hasRealMonthData = false;
+            realTodayDownload = 0;
+            realTodayUpload = 0;
+            realMonthTotal = 0;
+            currentRealStats = null;
+            return;
+        }
+
+        try
+        {
+            using var store = new OctetLedgerTrafficHistoryStore(paths.DatabasePath);
+            var st = store.GetStatus();
+            dbBytes = st.DatabaseBytes;
+            dbTrackedInterfaces = st.TrackedInterfaces;
+            dbStoredMinutes = st.StoredMinutes;
+
+            var nowUtc = DateTimeOffset.UtcNow;
+            var manualIds = settings.ManualInterfaceSelection ? settings.SelectedInterfaceIds : null;
+
+            var todayResult = TrafficStatisticsService.Compute(
+                store,
+                new StatsQueryRequest(StatsPeriod.Today, nowUtc, ManualInterfaceIds: manualIds),
+                TimeZoneInfo.Local,
+                L.FormatCulture);
+            realTodayDownload = todayResult.TotalDownloadBytes;
+            realTodayUpload = todayResult.TotalUploadBytes;
+            hasRealTodayData = todayResult.HasAnyData;
+
+            var monthResult = TrafficStatisticsService.Compute(
+                store,
+                new StatsQueryRequest(StatsPeriod.CurrentMonth, nowUtc, ManualInterfaceIds: manualIds),
+                TimeZoneInfo.Local,
+                L.FormatCulture);
+            realMonthTotal = monthResult.TotalBytes;
+            hasRealMonthData = monthResult.HasAnyData;
+
+            if (!IsDemoMode)
+            {
+                HomeChartPoints = todayResult.ChartPoints;
+                HomeDownloadTotal = todayResult.TotalDownloadBytes;
+                HomeUploadTotal = todayResult.TotalUploadBytes;
+            }
+        }
+        catch
+        {
+            // Corrupted DB is never deleted; errors remain visible in diagnostics.
+        }
+    }
+
+    private void RefreshFormattedValues()
+    {
+        RefreshDataViews();
+        OnPropertyChanged(nameof(LocalePreview));
+        OnPropertyChanged(nameof(DownloadRateText));
+        OnPropertyChanged(nameof(UploadRateText));
+        OnPropertyChanged(nameof(TodayTotalText));
+        OnPropertyChanged(nameof(MonthTotalText));
+        OnPropertyChanged(nameof(SettingsDataDbStatsValue));
     }
 
     private void RefreshDataViews()
@@ -690,20 +1377,26 @@ public sealed partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(HomeDownloadShareText));
         OnPropertyChanged(nameof(HomeUploadShareText));
         OnPropertyChanged(nameof(TodayTotalText));
+        OnPropertyChanged(nameof(MonthTotalText));
         OnPropertyChanged(nameof(DownloadRateText));
         OnPropertyChanged(nameof(UploadRateText));
         OnPropertyChanged(nameof(ShowAppsEmptyState));
         OnPropertyChanged(nameof(ShowBudgetsEmptyState));
         OnPropertyChanged(nameof(ShowStatsEmptyState));
+        OnPropertyChanged(nameof(CanExportStats));
+        OnPropertyChanged(nameof(StatsExportTooltip));
     }
 
     private void RefreshHomeView()
     {
         if (!IsDemoMode)
         {
-            HomeChartPoints = [];
-            HomeDownloadTotal = 0;
-            HomeUploadTotal = 0;
+            if (!hasRealTodayData)
+            {
+                HomeChartPoints = [];
+                HomeDownloadTotal = 0;
+                HomeUploadTotal = 0;
+            }
             return;
         }
 
@@ -716,44 +1409,130 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private void RefreshStatsView()
     {
         StatRows.Clear();
-        if (!IsDemoMode)
+        var period = SelectedPeriod?.Period ?? StatsPeriod.Last7Days;
+
+        if (IsDemoMode)
         {
+            currentRealStats = null;
+            var pts = DemoDataProvider.GetTrafficSeries(period);
+            StatsChartPoints = pts;
+            StatsHasMissingData = false;
+            StatsGranularityLabel = L.Get(period is StatsPeriod.Today or StatsPeriod.Yesterday
+                ? "Statistics.Granularity.Hour"
+                : period is StatsPeriod.CurrentYear or StatsPeriod.PreviousYear or StatsPeriod.AllHistory
+                    ? "Statistics.Granularity.Month"
+                    : "Statistics.Granularity.Day");
+            StatsComparisonText = string.Empty;
+
+            var totalDl = pts.Sum(p => p.DownloadBytes);
+            var totalUl = pts.Sum(p => p.UploadBytes);
+            var total = totalDl + totalUl;
+            var peak = pts.Count > 0 ? pts.Max(p => p.TotalBytes) : 0;
+            var avg = pts.Count > 0 ? total / pts.Count : 0;
+
+            StatsTotalText = FormatService.FormatBytes(total, AutoUnitsEnabled, SelectedUnitSystem);
+            StatsDownloadText = FormatService.FormatBytes(totalDl, AutoUnitsEnabled, SelectedUnitSystem);
+            StatsUploadText = FormatService.FormatBytes(totalUl, AutoUnitsEnabled, SelectedUnitSystem);
+            StatsPeakText = FormatService.FormatBytes(peak, AutoUnitsEnabled, SelectedUnitSystem);
+            StatsAverageText = FormatService.FormatBytes(avg, AutoUnitsEnabled, SelectedUnitSystem);
+
+            foreach (var p in pts)
+            {
+                StatRows.Add(new StatTableRowView(
+                    p.Label,
+                    FormatService.FormatBytes(p.DownloadBytes, AutoUnitsEnabled, SelectedUnitSystem),
+                    FormatService.FormatBytes(p.UploadBytes, AutoUnitsEnabled, SelectedUnitSystem),
+                    FormatService.FormatBytes(p.TotalBytes, AutoUnitsEnabled, SelectedUnitSystem),
+                    L.Get("Statistics.Precision.Demo"),
+                    IsGap: false,
+                    IsDemo: true));
+            }
+            OnPropertyChanged(nameof(ShowStatsEmptyState));
+            OnPropertyChanged(nameof(CanExportStats));
+            return;
+        }
+
+        if (!File.Exists(paths.DatabasePath))
+        {
+            currentRealStats = null;
             StatsChartPoints = [];
             StatsTotalText = "—";
             StatsDownloadText = "—";
             StatsUploadText = "—";
             StatsPeakText = "—";
             StatsAverageText = "—";
+            StatsGranularityLabel = string.Empty;
+            StatsComparisonText = string.Empty;
+            StatsHasMissingData = false;
             OnPropertyChanged(nameof(ShowStatsEmptyState));
+            OnPropertyChanged(nameof(CanExportStats));
             return;
         }
 
-        var period = SelectedPeriod?.Period ?? StatsPeriod.Last7Days;
-        var pts = DemoDataProvider.GetTrafficSeries(period);
-        StatsChartPoints = pts;
-
-        var totalDl = pts.Sum(p => p.DownloadBytes);
-        var totalUl = pts.Sum(p => p.UploadBytes);
-        var total = totalDl + totalUl;
-        var peak = pts.Count > 0 ? pts.Max(p => p.TotalBytes) : 0;
-        var avg = pts.Count > 0 ? total / pts.Count : 0;
-
-        StatsTotalText = FormatService.FormatBytes(total, AutoUnitsEnabled);
-        StatsDownloadText = FormatService.FormatBytes(totalDl, AutoUnitsEnabled);
-        StatsUploadText = FormatService.FormatBytes(totalUl, AutoUnitsEnabled);
-        StatsPeakText = FormatService.FormatBytes(peak, AutoUnitsEnabled);
-        StatsAverageText = FormatService.FormatBytes(avg, AutoUnitsEnabled);
-
-        foreach (var p in pts)
+        try
         {
-            StatRows.Add(new StatTableRowView(
-                p.Label,
-                FormatService.FormatBytes(p.DownloadBytes, AutoUnitsEnabled),
-                FormatService.FormatBytes(p.UploadBytes, AutoUnitsEnabled),
-                FormatService.FormatBytes(p.TotalBytes, AutoUnitsEnabled),
-                IsDemo: true));
+            using var store = new OctetLedgerTrafficHistoryStore(paths.DatabasePath);
+            var ifaceChoice = SelectedInterface;
+            var req = new StatsQueryRequest(
+                period,
+                DateTimeOffset.UtcNow,
+                CustomStartLocal: CustomStartDate,
+                CustomEndLocal: CustomEndDate,
+                SpecificInterfaceId: ifaceChoice?.IsAllDetected == true ? null : ifaceChoice?.Id,
+                ManualInterfaceIds: ifaceChoice?.Id is null && ifaceChoice?.IsAllDetected != true && settings.ManualInterfaceSelection
+                    ? settings.SelectedInterfaceIds
+                    : null,
+                IncludeAllInterfaces: ifaceChoice?.IsAllDetected == true,
+                Direction: SelectedDirection);
+
+            var result = TrafficStatisticsService.Compute(store, req, TimeZoneInfo.Local, L.FormatCulture);
+            currentRealStats = result;
+            StatsChartPoints = result.ChartPoints;
+            StatsHasMissingData = result.HasMissingData && result.HasAnyData;
+            StatsGranularityLabel = L.Get($"Statistics.Granularity.{result.Granularity}");
+            StatsComparisonText = result.Comparison?.PercentDeltaTotal is double pct
+                ? L.Format("Statistics.Comparison.Label", FormatService.FormatSignedPercent(pct))
+                : L.Get("Statistics.Comparison.Unavailable");
+
+            StatsTotalText = result.HasAnyData ? FormatService.FormatBytes(result.TotalBytes, AutoUnitsEnabled, SelectedUnitSystem) : "—";
+            StatsDownloadText = result.HasAnyData ? FormatService.FormatBytes(result.TotalDownloadBytes, AutoUnitsEnabled, SelectedUnitSystem) : "—";
+            StatsUploadText = result.HasAnyData ? FormatService.FormatBytes(result.TotalUploadBytes, AutoUnitsEnabled, SelectedUnitSystem) : "—";
+            StatsPeakText = result.HasAnyData ? FormatService.FormatBytes(result.PeakBucketBytes, AutoUnitsEnabled, SelectedUnitSystem) : "—";
+            StatsAverageText = result.HasAnyData ? FormatService.FormatBytes(result.AverageBucketBytes, AutoUnitsEnabled, SelectedUnitSystem) : "—";
+
+            if (result.HasAnyData)
+            {
+                foreach (var b in result.Buckets)
+                {
+                    var statusText = b.IsGap
+                        ? L.Get("Statistics.Precision.Gap")
+                        : b.Precision switch
+                        {
+                            "daily_archives" => L.Get("Statistics.Precision.Archive"),
+                            "mixed" => L.Get("Statistics.Precision.Mixed"),
+                            "no_traffic" => L.Get("Statistics.Precision.NoTraffic"),
+                            _ => L.Get("Statistics.Precision.Raw")
+                        };
+
+                    StatRows.Add(new StatTableRowView(
+                        b.Label,
+                        b.IsGap ? "—" : FormatService.FormatBytes(b.BytesReceived, AutoUnitsEnabled, SelectedUnitSystem),
+                        b.IsGap ? "—" : FormatService.FormatBytes(b.BytesSent, AutoUnitsEnabled, SelectedUnitSystem),
+                        b.IsGap ? "—" : FormatService.FormatBytes(b.TotalBytes, AutoUnitsEnabled, SelectedUnitSystem),
+                        statusText,
+                        b.IsGap,
+                        IsDemo: false));
+                }
+            }
         }
+        catch
+        {
+            currentRealStats = null;
+            StatsChartPoints = [];
+        }
+
         OnPropertyChanged(nameof(ShowStatsEmptyState));
+        OnPropertyChanged(nameof(CanExportStats));
     }
 
     private void RefreshAppsView()
@@ -802,9 +1581,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 a.DisplayName,
                 a.Category,
                 initials,
-                FormatService.FormatBytes(a.DownloadBytes, AutoUnitsEnabled),
-                FormatService.FormatBytes(a.UploadBytes, AutoUnitsEnabled),
-                FormatService.FormatBytes(a.TotalBytes, AutoUnitsEnabled),
+                FormatService.FormatBytes(a.DownloadBytes, AutoUnitsEnabled, SelectedUnitSystem),
+                FormatService.FormatBytes(a.UploadBytes, AutoUnitsEnabled, SelectedUnitSystem),
+                FormatService.FormatBytes(a.TotalBytes, AutoUnitsEnabled, SelectedUnitSystem),
                 FormatService.FormatPercent(a.SharePercent),
                 a.SharePercent,
                 a.DownloadBytes,
@@ -837,11 +1616,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
             BudgetCards.Add(new BudgetCardView(
                 b.Name,
                 periodLabel,
-                FormatService.FormatBytes(b.UsedBytes, AutoUnitsEnabled),
-                FormatService.FormatBytes(b.LimitBytes, AutoUnitsEnabled),
-                FormatService.FormatBytes(b.RemainingBytes, AutoUnitsEnabled),
+                FormatService.FormatBytes(b.UsedBytes, AutoUnitsEnabled, SelectedUnitSystem),
+                FormatService.FormatBytes(b.LimitBytes, AutoUnitsEnabled, SelectedUnitSystem),
+                FormatService.FormatBytes(b.RemainingBytes, AutoUnitsEnabled, SelectedUnitSystem),
                 FormatService.FormatPercent(b.AlertThresholdPercent),
-                FormatService.FormatBytes(b.ForecastBytes, AutoUnitsEnabled),
+                FormatService.FormatBytes(b.ForecastBytes, AutoUnitsEnabled, SelectedUnitSystem),
                 b.IsWarning ? L.Get("Budgets.Status.Warning") : L.Get("Budgets.Status.Ok"),
                 b.UsagePercent,
                 b.IsWarning,
@@ -850,11 +1629,30 @@ public sealed partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(ShowBudgetsEmptyState));
     }
 
+    private void UpdateCollectorDiagnosticText()
+    {
+        if (lastCollectorSnapshot is { } s)
+        {
+            var last = s.LastSuccessUtc.HasValue ? L.FormatDate(s.LastSuccessUtc.Value, "g") : "—";
+            CollectorDiagnosticText = $"PID {s.ProcessId} · v{s.Version} · {s.State} · {last}" +
+                                      (string.IsNullOrWhiteSpace(s.LastError) ? string.Empty : $" · {s.LastError}");
+        }
+        else
+        {
+            CollectorDiagnosticText = $"{CollectionStatusText} · {paths.IpcEndpointName}";
+        }
+    }
+
     private void RebuildLocalizedChoices()
     {
         RebuildThemeAndPaletteChoices();
         RebuildChartOptionChoices();
         RebuildInterfaceChoices();
+
+        UnitSystemChoices.Clear();
+        UnitSystemChoices.Add(new(UnitSystem.BinaryIec, L.Get("Settings.UnitSystem.Binary")));
+        UnitSystemChoices.Add(new(UnitSystem.DecimalSi, L.Get("Settings.UnitSystem.Decimal")));
+        SelectedUnitSystemChoice = UnitSystemChoices.FirstOrDefault(u => u.System == SelectedUnitSystem) ?? UnitSystemChoices[0];
 
         var curPeriod = SelectedPeriod?.Period ?? StatsPeriod.Last7Days;
         PeriodChoices.Clear();
@@ -903,7 +1701,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private void RebuildChartOptionChoices()
     {
         DirectionChoices.Clear();
-        DirectionChoices.Add(new(TrafficDirectionFilter.Total, L.Get("Metric.Total"), SelectedDirection == TrafficDirectionFilter.Total));
+        DirectionChoices.Add(new(TrafficDirectionFilter.Total, L.Get("Metric.TotalBoth"), SelectedDirection == TrafficDirectionFilter.Total));
         DirectionChoices.Add(new(TrafficDirectionFilter.Download, L.Get("Metric.Download"), SelectedDirection == TrafficDirectionFilter.Download));
         DirectionChoices.Add(new(TrafficDirectionFilter.Upload, L.Get("Metric.Upload"), SelectedDirection == TrafficDirectionFilter.Upload));
 
@@ -916,12 +1714,20 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private void RebuildInterfaceChoices()
     {
         var prevId = SelectedInterface?.Id;
+        var prevAll = SelectedInterface?.IsAllDetected ?? false;
         InterfaceChoices.Clear();
-        InterfaceChoices.Add(new(null, L.Get("Common.AllInterfaces")));
-        foreach (var iface in physicalInterfaces)
+        InterfaceChoices.Add(new(null, L.Get("Common.AllInterfaces"), IsAllDetected: false));
+        foreach (var iface in allDetectedInterfaces.Where(i => i.Classification != InterfaceClassification.Loopback))
         {
-            InterfaceChoices.Add(new(iface.Id, iface.Name));
+            var tag = iface.IsPhysicalByEngine ? string.Empty : $" [{L.Get($"Interface.Class.{iface.Classification}")}]";
+            InterfaceChoices.Add(new(iface.Id, $"{iface.Name}{tag}"));
         }
-        SelectedInterface = InterfaceChoices.FirstOrDefault(i => i.Id == prevId) ?? InterfaceChoices[0];
+        InterfaceChoices.Add(new(null, L.Get("Common.AllDetectedInterfaces"), IsAllDetected: true));
+        SelectedInterface = InterfaceChoices.FirstOrDefault(i => i.Id == prevId && i.IsAllDetected == prevAll) ?? InterfaceChoices[0];
+    }
+
+    public void Dispose()
+    {
+        liveTimer?.Stop();
     }
 }

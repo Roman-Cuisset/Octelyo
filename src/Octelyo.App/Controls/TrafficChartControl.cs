@@ -12,6 +12,7 @@ namespace Octelyo.App.Controls;
 /// <summary>
 /// Lightweight, zero-dependency native Avalonia traffic chart control.
 /// Supports Area, Line, and Bar modes, Download/Upload/Total filtering,
+/// gap-aware rendering (never draws misleading lines across collection interruptions),
 /// interactive hover crosshair + regional tooltip, and mouse-wheel zoom (double-click to reset).
 /// Theme- and palette-aware via DynamicResource brush resolution.
 /// </summary>
@@ -28,6 +29,9 @@ public sealed class TrafficChartControl : Control
 
     public static readonly StyledProperty<bool> AutoUnitsProperty =
         AvaloniaProperty.Register<TrafficChartControl, bool>(nameof(AutoUnits), true);
+
+    public static readonly StyledProperty<UnitSystem> UnitSystemProperty =
+        AvaloniaProperty.Register<TrafficChartControl, UnitSystem>(nameof(UnitSystem), UnitSystem.BinaryIec);
 
     public static readonly StyledProperty<string> EmptyMessageProperty =
         AvaloniaProperty.Register<TrafficChartControl, string>(nameof(EmptyMessage), string.Empty);
@@ -49,8 +53,8 @@ public sealed class TrafficChartControl : Control
     {
         AffectsRender<TrafficChartControl>(
             PointsProperty, StyleModeProperty, DirectionFilterProperty,
-            AutoUnitsProperty, EmptyMessageProperty, DownloadColorProperty,
-            UploadColorProperty, PaletteVersionProperty);
+            AutoUnitsProperty, UnitSystemProperty, EmptyMessageProperty,
+            DownloadColorProperty, UploadColorProperty, PaletteVersionProperty);
     }
 
     public TrafficChartControl()
@@ -80,6 +84,12 @@ public sealed class TrafficChartControl : Control
     {
         get => GetValue(AutoUnitsProperty);
         set => SetValue(AutoUnitsProperty, value);
+    }
+
+    public UnitSystem UnitSystem
+    {
+        get => GetValue(UnitSystemProperty);
+        set => SetValue(UnitSystemProperty, value);
     }
 
     public string EmptyMessage
@@ -198,7 +208,6 @@ public sealed class TrafficChartControl : Control
         if (w < 60 || h < 60) return;
 
         var textMuted = ResolveBrush("OctelyoTextMutedBrush", Color.Parse("#7D91AB"));
-        var textPrimary = ResolveBrush("OctelyoTextPrimaryBrush", Color.Parse("#F8FAFC"));
         var gridBrush = ResolveBrush("OctelyoGridLineBrush", Color.Parse("#202F49"));
         var tooltipBg = ResolveBrush("OctelyoTooltipBgBrush", Color.Parse("#0B1221"));
         var borderBrush = ResolveBrush("OctelyoBorderBrush", Color.Parse("#26344E"));
@@ -217,7 +226,8 @@ public sealed class TrafficChartControl : Control
             context.DrawLine(gridPen, new Point(plot.Left, y), new Point(plot.Right, y));
         }
 
-        if (slice.Count == 0)
+        var hasMeasured = slice.Any(p => !p.IsGap);
+        if (slice.Count == 0 || !hasMeasured)
         {
             if (!string.IsNullOrWhiteSpace(EmptyMessage))
             {
@@ -240,19 +250,21 @@ public sealed class TrafficChartControl : Control
             return;
         }
 
-        var maxValue = Math.Max(1024.0, slice.Max(p => DirectionFilter switch
+        var measuredMax = slice.Where(p => !p.IsGap).Max(p => DirectionFilter switch
         {
             TrafficDirectionFilter.Download => p.DownloadBytes,
             TrafficDirectionFilter.Upload => p.UploadBytes,
             _ => Math.Max(p.DownloadBytes, p.UploadBytes)
-        }) * 1.16);
+        });
+        var minFloor = UnitSystem == UnitSystem.DecimalSi ? 1000.0 : 1024.0;
+        var maxValue = Math.Max(minFloor, measuredMax * 1.16);
 
         // Y-axis labels
         for (var i = 0; i <= gridSteps; i++)
         {
             var value = maxValue * (gridSteps - i) / gridSteps;
             var y = plot.Top + plot.Height * i / gridSteps;
-            var label = FormatService.FormatBytes(value, AutoUnits);
+            var label = FormatService.FormatBytes(value, AutoUnits, UnitSystem);
             var ft = MakeText(label, 10.5, textMuted);
             context.DrawText(ft, new Point(Math.Max(0, plot.Left - ft.Width - 8), y - ft.Height / 2.0));
         }
@@ -279,9 +291,9 @@ public sealed class TrafficChartControl : Control
         {
             var filled = StyleMode == ChartStyleMode.Area;
             if (showUl)
-                DrawLineSeries(context, plot, slice, maxValue, p => p.UploadBytes, ulColor, filled, dashed: showDl);
+                DrawGapAwareLineSeries(context, plot, slice, maxValue, p => p.UploadBytes, ulColor, filled, dashed: showDl);
             if (showDl)
-                DrawLineSeries(context, plot, slice, maxValue, p => p.DownloadBytes, dlColor, filled, dashed: false);
+                DrawGapAwareLineSeries(context, plot, slice, maxValue, p => p.DownloadBytes, dlColor, filled, dashed: false);
         }
 
         // Interactive crosshair & floating tooltip
@@ -293,22 +305,25 @@ public sealed class TrafficChartControl : Control
 
             context.DrawLine(new Pen(borderBrush, 1, new DashStyle([4, 3], 0)), new Point(hx, plot.Top), new Point(hx, plot.Bottom));
 
-            if (showDl)
+            if (!pt.IsGap)
             {
-                var hy = GetY(plot, pt.DownloadBytes, maxValue);
-                context.DrawEllipse(new SolidColorBrush(dlColor), new Pen(tooltipBg, 2), new Point(hx, hy), 4.5, 4.5);
-            }
-            if (showUl)
-            {
-                var hy = GetY(plot, pt.UploadBytes, maxValue);
-                context.DrawEllipse(new SolidColorBrush(ulColor), new Pen(tooltipBg, 2), new Point(hx, hy), 4.5, 4.5);
+                if (showDl)
+                {
+                    var hy = GetY(plot, pt.DownloadBytes, maxValue);
+                    context.DrawEllipse(new SolidColorBrush(dlColor), new Pen(tooltipBg, 2), new Point(hx, hy), 4.5, 4.5);
+                }
+                if (showUl)
+                {
+                    var hy = GetY(plot, pt.UploadBytes, maxValue);
+                    context.DrawEllipse(new SolidColorBrush(ulColor), new Pen(tooltipBg, 2), new Point(hx, hy), 4.5, 4.5);
+                }
             }
 
-            DrawTooltip(context, plot, hx, pt, tooltipBg, borderBrush, textPrimary, dlColor, ulColor);
+            DrawTooltip(context, plot, hx, pt, tooltipBg, borderBrush, dlColor, ulColor);
         }
     }
 
-    private static void DrawLineSeries(
+    private static void DrawGapAwareLineSeries(
         DrawingContext context,
         Rect plot,
         IReadOnlyList<TrafficChartPoint> slice,
@@ -320,35 +335,16 @@ public sealed class TrafficChartControl : Control
     {
         if (slice.Count == 0) return;
 
-        var lineGeo = new StreamGeometry();
-        var fillGeo = filled ? new StreamGeometry() : null;
+        var pen = new Pen(
+            new SolidColorBrush(color),
+            2.1,
+            dashStyle: dashed ? new DashStyle([5, 3], 0) : null,
+            lineCap: PenLineCap.Round,
+            lineJoin: PenLineJoin.Round);
+        var dotBrush = new SolidColorBrush(color);
 
-        using (var lc = lineGeo.Open())
-        using (var fc = fillGeo?.Open())
-        {
-            var p0 = new Point(GetX(plot, 0, slice.Count), GetY(plot, selector(slice[0]), maxValue));
-            lc.BeginFigure(p0, isFilled: false);
-            fc?.BeginFigure(new Point(p0.X, plot.Bottom), isFilled: true);
-            fc?.LineTo(p0);
-
-            for (var i = 1; i < slice.Count; i++)
-            {
-                var pt = new Point(GetX(plot, i, slice.Count), GetY(plot, selector(slice[i]), maxValue));
-                lc.LineTo(pt);
-                fc?.LineTo(pt);
-            }
-
-            lc.EndFigure(isClosed: false);
-            if (fc is not null)
-            {
-                fc.LineTo(new Point(GetX(plot, slice.Count - 1, slice.Count), plot.Bottom));
-                fc.EndFigure(isClosed: true);
-            }
-        }
-
-        if (fillGeo is not null)
-        {
-            var fillBrush = new LinearGradientBrush
+        var fillBrush = filled
+            ? new LinearGradientBrush
             {
                 StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
                 EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
@@ -357,17 +353,60 @@ public sealed class TrafficChartControl : Control
                     new GradientStop(Color.FromArgb(72, color.R, color.G, color.B), 0.0),
                     new GradientStop(Color.FromArgb(8, color.R, color.G, color.B), 1.0)
                 ]
-            };
-            context.DrawGeometry(fillBrush, null, fillGeo);
-        }
+            }
+            : null;
 
-        var pen = new Pen(
-            new SolidColorBrush(color),
-            2.1,
-            dashStyle: dashed ? new DashStyle([5, 3], 0) : null,
-            lineCap: PenLineCap.Round,
-            lineJoin: PenLineJoin.Round);
-        context.DrawGeometry(null, pen, lineGeo);
+        var i = 0;
+        while (i < slice.Count)
+        {
+            while (i < slice.Count && slice[i].IsGap) i++;
+            if (i >= slice.Count) break;
+
+            var segStart = i;
+            while (i < slice.Count && !slice[i].IsGap) i++;
+            var segEnd = i - 1;
+
+            if (segStart == segEnd)
+            {
+                // Single isolated measured point between gaps: render a visible marker dot instead of inventing a line.
+                var x = GetX(plot, segStart, slice.Count);
+                var y = GetY(plot, selector(slice[segStart]), maxValue);
+                context.DrawEllipse(dotBrush, null, new Point(x, y), 3.0, 3.0);
+                continue;
+            }
+
+            var lineGeo = new StreamGeometry();
+            var fillGeo = filled ? new StreamGeometry() : null;
+
+            using (var lc = lineGeo.Open())
+            using (var fc = fillGeo?.Open())
+            {
+                var p0 = new Point(GetX(plot, segStart, slice.Count), GetY(plot, selector(slice[segStart]), maxValue));
+                lc.BeginFigure(p0, isFilled: false);
+                fc?.BeginFigure(new Point(p0.X, plot.Bottom), isFilled: true);
+                fc?.LineTo(p0);
+
+                for (var k = segStart + 1; k <= segEnd; k++)
+                {
+                    var pt = new Point(GetX(plot, k, slice.Count), GetY(plot, selector(slice[k]), maxValue));
+                    lc.LineTo(pt);
+                    fc?.LineTo(pt);
+                }
+
+                lc.EndFigure(isClosed: false);
+                if (fc is not null)
+                {
+                    fc.LineTo(new Point(GetX(plot, segEnd, slice.Count), plot.Bottom));
+                    fc.EndFigure(isClosed: true);
+                }
+            }
+
+            if (fillGeo is not null && fillBrush is not null)
+            {
+                context.DrawGeometry(fillBrush, null, fillGeo);
+            }
+            context.DrawGeometry(null, pen, lineGeo);
+        }
     }
 
     private static void DrawBars(
@@ -389,21 +428,31 @@ public sealed class TrafficChartControl : Control
 
         for (var i = 0; i < slice.Count; i++)
         {
+            if (slice[i].IsGap) continue;
+
             var cx = plot.Left + slotW * i + slotW / 2.0;
             var left = cx - groupW / 2.0;
 
             if (showDl)
             {
-                var y = GetY(plot, slice[i].DownloadBytes, maxValue);
-                var rect = new Rect(left, y, barW, Math.Max(1, plot.Bottom - y));
-                context.DrawRectangle(dlBrush, null, rect, 2.5, 2.5);
+                var val = slice[i].DownloadBytes;
+                if (val > 0)
+                {
+                    var y = GetY(plot, val, maxValue);
+                    var rect = new Rect(left, y, barW, Math.Max(1, plot.Bottom - y));
+                    context.DrawRectangle(dlBrush, null, rect, 2.5, 2.5);
+                }
             }
             if (showUl)
             {
-                var y = GetY(plot, slice[i].UploadBytes, maxValue);
-                var x = dual ? left + barW + 2 : left;
-                var rect = new Rect(x, y, barW, Math.Max(1, plot.Bottom - y));
-                context.DrawRectangle(ulBrush, null, rect, 2.5, 2.5);
+                var val = slice[i].UploadBytes;
+                if (val > 0)
+                {
+                    var y = GetY(plot, val, maxValue);
+                    var x = dual ? left + barW + 2 : left;
+                    var rect = new Rect(x, y, barW, Math.Max(1, plot.Bottom - y));
+                    context.DrawRectangle(ulBrush, null, rect, 2.5, 2.5);
+                }
             }
         }
     }
@@ -415,27 +464,38 @@ public sealed class TrafficChartControl : Control
         TrafficChartPoint point,
         IBrush bgBrush,
         IBrush borderBrush,
-        IBrush textBrush,
         Color dlColor,
         Color ulColor)
     {
         var header = MakeText(point.Label, 11, Brushes.White, FontWeight.SemiBold);
-        var dlLine = MakeText($"↓ {L.Get("Metric.Download")}: {FormatService.FormatBytes(point.DownloadBytes, AutoUnits)}", 11, new SolidColorBrush(dlColor));
-        var ulLine = MakeText($"↑ {L.Get("Metric.Upload")}: {FormatService.FormatBytes(point.UploadBytes, AutoUnits)}", 11, new SolidColorBrush(ulColor));
 
-        var tipW = Math.Max(header.Width, Math.Max(dlLine.Width, ulLine.Width)) + 20;
-        var tipH = header.Height + dlLine.Height + ulLine.Height + 18;
+        if (point.IsGap)
+        {
+            var gapLine = MakeText(L.Get("Chart.MissingData"), 11, new SolidColorBrush(Color.Parse("#9EB0C7")));
+            var w = Math.Max(header.Width, gapLine.Width) + 20;
+            var h = header.Height + gapLine.Height + 16;
+            var x = hx + 12 + w > plot.Right ? Math.Max(plot.Left, hx - w - 12) : hx + 12;
+            var y = plot.Top + 6;
+            context.DrawRectangle(bgBrush, new Pen(borderBrush, 1), new Rect(x, y, w, h), 8, 8);
+            context.DrawText(header, new Point(x + 10, y + 7));
+            context.DrawText(gapLine, new Point(x + 10, y + 10 + header.Height));
+            return;
+        }
+
+        var dlLine = MakeText($"↓ {L.Get("Metric.Download")}: {FormatService.FormatBytes(point.DownloadBytes, AutoUnits, UnitSystem)}", 11, new SolidColorBrush(dlColor));
+        var ulLine = MakeText($"↑ {L.Get("Metric.Upload")}: {FormatService.FormatBytes(point.UploadBytes, AutoUnits, UnitSystem)}", 11, new SolidColorBrush(ulColor));
+        var totLine = MakeText($"Σ {L.Get("Metric.Total")}: {FormatService.FormatBytes(point.TotalBytes, AutoUnits, UnitSystem)}", 10.5, new SolidColorBrush(Color.Parse("#CBD5E1")));
+
+        var tipW = Math.Max(Math.Max(header.Width, totLine.Width), Math.Max(dlLine.Width, ulLine.Width)) + 20;
+        var tipH = header.Height + dlLine.Height + ulLine.Height + totLine.Height + 21;
         var tx = hx + 12 + tipW > plot.Right ? Math.Max(plot.Left, hx - tipW - 12) : hx + 12;
         var ty = plot.Top + 6;
 
-        // Ensure readable tooltip surface even in light mode (dark slate tooltip)
-        var tipBg = bgBrush;
-        _ = textBrush;
-        var rect = new Rect(tx, ty, tipW, tipH);
-        context.DrawRectangle(tipBg, new Pen(borderBrush, 1), rect, 8, 8);
+        context.DrawRectangle(bgBrush, new Pen(borderBrush, 1), new Rect(tx, ty, tipW, tipH), 8, 8);
         context.DrawText(header, new Point(tx + 10, ty + 7));
         context.DrawText(dlLine, new Point(tx + 10, ty + 10 + header.Height));
         context.DrawText(ulLine, new Point(tx + 10, ty + 12 + header.Height + dlLine.Height));
+        context.DrawText(totLine, new Point(tx + 10, ty + 14 + header.Height + dlLine.Height + ulLine.Height));
     }
 
     private IReadOnlyList<TrafficChartPoint> GetVisibleSlice()

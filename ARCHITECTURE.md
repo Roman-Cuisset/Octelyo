@@ -28,10 +28,10 @@ flowchart TD
 |---|---|---|
 | `OctetLedger.Core` (sous-module) | Lecture compteurs OS, filtrage physique/virtuel, débits, SQLite (`TrafficStore`, schéma v6), sauvegardes/restauration, rétention, rapports | `Microsoft.Data.Sqlite` 10.0.16 |
 | `Octelyo.Abstractions` | Contrats multiplateformes (`INetworkMonitor`, `ITrafficHistoryStore`, `IPlatformPaths`, `ICollectorControl`, `ISettingsStore`, `IIpcTransport`), modèles | Aucune |
-| `Octelyo.Engine` | Adaptateur fin sur `OctetLedger.Core`, classification VPN/hyperviseur enrichie, chemins isolés par OS, stockage atomique `settings.json` | `Octelyo.Abstractions`, `OctetLedger.Core` |
+| `Octelyo.Engine` | Adaptateur fin sur `OctetLedger.Core`, `LiveTrafficRateService` (horloge monotone), `LocalIpcServer`/`LocalIpcClient` durcis, `TrafficStatisticsService`, `TrafficExportService` (CSV/JSON), `OctetLedgerHistoryImporter`, `CollectorProcessManager`, chemins isolés par OS, `settings.json` atomique | `Octelyo.Abstractions`, `OctetLedger.Core` |
 | `Octelyo.Localization` | Registre des 15 langues (liste Moneta), détection système, règles de pluriels CLDR, catalogues `.resx` (`en-US` repli, `fr-FR`), formats régionaux | Aucune |
-| `Octelyo.Collector` | Processus collecteur indépendant de la GUI, verrou exclusif par dossier de données | `Octelyo.Abstractions`, `Octelyo.Engine` |
-| `Octelyo.App` | Shell Avalonia 12.2.2 MVVM (barre de titre personnalisée, barre latérale rétractable, design system centralisé, 5 sections, 3 thèmes, 4 palettes, graphiques natifs, onboarding consent-first, logo vectoriel officiel) | `Avalonia` 12.2.2, `CommunityToolkit.Mvvm` 8.4.2 |
+| `Octelyo.Collector` | Processus collecteur indépendant de la GUI, verrou exclusif par dossier de données, serveur IPC local durci, journal borné, rétention quotidienne, gestion d'erreurs sans suppression de base corrompue | `Octelyo.Abstractions`, `Octelyo.Engine` |
+| `Octelyo.App` | Shell Avalonia 12.2.2 MVVM connecté aux données réelles et à l'IPC du collecteur (suspension des polls quand minimisé, fermeture sans arrêter le collecteur, exports CSV/JSON, import sûr, modes Binaire/Décimal/bits/s, sélection d'interfaces avancée) | `Avalonia` 12.2.2, `CommunityToolkit.Mvvm` 8.4.2 |
 
 ## Isolation et coexistence avec OctetLedger
 

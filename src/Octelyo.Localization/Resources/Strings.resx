@@ -17,8 +17,8 @@
   <data name="App.Name" xml:space="preserve"><value>Octelyo</value></data>
   <data name="App.Wordmark" xml:space="preserve"><value>octelyo</value></data>
   <data name="App.Tagline" xml:space="preserve"><value>Local network traffic monitor</value></data>
-  <data name="App.WindowTitle" xml:space="preserve"><value>Octelyo — Alpha 0.2.0</value></data>
-  <data name="App.VersionBadge" xml:space="preserve"><value>v0.2.0-alpha</value></data>
+  <data name="App.WindowTitle" xml:space="preserve"><value>Octelyo — Alpha 0.3.0</value></data>
+  <data name="App.VersionBadge" xml:space="preserve"><value>v0.3.0-alpha</value></data>
   <data name="App.LogoTooltip" xml:space="preserve"><value>Octelyo — private local traffic monitor</value></data>
   <data name="Win.Minimize" xml:space="preserve"><value>Minimize</value></data>
   <data name="Win.Maximize" xml:space="preserve"><value>Maximize</value></data>
@@ -28,7 +28,7 @@
 
   <!-- Demo banner -->
   <data name="Demo.Badge" xml:space="preserve"><value>DEMO</value></data>
-  <data name="Demo.Banner" xml:space="preserve"><value>Demo preview active — synthetic deterministic data is displayed for interface review and never written to your SQLite database.</value></data>
+  <data name="Demo.Banner" xml:space="preserve"><value>Demo preview active — synthetic deterministic data is displayed for interface review and never written to your SQLite database or exported as real statistics.</value></data>
   <data name="Demo.Toggle.On" xml:space="preserve"><value>Demo data: On</value></data>
   <data name="Demo.Toggle.Off" xml:space="preserve"><value>Demo preview</value></data>
   <data name="Demo.Budget.Daily" xml:space="preserve"><value>Daily home allowance</value></data>
@@ -52,45 +52,69 @@
   <data name="Unit.MiB" xml:space="preserve"><value>MiB</value></data>
   <data name="Unit.GiB" xml:space="preserve"><value>GiB</value></data>
   <data name="Unit.TiB" xml:space="preserve"><value>TiB</value></data>
+  <data name="Unit.KB" xml:space="preserve"><value>KB</value></data>
+  <data name="Unit.MB" xml:space="preserve"><value>MB</value></data>
+  <data name="Unit.GB" xml:space="preserve"><value>GB</value></data>
+  <data name="Unit.TB" xml:space="preserve"><value>TB</value></data>
   <data name="Unit.Bps" xml:space="preserve"><value>B/s</value></data>
   <data name="Unit.KiBps" xml:space="preserve"><value>KiB/s</value></data>
   <data name="Unit.MiBps" xml:space="preserve"><value>MiB/s</value></data>
   <data name="Unit.GiBps" xml:space="preserve"><value>GiB/s</value></data>
+  <data name="Unit.KBps" xml:space="preserve"><value>KB/s</value></data>
+  <data name="Unit.MBps" xml:space="preserve"><value>MB/s</value></data>
+  <data name="Unit.GBps" xml:space="preserve"><value>GB/s</value></data>
+  <data name="Unit.BitPerSec" xml:space="preserve"><value>bit/s</value></data>
+  <data name="Unit.KbitPerSec" xml:space="preserve"><value>kbit/s</value></data>
+  <data name="Unit.MbitPerSec" xml:space="preserve"><value>Mbit/s</value></data>
+  <data name="Unit.GbitPerSec" xml:space="preserve"><value>Gbit/s</value></data>
   <data name="Metric.Download" xml:space="preserve"><value>Download</value></data>
   <data name="Metric.Upload" xml:space="preserve"><value>Upload</value></data>
   <data name="Metric.Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Metric.TotalBoth" xml:space="preserve"><value>Both + Total</value></data>
   <data name="Metric.Share" xml:space="preserve"><value>Share</value></data>
   <data name="Metric.NotMeasured" xml:space="preserve"><value>No data yet</value></data>
+  <data name="Chart.MissingData" xml:space="preserve"><value>No data collected for this interval</value></data>
   <data name="Common.PlannedBadge.M3" xml:space="preserve"><value>M3 · 0.3.0 Alpha</value></data>
   <data name="Common.PlannedBadge.M4" xml:space="preserve"><value>M4 · 0.4.0 Alpha</value></data>
   <data name="Common.PlannedBadge.M5" xml:space="preserve"><value>M5 · 0.5.0 Alpha</value></data>
   <data name="Common.Refresh" xml:space="preserve"><value>Refresh</value></data>
-  <data name="Common.AllInterfaces" xml:space="preserve"><value>All physical interfaces</value></data>
+  <data name="Common.AllInterfaces" xml:space="preserve"><value>Automatic (physical only)</value></data>
+  <data name="Common.AllDetectedInterfaces" xml:space="preserve"><value>All detected interfaces</value></data>
+
+  <!-- Collector Status -->
+  <data name="Collector.State.Running" xml:space="preserve"><value>Collecting continuously</value></data>
+  <data name="Collector.State.Stopped" xml:space="preserve"><value>Stopped</value></data>
+  <data name="Collector.State.ConsentPending" xml:space="preserve"><value>Waiting for collection consent</value></data>
+  <data name="Collector.State.Error" xml:space="preserve"><value>Collector error</value></data>
+  <data name="Collector.State.Starting" xml:space="preserve"><value>Starting collector…</value></data>
 
   <!-- Home -->
   <data name="Home.Title" xml:space="preserve"><value>Overview</value></data>
-  <data name="Home.Subtitle" xml:space="preserve"><value>Real-time status of your local network connection and collection engine.</value></data>
-  <data name="Home.Status.Label" xml:space="preserve"><value>Collection status</value></data>
-  <data name="Home.Status.Idle" xml:space="preserve"><value>Standby — live collection arrives in M3</value></data>
+  <data name="Home.Subtitle" xml:space="preserve"><value>Real-time status of your local network connection and recorded usage.</value></data>
+  <data name="Home.Status.Label" xml:space="preserve"><value>Collector</value></data>
+  <data name="Home.Status.Idle" xml:space="preserve"><value>Stopped — authorize collection to start recording</value></data>
   <data name="Home.Status.Demo" xml:space="preserve"><value>Simulated preview (not recorded)</value></data>
   <data name="Home.Connection.Label" xml:space="preserve"><value>Active connection</value></data>
   <data name="Home.Connection.None" xml:space="preserve"><value>No active physical interface detected</value></data>
-  <data name="Home.Connection.Count.One" xml:space="preserve"><value>{0} active interface detected</value></data>
-  <data name="Home.Connection.Count.Other" xml:space="preserve"><value>{0} active interfaces detected</value></data>
+  <data name="Home.Connection.Count.One" xml:space="preserve"><value>{0} active interface</value></data>
+  <data name="Home.Connection.Count.Other" xml:space="preserve"><value>{0} active interfaces</value></data>
   <data name="Home.Kpi.DownloadRate" xml:space="preserve"><value>Download rate</value></data>
   <data name="Home.Kpi.UploadRate" xml:space="preserve"><value>Upload rate</value></data>
   <data name="Home.Kpi.TodayTotal" xml:space="preserve"><value>Today's usage</value></data>
+  <data name="Home.Kpi.MonthTotal" xml:space="preserve"><value>This month</value></data>
   <data name="Home.Kpi.Engine" xml:space="preserve"><value>Local engine</value></data>
-  <data name="Home.Kpi.RateHint" xml:space="preserve"><value>Instant rate · M3</value></data>
-  <data name="Home.Kpi.TodayHint" xml:space="preserve"><value>Daily total · M3</value></data>
+  <data name="Home.Kpi.RateHint" xml:space="preserve"><value>Measured live (monotonic)</value></data>
+  <data name="Home.Kpi.RateUnavailable" xml:space="preserve"><value>Unavailable</value></data>
+  <data name="Home.Kpi.TodayHint" xml:space="preserve"><value>Physical adapters (LAN + VPN overhead)</value></data>
+  <data name="Home.Kpi.MonthHint" xml:space="preserve"><value>Recorded monthly total</value></data>
   <data name="Home.Kpi.DemoHint" xml:space="preserve"><value>Synthetic preview</value></data>
-  <data name="Home.Chart.Title" xml:space="preserve"><value>Traffic evolution</value></data>
-  <data name="Home.Chart.Subtitle" xml:space="preserve"><value>Scroll to zoom, double-click to reset view.</value></data>
-  <data name="Home.Chart.Empty" xml:space="preserve"><value>No recorded traffic yet. Continuous collection starts in Mission 3 — use Demo preview to inspect chart styles.</value></data>
+  <data name="Home.Chart.Title" xml:space="preserve"><value>Traffic evolution (today)</value></data>
+  <data name="Home.Chart.Subtitle" xml:space="preserve"><value>Scroll to zoom, double-click to reset view. Gaps remain unlinked.</value></data>
+  <data name="Home.Chart.Empty" xml:space="preserve"><value>No traffic recorded today. Authorize local collection in Settings or First-run guide to start measuring real traffic.</value></data>
   <data name="Home.Split.Title" xml:space="preserve"><value>Traffic split</value></data>
   <data name="Home.Split.Empty" xml:space="preserve"><value>Waiting for measured samples</value></data>
-  <data name="Home.Period.Title" xml:space="preserve"><value>Current period summary</value></data>
-  <data name="Home.Period.Body" xml:space="preserve"><value>100% local SQLite storage isolated from OctetLedger. No telemetry, no ads, no cloud dependency.</value></data>
+  <data name="Home.Period.Title" xml:space="preserve"><value>Measurement note</value></data>
+  <data name="Home.Period.Body" xml:space="preserve"><value>Physical adapter counters include local LAN traffic and VPN encapsulation overhead. They do not represent exact ISP-billed Internet usage. 100% local SQLite storage isolated from OctetLedger.</value></data>
   <data name="Home.TopApps.Title" xml:space="preserve"><value>Top applications</value></data>
   <data name="Home.TopApps.Empty" xml:space="preserve"><value>Per-application monitoring is disabled and scheduled for Mission 4 (0.4.0 Alpha).</value></data>
   <data name="Home.Budgets.Title" xml:space="preserve"><value>Active budgets</value></data>
@@ -100,7 +124,7 @@
 
   <!-- Statistics -->
   <data name="Statistics.Title" xml:space="preserve"><value>Statistics</value></data>
-  <data name="Statistics.Subtitle" xml:space="preserve"><value>Historical traffic analysis, breakdowns, and export controls prepared for Mission 3 (0.3.0 Alpha).</value></data>
+  <data name="Statistics.Subtitle" xml:space="preserve"><value>Analyze historical network traffic across periods and network interfaces.</value></data>
   <data name="Statistics.Period.Label" xml:space="preserve"><value>Period</value></data>
   <data name="Statistics.Period.Today" xml:space="preserve"><value>Today</value></data>
   <data name="Statistics.Period.Yesterday" xml:space="preserve"><value>Yesterday</value></data>
@@ -112,28 +136,49 @@
   <data name="Statistics.Period.PreviousYear" xml:space="preserve"><value>Last year</value></data>
   <data name="Statistics.Period.AllHistory" xml:space="preserve"><value>All history</value></data>
   <data name="Statistics.Period.Custom" xml:space="preserve"><value>Custom range</value></data>
+  <data name="Statistics.CustomFrom" xml:space="preserve"><value>From</value></data>
+  <data name="Statistics.CustomTo" xml:space="preserve"><value>To</value></data>
+  <data name="Statistics.Granularity.Hour" xml:space="preserve"><value>Granularity: Hourly</value></data>
+  <data name="Statistics.Granularity.Day" xml:space="preserve"><value>Granularity: Daily</value></data>
+  <data name="Statistics.Granularity.Month" xml:space="preserve"><value>Granularity: Monthly</value></data>
+  <data name="Statistics.Granularity.Minute" xml:space="preserve"><value>Granularity: Minute</value></data>
+  <data name="Statistics.Comparison.Label" xml:space="preserve"><value>vs previous period: {0}</value></data>
+  <data name="Statistics.Comparison.Unavailable" xml:space="preserve"><value>No previous period data for comparison</value></data>
+  <data name="Statistics.MissingDataWarning" xml:space="preserve"><value>Some intervals in this period have missing data (collector stopped, sleep, or counter reset). Missing intervals are not filled with invented values.</value></data>
   <data name="Statistics.Interface.Label" xml:space="preserve"><value>Network interface</value></data>
-  <data name="Statistics.Direction.Label" xml:space="preserve"><value>Direction</value></data>
+  <data name="Statistics.Direction.Label" xml:space="preserve"><value>Series filter</value></data>
   <data name="Statistics.ChartStyle.Label" xml:space="preserve"><value>Chart type</value></data>
   <data name="Statistics.ChartStyle.Area" xml:space="preserve"><value>Area</value></data>
   <data name="Statistics.ChartStyle.Line" xml:space="preserve"><value>Line</value></data>
   <data name="Statistics.ChartStyle.Bar" xml:space="preserve"><value>Bars</value></data>
-  <data name="Statistics.Export.Label" xml:space="preserve"><value>Export (M3)</value></data>
-  <data name="Statistics.Export.Tooltip" xml:space="preserve"><value>CSV and JSON exports will be enabled once historical collection is active in Mission 3.</value></data>
+  <data name="Statistics.Export.Label" xml:space="preserve"><value>Export</value></data>
+  <data name="Statistics.Export.Csv" xml:space="preserve"><value>Export CSV</value></data>
+  <data name="Statistics.Export.Json" xml:space="preserve"><value>Export JSON</value></data>
+  <data name="Statistics.Export.Tooltip" xml:space="preserve"><value>Export the currently displayed real statistics to UTF-8 CSV or JSON.</value></data>
+  <data name="Statistics.Export.DemoBlocked" xml:space="preserve"><value>Demo preview data cannot be exported as real statistics.</value></data>
+  <data name="Statistics.Export.Saved" xml:space="preserve"><value>Export saved to {0}</value></data>
+  <data name="Statistics.Export.Failed" xml:space="preserve"><value>Export failed: {0}</value></data>
   <data name="Statistics.Table.Title" xml:space="preserve"><value>Detailed breakdown</value></data>
   <data name="Statistics.Table.ColPeriod" xml:space="preserve"><value>Time bucket</value></data>
   <data name="Statistics.Table.ColDownload" xml:space="preserve"><value>Download</value></data>
   <data name="Statistics.Table.ColUpload" xml:space="preserve"><value>Upload</value></data>
   <data name="Statistics.Table.ColTotal" xml:space="preserve"><value>Total</value></data>
-  <data name="Statistics.Empty" xml:space="preserve"><value>Historical traffic will appear here when continuous collection is delivered in Mission 3.</value></data>
+  <data name="Statistics.Table.ColPrecision" xml:space="preserve"><value>Status</value></data>
+  <data name="Statistics.Precision.Raw" xml:space="preserve"><value>Measured</value></data>
+  <data name="Statistics.Precision.Archive" xml:space="preserve"><value>Daily archive</value></data>
+  <data name="Statistics.Precision.Mixed" xml:space="preserve"><value>Mixed</value></data>
+  <data name="Statistics.Precision.Gap" xml:space="preserve"><value>Missing</value></data>
+  <data name="Statistics.Precision.Demo" xml:space="preserve"><value>Demo</value></data>
+  <data name="Statistics.Precision.NoTraffic" xml:space="preserve"><value>No traffic</value></data>
+  <data name="Statistics.Empty" xml:space="preserve"><value>No recorded traffic matches the selected period and interface filter.</value></data>
   <data name="Statistics.Summary.Peak" xml:space="preserve"><value>Peak interval</value></data>
   <data name="Statistics.Summary.Average" xml:space="preserve"><value>Interval average</value></data>
-  <data name="Statistics.CustomHint" xml:space="preserve"><value>Custom date picker will be connected to SQLite range queries in Mission 3.</value></data>
+  <data name="Statistics.CustomHint" xml:space="preserve"><value>Choose start and end dates below. Granularity adapts automatically (hourly up to 3 days, daily up to 120 days, monthly beyond).</value></data>
 
   <!-- Applications -->
   <data name="Applications.Title" xml:space="preserve"><value>Applications</value></data>
   <data name="Applications.Subtitle" xml:space="preserve"><value>Per-application network visibility without custom kernel drivers — scheduled for Mission 4 (0.4.0 Alpha).</value></data>
-  <data name="Applications.DisabledBanner" xml:space="preserve"><value>Per-application monitoring is currently disabled and not yet implemented. No process attribution engine is running in 0.2.0-alpha.</value></data>
+  <data name="Applications.DisabledBanner" xml:space="preserve"><value>Per-application monitoring is currently disabled and not yet implemented. No process attribution engine is running in 0.3.0-alpha.</value></data>
   <data name="Applications.SearchPlaceholder" xml:space="preserve"><value>Search applications…</value></data>
   <data name="Applications.Sort.Label" xml:space="preserve"><value>Sort by</value></data>
   <data name="Applications.Sort.Total" xml:space="preserve"><value>Total</value></data>
@@ -172,7 +217,7 @@
 
   <!-- Settings -->
   <data name="Settings.Title" xml:space="preserve"><value>Settings</value></data>
-  <data name="Settings.Subtitle" xml:space="preserve"><value>Customize appearance, language, and review local diagnostics.</value></data>
+  <data name="Settings.Subtitle" xml:space="preserve"><value>Customize appearance, language, collection controls, and local data diagnostics.</value></data>
   <data name="Settings.Cat.Appearance" xml:space="preserve"><value>Appearance</value></data>
   <data name="Settings.Cat.General" xml:space="preserve"><value>General</value></data>
   <data name="Settings.Cat.Collection" xml:space="preserve"><value>Collection</value></data>
@@ -196,32 +241,71 @@
   <data name="Settings.ReduceAnimations.Desc" xml:space="preserve"><value>Minimize motion transitions for comfort and lower overhead.</value></data>
 
   <data name="Settings.Language.Label" xml:space="preserve"><value>Language</value></data>
-  <data name="Settings.Language.Note" xml:space="preserve"><value>15 languages registered (aligned with Moneta). English and French are complete for M2; the other 13 languages fall back to English until M6.</value></data>
+  <data name="Settings.Language.Note" xml:space="preserve"><value>15 languages registered (aligned with Moneta). English and French are complete for M3; the other 13 languages fall back to English until M6.</value></data>
   <data name="Settings.LocalePreview.Label" xml:space="preserve"><value>Regional format preview</value></data>
   <data name="Settings.AutoUnits.Label" xml:space="preserve"><value>Automatic units</value></data>
-  <data name="Settings.AutoUnits.Desc" xml:space="preserve"><value>Automatically scale values between B, KiB, MiB, GiB, and TiB.</value></data>
+  <data name="Settings.AutoUnits.Desc" xml:space="preserve"><value>Automatically scale values across appropriate unit magnitudes.</value></data>
+  <data name="Settings.UnitSystem.Label" xml:space="preserve"><value>Unit system</value></data>
+  <data name="Settings.UnitSystem.Binary" xml:space="preserve"><value>Binary (IEC: KiB, MiB, GiB)</value></data>
+  <data name="Settings.UnitSystem.Decimal" xml:space="preserve"><value>Decimal (SI: KB, MB, GB)</value></data>
+  <data name="Settings.UseBits.Label" xml:space="preserve"><value>Display speeds in bits per second</value></data>
+  <data name="Settings.UseBits.Desc" xml:space="preserve"><value>Shows bit/s, kbit/s, Mbit/s, Gbit/s instead of byte-based speeds (never mixes MiB/s and Mbit/s).</value></data>
   <data name="Settings.AutoStart.Label" xml:space="preserve"><value>Launch at sign-in (M7)</value></data>
-  <data name="Settings.AutoStart.Desc" xml:space="preserve"><value>System startup registration is not yet active in this alpha build.</value></data>
+  <data name="Settings.AutoStart.Desc" xml:space="preserve"><value>System startup registration is deferred to Mission 7.</value></data>
   <data name="Settings.Updates.Label" xml:space="preserve"><value>Check for updates (M7)</value></data>
-  <data name="Settings.Updates.Desc" xml:space="preserve"><value>No network requests are made in 0.2.0-alpha. Automatic installation remains disabled by default.</value></data>
+  <data name="Settings.Updates.Desc" xml:space="preserve"><value>No network update requests are made in 0.3.0-alpha. Automatic installation remains disabled.</value></data>
   <data name="Settings.Widget.Label" xml:space="preserve"><value>Desktop widget (M5)</value></data>
   <data name="Settings.Widget.Desc" xml:space="preserve"><value>Optional compact traffic widget — disabled initially.</value></data>
   <data name="Settings.ReopenOnboarding" xml:space="preserve"><value>Review first-run guide</value></data>
 
   <data name="Settings.Collection.StatusLabel" xml:space="preserve"><value>Background collector</value></data>
-  <data name="Settings.Collection.StatusBody" xml:space="preserve"><value>Standalone collector CLI is available from M1. Continuous IPC integration arrives in Mission 3.</value></data>
+  <data name="Settings.Collection.StatusBody" xml:space="preserve"><value>The standalone collector continues recording in the background when you close the window, as long as collection is enabled. Disabling it stops collection while keeping all historical data.</value></data>
+  <data name="Settings.Collection.EnableLabel" xml:space="preserve"><value>Enable continuous local collection</value></data>
+  <data name="Settings.Collection.EnableDesc" xml:space="preserve"><value>Records interface byte counters locally every minute. Disabling preserves existing history.</value></data>
+  <data name="Settings.Collection.SampleNow" xml:space="preserve"><value>Collect now</value></data>
   <data name="Settings.Collection.PerAppLabel" xml:space="preserve"><value>Per-application monitoring (M4)</value></data>
   <data name="Settings.Collection.PerAppDesc" xml:space="preserve"><value>Disabled by default; planned without custom kernel drivers.</value></data>
   <data name="Settings.Collection.ConsentLabel" xml:space="preserve"><value>Consent status</value></data>
-  <data name="Settings.Collection.ConsentPending" xml:space="preserve"><value>Not granted — Octelyo will never start continuous collection without your consent.</value></data>
-  <data name="Settings.Collection.ConsentGranted" xml:space="preserve"><value>Preference recorded for Mission 3 collector activation (not started yet).</value></data>
+  <data name="Settings.Collection.ConsentPending" xml:space="preserve"><value>Not granted — Octelyo will never start continuous collection without your confirmation.</value></data>
+  <data name="Settings.Collection.ConsentGranted" xml:space="preserve"><value>Granted — independent collector runs locally and survives window closure.</value></data>
+  <data name="Settings.Collection.Diagnostics" xml:space="preserve"><value>Collector diagnostics</value></data>
+  <data name="Settings.Collection.InterfacesTitle" xml:space="preserve"><value>Network interfaces &amp; anti-double counting</value></data>
+  <data name="Settings.Collection.InterfacesNote" xml:space="preserve"><value>By default, Octelyo counts only physical adapters (Ethernet, Wi-Fi) so VPN tunnels and virtual switches are not counted twice. Physical counters still include LAN traffic and VPN overhead.</value></data>
+  <data name="Settings.Collection.ManualMode" xml:space="preserve"><value>Manual interface selection (advanced)</value></data>
+  <data name="Settings.Collection.Included" xml:space="preserve"><value>Included</value></data>
+  <data name="Settings.Collection.Excluded" xml:space="preserve"><value>Excluded</value></data>
+  <data name="Interface.Reason.included_physical" xml:space="preserve"><value>Physical adapter — included automatically to avoid double counting</value></data>
+  <data name="Interface.Reason.included_manual" xml:space="preserve"><value>Included by manual selection</value></data>
+  <data name="Interface.Reason.excluded_loopback" xml:space="preserve"><value>Excluded — local loopback traffic (internal to this PC)</value></data>
+  <data name="Interface.Reason.excluded_vpn" xml:space="preserve"><value>Excluded — VPN/tunnel traffic is already counted on the physical adapter</value></data>
+  <data name="Interface.Reason.excluded_hypervisor" xml:space="preserve"><value>Excluded — virtual switch (Hyper-V / WSL / VM)</value></data>
+  <data name="Interface.Reason.excluded_virtual" xml:space="preserve"><value>Excluded — virtual or non-physical interface</value></data>
+  <data name="Interface.Reason.excluded_manual" xml:space="preserve"><value>Excluded by manual selection</value></data>
+  <data name="Interface.Reason.excluded_other" xml:space="preserve"><value>Excluded — not selected as primary physical interface</value></data>
+  <data name="Interface.Class.Physical" xml:space="preserve"><value>Physical</value></data>
+  <data name="Interface.Class.VirtualVpn" xml:space="preserve"><value>VPN</value></data>
+  <data name="Interface.Class.VirtualHypervisor" xml:space="preserve"><value>Virtual switch</value></data>
+  <data name="Interface.Class.Loopback" xml:space="preserve"><value>Loopback</value></data>
+  <data name="Interface.Class.VirtualOther" xml:space="preserve"><value>Virtual</value></data>
 
   <data name="Settings.DataDir.Label" xml:space="preserve"><value>Data directory</value></data>
   <data name="Settings.Data.DbPath" xml:space="preserve"><value>Database file</value></data>
-  <data name="Settings.Data.Retention" xml:space="preserve"><value>Raw history retention (M6)</value></data>
-  <data name="Settings.Data.RetentionValue" xml:space="preserve"><value>{0} days</value></data>
-  <data name="Settings.Data.BackupNote" xml:space="preserve"><value>Automatic backups, integrity checks, and export/import UI will be wired in Mission 6. Octelyo never shares an active database with OctetLedger.</value></data>
-  <data name="Settings.Data.DemoNote" xml:space="preserve"><value>Demo preview uses memory-only deterministic data and never touches your SQLite database.</value></data>
+  <data name="Settings.Data.DbStats" xml:space="preserve"><value>Database summary</value></data>
+  <data name="Settings.Data.DbStatsValue" xml:space="preserve"><value>{0} · {1} interface(s) · {2} minute record(s)</value></data>
+  <data name="Settings.Data.CheckIntegrity" xml:space="preserve"><value>Check integrity</value></data>
+  <data name="Settings.Data.IntegrityOk" xml:space="preserve"><value>Database integrity check passed (ok).</value></data>
+  <data name="Settings.Data.IntegrityFailed" xml:space="preserve"><value>Integrity check reported issues: {0}</value></data>
+  <data name="Settings.Data.Retention" xml:space="preserve"><value>History retention strategy</value></data>
+  <data name="Settings.Data.RetentionValue" xml:space="preserve"><value>Minute detail kept for {0} days (covers 48h minute view and 90d hourly rollups); daily archives retained indefinitely.</value></data>
+  <data name="Settings.Data.BackupNote" xml:space="preserve"><value>Octelyo stores its database independently of OctetLedger. Corrupted databases are never erased automatically. Full backup management UI is planned for Mission 6.</value></data>
+  <data name="Settings.Data.DemoNote" xml:space="preserve"><value>Demo preview uses memory-only deterministic data and never writes to your SQLite database.</value></data>
+  <data name="Settings.Data.ImportTitle" xml:space="preserve"><value>Import OctetLedger history (copy or fixture)</value></data>
+  <data name="Settings.Data.ImportNote" xml:space="preserve"><value>Opens the selected file read-only, detects exact duplicates and ambiguous overlaps, creates a backup of octelyo.db, and imports atomically without double counting.</value></data>
+  <data name="Settings.Data.ImportPickButton" xml:space="preserve"><value>Select database copy…</value></data>
+  <data name="Settings.Data.ImportConfirmButton" xml:space="preserve"><value>Confirm atomic import</value></data>
+  <data name="Settings.Data.ImportCancelButton" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Settings.Data.ImportSuccess" xml:space="preserve"><value>Import complete: {0} minute(s), {1} day(s) imported; {2} duplicate(s) and {3} ambiguous row(s) skipped.</value></data>
+  <data name="Settings.Data.ImportFailed" xml:space="preserve"><value>Import failed (database preserved): {0}</value></data>
 
   <data name="Settings.About.Desc" xml:space="preserve"><value>Free, open-source, cross-platform local network traffic monitor designed for clarity and privacy.</value></data>
   <data name="Settings.Engine.Label" xml:space="preserve"><value>Shared engine</value></data>
@@ -237,11 +321,17 @@
   <data name="Onboarding.Subtitle" xml:space="preserve"><value>Private local network monitoring — no telemetry, no accounts, no cloud. Review your initial preferences below.</value></data>
   <data name="Onboarding.Opt.Language" xml:space="preserve"><value>Detected language</value></data>
   <data name="Onboarding.Opt.Theme" xml:space="preserve"><value>Theme (System by default)</value></data>
-  <data name="Onboarding.Opt.Collection" xml:space="preserve"><value>Local network collection (consent required · starts in M3)</value></data>
-  <data name="Onboarding.Opt.AutoStart" xml:space="preserve"><value>Launch at sign-in (planned M7)</value></data>
-  <data name="Onboarding.Opt.Updates" xml:space="preserve"><value>Check for updates (planned M7 · auto-install off)</value></data>
-  <data name="Onboarding.DefaultsNote" xml:space="preserve"><value>Always off initially: per-application monitoring (M4), desktop widget (M5), predefined budgets (none), automatic update installation (off), telemetry (never exists).</value></data>
+  <data name="Onboarding.Opt.Collection" xml:space="preserve"><value>Authorize local network traffic collection (bytes per interface only — no URLs, no packet content, 100% local)</value></data>
+  <data name="Onboarding.Opt.CollectionExplain" xml:space="preserve"><value>Nothing starts before you confirm. Closing the window keeps the independent collector active if authorized; disabling later preserves your history.</value></data>
+  <data name="Onboarding.Opt.AutoStart" xml:space="preserve"><value>Launch at sign-in (planned M7 — not activated yet)</value></data>
+  <data name="Onboarding.Opt.Updates" xml:space="preserve"><value>Check for updates (planned M7 — not activated yet)</value></data>
+  <data name="Onboarding.DefaultsNote" xml:space="preserve"><value>Always off initially: per-application monitoring (M4), desktop widget (M5), predefined budgets (none), Windows auto-start (M7), automatic updates (M7), telemetry (never exists).</value></data>
   <data name="Onboarding.Action.Skip" xml:space="preserve"><value>Decide later</value></data>
-  <data name="Onboarding.Action.Save" xml:space="preserve"><value>Save preferences</value></data>
-  <data name="Onboarding.SavedNotice" xml:space="preserve"><value>Preferences saved locally. No background collector or auto-start was launched in 0.2.0-alpha.</value></data>
+  <data name="Onboarding.Action.Save" xml:space="preserve"><value>Confirm preferences</value></data>
+  <data name="Onboarding.SavedNotice" xml:space="preserve"><value>Preferences saved locally. Collection consent updated.</value></data>
+  <data name="Onboarding.SavedWithStart" xml:space="preserve"><value>Preferences saved and local collector started.</value></data>
+  <data name="Onboarding.SavedWithoutStart" xml:space="preserve"><value>Preferences saved. Local collection remains stopped.</value></data>
+  <data name="Settings.Collection.ToggledOn" xml:space="preserve"><value>Local collector started.</value></data>
+  <data name="Settings.Collection.ToggledOff" xml:space="preserve"><value>Local collection stopped. Existing history was preserved.</value></data>
+  <data name="Settings.Collection.StartFailed" xml:space="preserve"><value>Could not start the standalone collector executable.</value></data>
 </root>

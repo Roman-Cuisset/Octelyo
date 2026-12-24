@@ -2,7 +2,7 @@
 
 **Surveillance et analyse locale du trafic réseau pour Windows, Linux et macOS.**
 
-> **Statut actuel :** `0.2.0-alpha` (Mission 2 — Interface graphique, identité visuelle et design system).
+> **Statut actuel :** `0.3.0-alpha` (Mission 3 — Collecte continue, historique persistant et statistiques réelles).
 > Ce dépôt est actuellement **privé**. Aucune release ni aucun paquet public n'est publié.
 
 ## Principes
@@ -14,24 +14,27 @@
 - **Moindre privilège** : aucun pilote noyau personnalisé, aucun certificat payant obligatoire.
 - **Licence** : GNU GPL v3.0 (compatible avec les dépendances MIT/Apache-2.0, voir [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 
-## État réel (0.2.0-alpha)
+## État réel (0.3.0-alpha)
 
-### Implémenté (M1 + M2)
-- Identité visuelle officielle **Octelyo** (`octelyo` en minuscules géométriques arrondies, zéro occurrence d'« octiva ») : déclinaisons SVG/PNG **Premium** et **Ultra-minimal**, fonds clairs/sombre, transparence alpha réelle, `octelyo.ico` Windows multi-résolutions (`16–256 px`), icônes tray, Linux (`hicolor`) et macOS.
-- Design system centralisé Avalonia 12 (`docs/DESIGN_SYSTEM.md`, `DesignTokens.axaml`, `Icons.axaml`, `OctelyoStyles.axaml`) avec 12 combinaisons thème × palette vérifiées WCAG 2.2 AA.
-- Fenêtre principale moderne avec barre de titre personnalisée (redimensionnement et Snap Windows natifs préservés), plein écran `F11`, restauration sécurisée multi-écrans/DPI et barre latérale rétractable (`Ctrl+1` à `Ctrl+5`).
-- 5 sections complètes dans leur structure applicative : **Accueil**, **Statistiques**, **Applications**, **Budgets** et **Paramètres** (5 catégories), plus l'accueil de **première utilisation** respectant le consentement préalable.
-- Contrôles graphiques natifs légers sans dépendance commerciale : `OctelyoLogo`, `TrafficChartControl` (aires/courbes/barres, infobulles régionales, zoom molette), `SparklineControl` et `DonutSplitControl`.
-- Mode démonstration explicite et strictement isolé en mémoire (données synthétiques déterministes jamais écrites dans SQLite).
-- Infrastructure M1 préservée : `OctetLedger.Core` v0.12.0 verrouillé (`a103e57`), collecteur autonome minimal, 15 langues (catalogues `en-US` et `fr-FR` complets pour M2).
-- CI GitHub Actions Windows x64 et ARM64 natif migrée vers les actions Node.js 24 (`checkout@v7`, `setup-dotnet@v6`, `upload-artifact@v7`).
+### Implémenté (M1 + M2 + M3)
+- Collecteur autonome (`octelyo-collector`) indépendant de l'interface graphique : survit à la fermeture de la fenêtre, verrou exclusif par dossier de données, journal borné (`collector.log`), zéro port TCP/UDP ouvert, reconnexion transparente à la réouverture.
+- Communication IPC locale durcie (`LocalIpcServer` / `LocalIpcClient`) : Windows Named Pipe avec ACL explicite utilisateur courant (refus explicite `NetworkSid` et `AnonymousSid`), plafonnement à 256 Kio, délais d'attente, liste blanche stricte des commandes, versionnement de protocole et limite de connexions simultanées.
+- Consentement explicite fonctionnel (case présélectionnée dans le guide initial mais aucune collecte lancée avant confirmation ; désactivation arrêtant le collecteur tout en préservant l'historique).
+- Débits instantanés réels mesurés avec horloge monotone (`LiveTrafficRateService`), gestion des réinitialisations de compteurs et des sauts de veille/hibernation, distinction stricte entre vitesse nulle et mesure indisponible, réutilisable par le futur widget M5.
+- Historique SQLite isolé (`octelyo.db`, schéma v6 via `OctetLedger.Core`), rétention 90 jours minutes (couvrant 48 h minute et 90 j horaire) + archives quotidiennes indéfinies, vérification d'intégrité, zéro suppression automatique de base corrompue.
+- Statistiques complètes connectées à une source unique (`TrafficStatisticsService`) : 10 périodes (incluant plage personnalisée `DatePicker`), granularité adaptative, comparaison période précédente, détection des interruptions sans fabrication de données, graphiques `TrafficChartControl` qui interrompent le tracé sur les manques.
+- Sélection des interfaces réseau avec mode automatique anti-double comptage et mode manuel avancé (explications lisibles par interface).
+- Exports réels **CSV UTF-8 (BOM, neutralisation formules tableur)** et **JSON** (métadonnées complètes, blocage de l'export des données de démonstration).
+- Import sûr d'historique OctetLedger (copie/fixture en lecture seule, prévisualisation des doublons et chevauchements ambigus, sauvegarde préalable, transaction atomique).
+- Unités automatiques/fixes (`BinaryIec`, `DecimalSi`, et option `bit/s`, `kbit/s`, `Mbit/s`, `Gbit/s`).
+- Acquis M2 conservés (design system, logo officiel Premium/Minimal, 3 thèmes, 4 palettes, barre latérale rétractable, 15 langues avec `fr-FR`/`en-US` complets, mode démo isolé).
 
 ### Planifié (missions ultérieures)
-- Collecte continue, IPC local sécurisé, historique SQLite et statistiques réelles (M3).
 - Surveillance par application (M4).
 - Budgets, notifications et widget bureau (M5).
-- Traduction complète des 13 langues restantes et gestion avancée des données (M6).
-- Installateurs, optimisation et qualification Windows/Linux/macOS (M7–M12).
+- Traduction complète des 13 langues restantes et gestion avancée des sauvegardes utilisateur (M6).
+- Installateurs, démarrage auto définitif, mises à jour et optimisation (M7–M8).
+- Collecteurs Linux (M9–M10) et macOS (M11–M12).
 
 Voir [ROADMAP.md](ROADMAP.md) pour le détail complet.
 

@@ -61,6 +61,20 @@ public enum ChartStyleMode
     Bar
 }
 
+public enum UnitSystem
+{
+    BinaryIec,
+    DecimalSi
+}
+
+public enum StatsGranularity
+{
+    Minute,
+    Hour,
+    Day,
+    Month
+}
+
 public enum BudgetPeriodKind
 {
     Daily,
@@ -96,4 +110,10 @@ public sealed record AppSettings(
     bool AutoStartEnabled = false,
     bool AutoUnitsEnabled = true,
     WindowPlacement? MainWindowPlacement = null,
-    int SchemaVersion = 2);
+    int SchemaVersion = 3,
+    UnitSystem UnitSystem = UnitSystem.BinaryIec,
+    bool UseBitsForRates = false,
+    bool ShowVirtualInterfaces = false,
+    bool ManualInterfaceSelection = false,
+    IReadOnlyList<string>? SelectedInterfaceIds = null,
+    int CollectorIntervalSeconds = 60);

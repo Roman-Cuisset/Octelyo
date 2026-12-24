@@ -9,7 +9,9 @@ public sealed record TrafficChartPoint(
     string Label,
     double DownloadBytes,
     double UploadBytes,
-    bool IsSyntheticDemo = false)
+    bool IsSyntheticDemo = false,
+    bool IsGap = false,
+    string? Precision = null)
 {
     public double TotalBytes => DownloadBytes + UploadBytes;
 }

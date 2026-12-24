@@ -1,3 +1,4 @@
+using System.Reflection;
 using Octelyo.Abstractions;
 using OctetLedger.Core;
 
@@ -13,6 +14,17 @@ public sealed class OctetLedgerEngineInfo
     public const string PinnedTag = "v0.12.0";
     public const string PinnedCommit = "a103e571b1196e56289b796b7c23a95ff6041cd2";
     public const int SchemaVersion = TrafficStore.CurrentSchemaVersion;
+
+    public static string ProductVersion { get; } = ResolveProductVersion();
+
+    private static string ResolveProductVersion()
+    {
+        var attr = typeof(OctetLedgerEngineInfo).Assembly
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+        if (string.IsNullOrWhiteSpace(attr)) return "0.3.0-alpha";
+        var plus = attr.IndexOf('+');
+        return plus > 0 ? attr[..plus] : attr;
+    }
 }
 
 public sealed class OctetLedgerNetworkMonitor : INetworkMonitor
@@ -105,6 +117,57 @@ public sealed class OctetLedgerNetworkMonitor : INetworkMonitor
             Classify(snapshot.Name, snapshot.Description, snapshot.Type));
     }
 
+    public static HashSet<string> SelectIncludedInterfaceIds(
+        IReadOnlyList<NetworkInterfaceInfo> interfaces,
+        bool manualSelection,
+        IReadOnlyList<string>? selectedInterfaceIds,
+        string? preferredInterfaceId = null)
+    {
+        if (manualSelection && selectedInterfaceIds is { Count: > 0 })
+        {
+            return new HashSet<string>(
+                interfaces.Where(i => selectedInterfaceIds.Contains(i.Id, StringComparer.OrdinalIgnoreCase)).Select(i => i.Id),
+                StringComparer.OrdinalIgnoreCase);
+        }
+
+        if (!string.IsNullOrWhiteSpace(preferredInterfaceId) &&
+            interfaces.Any(i => string.Equals(i.Id, preferredInterfaceId, StringComparison.OrdinalIgnoreCase)))
+        {
+            return new HashSet<string>([preferredInterfaceId], StringComparer.OrdinalIgnoreCase);
+        }
+
+        return new HashSet<string>(
+            interfaces.Where(i => i.IsPhysicalByEngine && i.Classification != InterfaceClassification.Loopback)
+                .Select(i => i.Id),
+            StringComparer.OrdinalIgnoreCase);
+    }
+
+    public static IReadOnlyList<TrackedInterfaceInfo> DescribeInterfaces(
+        IReadOnlyList<NetworkInterfaceInfo> interfaces,
+        bool manualSelection,
+        IReadOnlyList<string>? selectedInterfaceIds,
+        string? preferredInterfaceId = null)
+    {
+        var included = SelectIncludedInterfaceIds(interfaces, manualSelection, selectedInterfaceIds, preferredInterfaceId);
+        return interfaces.Select(i =>
+        {
+            var isIncluded = included.Contains(i.Id);
+            var reasonCode = isIncluded
+                ? (manualSelection ? "included_manual" : "included_physical")
+                : i.Classification switch
+                {
+                    InterfaceClassification.Loopback => "excluded_loopback",
+                    InterfaceClassification.VirtualVpn => "excluded_vpn",
+                    InterfaceClassification.VirtualHypervisor => "excluded_hypervisor",
+                    InterfaceClassification.VirtualOther => "excluded_virtual",
+                    _ => manualSelection ? "excluded_manual" : "excluded_other"
+                };
+            return new TrackedInterfaceInfo(
+                i.Id, i.Name, i.Description, i.Type, i.Status, i.SpeedBitsPerSecond,
+                i.Classification, i.IsPhysicalByEngine, isIncluded, reasonCode);
+        }).ToArray();
+    }
+
     public static NetworkInterfaceSnapshot ToSnapshot(NetworkInterfaceInfo info) =>
         new(
             info.Id,
@@ -170,6 +233,45 @@ public sealed class OctetLedgerTrafficHistoryStore : ITrafficHistoryStore
             result.BytesReceived,
             result.BytesSent,
             capturedAt);
+    }
+
+    public IReadOnlyList<TrafficBucketInfo> ReadBuckets(DateTimeOffset fromUtc) =>
+        inner.ReadBuckets(fromUtc)
+            .Select(b => new TrafficBucketInfo(
+                b.InterfaceId,
+                b.InterfaceName,
+                b.MinuteUtc,
+                b.BytesReceived,
+                b.BytesSent,
+                b.IntervalSeconds,
+                b.PeakBytesPerSecond,
+                b.LongestIntervalSeconds,
+                b.InterfaceDescription,
+                b.InterfaceType,
+                b.IsDailyArchive))
+            .ToArray();
+
+    public DateTimeOffset? ReadEarliestBucketUtc()
+    {
+        var all = inner.ReadBuckets(DateTimeOffset.UnixEpoch);
+        return all.Count == 0 ? null : all.Min(b => b.MinuteUtc);
+    }
+
+    public CollectionHistoryInfo ReadCollectionHistory(DateTimeOffset fromUtc, DateTimeOffset toUtc, TimeZoneInfo? timeZone = null)
+    {
+        _ = timeZone; // OctetLedger.Core public API uses local timezone; internal overload is internal.
+        var h = inner.ReadCollectionHistory(fromUtc, toUtc);
+        return new CollectionHistoryInfo(
+            h.LastSuccessUtc,
+            h.Gaps.Select(g => new CollectionGapInfo(g.StartUtc, g.EndUtc, g.Reason, g.InterfaceId, g.InterfaceName)).ToArray(),
+            h.TrackingStartedUtc,
+            h.RawHistoryFromUtc);
+    }
+
+    public RetentionSummary ApplyRetention(int rawDays, DateTimeOffset nowUtc)
+    {
+        var r = inner.ApplyRetention(Math.Clamp(rawDays, 1, 3660), nowUtc);
+        return new RetentionSummary(r.RawMinutesArchived, r.DailyRowsWritten);
     }
 
     public IReadOnlyList<TrafficSummaryRow> ReadDailyReport(
