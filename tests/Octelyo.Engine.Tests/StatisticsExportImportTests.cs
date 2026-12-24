@@ -197,6 +197,247 @@ public sealed class StatisticsExportImportTests : IDisposable
         Assert.False(badPreview.IsValid);
     }
 
+    [Fact]
+    public void ImporterPreventsMinuteDayOverlapCrossInterfaceDayOverlapAndReimportAfterArchive()
+    {
+        var sourceDb = Path.Combine(tempDir, "src-overlap.db");
+        var targetDb = Path.Combine(tempDir, "dst-overlap.db");
+        var tz = TimeZoneInfo.Utc;
+
+        var day1 = new DateTimeOffset(2026, 12, 10, 0, 0, 0, TimeSpan.Zero);
+        var day2 = new DateTimeOffset(2026, 12, 11, 0, 0, 0, TimeSpan.Zero);
+
+        using (var src = new TrafficStore(sourceDb))
+        {
+            src.CollectCurrent(() => [new("wifi-src", "Wi-Fi", "Intel", "Wireless80211", "Up", 1_000_000_000, 0, 0, day1.AddHours(10))]);
+            src.CollectCurrent(() => [new("wifi-src", "Wi-Fi", "Intel", "Wireless80211", "Up", 1_000_000_000, 20_000, 5_000, day1.AddHours(10).AddMinutes(1))]);
+            src.CollectCurrent(() => [new("wifi-src", "Wi-Fi", "Intel", "Wireless80211", "Up", 1_000_000_000, 50_000, 12_000, day2.AddHours(8).AddMinutes(1))]);
+        }
+
+        // First import into empty target DB.
+        var preview1 = OctetLedgerHistoryImporter.Preview(sourceDb, targetDb, tz);
+        Assert.True(preview1.IsValid);
+        Assert.Equal(2, preview1.NewMinuteRowsToImport);
+        var res1 = OctetLedgerHistoryImporter.Import(sourceDb, targetDb, tempDir, preview1.SourceFingerprint, tz);
+        Assert.True(res1.Succeeded, res1.Error);
+        Assert.Equal(2, res1.ImportedMinutes);
+
+        // Archive target minutes into daily archive rows (simulating retention).
+        using (var dst = new OctetLedgerTrafficHistoryStore(targetDb))
+        {
+            var archived = dst.ApplyRetention(1, day2.AddDays(5));
+            Assert.True(archived.RawMinutesArchived >= 2);
+        }
+
+        // Re-importing the exact same source after archiving MUST NOT double count!
+        var preview2 = OctetLedgerHistoryImporter.Preview(sourceDb, targetDb, tz);
+        Assert.True(preview2.IsValid);
+        Assert.Equal(0, preview2.NewMinuteRowsToImport);
+        Assert.Equal(2, preview2.AmbiguousOverlappingMinutes);
+        var res2 = OctetLedgerHistoryImporter.Import(sourceDb, targetDb, tempDir, preview2.SourceFingerprint, tz);
+        Assert.True(res2.Succeeded, res2.Error);
+        Assert.Equal(0, res2.ImportedMinutes);
+        Assert.Equal(2, res2.SkippedAmbiguous);
+
+        // Cross-interface daily archive overlap MUST also be detected and skipped.
+        var srcDaysDb = Path.Combine(tempDir, "src-days.db");
+        using (var srcDays = new TrafficStore(srcDaysDb))
+        {
+            srcDays.CollectCurrent(() => [new("eth-other", "Ethernet", "Realtek", "Ethernet", "Up", 1_000_000_000, 0, 0, day1.AddHours(2))]);
+            srcDays.CollectCurrent(() => [new("eth-other", "Ethernet", "Realtek", "Ethernet", "Up", 1_000_000_000, 99_000, 11_000, day1.AddHours(2).AddMinutes(1))]);
+            srcDays.ApplyRetention(1, day2.AddDays(5));
+        }
+
+        var preview3 = OctetLedgerHistoryImporter.Preview(srcDaysDb, targetDb, tz);
+        Assert.True(preview3.IsValid);
+        Assert.Equal(0, preview3.NewDailyRowsToImport);
+        Assert.Equal(1, preview3.AmbiguousOverlappingDays);
+
+        // Reverse: target has minute row on day3, source has daily archive on day3 -> skipped as ambiguous.
+        var day3 = new DateTimeOffset(2026, 12, 12, 0, 0, 0, TimeSpan.Zero);
+        using (var dst = new OctetLedgerTrafficHistoryStore(targetDb))
+        {
+            dst.CollectCurrent(() => [Wifi("wifi-src", 100_000, 20_000, day3.AddHours(5))]);
+            dst.CollectCurrent(() => [Wifi("wifi-src", 110_000, 22_000, day3.AddHours(5).AddMinutes(1))]);
+        }
+        var srcDay3Db = Path.Combine(tempDir, "src-day3.db");
+        using (var s3 = new TrafficStore(srcDay3Db))
+        {
+            s3.CollectCurrent(() => [new("wifi-src", "Wi-Fi", "Intel", "Wireless80211", "Up", 1_000_000_000, 0, 0, day3.AddHours(1))]);
+            s3.CollectCurrent(() => [new("wifi-src", "Wi-Fi", "Intel", "Wireless80211", "Up", 1_000_000_000, 77_000, 7_000, day3.AddHours(1).AddMinutes(1))]);
+            s3.ApplyRetention(1, day3.AddDays(5));
+        }
+        var preview4 = OctetLedgerHistoryImporter.Preview(srcDay3Db, targetDb, tz);
+        Assert.True(preview4.IsValid);
+        Assert.Equal(0, preview4.NewDailyRowsToImport);
+        Assert.Equal(1, preview4.AmbiguousOverlappingDays);
+    }
+
+    [Fact]
+    public void ImporterDistinguishesConflictsDetectsSourceMutationProtectsBaselinesAndAvoidsBackupCollisions()
+    {
+        var sourceDb = Path.Combine(tempDir, "src-conflict.db");
+        var targetDb = Path.Combine(tempDir, "dst-conflict.db");
+        var backupDir = Path.Combine(tempDir, "backups");
+        var tz = TimeZoneInfo.Utc;
+        var t0 = new DateTimeOffset(2026, 12, 15, 9, 0, 0, TimeSpan.Zero);
+
+        using (var src = new TrafficStore(sourceDb))
+        {
+            src.CollectCurrent(() => [new("wifi-a", "Wi-Fi", "Intel", "Wireless80211", "Up", 1_000_000_000, 0, 0, t0)]);
+            src.CollectCurrent(() => [new("wifi-a", "Wi-Fi", "Intel", "Wireless80211", "Up", 1_000_000_000, 10_000, 1_000, t0.AddMinutes(1))]);
+            src.CollectCurrent(() => [new("wifi-a", "Wi-Fi", "Intel", "Wireless80211", "Up", 1_000_000_000, 25_000, 2_500, t0.AddMinutes(2))]);
+        }
+
+        // Target has SAME key (wifi-a, t0+1m) with DIFFERENT volume (conflict!) AND active collector baseline (500_000).
+        using (var dst = new OctetLedgerTrafficHistoryStore(targetDb))
+        {
+            dst.CollectCurrent(() => [Wifi("wifi-a", 495_000, 4_000, t0)]);
+            dst.CollectCurrent(() => [Wifi("wifi-a", 500_000, 4_999, t0.AddMinutes(1))]); // 5000/999 != 10000/1000
+        }
+
+        var preview = OctetLedgerHistoryImporter.Preview(sourceDb, targetDb, tz);
+        Assert.True(preview.IsValid);
+        Assert.Equal(1, preview.ConflictingMinutes);
+        Assert.Equal(0, preview.ExactDuplicateMinutes);
+        Assert.Equal(1, preview.NewMinuteRowsToImport);
+
+        // Two rapid back-to-back imports must produce DISTINCT backup files.
+        var r1 = OctetLedgerHistoryImporter.Import(sourceDb, targetDb, backupDir, preview.SourceFingerprint, tz);
+        var r2 = OctetLedgerHistoryImporter.Import(sourceDb, targetDb, backupDir, preview.SourceFingerprint, tz);
+        Assert.True(r1.Succeeded, r1.Error);
+        Assert.True(r2.Succeeded, r2.Error);
+        Assert.NotEqual(r1.BackupPath, r2.BackupPath);
+        Assert.True(File.Exists(r1.BackupPath));
+        Assert.True(File.Exists(r2.BackupPath));
+        Assert.Equal(1, r1.ImportedMinutes);
+        Assert.Equal(1, r1.SkippedConflicts);
+
+        // Existing target baseline MUST be preserved (500_000, NOT overwritten with 25_000).
+        using (var conn = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={targetDb};Mode=ReadOnly;Pooling=False"))
+        {
+            conn.Open();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT last_received, last_sent, last_observed_active FROM adapter_state WHERE interface_id = 'wifi-a';";
+            using var reader = cmd.ExecuteReader();
+            Assert.True(reader.Read());
+            Assert.Equal(500_000L, reader.GetInt64(0));
+            Assert.Equal(4_999L, reader.GetInt64(1));
+            Assert.Equal(1L, reader.GetInt64(2));
+        }
+
+        // Source mutation between preview and import MUST be rejected!
+        var staleFingerprint = preview.SourceFingerprint;
+        using (var src = new TrafficStore(sourceDb))
+        {
+            src.CollectCurrent(() => [new("wifi-a", "Wi-Fi", "Intel", "Wireless80211", "Up", 1_000_000_000, 40_000, 4_000, t0.AddMinutes(3))]);
+        }
+        var mutatedRes = OctetLedgerHistoryImporter.Import(sourceDb, targetDb, backupDir, staleFingerprint, tz);
+        Assert.False(mutatedRes.Succeeded);
+        Assert.Contains("changed since preview", mutatedRes.Error, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void ImporterSupportsLegacyV4SchemaAndRejectsNegativeValuesAndReadsWalUntouched()
+    {
+        var legacyDb = Path.Combine(tempDir, "legacy-v4.db");
+        var targetDb = Path.Combine(tempDir, "dst-legacy.db");
+        var tz = TimeZoneInfo.Utc;
+
+        // Build a minimal legacy v4-style OctetLedger schema (no stats columns, no traffic_archive_day, no collection_*).
+        using (var conn = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={legacyDb};Pooling=False"))
+        {
+            conn.Open();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = """
+                CREATE TABLE adapter_state (
+                    interface_id TEXT PRIMARY KEY,
+                    name TEXT NOT NULL,
+                    description TEXT NOT NULL,
+                    type TEXT NOT NULL,
+                    last_received INTEGER NOT NULL,
+                    last_sent INTEGER NOT NULL,
+                    last_seen_utc TEXT NOT NULL
+                );
+                CREATE TABLE traffic_minute (
+                    interface_id TEXT NOT NULL,
+                    minute_utc TEXT NOT NULL,
+                    bytes_received INTEGER NOT NULL,
+                    bytes_sent INTEGER NOT NULL,
+                    PRIMARY KEY (interface_id, minute_utc)
+                );
+                INSERT INTO adapter_state VALUES ('legacy-eth', 'Ethernet', 'Old NIC', 'Ethernet', 1000, 500, '2025-06-01T10:00:00+00:00');
+                INSERT INTO traffic_minute VALUES ('legacy-eth', '2025-06-01T10:00:00Z', 12000, 3000);
+                INSERT INTO traffic_minute VALUES ('legacy-eth', '2025-06-01T10:01:00Z', -50, 3000);
+                INSERT INTO traffic_minute VALUES ('orphan-id', '2025-06-01T10:02:00Z', 1000, 1000);
+                PRAGMA application_id = 1330398279;
+                PRAGMA user_version = 4;
+                """;
+            cmd.ExecuteNonQuery();
+        }
+
+        // Remove orphan before CheckIntegrity check passes (or test legacy valid + negative rejection separately).
+        using (var conn = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={legacyDb};Pooling=False"))
+        {
+            conn.Open();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "DELETE FROM traffic_minute WHERE interface_id = 'orphan-id';";
+            cmd.ExecuteNonQuery();
+        }
+
+        var preview = OctetLedgerHistoryImporter.Preview(legacyDb, targetDb, tz);
+        Assert.True(preview.IsValid, preview.Error);
+        Assert.Equal(4, preview.SourceSchemaVersion);
+        Assert.Equal(1, preview.InvalidOrOrphanRows); // negative bytes_received rejected
+        Assert.Equal(1, preview.NewMinuteRowsToImport);
+
+        var res = OctetLedgerHistoryImporter.Import(legacyDb, targetDb, tempDir, preview.SourceFingerprint, tz);
+        Assert.True(res.Succeeded, res.Error);
+        Assert.Equal(1, res.ImportedMinutes);
+        Assert.Equal(1, res.SkippedInvalid);
+
+        // Verify WAL-mode source DB is read cleanly without altering main or -wal contents.
+        var walSource = Path.Combine(tempDir, "wal-source.db");
+        using (var setup = new TrafficStore(walSource))
+        {
+            setup.CollectCurrent(() => [new("wal-nic", "Wi-Fi", "Intel", "Wireless80211", "Up", 1_000_000_000, 0, 0, new DateTimeOffset(2026, 12, 18, 12, 0, 0, TimeSpan.Zero))]);
+        }
+        using var walWriter = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={walSource};Pooling=False");
+        walWriter.Open();
+        using (var walCmd = walWriter.CreateCommand())
+        {
+            walCmd.CommandText = """
+                PRAGMA journal_mode = WAL;
+                INSERT INTO traffic_minute VALUES ('wal-nic', '2026-12-18T12:01:00.0000000+00:00', 4096, 1024, 60, 85.33, 60);
+                """;
+            walCmd.ExecuteNonQuery();
+        }
+
+        var walPath = walSource + "-wal";
+        Assert.True(File.Exists(walPath));
+        var mainHashBefore = ComputeSharedSha256(walSource);
+        var walHashBefore = ComputeSharedSha256(walPath);
+
+        var walTarget = Path.Combine(tempDir, "dst-wal.db");
+        var walPreview = OctetLedgerHistoryImporter.Preview(walSource, walTarget, tz);
+        Assert.True(walPreview.IsValid, walPreview.Error);
+        Assert.True(walPreview.SourceHasWal);
+        Assert.Equal(1, walPreview.NewMinuteRowsToImport);
+
+        var walRes = OctetLedgerHistoryImporter.Import(walSource, walTarget, tempDir, walPreview.SourceFingerprint, tz);
+        Assert.True(walRes.Succeeded, walRes.Error);
+        Assert.Equal(1, walRes.ImportedMinutes);
+
+        Assert.Equal(mainHashBefore, ComputeSharedSha256(walSource));
+        Assert.Equal(walHashBefore, ComputeSharedSha256(walPath));
+    }
+
+    private static string ComputeSharedSha256(string path)
+    {
+        using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(fs));
+    }
+
     public void Dispose()
     {
         try

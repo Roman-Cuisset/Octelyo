@@ -144,6 +144,38 @@ public sealed class CollectorProcessManager : IAsyncDisposable
         return resp.Ok;
     }
 
+    public async Task<AppMonitoringStatusSnapshot?> GetAppMonitoringStatusAsync(CancellationToken ct = default)
+    {
+        var response = await ipcClient.SendAsync(new IpcRequest(IpcProtocol.CmdGetAppStatus), ct).ConfigureAwait(false);
+        if (!response.Ok || string.IsNullOrWhiteSpace(response.PayloadJson))
+            return null;
+
+        try
+        {
+            return JsonSerializer.Deserialize<AppMonitoringStatusSnapshot>(response.PayloadJson, IpcProtocol.JsonOptions);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    public async Task<IReadOnlyList<AppLiveRateSnapshot>?> GetAppLiveRatesAsync(CancellationToken ct = default)
+    {
+        var response = await ipcClient.SendAsync(new IpcRequest(IpcProtocol.CmdGetAppRates), ct).ConfigureAwait(false);
+        if (!response.Ok || string.IsNullOrWhiteSpace(response.PayloadJson))
+            return null;
+
+        try
+        {
+            return JsonSerializer.Deserialize<AppLiveRateSnapshot[]>(response.PayloadJson, IpcProtocol.JsonOptions);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
     public async Task<bool> RequestShutdownAsync(CancellationToken ct = default)
     {
         var resp = await ipcClient.SendAsync(new IpcRequest(IpcProtocol.CmdShutdown), ct).ConfigureAwait(false);

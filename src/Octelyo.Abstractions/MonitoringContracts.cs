@@ -140,7 +140,13 @@ public sealed record OctetLedgerImportPreview(
     DateTimeOffset? SourceEarliestUtc,
     DateTimeOffset? SourceLatestUtc,
     IReadOnlyList<string> Warnings,
-    string? Error = null);
+    string? Error = null,
+    long AmbiguousOverlappingDays = 0,
+    long ConflictingMinutes = 0,
+    long ConflictingDays = 0,
+    long InvalidOrOrphanRows = 0,
+    string? SourceFingerprint = null,
+    bool SourceHasWal = false);
 
 public sealed record OctetLedgerImportResult(
     bool Succeeded,
@@ -149,4 +155,8 @@ public sealed record OctetLedgerImportResult(
     long ImportedDailyRows,
     long SkippedDuplicates,
     long SkippedAmbiguous,
-    string? Error = null);
+    string? Error = null,
+    long SkippedConflicts = 0,
+    long SkippedInvalid = 0,
+    bool CommittedBeforeFailure = false,
+    string? RecoveryGuidance = null);

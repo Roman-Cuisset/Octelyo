@@ -122,6 +122,120 @@ public static class TrafficExportService
         WriteAtomicUtf8(path, content, emitBom: true, allowOverwrite);
     }
 
+    public static string ToAppJson(AppTrafficQueryResult result, DateTimeOffset? exportedAtUtc = null)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        if (result.IsSyntheticDemo)
+        {
+            throw new InvalidOperationException("Synthetic demonstration application data cannot be exported as real network statistics.");
+        }
+
+        var payload = new
+        {
+            formatVersion = FormatVersion,
+            product = "Octelyo",
+            exportKind = "applications",
+            exportedAtUtc = (exportedAtUtc ?? DateTimeOffset.UtcNow).ToString("O", CultureInfo.InvariantCulture),
+            period = result.Period.ToString(),
+            startLocal = result.StartLocal.ToString("O", CultureInfo.InvariantCulture),
+            endLocal = result.EndLocal.ToString("O", CultureInfo.InvariantCulture),
+            monitoringState = result.State.ToString(),
+            unit = "bytes",
+            shareDenominator = "attributed_non_vpn_bytes",
+            hasAnyData = result.HasAnyData,
+            hasPartialData = result.HasPartialData,
+            hasVpnProcessTraffic = result.HasVpnProcessTraffic,
+            isSyntheticDemo = false,
+            summary = new
+            {
+                attributedDownloadBytes = result.AttributedDownloadBytes,
+                attributedUploadBytes = result.AttributedUploadBytes,
+                attributedTotalBytes = result.AttributedTotalBytes,
+                vpnProcessDownloadBytes = result.VpnProcessDownloadBytes,
+                vpnProcessUploadBytes = result.VpnProcessUploadBytes,
+                unidentifiedDownloadBytes = result.UnidentifiedDownloadBytes,
+                unidentifiedUploadBytes = result.UnidentifiedUploadBytes,
+                globalPhysicalReferenceBytes = result.GlobalPhysicalTotalBytes,
+                activeIntervalCount = result.ActiveIntervalCount,
+                partialIntervalCount = result.PartialIntervalCount
+            },
+            applications = result.Items.Select(a => new
+            {
+                appKey = a.AppKey,
+                displayName = a.DisplayName,
+                executableName = a.ExecutableName,
+                publisher = a.Publisher,
+                category = a.Category,
+                downloadBytes = a.BytesReceived,
+                uploadBytes = a.BytesSent,
+                totalBytes = a.TotalBytes,
+                tcpDownloadBytes = a.TcpBytesReceived,
+                tcpUploadBytes = a.TcpBytesSent,
+                udpDownloadBytes = a.UdpBytesReceived,
+                udpUploadBytes = a.UdpBytesSent,
+                shareOfAttributedPercent = Math.Round(a.ShareOfAttributedPercent, 2),
+                isSystemProcess = a.IsSystemProcess,
+                isVpnProcess = a.IsVpnProcess,
+                isUnidentified = a.IsUnidentified,
+                isPartial = a.IsPartial,
+                isHidden = a.IsHidden
+            })
+        };
+
+        return JsonSerializer.Serialize(payload, JsonOptions);
+    }
+
+    public static string ToAppCsv(AppTrafficQueryResult result, DateTimeOffset? exportedAtUtc = null)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        if (result.IsSyntheticDemo)
+        {
+            throw new InvalidOperationException("Synthetic demonstration application data cannot be exported as real network statistics.");
+        }
+
+        var sb = new StringBuilder();
+        var exported = (exportedAtUtc ?? DateTimeOffset.UtcNow).ToString("O", CultureInfo.InvariantCulture);
+        sb.AppendLine(CultureInfo.InvariantCulture, $"# Octelyo Applications Export v{FormatVersion};ExportedAtUtc={exported};Period={result.Period};Start={result.StartLocal:O};End={result.EndLocal:O};State={result.State};Unit=bytes;ShareDenominator=attributed_non_vpn_bytes;HasPartialData={result.HasPartialData}");
+        sb.AppendLine("AppKey,DisplayName,ExecutableName,Category,DownloadBytes,UploadBytes,TotalBytes,TcpDownloadBytes,TcpUploadBytes,UdpDownloadBytes,UdpUploadBytes,ShareOfAttributedPercent,Unit,IsSystem,IsVpnProcess,IsUnidentified,IsPartial,FormatVersion");
+
+        foreach (var a in result.Items)
+        {
+            sb.AppendLine(string.Join(",",
+                CsvField(a.AppKey),
+                CsvField(a.DisplayName),
+                CsvField(a.ExecutableName),
+                CsvField(a.Category),
+                a.BytesReceived.ToString(CultureInfo.InvariantCulture),
+                a.BytesSent.ToString(CultureInfo.InvariantCulture),
+                a.TotalBytes.ToString(CultureInfo.InvariantCulture),
+                a.TcpBytesReceived.ToString(CultureInfo.InvariantCulture),
+                a.TcpBytesSent.ToString(CultureInfo.InvariantCulture),
+                a.UdpBytesReceived.ToString(CultureInfo.InvariantCulture),
+                a.UdpBytesSent.ToString(CultureInfo.InvariantCulture),
+                a.ShareOfAttributedPercent.ToString("0.00", CultureInfo.InvariantCulture),
+                CsvField("bytes"),
+                a.IsSystemProcess ? "true" : "false",
+                a.IsVpnProcess ? "true" : "false",
+                a.IsUnidentified ? "true" : "false",
+                a.IsPartial ? "true" : "false",
+                FormatVersion.ToString(CultureInfo.InvariantCulture)));
+        }
+
+        return sb.ToString();
+    }
+
+    public static void WriteAppJsonFile(string path, AppTrafficQueryResult result, bool allowOverwrite = false, DateTimeOffset? exportedAtUtc = null)
+    {
+        var content = ToAppJson(result, exportedAtUtc);
+        WriteAtomicUtf8(path, content, emitBom: false, allowOverwrite);
+    }
+
+    public static void WriteAppCsvFile(string path, AppTrafficQueryResult result, bool allowOverwrite = false, DateTimeOffset? exportedAtUtc = null)
+    {
+        var content = ToAppCsv(result, exportedAtUtc);
+        WriteAtomicUtf8(path, content, emitBom: true, allowOverwrite);
+    }
+
     private static void WriteAtomicUtf8(string path, string content, bool emitBom, bool allowOverwrite)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);

@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using Avalonia.Media.Imaging;
 using Avalonia.Media;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -47,7 +48,29 @@ public sealed record AppRowView(
     double DownloadBytes,
     double UploadBytes,
     IReadOnlyList<double> SparklineSamples,
-    bool IsDemo);
+    bool IsDemo,
+    string ExecutableName = "",
+    string Publisher = "",
+    Bitmap? IconBitmap = null,
+    bool HasIcon = false,
+    string TcpBreakdownText = "—",
+    string UdpBreakdownText = "—",
+    string LiveRateText = "—",
+    bool RatesAvailable = false,
+    bool IsSystemProcess = false,
+    bool IsVpnProcess = false,
+    bool IsUnidentified = false,
+    bool IsHidden = false,
+    bool IsPartial = false,
+    string BadgeText = "",
+    bool HasBadge = false,
+    IReadOnlyList<TrafficChartPoint>? HistoryPoints = null)
+{
+    public bool HasHistory => HistoryPoints is { Count: > 0 };
+    public bool HasExecutable => !string.IsNullOrWhiteSpace(ExecutableName);
+    public bool HasPublisher => !string.IsNullOrWhiteSpace(Publisher);
+    public bool ShowInitialsFallback => !HasIcon;
+}
 public sealed record BudgetCardView(
     string Name,
     string PeriodLabel,
@@ -80,8 +103,12 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     private bool isWindowActive = true;
     private bool isPollingBusy;
     private bool suppressCollectionToggleHandler;
+    private bool suppressPerAppToggleHandler;
     private DateTimeOffset lastHistoryRefreshUtc = DateTimeOffset.MinValue;
     private IReadOnlyList<ApplicationTrafficItem> rawDemoApps = [];
+    private AppTrafficQueryResult? currentRealApps;
+    private AppMonitoringStatusSnapshot? lastAppMonitoringSnapshot;
+    private IReadOnlyDictionary<string, AppLiveRateSnapshot>? lastAppLiveRates;
 
     private CollectorIpcSnapshot? lastCollectorSnapshot;
     private StatsQueryResult? currentRealStats;
@@ -276,6 +303,42 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     private bool canConfirmImport;
 
     [ObservableProperty]
+    private PeriodChoice? selectedAppPeriod;
+
+    [ObservableProperty]
+    private bool showHiddenApps;
+
+    [ObservableProperty]
+    private bool isPerAppMonitoringEnabled;
+
+    [ObservableProperty]
+    private AppMonitoringState currentAppMonitoringState = AppMonitoringState.Disabled;
+
+    [ObservableProperty]
+    private string appMonitoringBannerTitle = string.Empty;
+
+    [ObservableProperty]
+    private string appMonitoringBannerBody = string.Empty;
+
+    [ObservableProperty]
+    private bool isAppBannerWarning;
+
+    [ObservableProperty]
+    private bool isAppBannerInfo = true;
+
+    [ObservableProperty]
+    private bool showAppBanner;
+
+    [ObservableProperty]
+    private bool showAppOpenSettingsButton;
+
+    [ObservableProperty]
+    private IReadOnlyList<TrafficChartPoint> appTrendPoints = [];
+
+    [ObservableProperty]
+    private string appStatusDiagnosticText = string.Empty;
+
+    [ObservableProperty]
     private string integrityStatusText = string.Empty;
 
     public MainWindowViewModel(
@@ -306,6 +369,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         suppressCollectionToggleHandler = true;
         isCollectionEnabled = initialSettings.CollectionConsentGranted;
         suppressCollectionToggleHandler = false;
+
+        suppressPerAppToggleHandler = true;
+        isPerAppMonitoringEnabled = initialSettings.PerAppMonitoringEnabled;
+        suppressPerAppToggleHandler = false;
 
         // Pre-check consent on a fresh first-run dialog ONLY (persisted CollectionConsentGranted stays false until confirmed).
         onboardingConsentChecked = !initialSettings.OnboardingCompleted || initialSettings.CollectionConsentGranted;
@@ -558,6 +625,54 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     public string ApplicationsSortLabel => L.Get("Applications.Sort.Label");
     public string ApplicationsColApp => L.Get("Applications.Col.App");
     public string ApplicationsColTrend => L.Get("Applications.Col.Trend");
+    public string ApplicationsShowHiddenLabel => L.Get("Applications.ShowHidden");
+    public string ApplicationsOpenSettingsLabel => L.Get("Applications.OpenSettings");
+    public string ApplicationsTrendTitle => L.Get("Applications.TrendTitle");
+    public string ApplicationsPrivacyNote => L.Get("Applications.PrivacyNote");
+    public string ApplicationsShareDenom => L.Get("Applications.Summary.ShareDenom");
+    public string ApplicationsSummaryAttributedLabel => L.Get("Applications.Summary.Attributed");
+    public string ApplicationsSummaryGlobalRefLabel => L.Get("Applications.Summary.GlobalRef");
+    public string ApplicationsSummaryGlobalRefHint => L.Get("Applications.Summary.GlobalRefHint");
+    public string ApplicationsSummaryVpnLabel => L.Get("Applications.Summary.VpnSeparate");
+    public string ApplicationsSummaryVpnHint => L.Get("Applications.Summary.VpnSeparateHint");
+    public string ApplicationsSummaryUnidentifiedLabel => L.Get("Applications.Summary.Unidentified");
+    public string ApplicationsDetailProtocolsLabel => L.Get("Applications.Detail.Protocols");
+    public string ApplicationsDetailTcpLabel => L.Get("Applications.Detail.Tcp");
+    public string ApplicationsDetailUdpLabel => L.Get("Applications.Detail.Udp");
+    public string ApplicationsDetailLiveRateLabel => L.Get("Applications.Detail.LiveRate");
+    public string ApplicationsDetailHistoryLabel => L.Get("Applications.Detail.History");
+    public string ApplicationsDetailExecutableLabel => L.Get("Applications.Detail.Executable");
+    public string ApplicationsDetailPublisherLabel => L.Get("Applications.Detail.Publisher");
+    public string ToggleSwitchOnText => L.Get("Common.On");
+    public string ToggleSwitchOffText => L.Get("Common.Off");
+    public string SettingsCollectionAuthorizedLabel => L.Get("Settings.Collection.AuthorizedLabel");
+    public string SettingsCollectionActiveCollectorLabel => L.Get("Settings.Collection.ActiveCollectorLabel");
+    public string SettingsCollectionAuthorizedValue => settings.CollectionConsentGranted ? L.Get("Common.On") : L.Get("Common.Off");
+    public string SettingsCollectionActiveCollectorValue => IsCollectorRunning ? L.Get("Common.On") : L.Get("Common.Off");
+    public string SelectedAppHideButtonLabel => SelectedAppRow is { IsHidden: true }
+        ? L.Get("Applications.UnhideButton")
+        : L.Get("Applications.HideButton");
+    public bool CanHideSelectedApp => !IsDemoMode && SelectedAppRow is not null;
+    public bool CanExportApps => !IsDemoMode && currentRealApps is { HasAnyData: true };
+    public string AppsExportTooltip => IsDemoMode ? L.Get("Applications.Export.DemoBlocked") : L.Get("Applications.Export.Tooltip");
+    public bool HasAppTrendData => AppTrendPoints.Count > 0;
+    public bool HasAppGlobalReference => !IsDemoMode && currentRealApps?.GlobalPhysicalTotalBytes is not null;
+    public bool HasAppVpnTraffic => !IsDemoMode && currentRealApps is { HasVpnProcessTraffic: true };
+    public bool HasAppUnidentifiedTraffic => !IsDemoMode && currentRealApps is { UnidentifiedTotalBytes: > 0 };
+    public string AppAttributedTotalText => IsDemoMode
+        ? FormatService.FormatBytes(rawDemoApps.Sum(a => a.TotalBytes), AutoUnitsEnabled, SelectedUnitSystem)
+        : currentRealApps is { HasAnyData: true } r
+            ? FormatService.FormatBytes(r.AttributedTotalBytes, AutoUnitsEnabled, SelectedUnitSystem)
+            : "—";
+    public string AppGlobalReferenceText => currentRealApps?.GlobalPhysicalTotalBytes is long g
+        ? FormatService.FormatBytes(g, AutoUnitsEnabled, SelectedUnitSystem)
+        : "—";
+    public string AppVpnSeparateText => currentRealApps is { VpnProcessTotalBytes: > 0 } r
+        ? FormatService.FormatBytes(r.VpnProcessTotalBytes, AutoUnitsEnabled, SelectedUnitSystem)
+        : "—";
+    public string AppUnidentifiedText => currentRealApps is { UnidentifiedTotalBytes: > 0 } r
+        ? FormatService.FormatBytes(r.UnidentifiedTotalBytes, AutoUnitsEnabled, SelectedUnitSystem)
+        : "—";
     public string ApplicationsDetailTitle => L.Get("Applications.Detail.Title");
     public string ApplicationsDetailEmpty => L.Get("Applications.Detail.Empty");
     public string ApplicationsEmpty => L.Get("Applications.Empty");
@@ -692,7 +807,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     {
         SelectedSection = section;
         settings = settingsStore.Update(s => s with { LastSection = section });
-        if (section is AppSection.Home or AppSection.Statistics)
+        if (section is AppSection.Home or AppSection.Statistics or AppSection.Applications)
         {
             RefreshRealHistoryIfPresent();
             RefreshDataViews();
@@ -854,7 +969,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         var lines = new List<string>
         {
             $"{Path.GetFileName(preview.SourcePath)} — schema v{preview.SourceSchemaVersion}, {preview.SourceInterfaces} interface(s)",
-            $"+{preview.NewMinuteRowsToImport} minute(s), +{preview.NewDailyRowsToImport} day(s) | dup skipped: {preview.ExactDuplicateMinutes + preview.ExactDuplicateDays} | ambiguous skipped: {preview.AmbiguousOverlappingMinutes}"
+            $"+{preview.NewMinuteRowsToImport} minute(s), +{preview.NewDailyRowsToImport} day(s) | dup: {preview.ExactDuplicateMinutes + preview.ExactDuplicateDays} | conflict: {preview.ConflictingMinutes + preview.ConflictingDays} | ambiguous: {preview.AmbiguousOverlappingMinutes + preview.AmbiguousOverlappingDays}"
         };
         lines.AddRange(preview.Warnings);
         ImportPreviewText = string.Join(Environment.NewLine, lines);
@@ -865,7 +980,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     {
         if (pendingImportPreview is null || !pendingImportPreview.IsValid) return;
 
-        var result = OctetLedgerHistoryImporter.Import(pendingImportPreview.SourcePath, paths.DatabasePath);
+        var result = OctetLedgerHistoryImporter.Import(
+            pendingImportPreview.SourcePath,
+            paths.DatabasePath,
+            expectedSourceFingerprint: pendingImportPreview.SourceFingerprint);
         if (result.Succeeded)
         {
             ShowToast(L.Format("Settings.Data.ImportSuccess",
@@ -890,6 +1008,86 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         HasImportPreview = false;
         CanConfirmImport = false;
         ImportPreviewText = string.Empty;
+    }
+
+    [RelayCommand]
+    public void OpenCollectionSettings()
+    {
+        SelectedSection = AppSection.Settings;
+        SelectedSettingsCategory = SettingsCategory.Collection;
+        RefreshAdapters();
+        RebuildInterfaceChoices();
+        UpdateAppStatusDiagnosticText();
+    }
+
+    [RelayCommand]
+    public void ToggleHideSelectedApp()
+    {
+        if (IsDemoMode || SelectedAppRow is null) return;
+        if (!File.Exists(paths.AppsDatabasePath)) return;
+
+        var targetKey = SelectedAppRow.AppId;
+        var nextHidden = !SelectedAppRow.IsHidden;
+        try
+        {
+            using var store = new AppTrafficHistoryStore(paths.AppsDatabasePath);
+            store.SetApplicationHidden(targetKey, nextHidden);
+            RefreshAppsView();
+        }
+        catch (Exception ex)
+        {
+            ShowToast(ex.Message);
+        }
+    }
+
+    public bool ExportAppsCsv(string destinationPath, bool allowOverwrite = true)
+    {
+        if (IsDemoMode)
+        {
+            ShowToast(L.Get("Applications.Export.DemoBlocked"));
+            return false;
+        }
+        if (currentRealApps is null || !currentRealApps.HasAnyData)
+        {
+            ShowToast(L.Get("Applications.Empty"));
+            return false;
+        }
+        try
+        {
+            TrafficExportService.WriteAppCsvFile(destinationPath, currentRealApps, allowOverwrite);
+            ShowToast(L.Format("Statistics.Export.Saved", Path.GetFileName(destinationPath)));
+            return true;
+        }
+        catch (Exception ex)
+        {
+            ShowToast(L.Format("Statistics.Export.Failed", ex.Message));
+            return false;
+        }
+    }
+
+    public bool ExportAppsJson(string destinationPath, bool allowOverwrite = true)
+    {
+        if (IsDemoMode)
+        {
+            ShowToast(L.Get("Applications.Export.DemoBlocked"));
+            return false;
+        }
+        if (currentRealApps is null || !currentRealApps.HasAnyData)
+        {
+            ShowToast(L.Get("Applications.Empty"));
+            return false;
+        }
+        try
+        {
+            TrafficExportService.WriteAppJsonFile(destinationPath, currentRealApps, allowOverwrite);
+            ShowToast(L.Format("Statistics.Export.Saved", Path.GetFileName(destinationPath)));
+            return true;
+        }
+        catch (Exception ex)
+        {
+            ShowToast(L.Format("Statistics.Export.Failed", ex.Message));
+            return false;
+        }
     }
 
     public bool ExportStatsCsv(string destinationPath, bool allowOverwrite = true)
@@ -1054,6 +1252,88 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         settings = settingsStore.Update(s => s with { LanguageCode = value.Code });
     }
 
+    partial void OnSelectedAppPeriodChanged(PeriodChoice? value)
+    {
+        if (value is null) return;
+        RefreshAppsView();
+    }
+
+    partial void OnShowHiddenAppsChanged(bool value)
+    {
+        ApplyAppsFilterAndSort();
+    }
+
+    partial void OnSelectedAppRowChanged(AppRowView? value)
+    {
+        OnPropertyChanged(nameof(HasSelectedApp));
+        OnPropertyChanged(nameof(SelectedAppHideButtonLabel));
+        OnPropertyChanged(nameof(CanHideSelectedApp));
+    }
+
+    partial void OnIsPerAppMonitoringEnabledChanged(bool value)
+    {
+        if (suppressPerAppToggleHandler) return;
+        settings = settingsStore.Update(s => s with { PerAppMonitoringEnabled = value });
+        if (liveRuntimeEnabled)
+        {
+            _ = ApplyPerAppToggleAsync(value);
+        }
+        else
+        {
+            ShowToast(L.Get(value ? "Settings.Collection.PerAppToggledOn" : "Settings.Collection.PerAppToggledOff"));
+            RefreshAppsView();
+            UpdateAppStatusDiagnosticText();
+        }
+    }
+
+    private async Task ApplyPerAppToggleAsync(bool enabled)
+    {
+        await collectorManager.ReloadSettingsAsync();
+        lastAppMonitoringSnapshot = await collectorManager.GetAppMonitoringStatusAsync();
+        if (enabled && lastAppMonitoringSnapshot is { HasRequiredPrivileges: false })
+        {
+            ShowToast(L.Get("Applications.State.InsufficientPrivileges.Title"));
+        }
+        else
+        {
+            ShowToast(L.Get(enabled ? "Settings.Collection.PerAppToggledOn" : "Settings.Collection.PerAppToggledOff"));
+        }
+        RefreshAppsView();
+        UpdateAppStatusDiagnosticText();
+    }
+
+    private void UpdateAppStatusDiagnosticText()
+    {
+        if (!settings.PerAppMonitoringEnabled)
+        {
+            AppStatusDiagnosticText = L.Get("Applications.State.Disabled.Title");
+            return;
+        }
+        if (lastAppMonitoringSnapshot is { } s)
+        {
+            var stateLabel = GetAppStateTitle(s.State);
+            AppStatusDiagnosticText = s.NativeErrorCode != 0
+                ? $"{s.BackendName} · {stateLabel} (code {s.NativeErrorCode})"
+                : $"{s.BackendName} · {stateLabel} · {s.TrackedApplications} app(s) · lost={s.EventsLost}";
+            return;
+        }
+        AppStatusDiagnosticText = IsCollectorRunning
+            ? L.Get("Applications.State.ActiveNoData.Title")
+            : L.Get("Applications.State.CollectorStopped.Title");
+    }
+
+    private static string GetAppStateTitle(AppMonitoringState state) => state switch
+    {
+        AppMonitoringState.Disabled => L.Get("Applications.State.Disabled.Title"),
+        AppMonitoringState.ActiveNoData => L.Get("Applications.State.ActiveNoData.Title"),
+        AppMonitoringState.CollectorStopped => L.Get("Applications.State.CollectorStopped.Title"),
+        AppMonitoringState.InsufficientPrivileges => L.Get("Applications.State.InsufficientPrivileges.Title"),
+        AppMonitoringState.Partial => L.Get("Applications.State.Partial.Title"),
+        AppMonitoringState.Unavailable => L.Get("Applications.State.Unavailable.Title"),
+        AppMonitoringState.Error => L.Get("Applications.State.Error.Title"),
+        _ => L.Get("Applications.Title")
+    };
+
     partial void OnReduceAnimationsChanged(bool value)
     {
         settings = settingsStore.Update(s => s with { ReduceAnimations = value });
@@ -1122,7 +1402,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
     partial void OnAppSearchQueryChanged(string value) => ApplyAppsFilterAndSort();
     partial void OnSelectedAppSortChanged(AppSortChoice? value) => ApplyAppsFilterAndSort();
-    partial void OnSelectedAppRowChanged(AppRowView? value) => OnPropertyChanged(nameof(HasSelectedApp));
 
     private async Task InitializeLiveCollectorAsync()
     {
@@ -1184,6 +1463,24 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             var snap = await collectorManager.GetStatusAsync();
             lastCollectorSnapshot = snap;
             IsCollectorRunning = snap is not null;
+            OnPropertyChanged(nameof(SettingsCollectionAuthorizedValue));
+            OnPropertyChanged(nameof(SettingsCollectionActiveCollectorValue));
+
+            if (snap is not null && settings.PerAppMonitoringEnabled)
+            {
+                lastAppMonitoringSnapshot = await collectorManager.GetAppMonitoringStatusAsync();
+                if (IsApplicationsSelected && !IsDemoMode)
+                {
+                    var appRates = await collectorManager.GetAppLiveRatesAsync();
+                    lastAppLiveRates = appRates?.ToDictionary(r => r.AppKey, StringComparer.Ordinal);
+                }
+            }
+            else if (!settings.PerAppMonitoringEnabled)
+            {
+                lastAppMonitoringSnapshot = null;
+                lastAppLiveRates = null;
+            }
+            UpdateAppStatusDiagnosticText();
 
             // 2. Live instant rates (from collector IPC when active, else local monotonic monitor if viewing Home)
             if (snap is not null)
@@ -1538,62 +1835,321 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     private void RefreshAppsView()
     {
         TopAppsPreview.Clear();
-        rawDemoApps = IsDemoMode ? DemoDataProvider.GetSampleApplications() : [];
+        if (IsDemoMode)
+        {
+            rawDemoApps = DemoDataProvider.GetSampleApplications();
+            currentRealApps = null;
+            CurrentAppMonitoringState = AppMonitoringState.Active;
+            ShowAppBanner = false;
+            ShowAppOpenSettingsButton = false;
+            AppTrendPoints = DemoDataProvider.GetTrafficSeries(SelectedAppPeriod?.Period ?? StatsPeriod.Last7Days);
+            ApplyAppsFilterAndSort();
+            foreach (var app in FilteredApps.Take(3)) TopAppsPreview.Add(app);
+            NotifyAppSummaryChanged();
+            return;
+        }
+
+        rawDemoApps = [];
+        var period = SelectedAppPeriod?.Period ?? StatsPeriod.Today;
+        var baseState = ResolveBaseAppMonitoringState();
+        long? globalRef = null;
+        if (File.Exists(paths.DatabasePath))
+        {
+            try
+            {
+                using var globalStore = new OctetLedgerTrafficHistoryStore(paths.DatabasePath);
+                var manualIds = settings.ManualInterfaceSelection ? settings.SelectedInterfaceIds : null;
+                var globalRes = TrafficStatisticsService.Compute(
+                    globalStore,
+                    new StatsQueryRequest(period, DateTimeOffset.UtcNow, ManualInterfaceIds: manualIds),
+                    TimeZoneInfo.Local,
+                    L.FormatCulture);
+                if (globalRes.HasAnyData) globalRef = globalRes.TotalBytes;
+            }
+            catch { }
+        }
+
+        if (File.Exists(paths.AppsDatabasePath))
+        {
+            try
+            {
+                using var appStore = new AppTrafficHistoryStore(paths.AppsDatabasePath);
+                currentRealApps = appStore.Query(period, DateTimeOffset.UtcNow, baseState, globalRef, lastAppLiveRates, TimeZoneInfo.Local);
+                CurrentAppMonitoringState = currentRealApps.State;
+                AppTrendPoints = currentRealApps.TrendPoints;
+            }
+            catch (Exception ex)
+            {
+                currentRealApps = null;
+                CurrentAppMonitoringState = AppMonitoringState.Error;
+                AppTrendPoints = [];
+                AppMonitoringBannerTitle = L.Get("Applications.State.Error.Title");
+                AppMonitoringBannerBody = L.Format("Applications.State.Error.Body", ex.Message);
+            }
+        }
+        else
+        {
+            currentRealApps = null;
+            CurrentAppMonitoringState = baseState;
+            AppTrendPoints = [];
+        }
+
+        UpdateAppBanner(CurrentAppMonitoringState);
         ApplyAppsFilterAndSort();
 
-        foreach (var app in FilteredApps.Take(3))
+        foreach (var app in FilteredApps.Where(a => !a.IsVpnProcess && !a.IsUnidentified && !a.IsHidden).Take(3))
+        {
             TopAppsPreview.Add(app);
+        }
+
+        NotifyAppSummaryChanged();
+    }
+
+    private AppMonitoringState ResolveBaseAppMonitoringState()
+    {
+        if (!OperatingSystem.IsWindows())
+            return AppMonitoringState.Unavailable;
+        if (!settings.PerAppMonitoringEnabled)
+            return AppMonitoringState.Disabled;
+        if (lastAppMonitoringSnapshot is { } snap)
+            return snap.State;
+        if (liveRuntimeEnabled && !IsCollectorRunning)
+            return AppMonitoringState.CollectorStopped;
+        if (!WindowsEtwAppTrafficCollector.CanStartKernelNetworkTrace(out _))
+            return AppMonitoringState.InsufficientPrivileges;
+        return AppMonitoringState.ActiveNoData;
+    }
+
+    private void UpdateAppBanner(AppMonitoringState state)
+    {
+        ShowAppOpenSettingsButton = state is AppMonitoringState.Disabled or AppMonitoringState.CollectorStopped or AppMonitoringState.InsufficientPrivileges;
+        switch (state)
+        {
+            case AppMonitoringState.Disabled:
+                ShowAppBanner = true;
+                IsAppBannerInfo = true;
+                IsAppBannerWarning = false;
+                AppMonitoringBannerTitle = L.Get("Applications.State.Disabled.Title");
+                AppMonitoringBannerBody = L.Get("Applications.State.Disabled.Body");
+                break;
+            case AppMonitoringState.ActiveNoData:
+                ShowAppBanner = true;
+                IsAppBannerInfo = true;
+                IsAppBannerWarning = false;
+                AppMonitoringBannerTitle = L.Get("Applications.State.ActiveNoData.Title");
+                AppMonitoringBannerBody = L.Get("Applications.State.ActiveNoData.Body");
+                break;
+            case AppMonitoringState.CollectorStopped:
+                ShowAppBanner = true;
+                IsAppBannerInfo = false;
+                IsAppBannerWarning = true;
+                AppMonitoringBannerTitle = L.Get("Applications.State.CollectorStopped.Title");
+                AppMonitoringBannerBody = L.Get("Applications.State.CollectorStopped.Body");
+                break;
+            case AppMonitoringState.InsufficientPrivileges:
+                ShowAppBanner = true;
+                IsAppBannerInfo = false;
+                IsAppBannerWarning = true;
+                AppMonitoringBannerTitle = L.Get("Applications.State.InsufficientPrivileges.Title");
+                AppMonitoringBannerBody = L.Get("Applications.State.InsufficientPrivileges.Body");
+                break;
+            case AppMonitoringState.Partial:
+                ShowAppBanner = true;
+                IsAppBannerInfo = false;
+                IsAppBannerWarning = true;
+                AppMonitoringBannerTitle = L.Get("Applications.State.Partial.Title");
+                AppMonitoringBannerBody = L.Get("Applications.State.Partial.Body");
+                break;
+            case AppMonitoringState.Unavailable:
+                ShowAppBanner = true;
+                IsAppBannerInfo = true;
+                IsAppBannerWarning = false;
+                AppMonitoringBannerTitle = L.Get("Applications.State.Unavailable.Title");
+                AppMonitoringBannerBody = L.Get("Applications.State.Unavailable.Body");
+                break;
+            case AppMonitoringState.Error:
+                ShowAppBanner = true;
+                IsAppBannerInfo = false;
+                IsAppBannerWarning = true;
+                if (string.IsNullOrEmpty(AppMonitoringBannerTitle))
+                {
+                    AppMonitoringBannerTitle = L.Get("Applications.State.Error.Title");
+                    AppMonitoringBannerBody = L.Format("Applications.State.Error.Body", lastAppMonitoringSnapshot?.StatusDetail ?? "Unknown error");
+                }
+                break;
+            default:
+                ShowAppBanner = false;
+                break;
+        }
+    }
+
+    private void NotifyAppSummaryChanged()
+    {
+        OnPropertyChanged(nameof(ShowAppsEmptyState));
+        OnPropertyChanged(nameof(CanExportApps));
+        OnPropertyChanged(nameof(AppsExportTooltip));
+        OnPropertyChanged(nameof(HasAppTrendData));
+        OnPropertyChanged(nameof(HasAppGlobalReference));
+        OnPropertyChanged(nameof(HasAppVpnTraffic));
+        OnPropertyChanged(nameof(HasAppUnidentifiedTraffic));
+        OnPropertyChanged(nameof(AppAttributedTotalText));
+        OnPropertyChanged(nameof(AppGlobalReferenceText));
+        OnPropertyChanged(nameof(AppVpnSeparateText));
+        OnPropertyChanged(nameof(AppUnidentifiedText));
+        OnPropertyChanged(nameof(CanHideSelectedApp));
+        OnPropertyChanged(nameof(SelectedAppHideButtonLabel));
     }
 
     private void ApplyAppsFilterAndSort()
     {
         FilteredApps.Clear();
-        if (!IsDemoMode || rawDemoApps.Count == 0)
+        var prevId = SelectedAppRow?.AppId;
+        var q = AppSearchQuery?.Trim() ?? string.Empty;
+
+        if (IsDemoMode)
+        {
+            IEnumerable<ApplicationTrafficItem> items = rawDemoApps;
+            if (!string.IsNullOrEmpty(q))
+            {
+                items = items.Where(a =>
+                    a.DisplayName.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                    a.Category.Contains(q, StringComparison.OrdinalIgnoreCase));
+            }
+            items = (SelectedAppSort?.SortKey ?? "total") switch
+            {
+                "download" => items.OrderByDescending(a => a.DownloadBytes),
+                "upload" => items.OrderByDescending(a => a.UploadBytes),
+                "share" => items.OrderByDescending(a => a.SharePercent),
+                "name" => items.OrderBy(a => a.DisplayName, StringComparer.OrdinalIgnoreCase),
+                _ => items.OrderByDescending(a => a.TotalBytes)
+            };
+
+            foreach (var a in items)
+            {
+                var initials = BuildInitials(a.DisplayName);
+                FilteredApps.Add(new AppRowView(
+                    a.AppId,
+                    a.DisplayName,
+                    a.Category,
+                    initials,
+                    FormatService.FormatBytes(a.DownloadBytes, AutoUnitsEnabled, SelectedUnitSystem),
+                    FormatService.FormatBytes(a.UploadBytes, AutoUnitsEnabled, SelectedUnitSystem),
+                    FormatService.FormatBytes(a.TotalBytes, AutoUnitsEnabled, SelectedUnitSystem),
+                    FormatService.FormatPercent(a.SharePercent),
+                    a.SharePercent,
+                    a.DownloadBytes,
+                    a.UploadBytes,
+                    a.SparklineSamples,
+                    IsDemo: true));
+            }
+
+            SelectedAppRow = FilteredApps.FirstOrDefault(x => x.AppId == prevId) ?? FilteredApps.FirstOrDefault();
+            OnPropertyChanged(nameof(ShowAppsEmptyState));
+            return;
+        }
+
+        if (currentRealApps is null || currentRealApps.Items.Count == 0)
         {
             SelectedAppRow = null;
             OnPropertyChanged(nameof(ShowAppsEmptyState));
             return;
         }
 
-        var q = AppSearchQuery?.Trim() ?? string.Empty;
-        IEnumerable<ApplicationTrafficItem> items = rawDemoApps;
+        IEnumerable<AppTrafficSummaryItem> realItems = currentRealApps.Items;
+        if (!ShowHiddenApps)
+        {
+            realItems = realItems.Where(a => !a.IsHidden);
+        }
         if (!string.IsNullOrEmpty(q))
         {
-            items = items.Where(a =>
+            realItems = realItems.Where(a =>
                 a.DisplayName.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                a.ExecutableName.Contains(q, StringComparison.OrdinalIgnoreCase) ||
                 a.Category.Contains(q, StringComparison.OrdinalIgnoreCase));
         }
 
-        items = (SelectedAppSort?.SortKey ?? "total") switch
+        realItems = (SelectedAppSort?.SortKey ?? "total") switch
         {
-            "download" => items.OrderByDescending(a => a.DownloadBytes),
-            "upload" => items.OrderByDescending(a => a.UploadBytes),
-            "name" => items.OrderBy(a => a.DisplayName, StringComparer.OrdinalIgnoreCase),
-            _ => items.OrderByDescending(a => a.TotalBytes)
+            "download" => realItems.OrderByDescending(a => a.BytesReceived),
+            "upload" => realItems.OrderByDescending(a => a.BytesSent),
+            "share" => realItems.OrderByDescending(a => a.ShareOfAttributedPercent),
+            "name" => realItems.OrderBy(a => a.DisplayName, StringComparer.OrdinalIgnoreCase),
+            _ => realItems.OrderByDescending(a => a.TotalBytes)
         };
 
-        var prevId = SelectedAppRow?.AppId;
-        foreach (var a in items)
+        var period = SelectedAppPeriod?.Period ?? StatsPeriod.Today;
+        using var historyStore = File.Exists(paths.AppsDatabasePath)
+            ? new AppTrafficHistoryStore(paths.AppsDatabasePath)
+            : null;
+        foreach (var a in realItems)
         {
-            var initials = string.Concat(a.DisplayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpperInvariant(w[0])));
+            var icon = AppIconService.GetIcon(a.ExecutablePath);
+            var badges = new List<string>();
+            if (a.IsVpnProcess) badges.Add(L.Get("Applications.Badge.Vpn"));
+            else if (a.IsUnidentified) badges.Add(L.Get("Applications.Badge.Unidentified"));
+            else if (a.IsSystemProcess) badges.Add(L.Get("Applications.Badge.System"));
+            if (a.IsPartial) badges.Add(L.Get("Applications.Badge.Partial"));
+            if (a.IsHidden) badges.Add(L.Get("Applications.Badge.Hidden"));
+            var badgeText = string.Join(" · ", badges);
+
+            IReadOnlyList<TrafficChartPoint>? history = null;
+            if (historyStore is not null)
+            {
+                try
+                {
+                    history = historyStore.QueryAppHistory(a.AppKey, period, DateTimeOffset.UtcNow, TimeZoneInfo.Local);
+                }
+                catch { }
+            }
+
+            var liveRateText = a.RatesAvailable
+                ? $"↓ {FormatService.FormatBytesPerSecond(a.DownloadRateBps, AutoUnitsEnabled, SelectedUnitSystem, UseBitsForRates)}  ↑ {FormatService.FormatBytesPerSecond(a.UploadRateBps, AutoUnitsEnabled, SelectedUnitSystem, UseBitsForRates)}"
+                : "—";
+
+            var tcpText = $"↓ {FormatService.FormatBytes(a.TcpBytesReceived, AutoUnitsEnabled, SelectedUnitSystem)}  ↑ {FormatService.FormatBytes(a.TcpBytesSent, AutoUnitsEnabled, SelectedUnitSystem)}";
+            var udpText = $"↓ {FormatService.FormatBytes(a.UdpBytesReceived, AutoUnitsEnabled, SelectedUnitSystem)}  ↑ {FormatService.FormatBytes(a.UdpBytesSent, AutoUnitsEnabled, SelectedUnitSystem)}";
+
             FilteredApps.Add(new AppRowView(
-                a.AppId,
+                a.AppKey,
                 a.DisplayName,
                 a.Category,
-                initials,
-                FormatService.FormatBytes(a.DownloadBytes, AutoUnitsEnabled, SelectedUnitSystem),
-                FormatService.FormatBytes(a.UploadBytes, AutoUnitsEnabled, SelectedUnitSystem),
+                BuildInitials(a.DisplayName),
+                FormatService.FormatBytes(a.BytesReceived, AutoUnitsEnabled, SelectedUnitSystem),
+                FormatService.FormatBytes(a.BytesSent, AutoUnitsEnabled, SelectedUnitSystem),
                 FormatService.FormatBytes(a.TotalBytes, AutoUnitsEnabled, SelectedUnitSystem),
-                FormatService.FormatPercent(a.SharePercent),
-                a.SharePercent,
-                a.DownloadBytes,
-                a.UploadBytes,
+                a.IsVpnProcess || a.IsUnidentified ? "—" : FormatService.FormatPercent(a.ShareOfAttributedPercent),
+                a.ShareOfAttributedPercent,
+                a.BytesReceived,
+                a.BytesSent,
                 a.SparklineSamples,
-                IsDemo: true));
+                IsDemo: false,
+                ExecutableName: a.ExecutableName,
+                Publisher: a.Publisher ?? string.Empty,
+                IconBitmap: icon,
+                HasIcon: icon is not null,
+                TcpBreakdownText: tcpText,
+                UdpBreakdownText: udpText,
+                LiveRateText: liveRateText,
+                RatesAvailable: a.RatesAvailable,
+                IsSystemProcess: a.IsSystemProcess,
+                IsVpnProcess: a.IsVpnProcess,
+                IsUnidentified: a.IsUnidentified,
+                IsHidden: a.IsHidden,
+                IsPartial: a.IsPartial,
+                BadgeText: badgeText,
+                HasBadge: badgeText.Length > 0,
+                HistoryPoints: history));
         }
 
         SelectedAppRow = FilteredApps.FirstOrDefault(x => x.AppId == prevId) ?? FilteredApps.FirstOrDefault();
         OnPropertyChanged(nameof(ShowAppsEmptyState));
+    }
+
+    private static string BuildInitials(string name)
+    {
+        var chars = name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpperInvariant(w[0]));
+        var s = string.Concat(chars);
+        return string.IsNullOrEmpty(s) ? "?" : s;
     }
 
     private void RefreshBudgetsView()
@@ -1667,12 +2223,15 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         PeriodChoices.Add(new(StatsPeriod.AllHistory, L.Get("Statistics.Period.AllHistory")));
         PeriodChoices.Add(new(StatsPeriod.Custom, L.Get("Statistics.Period.Custom")));
         SelectedPeriod = PeriodChoices.FirstOrDefault(p => p.Period == curPeriod) ?? PeriodChoices[2];
+        var curAppPeriod = SelectedAppPeriod?.Period ?? StatsPeriod.Today;
+        SelectedAppPeriod = PeriodChoices.FirstOrDefault(p => p.Period == curAppPeriod) ?? PeriodChoices[0];
 
         var curSort = SelectedAppSort?.SortKey ?? "total";
         AppSortChoices.Clear();
         AppSortChoices.Add(new("total", L.Get("Applications.Sort.Total")));
         AppSortChoices.Add(new("download", L.Get("Applications.Sort.Download")));
         AppSortChoices.Add(new("upload", L.Get("Applications.Sort.Upload")));
+        AppSortChoices.Add(new("share", L.Get("Applications.Sort.Share")));
         AppSortChoices.Add(new("name", L.Get("Applications.Sort.Name")));
         SelectedAppSort = AppSortChoices.FirstOrDefault(s => s.SortKey == curSort) ?? AppSortChoices[0];
     }

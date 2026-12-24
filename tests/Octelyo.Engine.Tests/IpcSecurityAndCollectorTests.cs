@@ -128,15 +128,88 @@ public sealed class IpcSecurityAndCollectorTests : IDisposable
     }
 
     [Fact]
+    public async Task IpcServerShutsDownCleanlyAndIdempotentlyDuringConcurrentInFlightRequests()
+    {
+        var paths = new OctelyoPlatformPaths(tempDir);
+        var enteredHandler = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var inFlight = 0;
+        var unobservedExceptions = 0;
+
+        EventHandler<UnobservedTaskExceptionEventArgs> handler = (_, e) =>
+        {
+            Interlocked.Increment(ref unobservedExceptions);
+            e.SetObserved();
+        };
+        TaskScheduler.UnobservedTaskException += handler;
+
+        try
+        {
+            var server = new LocalIpcServer(
+                paths.IpcEndpointName,
+                async (_, ct) =>
+                {
+                    var count = Interlocked.Increment(ref inFlight);
+                    if (count >= 4) enteredHandler.TrySetResult(count);
+                    try
+                    {
+                        await Task.Delay(TimeSpan.FromSeconds(10), ct);
+                        return new IpcResponse(true, "{\"done\":true}", ProtocolVersion: IpcProtocol.CurrentVersion);
+                    }
+                    finally
+                    {
+                        Interlocked.Decrement(ref inFlight);
+                    }
+                },
+                requestTimeoutMs: 5000,
+                maxConcurrentConnections: 8);
+            server.Start();
+
+            await using var client = new LocalIpcClient(paths.IpcEndpointName, timeoutMs: 4000);
+            var clientTasks = Enumerable.Range(0, 6)
+                .Select(_ => client.SendAsync(new IpcRequest(IpcProtocol.CmdStatus)))
+                .ToArray();
+
+            // Wait until multiple requests are actively inside the handler holding the semaphore gate.
+            await enteredHandler.Task.WaitAsync(TimeSpan.FromSeconds(3));
+            Assert.True(server.ActiveClientCount >= 4);
+
+            // Call DisposeAsync concurrently multiple times to verify idempotent, race-free shutdown.
+            await Task.WhenAll(
+                server.DisposeAsync().AsTask(),
+                server.DisposeAsync().AsTask(),
+                server.DisposeAsync().AsTask());
+
+            Assert.Equal(0, server.ActiveClientCount);
+            Assert.Equal(0, Volatile.Read(ref inFlight));
+
+            // Clients must observe clean failures/timeouts rather than hanging.
+            var responses = await Task.WhenAll(clientTasks);
+            Assert.All(responses, r => Assert.False(r.Ok));
+
+            // Starting after dispose must fail cleanly.
+            Assert.Throws<ObjectDisposedException>(() => server.Start());
+
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            GC.Collect();
+            Assert.Equal(0, Volatile.Read(ref unobservedExceptions));
+        }
+        finally
+        {
+            TaskScheduler.UnobservedTaskException -= handler;
+        }
+    }
+
+    [Fact]
     public async Task CollectorLifecycleEnforcesSingleInstanceSupportsCoexistenceAndPreservesCorruptedDb()
     {
         var exe = CollectorProcessManager.FindCollectorExecutable();
         Assert.NotNull(exe);
 
-        // 1. --version matches current product version (0.3.0-alpha*)
+        // 1. --version matches current product version (0.4.0-alpha*)
         var (verCode, verOut, _) = await RunProcessAsync(exe, ["--version"]);
         Assert.Equal(0, verCode);
-        Assert.Contains("0.3.0-alpha", verOut, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("0.4.0-alpha", verOut, StringComparison.OrdinalIgnoreCase);
 
         // 2. Two isolated data dirs run simultaneously without conflict (coexistence model).
         var dirA = Path.Combine(tempDir, "inst-a");

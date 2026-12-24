@@ -153,6 +153,40 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    private async void OnExportAppsCsvClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel vm || !vm.CanExportApps) return;
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = vm.StatsExportCsvLabel,
+            SuggestedFileName = $"octelyo-apps-{DateTime.Now:yyyyMMdd-HHmm}.csv",
+            DefaultExtension = "csv",
+            ShowOverwritePrompt = true,
+            FileTypeChoices = [new FilePickerFileType("CSV") { Patterns = ["*.csv"] }]
+        });
+        if (file?.TryGetLocalPath() is string localPath)
+        {
+            vm.ExportAppsCsv(localPath, allowOverwrite: true);
+        }
+    }
+
+    private async void OnExportAppsJsonClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel vm || !vm.CanExportApps) return;
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = vm.StatsExportJsonLabel,
+            SuggestedFileName = $"octelyo-apps-{DateTime.Now:yyyyMMdd-HHmm}.json",
+            DefaultExtension = "json",
+            ShowOverwritePrompt = true,
+            FileTypeChoices = [new FilePickerFileType("JSON") { Patterns = ["*.json"] }]
+        });
+        if (file?.TryGetLocalPath() is string localPath)
+        {
+            vm.ExportAppsJson(localPath, allowOverwrite: true);
+        }
+    }
+
     private async void OnPickImportFileClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
         if (DataContext is not MainWindowViewModel vm) return;

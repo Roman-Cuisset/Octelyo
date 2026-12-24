@@ -17,8 +17,8 @@
   <data name="App.Name" xml:space="preserve"><value>Octelyo</value></data>
   <data name="App.Wordmark" xml:space="preserve"><value>octelyo</value></data>
   <data name="App.Tagline" xml:space="preserve"><value>Local network traffic monitor</value></data>
-  <data name="App.WindowTitle" xml:space="preserve"><value>Octelyo — Alpha 0.3.0</value></data>
-  <data name="App.VersionBadge" xml:space="preserve"><value>v0.3.0-alpha</value></data>
+  <data name="App.WindowTitle" xml:space="preserve"><value>Octelyo — Alpha 0.4.0</value></data>
+  <data name="App.VersionBadge" xml:space="preserve"><value>v0.4.0-alpha</value></data>
   <data name="App.LogoTooltip" xml:space="preserve"><value>Octelyo — private local traffic monitor</value></data>
   <data name="Win.Minimize" xml:space="preserve"><value>Minimize</value></data>
   <data name="Win.Maximize" xml:space="preserve"><value>Maximize</value></data>
@@ -177,19 +177,63 @@
 
   <!-- Applications -->
   <data name="Applications.Title" xml:space="preserve"><value>Applications</value></data>
-  <data name="Applications.Subtitle" xml:space="preserve"><value>Per-application network visibility without custom kernel drivers — scheduled for Mission 4 (0.4.0 Alpha).</value></data>
-  <data name="Applications.DisabledBanner" xml:space="preserve"><value>Per-application monitoring is currently disabled and not yet implemented. No process attribution engine is running in 0.3.0-alpha.</value></data>
+  <data name="Applications.Subtitle" xml:space="preserve"><value>Per-application network consumption using native OS tracing without custom kernel drivers.</value></data>
+  <data name="Applications.DisabledBanner" xml:space="preserve"><value>Per-application monitoring is disabled by default. Enable it in Settings → Collection to start local attribution (requires Windows Administrator rights or Performance Log Users membership).</value></data>
   <data name="Applications.SearchPlaceholder" xml:space="preserve"><value>Search applications…</value></data>
   <data name="Applications.Sort.Label" xml:space="preserve"><value>Sort by</value></data>
   <data name="Applications.Sort.Total" xml:space="preserve"><value>Total</value></data>
   <data name="Applications.Sort.Download" xml:space="preserve"><value>Download</value></data>
   <data name="Applications.Sort.Upload" xml:space="preserve"><value>Upload</value></data>
+  <data name="Applications.Sort.Share" xml:space="preserve"><value>Share</value></data>
   <data name="Applications.Sort.Name" xml:space="preserve"><value>Name</value></data>
   <data name="Applications.Col.App" xml:space="preserve"><value>Application</value></data>
   <data name="Applications.Col.Trend" xml:space="preserve"><value>Trend</value></data>
   <data name="Applications.Detail.Title" xml:space="preserve"><value>Application details</value></data>
-  <data name="Applications.Detail.Empty" xml:space="preserve"><value>Select an application to inspect its traffic distribution and trend.</value></data>
-  <data name="Applications.Empty" xml:space="preserve"><value>No application usage measured yet. Toggle Demo preview to inspect the future layout.</value></data>
+  <data name="Applications.Detail.Empty" xml:space="preserve"><value>Select an application to inspect its traffic distribution, protocols, and history.</value></data>
+  <data name="Applications.Empty" xml:space="preserve"><value>No attributed application traffic for this period.</value></data>
+  <data name="Applications.State.Disabled.Title" xml:space="preserve"><value>Per-application monitoring is disabled</value></data>
+  <data name="Applications.State.Disabled.Body" xml:space="preserve"><value>Disabled by default with zero background capture overhead. Enable it in Settings → Collection when needed.</value></data>
+  <data name="Applications.State.ActiveNoData.Title" xml:space="preserve"><value>Monitoring active — waiting for data</value></data>
+  <data name="Applications.State.ActiveNoData.Body" xml:space="preserve"><value>No attributed application traffic has been flushed for this period yet. Data is aggregated in memory before saving to SQLite.</value></data>
+  <data name="Applications.State.CollectorStopped.Title" xml:space="preserve"><value>Collector stopped</value></data>
+  <data name="Applications.State.CollectorStopped.Body" xml:space="preserve"><value>The standalone collector is not running. Start collection in Settings → Collection to capture new traffic. Existing history remains visible.</value></data>
+  <data name="Applications.State.InsufficientPrivileges.Title" xml:space="preserve"><value>Insufficient OS privileges</value></data>
+  <data name="Applications.State.InsufficientPrivileges.Body" xml:space="preserve"><value>Windows requires Administrator rights or membership in the 'Performance Log Users' group to read real-time kernel network ETW events. Octelyo never modifies system groups or security policies automatically.</value></data>
+  <data name="Applications.State.Partial.Title" xml:space="preserve"><value>Partial measurements detected</value></data>
+  <data name="Applications.State.Partial.Body" xml:space="preserve"><value>Some intervals contain lost trace events or unidentified short-lived processes. Totals are never estimated or rescaled to hide gaps.</value></data>
+  <data name="Applications.State.Unavailable.Title" xml:space="preserve"><value>Not yet available on this platform</value></data>
+  <data name="Applications.State.Unavailable.Body" xml:space="preserve"><value>Native per-application monitoring for Linux and macOS is planned for later milestones.</value></data>
+  <data name="Applications.State.Error.Title" xml:space="preserve"><value>Collection error</value></data>
+  <data name="Applications.State.Error.Body" xml:space="preserve"><value>Per-application capture encountered an error: {0}</value></data>
+  <data name="Applications.Summary.Attributed" xml:space="preserve"><value>Attributed (non-VPN)</value></data>
+  <data name="Applications.Summary.GlobalRef" xml:space="preserve"><value>Physical interface ref.</value></data>
+  <data name="Applications.Summary.GlobalRefHint" xml:space="preserve"><value>Different network layer (includes headers, LAN, VPN encapsulation). Never subtracted from app traffic.</value></data>
+  <data name="Applications.Summary.VpnSeparate" xml:space="preserve"><value>VPN tunnel process</value></data>
+  <data name="Applications.Summary.VpnSeparateHint" xml:space="preserve"><value>Tracked separately to avoid double counting encrypted tunnel traffic alongside applications.</value></data>
+  <data name="Applications.Summary.Unidentified" xml:space="preserve"><value>Unidentified processes</value></data>
+  <data name="Applications.Summary.ShareDenom" xml:space="preserve"><value>Share denominator: attributed non-VPN application traffic.</value></data>
+  <data name="Applications.ShowHidden" xml:space="preserve"><value>Show hidden</value></data>
+  <data name="Applications.HideButton" xml:space="preserve"><value>Hide from list</value></data>
+  <data name="Applications.UnhideButton" xml:space="preserve"><value>Show in list</value></data>
+  <data name="Applications.Badge.Vpn" xml:space="preserve"><value>VPN</value></data>
+  <data name="Applications.Badge.System" xml:space="preserve"><value>System</value></data>
+  <data name="Applications.Badge.Partial" xml:space="preserve"><value>Partial</value></data>
+  <data name="Applications.Badge.Hidden" xml:space="preserve"><value>Hidden</value></data>
+  <data name="Applications.Badge.Unidentified" xml:space="preserve"><value>Unidentified</value></data>
+  <data name="Applications.Detail.Protocols" xml:space="preserve"><value>Protocol breakdown</value></data>
+  <data name="Applications.Detail.Tcp" xml:space="preserve"><value>TCP</value></data>
+  <data name="Applications.Detail.Udp" xml:space="preserve"><value>UDP</value></data>
+  <data name="Applications.Detail.LiveRate" xml:space="preserve"><value>Live rate</value></data>
+  <data name="Applications.Detail.History" xml:space="preserve"><value>Individual history</value></data>
+  <data name="Applications.Detail.Executable" xml:space="preserve"><value>Executable</value></data>
+  <data name="Applications.Detail.Publisher" xml:space="preserve"><value>Publisher</value></data>
+  <data name="Applications.Export.DemoBlocked" xml:space="preserve"><value>Demo preview data cannot be exported as real application statistics.</value></data>
+  <data name="Applications.Export.Tooltip" xml:space="preserve"><value>Export real per-application statistics (UTF-8, bytes)</value></data>
+  <data name="Applications.PrivacyNote" xml:space="preserve"><value>Privacy: only process identity, direction, protocol (TCP/UDP), and byte counts are retained locally. No URLs, DNS, remote IPs, payloads, or command lines.</value></data>
+  <data name="Applications.TrendTitle" xml:space="preserve"><value>Attributed traffic trend (excluding VPN wrapper)</value></data>
+  <data name="Applications.OpenSettings" xml:space="preserve"><value>Open settings</value></data>
+  <data name="Common.On" xml:space="preserve"><value>On</value></data>
+  <data name="Common.Off" xml:space="preserve"><value>Off</value></data>
   <data name="Apps.Category.Browser" xml:space="preserve"><value>Web browser</value></data>
   <data name="Apps.Category.Media" xml:space="preserve"><value>Media &amp; streaming</value></data>
   <data name="Apps.Category.Sync" xml:space="preserve"><value>File sync</value></data>
@@ -253,7 +297,7 @@
   <data name="Settings.AutoStart.Label" xml:space="preserve"><value>Launch at sign-in (M7)</value></data>
   <data name="Settings.AutoStart.Desc" xml:space="preserve"><value>System startup registration is deferred to Mission 7.</value></data>
   <data name="Settings.Updates.Label" xml:space="preserve"><value>Check for updates (M7)</value></data>
-  <data name="Settings.Updates.Desc" xml:space="preserve"><value>No network update requests are made in 0.3.0-alpha. Automatic installation remains disabled.</value></data>
+  <data name="Settings.Updates.Desc" xml:space="preserve"><value>No network update requests are made in 0.4.0-alpha. Automatic installation remains disabled.</value></data>
   <data name="Settings.Widget.Label" xml:space="preserve"><value>Desktop widget (M5)</value></data>
   <data name="Settings.Widget.Desc" xml:space="preserve"><value>Optional compact traffic widget — disabled initially.</value></data>
   <data name="Settings.ReopenOnboarding" xml:space="preserve"><value>Review first-run guide</value></data>
@@ -263,8 +307,12 @@
   <data name="Settings.Collection.EnableLabel" xml:space="preserve"><value>Enable continuous local collection</value></data>
   <data name="Settings.Collection.EnableDesc" xml:space="preserve"><value>Records interface byte counters locally every minute. Disabling preserves existing history.</value></data>
   <data name="Settings.Collection.SampleNow" xml:space="preserve"><value>Collect now</value></data>
-  <data name="Settings.Collection.PerAppLabel" xml:space="preserve"><value>Per-application monitoring (M4)</value></data>
-  <data name="Settings.Collection.PerAppDesc" xml:space="preserve"><value>Disabled by default; planned without custom kernel drivers.</value></data>
+  <data name="Settings.Collection.PerAppLabel" xml:space="preserve"><value>Per-application monitoring</value></data>
+  <data name="Settings.Collection.PerAppDesc" xml:space="preserve"><value>Disabled by default. Uses native Windows ETW (no kernel driver, no URLs/IPs/DNS). Requires Administrator rights or 'Performance Log Users' membership.</value></data>
+  <data name="Settings.Collection.PerAppToggledOn" xml:space="preserve"><value>Per-application monitoring enabled in settings.</value></data>
+  <data name="Settings.Collection.PerAppToggledOff" xml:space="preserve"><value>Per-application monitoring disabled. Historical data was preserved.</value></data>
+  <data name="Settings.Collection.AuthorizedLabel" xml:space="preserve"><value>Collection authorized</value></data>
+  <data name="Settings.Collection.ActiveCollectorLabel" xml:space="preserve"><value>Active collector</value></data>
   <data name="Settings.Collection.ConsentLabel" xml:space="preserve"><value>Consent status</value></data>
   <data name="Settings.Collection.ConsentPending" xml:space="preserve"><value>Not granted — Octelyo will never start continuous collection without your confirmation.</value></data>
   <data name="Settings.Collection.ConsentGranted" xml:space="preserve"><value>Granted — independent collector runs locally and survives window closure.</value></data>

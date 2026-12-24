@@ -5,7 +5,7 @@
 ## Données collectées localement
 
 - **Compteurs réseau** (via `OctetLedger.Core`) : identifiant d'interface, nom, description pilote, type, horodatage UTC, octets reçus et envoyés (deltas).
-- **Aucun contenu inspecté** : Octelyo ne capture pas le contenu des paquets, les sites visités, les requêtes DNS ou les adresses IP distantes.
+- **Surveillance par application (optionnelle, désactivée par défaut)** : identité stable hachée, nom affiché, nom d'exécutable (et chemin local pour l'extraction locale d'icône sans appel réseau), éditeur local, catégorie, direction, protocole (TCP/UDP) et volumes d'octets agrégés à la minute. Aucun argument de ligne de commande, aucune URL, aucun domaine DNS, aucune adresse IP distante (contrôle loopback éphémère en mémoire uniquement) et aucun contenu de paquet ne sont conservés.
 - **Paramètres** : langue, format régional, thème, palette d'accentuation et préférences d'affichage stockés localement dans `settings.json`.
 
 ## Absence de transmission externe

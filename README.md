@@ -2,7 +2,7 @@
 
 **Surveillance et analyse locale du trafic réseau pour Windows, Linux et macOS.**
 
-> **Statut actuel :** `0.3.0-alpha` (Mission 3 — Collecte continue, historique persistant et statistiques réelles).
+> **Statut actuel :** `0.4.0-alpha` (Mission 4 — Consolidation M3 et surveillance réseau par application).
 > Ce dépôt est actuellement **privé**. Aucune release ni aucun paquet public n'est publié.
 
 ## Principes
@@ -14,9 +14,13 @@
 - **Moindre privilège** : aucun pilote noyau personnalisé, aucun certificat payant obligatoire.
 - **Licence** : GNU GPL v3.0 (compatible avec les dépendances MIT/Apache-2.0, voir [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 
-## État réel (0.3.0-alpha)
+## État réel (0.4.0-alpha)
 
-### Implémenté (M1 + M2 + M3)
+### Implémenté (M1 + M2 + M3 + M4)
+- Consolidation M3 : importateur `OctetLedgerHistoryImporter` durci (chevauchements minute/jour, inter-interfaces, ré-import après archivage, conflits vs doublons, validation numérique, empreinte WAL anti-mutation, sauvegarde sans collision, contrôle d'intégrité avant commit) et arrêt IPC `LocalIpcServer` suivi et idempotent.
+- Surveillance réseau par application (`IAppTrafficCollector` / `WindowsEtwAppTrafficCollector`) : ETW natif `Microsoft-Windows-Kernel-Network` sans pilote noyau ni dépendance NuGet, **désactivée par défaut**, zéro activité lorsqu'elle est éteinte, gestion explicite des privilèges (`ERROR_ACCESS_DENIED` → `InsufficientPrivileges` sans modification système), agrégation en mémoire, séparation du trafic tunnel VPN et du trafic non identifié, base SQLite sœur isolée (`octelyo-apps.db`) avec rétention 30 j / 2 ans.
+- Interface **Applications** fonctionnelle : icônes locales réelles (fallback initiales), recherche, tri (total/réception/émission/part/nom), période, graphique de tendance, panneau de détails (TCP/UDP, débits instantanés si disponibles, historique individuel), masquage sans altération des totaux, exports CSV/JSON et carte « Applications principales » de l'Accueil.
+- Voir [docs/APP_MONITORING.md](docs/APP_MONITORING.md) pour le détail technique, les privilèges Windows et les limites VPN.
 - Collecteur autonome (`octelyo-collector`) indépendant de l'interface graphique : survit à la fermeture de la fenêtre, verrou exclusif par dossier de données, journal borné (`collector.log`), zéro port TCP/UDP ouvert, reconnexion transparente à la réouverture.
 - Communication IPC locale durcie (`LocalIpcServer` / `LocalIpcClient`) : Windows Named Pipe avec ACL explicite utilisateur courant (refus explicite `NetworkSid` et `AnonymousSid`), plafonnement à 256 Kio, délais d'attente, liste blanche stricte des commandes, versionnement de protocole et limite de connexions simultanées.
 - Consentement explicite fonctionnel (case présélectionnée dans le guide initial mais aucune collecte lancée avant confirmation ; désactivation arrêtant le collecteur tout en préservant l'historique).
@@ -30,7 +34,6 @@
 - Acquis M2 conservés (design system, logo officiel Premium/Minimal, 3 thèmes, 4 palettes, barre latérale rétractable, 15 langues avec `fr-FR`/`en-US` complets, mode démo isolé).
 
 ### Planifié (missions ultérieures)
-- Surveillance par application (M4).
 - Budgets, notifications et widget bureau (M5).
 - Traduction complète des 13 langues restantes et gestion avancée des sauvegardes utilisateur (M6).
 - Installateurs, démarrage auto définitif, mises à jour et optimisation (M7–M8).

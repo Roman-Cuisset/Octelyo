@@ -136,15 +136,20 @@ internal sealed class CollectorRuntime : IDisposable
     private readonly Lock sync = new();
 
     private OctetLedgerTrafficHistoryStore? store;
+    private AppTrafficHistoryStore? appsStore;
+    private IAppTrafficCollector? appCollector;
     private AppSettings cachedSettings;
     private int intervalSeconds;
     private bool isPaused;
     private int consecutiveErrors;
     private string? lastError;
     private DateTimeOffset? lastSuccessUtc;
+    private DateTimeOffset? lastAppFlushUtc;
     private DateTime? lastRetentionDayLocal;
+    private DateTime? lastAppRetentionDayLocal;
     private IReadOnlyList<LiveRateSnapshot> lastLiveRates = [];
     private DateTimeOffset lastRateSampleUtc = DateTimeOffset.MinValue;
+    private bool appStartAttemptedThisEnable;
 
     public CollectorRuntime(
         IPlatformPaths paths,
@@ -171,7 +176,9 @@ internal sealed class CollectorRuntime : IDisposable
         {
             if (ShouldCollect())
             {
+                SyncAppMonitoringStateLocked();
                 CollectOnceSafe();
+                FlushAppTrafficSafe();
                 RunRetentionIfDue();
             }
 
@@ -204,16 +211,26 @@ internal sealed class CollectorRuntime : IDisposable
                     return Task.FromResult(new IpcResponse(true, JsonSerializer.Serialize(afterSample, IpcProtocol.JsonOptions), ProtocolVersion: IpcProtocol.CurrentVersion));
 
                 case IpcProtocol.CmdPause:
-                    lock (sync) isPaused = true;
+                    lock (sync)
+                    {
+                        isPaused = true;
+                        StopAppMonitoringLocked(flushRemaining: true);
+                    }
                     logger.Write("paused via IPC");
                     return Task.FromResult(new IpcResponse(true, JsonSerializer.Serialize(BuildStatusSnapshot(), IpcProtocol.JsonOptions), ProtocolVersion: IpcProtocol.CurrentVersion));
 
                 case IpcProtocol.CmdResume:
                     lock (sync)
                     {
+                        var prevPerApp = cachedSettings.PerAppMonitoringEnabled;
                         cachedSettings = SafeLoadSettings();
                         isPaused = false;
                         intervalSeconds = Math.Clamp(cachedSettings.CollectorIntervalSeconds, 5, 3600);
+                        if (cachedSettings.PerAppMonitoringEnabled != prevPerApp)
+                        {
+                            appStartAttemptedThisEnable = false;
+                        }
+                        SyncAppMonitoringStateLocked();
                     }
                     logger.Write("resumed via IPC");
                     return Task.FromResult(new IpcResponse(true, JsonSerializer.Serialize(BuildStatusSnapshot(), IpcProtocol.JsonOptions), ProtocolVersion: IpcProtocol.CurrentVersion));
@@ -221,14 +238,27 @@ internal sealed class CollectorRuntime : IDisposable
                 case IpcProtocol.CmdReloadSettings:
                     lock (sync)
                     {
+                        var prevPerApp = cachedSettings.PerAppMonitoringEnabled;
                         cachedSettings = SafeLoadSettings();
                         intervalSeconds = Math.Clamp(cachedSettings.CollectorIntervalSeconds, 5, 3600);
                         if (!cachedSettings.CollectionConsentGranted)
                         {
                             isPaused = true;
                         }
+                        if (cachedSettings.PerAppMonitoringEnabled != prevPerApp)
+                        {
+                            appStartAttemptedThisEnable = false;
+                        }
+                        SyncAppMonitoringStateLocked();
                     }
                     return Task.FromResult(new IpcResponse(true, JsonSerializer.Serialize(BuildStatusSnapshot(), IpcProtocol.JsonOptions), ProtocolVersion: IpcProtocol.CurrentVersion));
+
+                case IpcProtocol.CmdGetAppStatus:
+                    return Task.FromResult(new IpcResponse(true, JsonSerializer.Serialize(BuildAppStatusSnapshot(), IpcProtocol.JsonOptions), ProtocolVersion: IpcProtocol.CurrentVersion));
+
+                case IpcProtocol.CmdGetAppRates:
+                    var appRates = ReadOnDemandAppRates();
+                    return Task.FromResult(new IpcResponse(true, JsonSerializer.Serialize(appRates, IpcProtocol.JsonOptions), ProtocolVersion: IpcProtocol.CurrentVersion));
 
                 case IpcProtocol.CmdGetInterfaces:
                     var ifaces = monitor.ReadInterfaces(includeFilterDuplicates: false);
@@ -331,25 +361,182 @@ internal sealed class CollectorRuntime : IDisposable
         }
     }
 
+    private void SyncAppMonitoringStateLocked()
+    {
+        var shouldRun = !isPaused && cachedSettings.PerAppMonitoringEnabled;
+        if (!shouldRun)
+        {
+            StopAppMonitoringLocked(flushRemaining: true);
+            return;
+        }
+
+        if (appCollector is { IsRunning: true })
+        {
+            return;
+        }
+
+        if (appStartAttemptedThisEnable)
+        {
+            return;
+        }
+
+        appStartAttemptedThisEnable = true;
+        if (appCollector is null)
+        {
+            var scopeHash = paths is OctelyoPlatformPaths p ? p.ScopeHash : paths.DataDirectory.GetHashCode(StringComparison.Ordinal).ToString("x8", CultureInfo.InvariantCulture);
+            appCollector = PlatformAppTrafficCollectorFactory.Create(scopeHash);
+        }
+
+        var started = appCollector.StartCapture();
+        logger.Write(started
+            ? $"per-app monitoring started backend={appCollector.BackendName}"
+            : $"per-app monitoring unavailable state={appCollector.State} code={appCollector.NativeErrorCode} detail={appCollector.LastError}");
+    }
+
+    private void StopAppMonitoringLocked(bool flushRemaining)
+    {
+        if (appCollector is null) return;
+        if (flushRemaining && appCollector.IsRunning)
+        {
+            FlushAppTrafficLocked();
+        }
+        try
+        {
+            appCollector.StopCapture();
+            if (!cachedSettings.PerAppMonitoringEnabled)
+            {
+                appCollector.Dispose();
+                appCollector = null;
+                appsStore?.Dispose();
+                appsStore = null;
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.Write($"per-app stop warning: {ex.Message}");
+        }
+    }
+
+    private void FlushAppTrafficSafe()
+    {
+        lock (sync)
+        {
+            FlushAppTrafficLocked();
+        }
+    }
+
+    private void FlushAppTrafficLocked()
+    {
+        if (appCollector is null || !appCollector.IsRunning) return;
+        try
+        {
+            var nowUtc = DateTimeOffset.UtcNow;
+            var batch = appCollector.DrainPendingBatch(nowUtc);
+            if (batch.Buckets.Count == 0 && batch.Intervals.Count == 0) return;
+
+            var appsDbPath = paths is OctelyoPlatformPaths p
+                ? p.AppsDatabasePath
+                : Path.Combine(paths.DataDirectory, OctelyoPlatformPaths.AppsDatabaseFileName);
+            appsStore ??= new AppTrafficHistoryStore(appsDbPath);
+            appsStore.SaveBatch(batch);
+            lastAppFlushUtc = nowUtc;
+        }
+        catch (Exception ex) when (ex is SqliteException or InvalidDataException or IOException or UnauthorizedAccessException)
+        {
+            logger.Write($"per-app flush error: {ex.Message}");
+            try { appsStore?.Dispose(); } catch { }
+            appsStore = null;
+        }
+    }
+
+    private AppMonitoringStatusSnapshot BuildAppStatusSnapshot()
+    {
+        lock (sync)
+        {
+            if (!cachedSettings.PerAppMonitoringEnabled)
+            {
+                return new AppMonitoringStatusSnapshot(
+                    Enabled: false,
+                    AppMonitoringState.Disabled,
+                    appCollector?.BackendName ?? (OperatingSystem.IsWindows() ? "Windows ETW" : "Platform backend"),
+                    HasRequiredPrivileges: appCollector?.HasRequiredPrivileges ?? true,
+                    NativeErrorCode: 0,
+                    StatusDetail: null,
+                    EventsProcessed: 0,
+                    EventsLost: 0,
+                    BuffersLost: 0,
+                    TrackedApplications: 0,
+                    LastFlushUtc: lastAppFlushUtc,
+                    HasVpnProcessTraffic: false,
+                    UnidentifiedBytesTotal: 0);
+            }
+
+            if (appCollector is null)
+            {
+                return new AppMonitoringStatusSnapshot(
+                    Enabled: true,
+                    AppMonitoringState.Disabled,
+                    OperatingSystem.IsWindows() ? "Windows ETW" : "Platform backend",
+                    HasRequiredPrivileges: true,
+                    NativeErrorCode: 0,
+                    StatusDetail: null,
+                    0, 0, 0, 0,
+                    lastAppFlushUtc,
+                    false,
+                    0);
+            }
+
+            return appCollector.GetStatusSnapshot(enabled: true, lastAppFlushUtc);
+        }
+    }
+
+    private IReadOnlyList<AppLiveRateSnapshot> ReadOnDemandAppRates()
+    {
+        lock (sync)
+        {
+            if (appCollector is null || !appCollector.IsRunning) return [];
+            return appCollector.GetCurrentRates(DateTimeOffset.UtcNow);
+        }
+    }
+
     private void RunRetentionIfDue()
     {
         var todayLocal = DateTime.Now.Date;
         lock (sync)
         {
-            if (lastRetentionDayLocal == todayLocal || store is null) return;
-            try
+            if (lastRetentionDayLocal != todayLocal && store is not null)
             {
-                var retentionDays = Math.Clamp(cachedSettings.RetentionRawDays, 2, 3660);
-                var summary = store.ApplyRetention(retentionDays, DateTimeOffset.UtcNow);
-                lastRetentionDayLocal = todayLocal;
-                if (summary.RawMinutesArchived > 0)
+                try
                 {
-                    logger.Write($"retention archived={summary.RawMinutesArchived} minutes into {summary.DailyRowsWritten} daily rows");
+                    var retentionDays = Math.Clamp(cachedSettings.RetentionRawDays, 2, 3660);
+                    var summary = store.ApplyRetention(retentionDays, DateTimeOffset.UtcNow);
+                    lastRetentionDayLocal = todayLocal;
+                    if (summary.RawMinutesArchived > 0)
+                    {
+                        logger.Write($"retention archived={summary.RawMinutesArchived} minutes into {summary.DailyRowsWritten} daily rows");
+                    }
+                }
+                catch (Exception ex) when (ex is SqliteException or IOException)
+                {
+                    logger.Write($"retention error: {ex.Message}");
                 }
             }
-            catch (Exception ex) when (ex is SqliteException or IOException)
+
+            if (lastAppRetentionDayLocal != todayLocal && appsStore is not null)
             {
-                logger.Write($"retention error: {ex.Message}");
+                try
+                {
+                    var appRet = appsStore.ApplyRetention(DateTimeOffset.UtcNow);
+                    lastAppRetentionDayLocal = todayLocal;
+                    if (appRet.RawMinutesArchived > 0 || appRet.DailyRowsPurged > 0)
+                    {
+                        logger.Write($"per-app retention archived={appRet.RawMinutesArchived} minutes into {appRet.DailyRowsWritten} days, purged={appRet.DailyRowsPurged}");
+                    }
+                }
+                catch (Exception ex) when (ex is SqliteException or IOException)
+                {
+                    logger.Write($"per-app retention error: {ex.Message}");
+                }
             }
         }
     }
@@ -462,6 +649,11 @@ internal sealed class CollectorRuntime : IDisposable
     {
         lock (sync)
         {
+            StopAppMonitoringLocked(flushRemaining: true);
+            appCollector?.Dispose();
+            appCollector = null;
+            appsStore?.Dispose();
+            appsStore = null;
             store?.Dispose();
             store = null;
         }

@@ -12,6 +12,7 @@ public sealed class OctelyoPlatformPaths : IPlatformPaths
 {
     public const string DefaultProductName = "Octelyo";
     public const string DatabaseFileName = "octelyo.db";
+    public const string AppsDatabaseFileName = "octelyo-apps.db";
     public const string SettingsFileName = "settings.json";
     public const string CollectorLogFileName = "collector.log";
     public const string CollectorLockFileName = "collector.lock";
@@ -22,15 +23,17 @@ public sealed class OctelyoPlatformPaths : IPlatformPaths
             ? Path.GetFullPath(dataDirectoryOverride)
             : ResolveDefaultDataDirectory();
 
-        var scopeHash = ComputeScopeHash(DataDirectory);
+        ScopeHash = ComputeScopeHash(DataDirectory);
         IpcEndpointName = OperatingSystem.IsWindows()
-            ? $@"\\.\pipe\octelyo-ipc-{scopeHash}"
-            : Path.Combine(ResolveUnixRuntimeDirectory(), $"octelyo-{scopeHash}.sock");
+            ? $@"\\.\pipe\octelyo-ipc-{ScopeHash}"
+            : Path.Combine(ResolveUnixRuntimeDirectory(), $"octelyo-{ScopeHash}.sock");
     }
 
+    public string ScopeHash { get; }
     public string ProductName => DefaultProductName;
     public string DataDirectory { get; }
     public string DatabasePath => Path.Combine(DataDirectory, DatabaseFileName);
+    public string AppsDatabasePath => Path.Combine(DataDirectory, AppsDatabaseFileName);
     public string SettingsPath => Path.Combine(DataDirectory, SettingsFileName);
     public string CollectorLogPath => Path.Combine(DataDirectory, CollectorLogFileName);
     public string CollectorLockPath => Path.Combine(DataDirectory, CollectorLockFileName);

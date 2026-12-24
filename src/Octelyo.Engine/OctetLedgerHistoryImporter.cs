@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.Data.Sqlite;
 using Octelyo.Abstractions;
 using OctetLedger.Core;
@@ -7,19 +9,35 @@ namespace Octelyo.Engine;
 
 /// <summary>
 /// Read-only inspector and atomic importer for OctetLedger SQLite databases (schema v6 or earlier).
-/// Always requires an explicit file path (never touches the owner's production OctetLedger database automatically),
-/// validates integrity, previews duplicates and ambiguous overlaps, backs up the target Octelyo database,
-/// and executes inside a single atomic transaction with zero double-counting.
+/// Guarantees:
+/// - Explicit source file path required; never reads or alters the owner's production OctetLedger database automatically.
+/// - Source remains untouched (read-only access, WAL-aware fingerprinting to detect changes between preview and import).
+/// - Strict deduplication and conflict classification across minute rows AND daily archive rows:
+///   * Exact duplicate (same normalized key and identical payload) -> skipped as duplicate.
+///   * Conflict (same normalized key, different bytes or stats) -> existing row preserved, source row skipped.
+///   * Ambiguous overlap (same minute/day across different interface IDs, or minute-vs-day overlap in either direction,
+///     including re-imports after retention archiving) -> existing data preserved, ambiguous row skipped.
+/// - Never fabricates time distribution for daily archives and never double counts.
+/// - Protects active collector baselines (never overwrites existing <c>adapter_state</c> rows; inserts historical-only
+///   adapters with <c>last_observed_active = 0</c> and sentinel baselines so first local observation triggers a clean reset gap
+///   instead of a fabricated delta).
+/// - Collision-free backup naming and transaction-consistent integrity check (<c>PRAGMA integrity_check</c> and
+///   <c>PRAGMA foreign_key_check</c>) executed BEFORE committing.
 /// </summary>
 public static class OctetLedgerHistoryImporter
 {
     private const int ExpectedApplicationId = 0x4F4C4447; // OLDG
+    private const double StatTolerance = 1e-6;
 
-    public static OctetLedgerImportPreview Preview(string sourceDatabasePath, string targetDatabasePath)
+    public static OctetLedgerImportPreview Preview(
+        string sourceDatabasePath,
+        string targetDatabasePath,
+        TimeZoneInfo? timeZone = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(sourceDatabasePath);
         ArgumentException.ThrowIfNullOrWhiteSpace(targetDatabasePath);
 
+        var tz = timeZone ?? TimeZoneInfo.Local;
         var sourceFull = Path.GetFullPath(sourceDatabasePath);
         var targetFull = Path.GetFullPath(targetDatabasePath);
 
@@ -32,107 +50,30 @@ public static class OctetLedgerHistoryImporter
             return InvalidPreview(sourceFull, "Source database must differ from the active Octelyo database.");
         }
 
+        var sourceHasWal = HasNonEmptyFile(sourceFull + "-wal");
+        string sourceFingerprint;
+        try
+        {
+            sourceFingerprint = ComputeSourceFingerprint(sourceFull);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return InvalidPreview(sourceFull, $"Unable to read source database fingerprint: {ex.Message}");
+        }
+
         var check = TrafficStore.CheckIntegrity(sourceFull);
         if (!check.IsHealthy)
         {
             return InvalidPreview(sourceFull, $"Source integrity check failed: {string.Join("; ", check.Messages)}");
         }
 
-        var warnings = new List<string>();
         try
         {
             using var src = OpenReadOnly(sourceFull);
-            var appId = ReadPragma(src, "application_id");
-            var version = ReadPragma(src, "user_version");
-            if (appId != 0 && appId != ExpectedApplicationId)
-            {
-                return InvalidPreview(sourceFull, "Source database does not belong to OctetLedger.");
-            }
-            if (version > TrafficStore.CurrentSchemaVersion)
-            {
-                return InvalidPreview(sourceFull, $"Source schema version {version} is newer than supported version {TrafficStore.CurrentSchemaVersion}.");
-            }
-
-            var tables = ReadUserTables(src);
-            var hasMinutes = tables.Contains("traffic_minute");
-            var hasDays = tables.Contains("traffic_archive_day");
-            var hasAdapters = tables.Contains("adapter_state");
-            if (!hasAdapters || (!hasMinutes && !hasDays))
-            {
-                return InvalidPreview(sourceFull, "Source database is missing required OctetLedger traffic tables.");
-            }
-
-            var srcInterfaces = ScalarLong(src, "SELECT COUNT(*) FROM adapter_state;");
-            var srcMinutes = hasMinutes ? ScalarLong(src, "SELECT COUNT(*) FROM traffic_minute;") : 0;
-            var srcDays = hasDays ? ScalarLong(src, "SELECT COUNT(*) FROM traffic_archive_day;") : 0;
-            var (earliest, latest) = ReadDateRange(src, hasMinutes, hasDays);
-
-            long dupMinutes = 0, dupDays = 0, ambigMinutes = 0;
-            if (File.Exists(targetFull))
-            {
-                using var dst = OpenReadOnly(targetFull);
-                var dstTables = ReadUserTables(dst);
-                if (dstTables.Contains("traffic_minute") && hasMinutes)
-                {
-                    var dstMinuteKeys = ReadCompositeKeys(dst, "SELECT interface_id, minute_utc FROM traffic_minute;");
-                    var dstMinuteTimes = ReadTimeKeys(dst, "SELECT DISTINCT minute_utc FROM traffic_minute;");
-                    using var cmd = src.CreateCommand();
-                    cmd.CommandText = "SELECT interface_id, minute_utc FROM traffic_minute;";
-                    using var reader = cmd.ExecuteReader();
-                    while (reader.Read())
-                    {
-                        var ifaceId = reader.GetString(0);
-                        var ts = reader.GetString(1);
-                        if (dstMinuteKeys.Contains((ifaceId, ts)))
-                            dupMinutes++;
-                        else if (dstMinuteTimes.Contains(ts))
-                            ambigMinutes++;
-                    }
-                }
-                if (dstTables.Contains("traffic_archive_day") && hasDays)
-                {
-                    var dstDayKeys = ReadCompositeKeys(dst, "SELECT interface_id, day_utc FROM traffic_archive_day;");
-                    using var cmd = src.CreateCommand();
-                    cmd.CommandText = "SELECT interface_id, day_utc FROM traffic_archive_day;";
-                    using var reader = cmd.ExecuteReader();
-                    while (reader.Read())
-                    {
-                        if (dstDayKeys.Contains((reader.GetString(0), reader.GetString(1))))
-                            dupDays++;
-                    }
-                }
-            }
-
-            if (dupMinutes > 0 || dupDays > 0)
-            {
-                warnings.Add($"Exact duplicate rows will be skipped ({dupMinutes} minute(s), {dupDays} day(s)).");
-            }
-            if (ambigMinutes > 0)
-            {
-                warnings.Add($"Overlapping timestamps with different interface IDs detected ({ambigMinutes} minute(s)); they will be skipped to prevent double counting.");
-            }
-            if (version < TrafficStore.CurrentSchemaVersion)
-            {
-                warnings.Add($"Legacy schema v{version} detected; missing statistics columns will use conservative defaults.");
-            }
-
-            return new OctetLedgerImportPreview(
-                sourceFull,
-                IsValid: true,
-                version,
-                (int)srcInterfaces,
-                srcMinutes,
-                srcDays,
-                dupMinutes,
-                dupDays,
-                ambigMinutes,
-                Math.Max(0, srcMinutes - dupMinutes - ambigMinutes),
-                Math.Max(0, srcDays - dupDays),
-                earliest,
-                latest,
-                warnings);
+            var plan = AnalyzeImport(src, targetFull, targetTx: null, tz, sourceFull, sourceFingerprint, sourceHasWal);
+            return plan.Preview;
         }
-        catch (Exception ex) when (ex is SqliteException or IOException or InvalidDataException)
+        catch (Exception ex) when (ex is SqliteException or IOException or InvalidDataException or UnauthorizedAccessException)
         {
             return InvalidPreview(sourceFull, ex.Message);
         }
@@ -141,63 +82,164 @@ public static class OctetLedgerHistoryImporter
     public static OctetLedgerImportResult Import(
         string sourceDatabasePath,
         string targetDatabasePath,
-        string? backupDirectory = null)
+        string? backupDirectory = null,
+        string? expectedSourceFingerprint = null,
+        TimeZoneInfo? timeZone = null)
     {
-        var preview = Preview(sourceDatabasePath, targetDatabasePath);
-        if (!preview.IsValid)
-        {
-            return new OctetLedgerImportResult(false, null, 0, 0, 0, 0, preview.Error);
-        }
+        ArgumentException.ThrowIfNullOrWhiteSpace(sourceDatabasePath);
+        ArgumentException.ThrowIfNullOrWhiteSpace(targetDatabasePath);
 
+        var tz = timeZone ?? TimeZoneInfo.Local;
         var sourceFull = Path.GetFullPath(sourceDatabasePath);
         var targetFull = Path.GetFullPath(targetDatabasePath);
+
+        if (!File.Exists(sourceFull))
+        {
+            return new OctetLedgerImportResult(false, null, 0, 0, 0, 0, "Source database file does not exist.");
+        }
+        if (string.Equals(sourceFull, targetFull, StringComparison.OrdinalIgnoreCase))
+        {
+            return new OctetLedgerImportResult(false, null, 0, 0, 0, 0, "Source database must differ from the active Octelyo database.");
+        }
+
+        string currentFingerprint;
+        try
+        {
+            currentFingerprint = ComputeSourceFingerprint(sourceFull);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return new OctetLedgerImportResult(false, null, 0, 0, 0, 0, $"Unable to verify source database fingerprint: {ex.Message}");
+        }
+
+        if (!string.IsNullOrWhiteSpace(expectedSourceFingerprint) &&
+            !string.Equals(expectedSourceFingerprint, currentFingerprint, StringComparison.Ordinal))
+        {
+            return new OctetLedgerImportResult(
+                false,
+                null,
+                0,
+                0,
+                0,
+                0,
+                "Source database changed since preview. Refresh the preview before importing.");
+        }
+
+        var check = TrafficStore.CheckIntegrity(sourceFull);
+        if (!check.IsHealthy)
+        {
+            return new OctetLedgerImportResult(
+                false,
+                null,
+                0,
+                0,
+                0,
+                0,
+                $"Source integrity check failed: {string.Join("; ", check.Messages)}");
+        }
+
         string? backupPath = null;
+        bool committed = false;
 
         try
         {
-            // Ensure target schema exists & take a safety backup before touching any data.
+            var targetExisted = File.Exists(targetFull) && new FileInfo(targetFull).Length > 0;
+            // Ensure target schema exists using the shared engine without altering existing rows.
             using (var targetStore = new OctetLedgerTrafficHistoryStore(targetFull))
             {
-                if (File.Exists(targetFull) && new FileInfo(targetFull).Length > 0)
-                {
-                    var dir = backupDirectory ?? Path.GetDirectoryName(targetFull) ?? ".";
-                    var stamp = DateTimeOffset.UtcNow.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
-                    backupPath = Path.Combine(dir, $"octelyo.before-import-{stamp}.db");
-                    targetStore.Backup(backupPath);
-                }
+                _ = targetStore.DatabasePath;
             }
 
-            long importedMinutes = 0, importedDays = 0, skippedDup = 0, skippedAmbig = 0;
+            // Re-verify source wasn't mutated before opening read/write transaction.
+            var preTxFingerprint = ComputeSourceFingerprint(sourceFull);
+            if (!string.Equals(currentFingerprint, preTxFingerprint, StringComparison.Ordinal))
+            {
+                return new OctetLedgerImportResult(
+                    false,
+                    null,
+                    0,
+                    0,
+                    0,
+                    0,
+                    "Source database changed during import preparation. Import aborted safely.");
+            }
 
             using var src = OpenReadOnly(sourceFull);
-            var srcTables = ReadUserTables(src);
-            var srcHasMinuteStats = ColumnExists(src, "traffic_minute", "interval_seconds") &&
-                                    ColumnExists(src, "traffic_minute", "peak_bytes_per_second") &&
-                                    ColumnExists(src, "traffic_minute", "longest_interval_seconds");
-            var srcHasLastActive = ColumnExists(src, "adapter_state", "last_observed_active");
-
             using var dst = new SqliteConnection(new SqliteConnectionStringBuilder
             {
                 DataSource = targetFull,
                 Mode = SqliteOpenMode.ReadWrite,
                 Cache = SqliteCacheMode.Private,
                 Pooling = false,
-                DefaultTimeout = 5
+                DefaultTimeout = 10
             }.ToString());
             dst.Open();
 
-            using var tx = dst.BeginTransaction(deferred: false);
-            var existingMinuteTimes = ReadTimeKeys(dst, "SELECT DISTINCT minute_utc FROM traffic_minute;", tx);
-            var existingMinuteKeys = ReadCompositeKeys(dst, "SELECT interface_id, minute_utc FROM traffic_minute;", tx);
-            var existingDayKeys = ReadCompositeKeys(dst, "SELECT interface_id, day_utc FROM traffic_archive_day;", tx);
-
-            // 1. Copy missing adapter_state metadata without overwriting active Octelyo baselines.
-            using (var srcCmd = src.CreateCommand())
+            using (var pragmas = dst.CreateCommand())
             {
-                srcCmd.CommandText = srcHasLastActive
-                    ? "SELECT interface_id, name, description, type, last_received, last_sent, last_seen_utc FROM adapter_state;"
-                    : "SELECT interface_id, name, description, type, last_received, last_sent, last_seen_utc FROM adapter_state;";
-                using var reader = srcCmd.ExecuteReader();
+                pragmas.CommandText = "PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 10000;";
+                pragmas.ExecuteNonQuery();
+            }
+
+            // Create a collision-free, integrity-verified backup BEFORE writing.
+            // Taking the backup immediately before acquiring BEGIN IMMEDIATE (or right inside if supported)
+            // keeps it consistent even with an active collector; SQLite's online BackupDatabase API
+            // always produces a transactionally consistent snapshot.
+            if (targetExisted)
+            {
+                var dir = backupDirectory ?? Path.GetDirectoryName(targetFull) ?? ".";
+                Directory.CreateDirectory(dir);
+                backupPath = CreateUniqueBackupPath(dir);
+                using (var backupConn = new SqliteConnection(new SqliteConnectionStringBuilder
+                {
+                    DataSource = backupPath,
+                    Mode = SqliteOpenMode.ReadWriteCreate,
+                    Cache = SqliteCacheMode.Private,
+                    Pooling = false
+                }.ToString()))
+                {
+                    backupConn.Open();
+                    dst.BackupDatabase(backupConn);
+                }
+
+                var backupCheck = TrafficStore.CheckIntegrity(backupPath);
+                if (!backupCheck.IsHealthy)
+                {
+                    TryDeleteFile(backupPath);
+                    return new OctetLedgerImportResult(
+                        false,
+                        null,
+                        0,
+                        0,
+                        0,
+                        0,
+                        $"Safety backup integrity check failed: {string.Join("; ", backupCheck.Messages)}");
+                }
+            }
+
+            using var tx = dst.BeginTransaction(deferred: false);
+
+            var plan = AnalyzeImportInternal(
+                src,
+                dst,
+                tx,
+                tz,
+                sourceFull,
+                currentFingerprint,
+                HasNonEmptyFile(sourceFull + "-wal"));
+
+            if (!plan.Preview.IsValid)
+            {
+                tx.Rollback();
+                return new OctetLedgerImportResult(false, backupPath, 0, 0, 0, 0, plan.Preview.Error);
+            }
+
+            // 1. Insert missing adapter_state rows WITHOUT overwriting active collector baselines.
+            // For newly added historical-only interfaces, use long.MaxValue as sentinel baseline so that
+            // if the adapter ever comes online locally, OctetLedger.Core records a clean counter_reset gap
+            // (0 delta) rather than inventing traffic from a stale/foreign counter value.
+            if (plan.AdaptersToInsert.Count > 0)
+            {
                 using var ins = dst.CreateCommand();
                 ins.Transaction = tx;
                 ins.CommandText = """
@@ -213,27 +255,23 @@ public static class OctetLedgerHistoryImporter
                 var pTx = ins.Parameters.Add("$tx", SqliteType.Integer);
                 var pSeen = ins.Parameters.Add("$seen", SqliteType.Text);
 
-                while (reader.Read())
+                foreach (var a in plan.AdaptersToInsert)
                 {
-                    pId.Value = reader.GetString(0);
-                    pName.Value = reader.GetString(1);
-                    pDesc.Value = reader.GetString(2);
-                    pType.Value = reader.GetString(3);
-                    pRx.Value = reader.GetInt64(4);
-                    pTx.Value = reader.GetInt64(5);
-                    pSeen.Value = reader.GetString(6);
+                    pId.Value = a.InterfaceId;
+                    pName.Value = a.Name;
+                    pDesc.Value = a.Description;
+                    pType.Value = a.Type;
+                    pRx.Value = long.MaxValue;
+                    pTx.Value = long.MaxValue;
+                    pSeen.Value = a.LastSeenUtc;
                     ins.ExecuteNonQuery();
                 }
             }
 
-            // 2. Import non-duplicate, non-ambiguous minute buckets.
-            if (srcTables.Contains("traffic_minute"))
+            // 2. Insert validated, non-duplicate, non-conflicting, non-overlapping minute rows.
+            long importedMinutes = 0;
+            if (plan.MinutesToInsert.Count > 0)
             {
-                using var srcCmd = src.CreateCommand();
-                srcCmd.CommandText = srcHasMinuteStats
-                    ? "SELECT interface_id, minute_utc, bytes_received, bytes_sent, interval_seconds, peak_bytes_per_second, longest_interval_seconds FROM traffic_minute;"
-                    : "SELECT interface_id, minute_utc, bytes_received, bytes_sent FROM traffic_minute;";
-                using var reader = srcCmd.ExecuteReader();
                 using var ins = dst.CreateCommand();
                 ins.Transaction = tx;
                 ins.CommandText = """
@@ -249,46 +287,24 @@ public static class OctetLedgerHistoryImporter
                 var pPeak = ins.Parameters.Add("$peak", SqliteType.Real);
                 var pLong = ins.Parameters.Add("$longSec", SqliteType.Real);
 
-                while (reader.Read())
+                foreach (var m in plan.MinutesToInsert)
                 {
-                    var id = reader.GetString(0);
-                    var min = reader.GetString(1);
-                    if (existingMinuteKeys.Contains((id, min)))
-                    {
-                        skippedDup++;
-                        continue;
-                    }
-                    if (existingMinuteTimes.Contains(min))
-                    {
-                        skippedAmbig++;
-                        continue;
-                    }
-
-                    var rx = reader.GetInt64(2);
-                    var txBytes = reader.GetInt64(3);
-                    var intSec = srcHasMinuteStats ? reader.GetDouble(4) : 60.0;
-                    var peak = srcHasMinuteStats ? reader.GetDouble(5) : (rx + txBytes) / Math.Max(1.0, intSec);
-                    var longSec = srcHasMinuteStats ? reader.GetDouble(6) : intSec;
-
-                    pId.Value = id;
-                    pMin.Value = min;
-                    pRx.Value = rx;
-                    pTx.Value = txBytes;
-                    pInt.Value = intSec;
-                    pPeak.Value = peak;
-                    pLong.Value = longSec;
+                    pId.Value = m.InterfaceId;
+                    pMin.Value = m.NormalizedTimestamp;
+                    pRx.Value = m.BytesReceived;
+                    pTx.Value = m.BytesSent;
+                    pInt.Value = m.IntervalSeconds;
+                    pPeak.Value = m.PeakBytesPerSecond;
+                    pLong.Value = m.LongestIntervalSeconds;
                     ins.ExecuteNonQuery();
-                    existingMinuteKeys.Add((id, min));
                     importedMinutes++;
                 }
             }
 
-            // 3. Import non-duplicate daily archive rows.
-            if (srcTables.Contains("traffic_archive_day"))
+            // 3. Insert validated, non-duplicate, non-conflicting, non-overlapping daily archive rows.
+            long importedDays = 0;
+            if (plan.DaysToInsert.Count > 0)
             {
-                using var srcCmd = src.CreateCommand();
-                srcCmd.CommandText = "SELECT interface_id, day_utc, bytes_received, bytes_sent, interval_seconds, peak_bytes_per_second, longest_interval_seconds FROM traffic_archive_day;";
-                using var reader = srcCmd.ExecuteReader();
                 using var ins = dst.CreateCommand();
                 ins.Transaction = tx;
                 ins.CommandText = """
@@ -304,48 +320,689 @@ public static class OctetLedgerHistoryImporter
                 var pPeak = ins.Parameters.Add("$peak", SqliteType.Real);
                 var pLong = ins.Parameters.Add("$longSec", SqliteType.Real);
 
-                while (reader.Read())
+                foreach (var d in plan.DaysToInsert)
                 {
-                    var id = reader.GetString(0);
-                    var day = reader.GetString(1);
-                    if (existingDayKeys.Contains((id, day)))
-                    {
-                        skippedDup++;
-                        continue;
-                    }
-
-                    pId.Value = id;
-                    pDay.Value = day;
-                    pRx.Value = reader.GetInt64(2);
-                    pTx.Value = reader.GetInt64(3);
-                    pInt.Value = reader.GetDouble(4);
-                    pPeak.Value = reader.GetDouble(5);
-                    pLong.Value = reader.GetDouble(6);
+                    pId.Value = d.InterfaceId;
+                    pDay.Value = d.NormalizedTimestamp;
+                    pRx.Value = d.BytesReceived;
+                    pTx.Value = d.BytesSent;
+                    pInt.Value = d.IntervalSeconds;
+                    pPeak.Value = d.PeakBytesPerSecond;
+                    pLong.Value = d.LongestIntervalSeconds;
                     ins.ExecuteNonQuery();
-                    existingDayKeys.Add((id, day));
                     importedDays++;
                 }
             }
 
-            tx.Commit();
+            // 4. Verify integrity and foreign keys BEFORE committing the transaction.
+            var preCommitIssues = VerifyIntegrityInTransaction(dst, tx);
+            if (preCommitIssues.Count > 0)
+            {
+                tx.Rollback();
+                return new OctetLedgerImportResult(
+                    false,
+                    backupPath,
+                    0,
+                    0,
+                    plan.Preview.ExactDuplicateMinutes + plan.Preview.ExactDuplicateDays,
+                    plan.Preview.AmbiguousOverlappingMinutes + plan.Preview.AmbiguousOverlappingDays,
+                    $"Pre-commit integrity check failed (transaction rolled back): {string.Join("; ", preCommitIssues)}",
+                    SkippedConflicts: plan.Preview.ConflictingMinutes + plan.Preview.ConflictingDays,
+                    SkippedInvalid: plan.Preview.InvalidOrOrphanRows);
+            }
 
+            tx.Commit();
+            committed = true;
+
+            // Optional post-commit sanity check. Never overwrite the live DB automatically if it fails,
+            // because an active collector may already have appended newer rows after commit.
             var postCheck = TrafficStore.CheckIntegrity(targetFull);
             if (!postCheck.IsHealthy)
             {
-                return new OctetLedgerImportResult(false, backupPath, 0, 0, skippedDup, skippedAmbig,
-                    $"Post-import integrity check failed: {string.Join("; ", postCheck.Messages)}");
+                var guidance = backupPath is not null
+                    ? $"The transaction was already committed. Do NOT blindly replace the active database if the collector is running, or newer samples will be lost. Stop the collector first, inspect both databases, and restore from '{backupPath}' only if required."
+                    : "The transaction was already committed. Stop the collector and run an integrity diagnostic before taking further action.";
+                return new OctetLedgerImportResult(
+                    false,
+                    backupPath,
+                    importedMinutes,
+                    importedDays,
+                    plan.Preview.ExactDuplicateMinutes + plan.Preview.ExactDuplicateDays,
+                    plan.Preview.AmbiguousOverlappingMinutes + plan.Preview.AmbiguousOverlappingDays,
+                    $"Post-commit integrity check failed: {string.Join("; ", postCheck.Messages)}",
+                    SkippedConflicts: plan.Preview.ConflictingMinutes + plan.Preview.ConflictingDays,
+                    SkippedInvalid: plan.Preview.InvalidOrOrphanRows,
+                    CommittedBeforeFailure: true,
+                    RecoveryGuidance: guidance);
             }
 
-            return new OctetLedgerImportResult(true, backupPath, importedMinutes, importedDays, skippedDup, skippedAmbig);
+            return new OctetLedgerImportResult(
+                true,
+                backupPath,
+                importedMinutes,
+                importedDays,
+                plan.Preview.ExactDuplicateMinutes + plan.Preview.ExactDuplicateDays,
+                plan.Preview.AmbiguousOverlappingMinutes + plan.Preview.AmbiguousOverlappingDays,
+                Error: null,
+                SkippedConflicts: plan.Preview.ConflictingMinutes + plan.Preview.ConflictingDays,
+                SkippedInvalid: plan.Preview.InvalidOrOrphanRows);
         }
-        catch (Exception ex) when (ex is SqliteException or IOException or InvalidDataException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is SqliteException or IOException or InvalidDataException or UnauthorizedAccessException or OverflowException)
         {
-            return new OctetLedgerImportResult(false, backupPath, 0, 0, 0, 0, ex.Message);
+            var guidance = committed && backupPath is not null
+                ? $"An error occurred after commit. The pre-import backup was preserved at '{backupPath}' without overwriting the active database (to avoid losing concurrent collector writes)."
+                : null;
+            return new OctetLedgerImportResult(
+                false,
+                backupPath,
+                0,
+                0,
+                0,
+                0,
+                ex.Message,
+                CommittedBeforeFailure: committed,
+                RecoveryGuidance: guidance);
         }
     }
 
+    private static ImportPlan AnalyzeImport(
+        SqliteConnection src,
+        string targetFull,
+        SqliteTransaction? targetTx,
+        TimeZoneInfo tz,
+        string sourceFull,
+        string sourceFingerprint,
+        bool sourceHasWal)
+    {
+        if (!File.Exists(targetFull) || new FileInfo(targetFull).Length == 0)
+        {
+            return AnalyzeImportInternal(src, dst: null, targetTx: null, tz, sourceFull, sourceFingerprint, sourceHasWal);
+        }
+
+        using var dst = OpenReadOnly(targetFull);
+        return AnalyzeImportInternal(src, dst, targetTx, tz, sourceFull, sourceFingerprint, sourceHasWal);
+    }
+
+    private static ImportPlan AnalyzeImportInternal(
+        SqliteConnection src,
+        SqliteConnection? dst,
+        SqliteTransaction? targetTx,
+        TimeZoneInfo tz,
+        string sourceFull,
+        string sourceFingerprint,
+        bool sourceHasWal)
+    {
+        var appId = ReadPragma(src, "application_id");
+        var version = ReadPragma(src, "user_version");
+        if (appId != 0 && appId != ExpectedApplicationId)
+        {
+            return InvalidPlan(sourceFull, "Source database does not belong to OctetLedger.");
+        }
+        if (version > TrafficStore.CurrentSchemaVersion)
+        {
+            return InvalidPlan(sourceFull, $"Source schema version {version} is newer than supported version {TrafficStore.CurrentSchemaVersion}.");
+        }
+
+        var srcTables = ReadUserTables(src);
+        var hasMinutes = srcTables.Contains("traffic_minute");
+        var hasDays = srcTables.Contains("traffic_archive_day");
+        var hasAdapters = srcTables.Contains("adapter_state");
+        if (!hasAdapters || (!hasMinutes && !hasDays))
+        {
+            return InvalidPlan(sourceFull, "Source database is missing required OctetLedger traffic tables.");
+        }
+
+        var warnings = new List<string>();
+        long invalidRows = 0;
+
+        // Read source adapters with validation.
+        var srcAdapters = new Dictionary<string, AdapterRow>(StringComparer.OrdinalIgnoreCase);
+        using (var cmd = src.CreateCommand())
+        {
+            cmd.CommandText = "SELECT interface_id, name, description, type, last_received, last_sent, last_seen_utc FROM adapter_state;";
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                if (reader.IsDBNull(0) || reader.IsDBNull(1) || reader.IsDBNull(2) || reader.IsDBNull(3) ||
+                    reader.IsDBNull(4) || reader.IsDBNull(5) || reader.IsDBNull(6))
+                {
+                    invalidRows++;
+                    continue;
+                }
+
+                var id = reader.GetString(0).Trim();
+                var rx = reader.GetInt64(4);
+                var txBytes = reader.GetInt64(5);
+                var seenRaw = reader.GetString(6);
+                if (string.IsNullOrWhiteSpace(id) || rx < 0 || txBytes < 0 || !TryNormalizeUtcTimestamp(seenRaw, out _, out var seenNorm))
+                {
+                    invalidRows++;
+                    continue;
+                }
+
+                srcAdapters[id] = new AdapterRow(id, reader.GetString(1), reader.GetString(2), reader.GetString(3), rx, txBytes, seenNorm);
+            }
+        }
+
+        // Read existing target state (inside tx if importing).
+        var existingAdapterIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var existingMinutes = new Dictionary<(string InterfaceId, DateTimeOffset MinuteUtc), TrafficRow>(AdapterTimeKeyComparer.Instance);
+        var existingMinuteTimes = new HashSet<DateTimeOffset>();
+        var existingDays = new Dictionary<(string InterfaceId, DateTimeOffset DayUtc), TrafficRow>(AdapterTimeKeyComparer.Instance);
+        var existingDayIntervals = new List<DayInterval>();
+
+        if (dst is not null)
+        {
+            var dstTables = ReadUserTables(dst, targetTx);
+            if (dstTables.Contains("adapter_state"))
+            {
+                using var cmd = dst.CreateCommand();
+                cmd.Transaction = targetTx;
+                cmd.CommandText = "SELECT interface_id FROM adapter_state;";
+                using var reader = cmd.ExecuteReader();
+                while (reader.Read())
+                {
+                    if (!reader.IsDBNull(0)) existingAdapterIds.Add(reader.GetString(0).Trim());
+                }
+            }
+
+            if (dstTables.Contains("traffic_minute"))
+            {
+                var dstHasMinStats = HasMinuteStatsColumns(dst, targetTx);
+                using var cmd = dst.CreateCommand();
+                cmd.Transaction = targetTx;
+                cmd.CommandText = dstHasMinStats
+                    ? "SELECT interface_id, minute_utc, bytes_received, bytes_sent, interval_seconds, peak_bytes_per_second, longest_interval_seconds FROM traffic_minute;"
+                    : "SELECT interface_id, minute_utc, bytes_received, bytes_sent FROM traffic_minute;";
+                using var reader = cmd.ExecuteReader();
+                while (reader.Read())
+                {
+                    if (reader.IsDBNull(0) || reader.IsDBNull(1) || reader.IsDBNull(2) || reader.IsDBNull(3)) continue;
+                    var id = reader.GetString(0).Trim();
+                    if (!TryNormalizeUtcTimestamp(reader.GetString(1), out var utc, out var norm)) continue;
+                    var minuteUtc = TruncateToUtcMinute(utc);
+                    var rx = reader.GetInt64(2);
+                    var txBytes = reader.GetInt64(3);
+                    var intSec = dstHasMinStats && !reader.IsDBNull(4) ? reader.GetDouble(4) : 60.0;
+                    var peak = dstHasMinStats && !reader.IsDBNull(5) ? reader.GetDouble(5) : SafeRate(rx, txBytes, intSec);
+                    var longSec = dstHasMinStats && !reader.IsDBNull(6) ? reader.GetDouble(6) : intSec;
+
+                    existingMinutes[(id, minuteUtc)] = new TrafficRow(id, minuteUtc, norm, rx, txBytes, intSec, peak, longSec, dstHasMinStats);
+                    existingMinuteTimes.Add(minuteUtc);
+                }
+            }
+
+            if (dstTables.Contains("traffic_archive_day"))
+            {
+                var dstHasDayStats = HasDayStatsColumns(dst, targetTx);
+                using var cmd = dst.CreateCommand();
+                cmd.Transaction = targetTx;
+                cmd.CommandText = dstHasDayStats
+                    ? "SELECT interface_id, day_utc, bytes_received, bytes_sent, interval_seconds, peak_bytes_per_second, longest_interval_seconds FROM traffic_archive_day;"
+                    : "SELECT interface_id, day_utc, bytes_received, bytes_sent FROM traffic_archive_day;";
+                using var reader = cmd.ExecuteReader();
+                while (reader.Read())
+                {
+                    if (reader.IsDBNull(0) || reader.IsDBNull(1) || reader.IsDBNull(2) || reader.IsDBNull(3)) continue;
+                    var id = reader.GetString(0).Trim();
+                    if (!TryNormalizeUtcTimestamp(reader.GetString(1), out var utc, out var norm)) continue;
+                    var rx = reader.GetInt64(2);
+                    var txBytes = reader.GetInt64(3);
+                    var intSec = dstHasDayStats && !reader.IsDBNull(4) ? reader.GetDouble(4) : 86400.0;
+                    var peak = dstHasDayStats && !reader.IsDBNull(5) ? reader.GetDouble(5) : SafeRate(rx, txBytes, intSec);
+                    var longSec = dstHasDayStats && !reader.IsDBNull(6) ? reader.GetDouble(6) : intSec;
+
+                    existingDays[(id, utc)] = new TrafficRow(id, utc, norm, rx, txBytes, intSec, peak, longSec, dstHasDayStats);
+                    existingDayIntervals.Add(ComputeDayInterval(id, utc, tz));
+                }
+            }
+        }
+
+        // Read & validate source minute rows.
+        long srcMinuteTotal = 0, dupMinutes = 0, conflictMinutes = 0, ambigMinutes = 0;
+        var srcMinutesValid = new List<TrafficRow>();
+        var srcMinuteTimes = new HashSet<DateTimeOffset>();
+        var seenSrcMinutes = new HashSet<(string InterfaceId, DateTimeOffset MinuteUtc)>(AdapterTimeKeyComparer.Instance);
+        DateTimeOffset? earliest = null, latest = null;
+
+        if (hasMinutes)
+        {
+            var srcHasMinStats = HasMinuteStatsColumns(src, null);
+            using var cmd = src.CreateCommand();
+            cmd.CommandText = srcHasMinStats
+                ? "SELECT interface_id, minute_utc, bytes_received, bytes_sent, interval_seconds, peak_bytes_per_second, longest_interval_seconds FROM traffic_minute;"
+                : "SELECT interface_id, minute_utc, bytes_received, bytes_sent FROM traffic_minute;";
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                srcMinuteTotal++;
+                if (!TryReadValidatedTrafficRow(reader, srcHasMinStats, defaultInterval: 60.0, truncateToMinute: true, out var row) ||
+                    !srcAdapters.ContainsKey(row.InterfaceId))
+                {
+                    invalidRows++;
+                    continue;
+                }
+
+                earliest = earliest is null || row.Utc < earliest ? row.Utc : earliest;
+                latest = latest is null || row.Utc > latest ? row.Utc : latest;
+
+                if (!seenSrcMinutes.Add((row.InterfaceId, row.Utc)))
+                {
+                    ambigMinutes++;
+                    continue;
+                }
+
+                srcMinutesValid.Add(row);
+                srcMinuteTimes.Add(row.Utc);
+            }
+        }
+
+        // Read & validate source daily archive rows.
+        long srcDayTotal = 0, dupDays = 0, conflictDays = 0, ambigDays = 0;
+        var srcDaysValid = new List<TrafficRow>();
+        var seenSrcDays = new HashSet<(string InterfaceId, DateTimeOffset DayUtc)>(AdapterTimeKeyComparer.Instance);
+        var srcDayIntervals = new List<DayInterval>();
+
+        if (hasDays)
+        {
+            var srcHasDayStats = HasDayStatsColumns(src, null);
+            using var cmd = src.CreateCommand();
+            cmd.CommandText = srcHasDayStats
+                ? "SELECT interface_id, day_utc, bytes_received, bytes_sent, interval_seconds, peak_bytes_per_second, longest_interval_seconds FROM traffic_archive_day;"
+                : "SELECT interface_id, day_utc, bytes_received, bytes_sent FROM traffic_archive_day;";
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                srcDayTotal++;
+                if (!TryReadValidatedTrafficRow(reader, srcHasDayStats, defaultInterval: 86400.0, truncateToMinute: false, out var row) ||
+                    !srcAdapters.ContainsKey(row.InterfaceId))
+                {
+                    invalidRows++;
+                    continue;
+                }
+
+                earliest = earliest is null || row.Utc < earliest ? row.Utc : earliest;
+                latest = latest is null || row.Utc > latest ? row.Utc : latest;
+
+                if (!seenSrcDays.Add((row.InterfaceId, row.Utc)))
+                {
+                    ambigDays++;
+                    continue;
+                }
+
+                srcDaysValid.Add(row);
+                srcDayIntervals.Add(ComputeDayInterval(row.InterfaceId, row.Utc, tz));
+            }
+        }
+
+        // Classify source minute rows against existing target minutes, target daily archives, and source daily archives.
+        var minutesToInsert = new List<TrafficRow>();
+        var referencedAdapters = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var row in srcMinutesValid)
+        {
+            if (existingMinutes.TryGetValue((row.InterfaceId, row.Utc), out var existing))
+            {
+                if (RowsMatch(existing, row)) dupMinutes++;
+                else conflictMinutes++;
+                continue;
+            }
+
+            // Same minute timestamp under a different interface ID -> ambiguous (avoid double count).
+            if (existingMinuteTimes.Contains(row.Utc))
+            {
+                ambigMinutes++;
+                continue;
+            }
+
+            // Minute falls inside an already-archived target day (covers re-import after retention archiving!).
+            if (existingDayIntervals.Any(iv => iv.Contains(row.Utc)))
+            {
+                ambigMinutes++;
+                continue;
+            }
+
+            // Minute overlaps a daily archive inside the same source DB -> ambiguous; do not double count.
+            if (srcDayIntervals.Any(iv => iv.Contains(row.Utc)))
+            {
+                ambigMinutes++;
+                continue;
+            }
+
+            minutesToInsert.Add(row);
+            referencedAdapters.Add(row.InterfaceId);
+        }
+
+        // Classify source daily archive rows against existing target days, target minutes, source minutes, and overlapping days.
+        var daysToInsert = new List<TrafficRow>();
+        var acceptedDayIntervals = new List<DayInterval>(existingDayIntervals);
+
+        foreach (var row in srcDaysValid)
+        {
+            if (existingDays.TryGetValue((row.InterfaceId, row.Utc), out var existing))
+            {
+                if (RowsMatch(existing, row)) dupDays++;
+                else conflictDays++;
+                continue;
+            }
+
+            var interval = ComputeDayInterval(row.InterfaceId, row.Utc, tz);
+
+            // Daily archive overlaps any existing or already-accepted daily archive (different interface ID or timezone offset).
+            if (acceptedDayIntervals.Any(iv => iv.Overlaps(interval)))
+            {
+                ambigDays++;
+                continue;
+            }
+
+            // Daily archive overlaps any existing minute row in target -> ambiguous; never double count or split artificially.
+            if (existingMinuteTimes.Any(interval.Contains))
+            {
+                ambigDays++;
+                continue;
+            }
+
+            // Daily archive overlaps any minute row inside the source DB itself -> ambiguous.
+            if (srcMinuteTimes.Any(interval.Contains))
+            {
+                ambigDays++;
+                continue;
+            }
+
+            daysToInsert.Add(row);
+            acceptedDayIntervals.Add(interval);
+            referencedAdapters.Add(row.InterfaceId);
+        }
+
+        // Determine missing adapter_state rows needed to satisfy FK constraints for rows being imported.
+        var adaptersToInsert = referencedAdapters
+            .Where(id => !existingAdapterIds.Contains(id))
+            .Select(id => srcAdapters[id])
+            .OrderBy(a => a.InterfaceId, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+        if (dupMinutes > 0 || dupDays > 0)
+        {
+            warnings.Add($"Exact duplicate rows will be skipped ({dupMinutes} minute(s), {dupDays} day(s)).");
+        }
+        if (conflictMinutes > 0 || conflictDays > 0)
+        {
+            warnings.Add($"Conflicting rows with identical keys but different values will be skipped to preserve existing data ({conflictMinutes} minute(s), {conflictDays} day(s)).");
+        }
+        if (ambigMinutes > 0 || ambigDays > 0)
+        {
+            warnings.Add($"Ambiguous overlapping rows detected ({ambigMinutes} minute(s), {ambigDays} day(s)) across interfaces or minute/day boundaries; they will be skipped to prevent double counting.");
+        }
+        if (invalidRows > 0)
+        {
+            warnings.Add($"Invalid or orphan source rows ignored ({invalidRows}).");
+        }
+        if (sourceHasWal)
+        {
+            warnings.Add("Source database has an active WAL file; read-only import reads committed WAL frames without modifying the source.");
+        }
+        if (version < TrafficStore.CurrentSchemaVersion)
+        {
+            warnings.Add($"Legacy schema v{version} detected; missing statistics columns will use conservative defaults.");
+        }
+
+        var preview = new OctetLedgerImportPreview(
+            sourceFull,
+            IsValid: true,
+            version,
+            srcAdapters.Count,
+            srcMinuteTotal,
+            srcDayTotal,
+            dupMinutes,
+            dupDays,
+            ambigMinutes,
+            minutesToInsert.Count,
+            daysToInsert.Count,
+            earliest,
+            latest,
+            warnings,
+            Error: null,
+            AmbiguousOverlappingDays: ambigDays,
+            ConflictingMinutes: conflictMinutes,
+            ConflictingDays: conflictDays,
+            InvalidOrOrphanRows: invalidRows,
+            SourceFingerprint: sourceFingerprint,
+            SourceHasWal: sourceHasWal);
+
+        return new ImportPlan(preview, adaptersToInsert, minutesToInsert, daysToInsert);
+    }
+
+    private static bool TryReadValidatedTrafficRow(
+        SqliteDataReader reader,
+        bool hasStats,
+        double defaultInterval,
+        bool truncateToMinute,
+        out TrafficRow row)
+    {
+        row = default!;
+        if (reader.IsDBNull(0) || reader.IsDBNull(1) || reader.IsDBNull(2) || reader.IsDBNull(3))
+        {
+            return false;
+        }
+
+        var id = reader.GetString(0).Trim();
+        if (string.IsNullOrWhiteSpace(id)) return false;
+
+        if (!TryNormalizeUtcTimestamp(reader.GetString(1), out var utc, out var norm))
+        {
+            return false;
+        }
+
+        if (truncateToMinute)
+        {
+            utc = TruncateToUtcMinute(utc);
+            norm = FormatUtc(utc);
+        }
+
+        var rx = reader.GetInt64(2);
+        var txBytes = reader.GetInt64(3);
+        if (rx < 0 || txBytes < 0) return false;
+
+        double totalBytesDouble;
+        try
+        {
+            totalBytesDouble = checked(rx + txBytes);
+        }
+        catch (OverflowException)
+        {
+            return false;
+        }
+
+        double intSec = defaultInterval;
+        double peak;
+        double longSec = defaultInterval;
+
+        if (hasStats)
+        {
+            if (reader.IsDBNull(4) || reader.IsDBNull(5) || reader.IsDBNull(6)) return false;
+            intSec = reader.GetDouble(4);
+            peak = reader.GetDouble(5);
+            longSec = reader.GetDouble(6);
+            if (!double.IsFinite(intSec) || intSec < 0 ||
+                !double.IsFinite(peak) || peak < 0 ||
+                !double.IsFinite(longSec) || longSec < 0)
+            {
+                return false;
+            }
+        }
+        else
+        {
+            peak = totalBytesDouble / Math.Max(1.0, intSec);
+        }
+
+        row = new TrafficRow(id, utc, norm, rx, txBytes, intSec, peak, longSec, hasStats);
+        return true;
+    }
+
+    private static bool RowsMatch(TrafficRow existing, TrafficRow candidate)
+    {
+        if (existing.BytesReceived != candidate.BytesReceived ||
+            existing.BytesSent != candidate.BytesSent)
+        {
+            return false;
+        }
+
+        // If either side lacks stats columns (legacy schema v4 or earlier), exact byte match is treated as duplicate.
+        if (!existing.HasStatsColumns || !candidate.HasStatsColumns)
+        {
+            return true;
+        }
+
+        return Math.Abs(existing.IntervalSeconds - candidate.IntervalSeconds) <= StatTolerance &&
+               Math.Abs(existing.PeakBytesPerSecond - candidate.PeakBytesPerSecond) <= StatTolerance &&
+               Math.Abs(existing.LongestIntervalSeconds - candidate.LongestIntervalSeconds) <= StatTolerance;
+    }
+
+    private static List<string> VerifyIntegrityInTransaction(SqliteConnection conn, SqliteTransaction tx)
+    {
+        var issues = new List<string>();
+        using (var cmd = conn.CreateCommand())
+        {
+            cmd.Transaction = tx;
+            cmd.CommandText = "PRAGMA integrity_check;";
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                var msg = reader.GetString(0);
+                if (!string.Equals(msg, "ok", StringComparison.OrdinalIgnoreCase))
+                {
+                    issues.Add(msg);
+                }
+            }
+        }
+
+        using (var fk = conn.CreateCommand())
+        {
+            fk.Transaction = tx;
+            fk.CommandText = "PRAGMA foreign_key_check;";
+            using var reader = fk.ExecuteReader();
+            if (reader.Read())
+            {
+                issues.Add($"Foreign key violation in table '{reader.GetString(0)}'.");
+            }
+        }
+
+        return issues;
+    }
+
+    private static DayInterval ComputeDayInterval(string interfaceId, DateTimeOffset dayStartUtc, TimeZoneInfo tz)
+    {
+        var local = TimeZoneInfo.ConvertTime(dayStartUtc, tz);
+        // Align to local calendar day when day_utc matches local midnight (OctetLedger.Core ApplyRetention convention);
+        // otherwise use a conservative 24-hour UTC window starting at dayStartUtc.
+        DateTimeOffset start = dayStartUtc;
+        DateTimeOffset end;
+        if (local.TimeOfDay == TimeSpan.Zero)
+        {
+            var nextLocalDate = local.Date.AddDays(1);
+            var nextLocal = new DateTime(nextLocalDate.Year, nextLocalDate.Month, nextLocalDate.Day, 0, 0, 0, DateTimeKind.Unspecified);
+            var nextOffset = tz.IsInvalidTime(nextLocal)
+                ? tz.GetUtcOffset(nextLocal.AddHours(1))
+                : tz.GetUtcOffset(nextLocal);
+            end = new DateTimeOffset(nextLocal, nextOffset).ToUniversalTime();
+            if (end <= start) end = start.AddHours(24);
+        }
+        else
+        {
+            end = start.AddHours(24);
+        }
+        return new DayInterval(interfaceId, start, end);
+    }
+
+    private static string CreateUniqueBackupPath(string directory)
+    {
+        while (true)
+        {
+            var stamp = DateTimeOffset.UtcNow.ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture);
+            var suffix = Guid.NewGuid().ToString("N")[..8];
+            var candidate = Path.Combine(directory, $"octelyo.before-import-{stamp}-{suffix}.db");
+            if (!File.Exists(candidate)) return candidate;
+        }
+    }
+
+    public static string ComputeSourceFingerprint(string sourceDatabasePath)
+    {
+        var full = Path.GetFullPath(sourceDatabasePath);
+        using var hasher = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+
+        void HashFilePart(string label, string path)
+        {
+            hasher.AppendData(Encoding.UTF8.GetBytes(label));
+            if (!File.Exists(path))
+            {
+                hasher.AppendData([0]);
+                return;
+            }
+            var info = new FileInfo(path);
+            hasher.AppendData([1]);
+            hasher.AppendData(BitConverter.GetBytes(info.Length));
+            hasher.AppendData(BitConverter.GetBytes(info.LastWriteTimeUtc.Ticks));
+            using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            var buffer = new byte[64 * 1024];
+            int read;
+            while ((read = fs.Read(buffer, 0, buffer.Length)) > 0)
+            {
+                hasher.AppendData(buffer.AsSpan(0, read));
+            }
+        }
+
+        HashFilePart("main", full);
+        HashFilePart("wal", full + "-wal");
+        HashFilePart("journal", full + "-journal");
+        return Convert.ToHexString(hasher.GetHashAndReset());
+    }
+
+    private static bool HasNonEmptyFile(string path) => File.Exists(path) && new FileInfo(path).Length > 0;
+
+    private static bool TryNormalizeUtcTimestamp(string raw, out DateTimeOffset utc, out string normalized)
+    {
+        if (DateTimeOffset.TryParse(
+                raw,
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.RoundtripKind | DateTimeStyles.AssumeUniversal,
+                out var parsed))
+        {
+            utc = parsed.ToUniversalTime();
+            normalized = FormatUtc(utc);
+            return true;
+        }
+        utc = default;
+        normalized = string.Empty;
+        return false;
+    }
+
+    private static DateTimeOffset TruncateToUtcMinute(DateTimeOffset utc)
+    {
+        var d = utc.ToUniversalTime().UtcDateTime;
+        return new DateTimeOffset(d.Year, d.Month, d.Day, d.Hour, d.Minute, 0, TimeSpan.Zero);
+    }
+
+    private static string FormatUtc(DateTimeOffset utc) =>
+        utc.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture);
+
+    private static double SafeRate(long rx, long txBytes, double intervalSeconds) =>
+        (rx + (double)txBytes) / Math.Max(1.0, intervalSeconds);
+
+    private static bool HasMinuteStatsColumns(SqliteConnection conn, SqliteTransaction? tx) =>
+        ColumnExists(conn, "traffic_minute", "interval_seconds", tx) &&
+        ColumnExists(conn, "traffic_minute", "peak_bytes_per_second", tx) &&
+        ColumnExists(conn, "traffic_minute", "longest_interval_seconds", tx);
+
+    private static bool HasDayStatsColumns(SqliteConnection conn, SqliteTransaction? tx) =>
+        ColumnExists(conn, "traffic_archive_day", "interval_seconds", tx) &&
+        ColumnExists(conn, "traffic_archive_day", "peak_bytes_per_second", tx) &&
+        ColumnExists(conn, "traffic_archive_day", "longest_interval_seconds", tx);
+
     private static OctetLedgerImportPreview InvalidPreview(string source, string error) =>
         new(source, false, 0, 0, 0, 0, 0, 0, 0, 0, 0, null, null, [], error);
+
+    private static ImportPlan InvalidPlan(string source, string error) =>
+        new(InvalidPreview(source, error), [], [], []);
 
     private static SqliteConnection OpenReadOnly(string path)
     {
@@ -354,7 +1011,8 @@ public static class OctetLedgerHistoryImporter
             DataSource = path,
             Mode = SqliteOpenMode.ReadOnly,
             Cache = SqliteCacheMode.Private,
-            Pooling = false
+            Pooling = false,
+            DefaultTimeout = 5
         }.ToString());
         conn.Open();
         return conn;
@@ -367,26 +1025,21 @@ public static class OctetLedgerHistoryImporter
         return Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
     }
 
-    private static long ScalarLong(SqliteConnection conn, string sql)
-    {
-        using var cmd = conn.CreateCommand();
-        cmd.CommandText = sql;
-        return Convert.ToInt64(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
-    }
-
-    private static HashSet<string> ReadUserTables(SqliteConnection conn)
+    private static HashSet<string> ReadUserTables(SqliteConnection conn, SqliteTransaction? tx = null)
     {
         var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         using var cmd = conn.CreateCommand();
+        cmd.Transaction = tx;
         cmd.CommandText = "SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%';";
         using var reader = cmd.ExecuteReader();
         while (reader.Read()) set.Add(reader.GetString(0));
         return set;
     }
 
-    private static bool ColumnExists(SqliteConnection conn, string table, string column)
+    private static bool ColumnExists(SqliteConnection conn, string table, string column, SqliteTransaction? tx = null)
     {
         using var cmd = conn.CreateCommand();
+        cmd.Transaction = tx;
         cmd.CommandText = $"PRAGMA table_info({table});";
         using var reader = cmd.ExecuteReader();
         while (reader.Read())
@@ -397,57 +1050,51 @@ public static class OctetLedgerHistoryImporter
         return false;
     }
 
-    private static HashSet<(string, string)> ReadCompositeKeys(SqliteConnection conn, string sql, SqliteTransaction? tx = null)
+    private static void TryDeleteFile(string path)
     {
-        var set = new HashSet<(string, string)>(StringPairOrdinalComparer.Instance);
-        using var cmd = conn.CreateCommand();
-        cmd.Transaction = tx;
-        cmd.CommandText = sql;
-        using var reader = cmd.ExecuteReader();
-        while (reader.Read()) set.Add((reader.GetString(0), reader.GetString(1)));
-        return set;
+        try { if (File.Exists(path)) File.Delete(path); }
+        catch (IOException) { }
     }
 
-    private static HashSet<string> ReadTimeKeys(SqliteConnection conn, string sql, SqliteTransaction? tx = null)
+    private sealed record AdapterRow(
+        string InterfaceId,
+        string Name,
+        string Description,
+        string Type,
+        long LastReceived,
+        long LastSent,
+        string LastSeenUtc);
+
+    private sealed record TrafficRow(
+        string InterfaceId,
+        DateTimeOffset Utc,
+        string NormalizedTimestamp,
+        long BytesReceived,
+        long BytesSent,
+        double IntervalSeconds,
+        double PeakBytesPerSecond,
+        double LongestIntervalSeconds,
+        bool HasStatsColumns);
+
+    private readonly record struct DayInterval(string InterfaceId, DateTimeOffset StartUtc, DateTimeOffset EndUtc)
     {
-        var set = new HashSet<string>(StringComparer.Ordinal);
-        using var cmd = conn.CreateCommand();
-        cmd.Transaction = tx;
-        cmd.CommandText = sql;
-        using var reader = cmd.ExecuteReader();
-        while (reader.Read()) set.Add(reader.GetString(0));
-        return set;
+        public bool Contains(DateTimeOffset utc) => utc >= StartUtc && utc < EndUtc;
+        public bool Overlaps(DayInterval other) => StartUtc < other.EndUtc && other.StartUtc < EndUtc;
     }
 
-    private static (DateTimeOffset? Earliest, DateTimeOffset? Latest) ReadDateRange(SqliteConnection conn, bool hasMinutes, bool hasDays)
-    {
-        DateTimeOffset? earliest = null, latest = null;
-        void Merge(string sql)
-        {
-            using var cmd = conn.CreateCommand();
-            cmd.CommandText = sql;
-            using var reader = cmd.ExecuteReader();
-            if (!reader.Read()) return;
-            if (!reader.IsDBNull(0) && DateTimeOffset.TryParse(reader.GetString(0), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var min))
-                earliest = earliest is null || min < earliest ? min : earliest;
-            if (!reader.IsDBNull(1) && DateTimeOffset.TryParse(reader.GetString(1), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var max))
-                latest = latest is null || max > latest ? max : latest;
-        }
+    private sealed record ImportPlan(
+        OctetLedgerImportPreview Preview,
+        IReadOnlyList<AdapterRow> AdaptersToInsert,
+        IReadOnlyList<TrafficRow> MinutesToInsert,
+        IReadOnlyList<TrafficRow> DaysToInsert);
 
-        if (hasMinutes) Merge("SELECT MIN(minute_utc), MAX(minute_utc) FROM traffic_minute;");
-        if (hasDays) Merge("SELECT MIN(day_utc), MAX(day_utc) FROM traffic_archive_day;");
-        return (earliest, latest);
-    }
-
-    private sealed class StringPairOrdinalComparer : IEqualityComparer<(string, string)>
+    private sealed class AdapterTimeKeyComparer : IEqualityComparer<(string InterfaceId, DateTimeOffset Utc)>
     {
-        public static readonly StringPairOrdinalComparer Instance = new();
-        public bool Equals((string, string) x, (string, string) y) =>
-            string.Equals(x.Item1, y.Item1, StringComparison.OrdinalIgnoreCase) &&
-            string.Equals(x.Item2, y.Item2, StringComparison.Ordinal);
-        public int GetHashCode((string, string) obj) =>
-            HashCode.Combine(
-                StringComparer.OrdinalIgnoreCase.GetHashCode(obj.Item1),
-                StringComparer.Ordinal.GetHashCode(obj.Item2));
+        public static readonly AdapterTimeKeyComparer Instance = new();
+        public bool Equals((string InterfaceId, DateTimeOffset Utc) x, (string InterfaceId, DateTimeOffset Utc) y) =>
+            string.Equals(x.InterfaceId, y.InterfaceId, StringComparison.OrdinalIgnoreCase) &&
+            x.Utc == y.Utc;
+        public int GetHashCode((string InterfaceId, DateTimeOffset Utc) obj) =>
+            HashCode.Combine(StringComparer.OrdinalIgnoreCase.GetHashCode(obj.InterfaceId), obj.Utc);
     }
 }

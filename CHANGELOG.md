@@ -3,6 +3,23 @@
 Toutes les modifications notables d'Octelyo sont documentées dans ce fichier.
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le versionnement sémantique.
 
+## [0.4.0-alpha] - 2026-12-24 (Mission 4)
+
+### Ajouté
+- Surveillance réseau par application désactivée par défaut (`IAppTrafficCollector`, `WindowsEtwAppTrafficCollector`) utilisant l'API native Windows ETW (`Microsoft-Windows-Kernel-Network`, TCP/UDP IPv4/IPv6) sans pilote noyau ni dépendance NuGet supplémentaire.
+- Résolveur d'identité stable `ProcessIdentityResolver` (clé hachée non-PID, gestion de la réutilisation des PID via heure de démarrage, regroupement multiprocessus et MSIX/UWP, détection des processus VPN pour éviter le double comptage).
+- Agrégateur en mémoire `AppTrafficAggregator` (aucune écriture SQLite par événement réseau, comptabilisation des pertes ETW et du trafic non identifié).
+- Base SQLite dédiée `octelyo-apps.db` (`AppTrafficHistoryStore`, schéma v1 avec sauvegarde pré-migration, rétention 30 j minutes / 730 j jours / 90 j intervalles, préservation des applications désinstallées, masquage sans altération des totaux).
+- Extraction locale des icônes exécutables (`AppIconService`) sans téléchargement réseau.
+- Extensions IPC en liste blanche (`get_app_status`, `get_app_rates`) et exports CSV/JSON par application avec protection anti-formule et blocage du mode démonstration.
+- Interface **Applications** complète (états explicites, synthèse multi-couches sans soustraction artificielle, graphique de tendance, recherche, tri, masquage, panneau de détails avec TCP/UDP et historique individuel) et mise à jour de la carte « Applications principales » de l'Accueil.
+- Documentation dédiée [docs/APP_MONITORING.md](docs/APP_MONITORING.md).
+
+### Corrigé (consolidation M3)
+- `OctetLedgerHistoryImporter` : détection des chevauchements minute/jour dans les deux sens (dont ré-import après archivage), chevauchements de jours inter-interfaces, distinction doublons exacts vs conflits, validation numérique/null/orphelin, normalisation UTC `"O"`, compatibilité schémas v4/v5, empreinte SHA-256 WAL anti-mutation entre aperçu et import, protection des références actives (`long.MaxValue` sentinelle pour nouveaux adaptateurs historiques), noms de sauvegarde uniques (ms + GUID), vérification `PRAGMA integrity_check` et `PRAGMA foreign_key_check` **avant** `COMMIT`, et récupération sûre sans écrasement post-commit.
+- `LocalIpcServer` : suivi complet des tâches clientes et flux actifs, fermeture propre des flux à l'arrêt, attente de terminaison avant libération de `SemaphoreSlim`/`CancellationTokenSource`, arrêt idempotent concurrent, zéro exception non observée, protection contre la suppression de liens symboliques Unix et documentation des risques Unix (M9/M11).
+- Finitions UI ciblées : libellés On/Off localisés sur les interrupteurs modifiés, distinction explicite « Collecte autorisée » / « Collecteur actif », correction de la clé toast `Statistics.Export.Saved`, retrait du badge obsolète M4 et wrapping propre des bannières.
+
 ## [0.3.0-alpha] - 2026-12-24 (Mission 3)
 
 ### Ajouté

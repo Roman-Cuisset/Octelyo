@@ -26,6 +26,8 @@ public static class IpcProtocol
     public const string CmdGetInterfaces = "get_interfaces";
     public const string CmdGetRates = "get_rates";
     public const string CmdReloadSettings = "reload_settings";
+    public const string CmdGetAppStatus = "get_app_status";
+    public const string CmdGetAppRates = "get_app_rates";
 
     public static readonly IReadOnlySet<string> AllowedCommands = new HashSet<string>(StringComparer.Ordinal)
     {
@@ -37,7 +39,9 @@ public static class IpcProtocol
         CmdShutdown,
         CmdGetInterfaces,
         CmdGetRates,
-        CmdReloadSettings
+        CmdReloadSettings,
+        CmdGetAppStatus,
+        CmdGetAppRates
     };
 
     public static readonly JsonSerializerOptions JsonOptions = new()
@@ -194,7 +198,15 @@ public sealed class LocalIpcClient : IIpcTransport
 /// Local-only, hardened IPC server hosted by <c>Octelyo.Collector</c>.
 /// Enforces explicit current-user ACLs on Windows Named Pipes (denies Network and Anonymous SIDs),
 /// 0700/0600 permissions on Unix Domain Sockets, strict length-prefixed framing, 256 KiB cap,
-/// timeouts, strict command allowlist, and bounded concurrent connection handling.
+/// timeouts, strict command allowlist, bounded concurrent connection handling, and tracked
+/// idempotent shutdown that waits for active client tasks before releasing resources.
+/// <para>
+/// Unix security notes (Linux/macOS native qualification deferred to M9/M11):
+/// parent runtime directories must be owned by the current user with mode 0700 (never world-writable
+/// without sticky bit), stale socket cleanup must reject symlinks before unlinking, and the socket
+/// file itself is restricted to mode 0600 for per-user isolation (consider SO_PEERCRED / LOCAL_PEERCRED
+/// UID verification on native Linux/macOS builds).
+/// </para>
 /// </summary>
 public sealed class LocalIpcServer : IAsyncDisposable
 {
@@ -202,8 +214,14 @@ public sealed class LocalIpcServer : IAsyncDisposable
     private readonly Func<IpcRequest, CancellationToken, Task<IpcResponse>> handler;
     private readonly int requestTimeoutMs;
     private readonly SemaphoreSlim concurrencyGate;
+    private readonly Lock lifecycleLock = new();
+    private readonly HashSet<Task> activeClientTasks = new();
+    private readonly HashSet<IDisposable> activeStreams = new();
+
     private CancellationTokenSource? cts;
     private Task? loopTask;
+    private Task? disposeTask;
+    private bool isDisposed;
 
     public LocalIpcServer(
         string endpointName,
@@ -221,13 +239,26 @@ public sealed class LocalIpcServer : IAsyncDisposable
 
     public string EndpointName => endpointName;
 
+    public int ActiveClientCount
+    {
+        get
+        {
+            lock (lifecycleLock) return activeClientTasks.Count;
+        }
+    }
+
     public void Start()
     {
-        if (loopTask is not null) return;
-        cts = new CancellationTokenSource();
-        loopTask = OperatingSystem.IsWindows()
-            ? Task.Run(() => RunWindowsLoopAsync(cts.Token))
-            : Task.Run(() => RunUnixLoopAsync(cts.Token));
+        lock (lifecycleLock)
+        {
+            ObjectDisposedException.ThrowIf(isDisposed, this);
+            if (loopTask is not null) return;
+            cts = new CancellationTokenSource();
+            var token = cts.Token;
+            loopTask = OperatingSystem.IsWindows()
+                ? Task.Run(() => RunWindowsLoopAsync(token))
+                : Task.Run(() => RunUnixLoopAsync(token));
+        }
     }
 
     private async Task RunWindowsLoopAsync(CancellationToken token)
@@ -252,18 +283,7 @@ public sealed class LocalIpcServer : IAsyncDisposable
 
                 var accepted = server;
                 server = null;
-                _ = Task.Run(async () =>
-                {
-                    try
-                    {
-                        await HandleStreamAsync(accepted, token).ConfigureAwait(false);
-                    }
-                    finally
-                    {
-                        accepted.Dispose();
-                        concurrencyGate.Release();
-                    }
-                }, CancellationToken.None);
+                TrackClientConnection(accepted, () => HandleStreamAsync(accepted, token), token);
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested)
             {
@@ -341,11 +361,7 @@ public sealed class LocalIpcServer : IAsyncDisposable
             }
         }
 
-        if (File.Exists(endpointName))
-        {
-            try { File.Delete(endpointName); }
-            catch (IOException) { }
-        }
+        TryDeleteUnixSocketSafely(endpointName);
 
         using var listener = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
         listener.Bind(new UnixDomainSocketEndPoint(endpointName));
@@ -379,28 +395,90 @@ public sealed class LocalIpcServer : IAsyncDisposable
                     continue;
                 }
 
-                _ = Task.Run(async () =>
+                TrackClientConnection(client, async () =>
                 {
-                    try
-                    {
-                        await using var stream = new NetworkStream(client, ownsSocket: true);
-                        await HandleStreamAsync(stream, token).ConfigureAwait(false);
-                    }
-                    finally
-                    {
-                        concurrencyGate.Release();
-                    }
-                }, CancellationToken.None);
+                    await using var stream = new NetworkStream(client, ownsSocket: false);
+                    await HandleStreamAsync(stream, token).ConfigureAwait(false);
+                }, token);
             }
         }
         finally
         {
-            if (File.Exists(endpointName))
+            TryDeleteUnixSocketSafely(endpointName);
+        }
+    }
+
+    private static void TryDeleteUnixSocketSafely(string socketPath)
+    {
+        if (!File.Exists(socketPath)) return;
+        try
+        {
+            var attrs = File.GetAttributes(socketPath);
+            if ((attrs & FileAttributes.ReparsePoint) != 0)
             {
-                try { File.Delete(endpointName); }
-                catch (IOException) { }
+                // Never unlink a symlink when cleaning up a stale socket path.
+                return;
+            }
+            File.Delete(socketPath);
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+    }
+
+    private void TrackClientConnection(IDisposable connection, Func<Task> work, CancellationToken serverToken)
+    {
+        Task? clientTask = null;
+        bool rejectedForShutdown = false;
+
+        lock (lifecycleLock)
+        {
+            if (isDisposed || serverToken.IsCancellationRequested)
+            {
+                rejectedForShutdown = true;
+            }
+            else
+            {
+                activeStreams.Add(connection);
+                clientTask = Task.Run(async () =>
+                {
+                    try
+                    {
+                        await work().ConfigureAwait(false);
+                    }
+                    catch
+                    {
+                        // Observe all task exceptions cleanly so no TaskScheduler.UnobservedTaskException occurs.
+                    }
+                    finally
+                    {
+                        try { connection.Dispose(); } catch { }
+                        lock (lifecycleLock)
+                        {
+                            activeStreams.Remove(connection);
+                        }
+                        concurrencyGate.Release();
+                    }
+                }, CancellationToken.None);
+
+                activeClientTasks.Add(clientTask);
             }
         }
+
+        if (rejectedForShutdown)
+        {
+            try { connection.Dispose(); } catch { }
+            concurrencyGate.Release();
+            return;
+        }
+
+        var tracked = clientTask!;
+        _ = tracked.ContinueWith(t =>
+        {
+            lock (lifecycleLock)
+            {
+                activeClientTasks.Remove(t);
+            }
+        }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
     }
 
     private async Task HandleStreamAsync(Stream stream, CancellationToken serverToken)
@@ -443,7 +521,7 @@ public sealed class LocalIpcServer : IAsyncDisposable
         {
             return;
         }
-        catch (Exception ex) when (ex is IOException or SocketException)
+        catch (Exception ex) when (ex is IOException or SocketException or ObjectDisposedException)
         {
             return;
         }
@@ -458,22 +536,82 @@ public sealed class LocalIpcServer : IAsyncDisposable
         }
         catch
         {
-            // Client already disconnected.
+            // Client already disconnected or server is shutting down.
         }
     }
 
-    public async ValueTask DisposeAsync()
+    public ValueTask DisposeAsync()
     {
-        if (cts is not null)
+        Task pending;
+        lock (lifecycleLock)
         {
-            await cts.CancelAsync().ConfigureAwait(false);
+            if (disposeTask is not null)
+            {
+                return new ValueTask(disposeTask);
+            }
+            isDisposed = true;
+            disposeTask = ShutdownCoreAsync();
+            pending = disposeTask;
         }
-        if (loopTask is not null)
+        return new ValueTask(pending);
+    }
+
+    private async Task ShutdownCoreAsync()
+    {
+        CancellationTokenSource? localCts;
+        Task? localLoop;
+        lock (lifecycleLock)
         {
-            try { await loopTask.ConfigureAwait(false); }
+            localCts = cts;
+            localLoop = loopTask;
+        }
+
+        if (localCts is not null)
+        {
+            try { await localCts.CancelAsync().ConfigureAwait(false); }
+            catch (ObjectDisposedException) { }
+        }
+
+        // Wait for the accept loop to stop accepting new connections first.
+        if (localLoop is not null)
+        {
+            try { await localLoop.ConfigureAwait(false); }
             catch { }
         }
-        cts?.Dispose();
-        concurrencyGate.Dispose();
+
+        // Promptly close any still-open client streams to unblock pending I/O reads/writes.
+        IDisposable[] streamsToClose;
+        Task[] tasksToWait;
+        lock (lifecycleLock)
+        {
+            streamsToClose = activeStreams.ToArray();
+            tasksToWait = activeClientTasks.ToArray();
+        }
+        foreach (var stream in streamsToClose)
+        {
+            try { stream.Dispose(); } catch { }
+        }
+
+        // Wait for all active client tasks to finish before releasing SemaphoreSlim/CTS.
+        var allDrained = true;
+        if (tasksToWait.Length > 0)
+        {
+            var waitAll = Task.WhenAll(tasksToWait);
+            var finished = await Task.WhenAny(waitAll, Task.Delay(TimeSpan.FromSeconds(5))).ConfigureAwait(false);
+            allDrained = ReferenceEquals(finished, waitAll);
+            if (allDrained)
+            {
+                try { await waitAll.ConfigureAwait(false); } catch { }
+            }
+        }
+
+        // Only dispose synchronization primitives when all client tasks have terminated.
+        // If a rogue handler ignored cancellation beyond the grace period, intentionally leave
+        // SemaphoreSlim/CTS undisposed (neither allocates OS handles here) to avoid ObjectDisposedException.
+        if (allDrained)
+        {
+            localCts?.Dispose();
+            concurrencyGate.Dispose();
+        }
     }
 }

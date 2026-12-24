@@ -5,6 +5,7 @@ public interface IPlatformPaths
     string ProductName { get; }
     string DataDirectory { get; }
     string DatabasePath { get; }
+    string AppsDatabasePath { get; }
     string SettingsPath { get; }
     string CollectorLogPath { get; }
     string CollectorLockPath { get; }
