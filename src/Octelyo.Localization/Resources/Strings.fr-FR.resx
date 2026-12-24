@@ -17,8 +17,8 @@
   <data name="App.Name" xml:space="preserve"><value>Octelyo</value></data>
   <data name="App.Wordmark" xml:space="preserve"><value>octelyo</value></data>
   <data name="App.Tagline" xml:space="preserve"><value>Moniteur local du trafic réseau</value></data>
-  <data name="App.WindowTitle" xml:space="preserve"><value>Octelyo — Alpha 0.5.0</value></data>
-  <data name="App.VersionBadge" xml:space="preserve"><value>v0.5.0-alpha</value></data>
+  <data name="App.WindowTitle" xml:space="preserve"><value>Octelyo — Alpha 0.6.0</value></data>
+  <data name="App.VersionBadge" xml:space="preserve"><value>v0.6.0-alpha</value></data>
   <data name="App.LogoTooltip" xml:space="preserve"><value>Octelyo — moniteur local et privé du trafic réseau</value></data>
   <data name="Win.Minimize" xml:space="preserve"><value>Réduire</value></data>
   <data name="Win.Maximize" xml:space="preserve"><value>Agrandir</value></data>
@@ -76,7 +76,7 @@
   <data name="Chart.MissingData" xml:space="preserve"><value>Aucune donnée collectée sur cet intervalle</value></data>
   <data name="Common.PlannedBadge.M3" xml:space="preserve"><value>M3 · 0.3.0 Alpha</value></data>
   <data name="Common.PlannedBadge.M4" xml:space="preserve"><value>M4 · 0.4.0 Alpha</value></data>
-  <data name="Common.PlannedBadge.M5" xml:space="preserve"><value>M5 · 0.5.0 Alpha</value></data>
+  <data name="Common.PlannedBadge.M5" xml:space="preserve"><value>M5 · 0.6.0 Alpha</value></data>
   <data name="Common.Refresh" xml:space="preserve"><value>Actualiser</value></data>
   <data name="Common.AllInterfaces" xml:space="preserve"><value>Automatique (physiques uniquement)</value></data>
   <data name="Common.AllDetectedInterfaces" xml:space="preserve"><value>Toutes les interfaces détectées</value></data>
@@ -198,7 +198,7 @@
   <data name="Applications.State.CollectorStopped.Title" xml:space="preserve"><value>Collecteur arrêté</value></data>
   <data name="Applications.State.CollectorStopped.Body" xml:space="preserve"><value>Le collecteur autonome n'est pas actif. Démarrez la collecte dans Paramètres → Collecte pour capturer du nouveau trafic. L'historique existant reste visible.</value></data>
   <data name="Applications.State.InsufficientPrivileges.Title" xml:space="preserve"><value>Privilèges système insuffisants</value></data>
-  <data name="Applications.State.InsufficientPrivileges.Body" xml:space="preserve"><value>Windows exige les droits Administrateur ou l'appartenance au groupe « Utilisateurs du journal de performances » pour lire les événements ETW réseau noyau en temps réel. Octelyo ne modifie jamais vos groupes ou politiques système automatiquement.</value></data>
+  <data name="Applications.State.InsufficientPrivileges.Body" xml:space="preserve"><value>Le système exige les droits Administrateur ou l'appartenance au groupe « Utilisateurs du journal de performances » pour surveiller le trafic par application. Octelyo ne modifie jamais vos groupes ou politiques système automatiquement.</value></data>
   <data name="Applications.State.Partial.Title" xml:space="preserve"><value>Mesures partielles détectées</value></data>
   <data name="Applications.State.Partial.Body" xml:space="preserve"><value>Certains intervalles comportent des événements perdus ou des processus courts non identifiés. Les totaux ne sont jamais estimés ni ajustés artificiellement.</value></data>
   <data name="Applications.State.Unavailable.Title" xml:space="preserve"><value>Indisponible sur cette plateforme</value></data>
@@ -257,7 +257,7 @@
   <data name="Budgets.Forecast" xml:space="preserve"><value>Prévision</value></data>
   <data name="Budgets.Status.Warning" xml:space="preserve"><value>Proche du seuil</value></data>
   <data name="Budgets.Status.Ok" xml:space="preserve"><value>Normal</value></data>
-  <data name="Budgets.NoticeM5" xml:space="preserve"><value>La logique des budgets, notifications système et le widget optionnel sont réservés à la mission 5 (0.5.0 Alpha).</value></data>
+  <data name="Budgets.NoticeM5" xml:space="preserve"><value>La logique des budgets, notifications système et le widget optionnel sont réservés à la mission 5 (0.6.0 Alpha).</value></data>
 
   <!-- Paramètres -->
   <data name="Settings.Title" xml:space="preserve"><value>Paramètres</value></data>
@@ -285,7 +285,7 @@
   <data name="Settings.ReduceAnimations.Desc" xml:space="preserve"><value>Limite les transitions visuelles pour un confort accru et moins de ressources.</value></data>
 
   <data name="Settings.Language.Label" xml:space="preserve"><value>Langue</value></data>
-  <data name="Settings.Language.Note" xml:space="preserve"><value>15 langues enregistrées (liste alignée sur Moneta). Le français et l'anglais sont complets pour M3 ; les 13 autres utilisent le repli anglais jusqu'à M6.</value></data>
+  <data name="Settings.Language.Note" xml:space="preserve"><value>15 langues sont disponibles intégralement hors ligne. L'anglais sert de repli automatique si une phrase manque.</value></data>
   <data name="Settings.LocalePreview.Label" xml:space="preserve"><value>Aperçu du format régional</value></data>
   <data name="Settings.AutoUnits.Label" xml:space="preserve"><value>Unités automatiques</value></data>
   <data name="Settings.AutoUnits.Desc" xml:space="preserve"><value>Adapte automatiquement l'échelle des unités selon la grandeur mesurée.</value></data>
@@ -294,11 +294,11 @@
   <data name="Settings.UnitSystem.Decimal" xml:space="preserve"><value>Décimal (SI : ko, Mo, Go)</value></data>
   <data name="Settings.UseBits.Label" xml:space="preserve"><value>Afficher les débits en bits par seconde</value></data>
   <data name="Settings.UseBits.Desc" xml:space="preserve"><value>Affiche bit/s, kbit/s, Mbit/s, Gbit/s au lieu d'octets par seconde (sans jamais confondre Mio/s et Mbit/s).</value></data>
-  <data name="Settings.AutoStart.Label" xml:space="preserve"><value>Démarrer avec la session (M7)</value></data>
-  <data name="Settings.AutoStart.Desc" xml:space="preserve"><value>L'inscription au démarrage système définitif est prévue en mission 7.</value></data>
-  <data name="Settings.Updates.Label" xml:space="preserve"><value>Vérifier les mises à jour (M7)</value></data>
-  <data name="Settings.Updates.Desc" xml:space="preserve"><value>Aucune requête de mise à jour n'est effectuée en 0.5.0-alpha. L'installation automatique reste désactivée.</value></data>
-  <data name="Settings.Widget.Label" xml:space="preserve"><value>Widget bureau (M5)</value></data>
+  <data name="Settings.AutoStart.Label" xml:space="preserve"><value>Démarrer avec la session (prévu)</value></data>
+  <data name="Settings.AutoStart.Desc" xml:space="preserve"><value>Le lancement automatique à l'ouverture de session n'est pas encore disponible dans cette préversion.</value></data>
+  <data name="Settings.Updates.Label" xml:space="preserve"><value>Vérifier les mises à jour (prévu)</value></data>
+  <data name="Settings.Updates.Desc" xml:space="preserve"><value>Aucune requête de mise à jour n'est effectuée dans cette préversion. L'installation automatique reste désactivée.</value></data>
+  <data name="Settings.Widget.Label" xml:space="preserve"><value>Widget bureau</value></data>
   <data name="Settings.Widget.Desc" xml:space="preserve"><value>Widget compact optionnel — désactivé par défaut.</value></data>
   <data name="Settings.ReopenOnboarding" xml:space="preserve"><value>Revoir le guide initial</value></data>
 
@@ -308,7 +308,7 @@
   <data name="Settings.Collection.EnableDesc" xml:space="preserve"><value>Enregistre les compteurs d'octets par interface chaque minute. La désactivation conserve l'historique.</value></data>
   <data name="Settings.Collection.SampleNow" xml:space="preserve"><value>Collecter maintenant</value></data>
   <data name="Settings.Collection.PerAppLabel" xml:space="preserve"><value>Surveillance par application</value></data>
-  <data name="Settings.Collection.PerAppDesc" xml:space="preserve"><value>Désactivée par défaut. Utilise Windows ETW natif (sans pilote noyau, sans URL/IP/DNS). Requiert les droits Administrateur ou le groupe « Utilisateurs du journal de performances ».</value></data>
+  <data name="Settings.Collection.PerAppDesc" xml:space="preserve"><value>Désactivée par défaut. Mesure localement le trafic par application sans pilote personnalisé et sans enregistrer d'URL, d'IP ou de requêtes DNS. Requiert les droits Administrateur ou le groupe « Utilisateurs du journal de performances ».</value></data>
   <data name="Settings.Collection.PerAppToggledOn" xml:space="preserve"><value>Surveillance par application activée dans les paramètres.</value></data>
   <data name="Settings.Collection.PerAppToggledOff" xml:space="preserve"><value>Surveillance par application désactivée. L'historique a été conservé.</value></data>
   <data name="Settings.Collection.AuthorizedLabel" xml:space="preserve"><value>Collecte autorisée</value></data>
@@ -345,7 +345,7 @@
   <data name="Settings.Data.IntegrityFailed" xml:space="preserve"><value>Problèmes d'intégrité détectés : {0}</value></data>
   <data name="Settings.Data.Retention" xml:space="preserve"><value>Stratégie de rétention</value></data>
   <data name="Settings.Data.RetentionValue" xml:space="preserve"><value>Données à la minute conservées {0} jours (couvre 48 h minute et 90 j horaire) ; archives quotidiennes conservées indéfiniment.</value></data>
-  <data name="Settings.Data.BackupNote" xml:space="preserve"><value>Octelyo conserve sa base indépendamment d'OctetLedger. Une base corrompue n'est jamais effacée automatiquement. La gestion complète des sauvegardes est prévue en mission 6.</value></data>
+  <data name="Settings.Data.BackupNote" xml:space="preserve"><value>Octelyo conserve ses bases indépendamment d'OctetLedger. Une base corrompue n'est jamais effacée automatiquement. Utilisez les sauvegardes ZIP complètes ci-dessous pour archiver et restaurer vos données.</value></data>
   <data name="Settings.Data.DemoNote" xml:space="preserve"><value>L'aperçu démo utilise uniquement des données en mémoire et n'écrit jamais dans votre base SQLite.</value></data>
   <data name="Settings.Data.ImportTitle" xml:space="preserve"><value>Importer un historique OctetLedger (copie ou fixture)</value></data>
   <data name="Settings.Data.ImportNote" xml:space="preserve"><value>Ouvre le fichier sélectionné en lecture seule, détecte doublons et chevauchements ambigus, sauvegarde octelyo.db puis importe en transaction atomique sans double comptage.</value></data>
@@ -371,9 +371,9 @@
   <data name="Onboarding.Opt.Theme" xml:space="preserve"><value>Thème (Système par défaut)</value></data>
   <data name="Onboarding.Opt.Collection" xml:space="preserve"><value>Autoriser la collecte réseau locale (octets par interface uniquement — aucune URL, aucun contenu de paquet, 100 % local)</value></data>
   <data name="Onboarding.Opt.CollectionExplain" xml:space="preserve"><value>Rien ne démarre avant votre confirmation. Fermer la fenêtre laisse le collecteur indépendant actif si autorisé ; désactiver ensuite conserve votre historique.</value></data>
-  <data name="Onboarding.Opt.AutoStart" xml:space="preserve"><value>Démarrage avec la session (prévu M7 — non activé)</value></data>
-  <data name="Onboarding.Opt.Updates" xml:space="preserve"><value>Vérifier les mises à jour (prévu M7 — non activé)</value></data>
-  <data name="Onboarding.DefaultsNote" xml:space="preserve"><value>Désactivés initialement : surveillance par application, widget bureau, budgets prédéfinis (aucun), démarrage Windows (M7), mises à jour automatiques (M7), télémétrie (inexistante).</value></data>
+  <data name="Onboarding.Opt.AutoStart" xml:space="preserve"><value>Démarrage avec la session (prévu — non activé)</value></data>
+  <data name="Onboarding.Opt.Updates" xml:space="preserve"><value>Vérifier les mises à jour (prévu — non activé)</value></data>
+  <data name="Onboarding.DefaultsNote" xml:space="preserve"><value>Désactivés initialement : surveillance par application, widget bureau, budgets prédéfinis (aucun), démarrage automatique, mises à jour automatiques et télémétrie (inexistante).</value></data>
   <data name="Onboarding.Action.Skip" xml:space="preserve"><value>Décider plus tard</value></data>
   <data name="Onboarding.Action.Save" xml:space="preserve"><value>Confirmer les préférences</value></data>
   <data name="Onboarding.SavedNotice" xml:space="preserve"><value>Préférences enregistrées localement. Consentement mis à jour.</value></data>
@@ -434,7 +434,7 @@
   <data name="Budgets.ForecastInsufficient" xml:space="preserve"><value>Données insuffisantes</value></data>
   <data name="Budgets.ForecastNote" xml:space="preserve"><value>Estimation locale déterministe calculée sur la couverture réelle — n'assimile jamais une absence de collecte à zéro.</value></data>
   <data name="Budgets.PartialDataNote" xml:space="preserve"><value>Données partielles : certains intervalles n'ont pas été collectés sur cette période.</value></data>
-  <data name="Budgets.PerAppDeferredNote" xml:space="preserve"><value>Les budgets par application sont reportés jusqu'à qualification ETW élevée ; les budgets par interface s'appuient sur les compteurs OS sans privilèges admin.</value></data>
+  <data name="Budgets.PerAppDeferredNote" xml:space="preserve"><value>Les budgets par application sont reportés jusqu'à la qualification complète de la surveillance par application ; les budgets par interface s'appuient sur les compteurs système sans privilèges administrateur.</value></data>
   <data name="Budgets.PassiveNotice" xml:space="preserve"><value>Les budgets sont purement informatifs — Octelyo ne bloque, ne ralentit et ne modifie jamais vos connexions réseau.</value></data>
   <data name="Budgets.HistoryTitle" xml:space="preserve"><value>Historique des seuils et renouvellements</value></data>
   <data name="Budgets.HistoryEmpty" xml:space="preserve"><value>Aucune alerte de seuil ni aucun renouvellement enregistré pour l'instant.</value></data>
@@ -474,4 +474,92 @@
   <data name="Widget.Close" xml:space="preserve"><value>Fermer le widget</value></data>
   <data name="Widget.Live" xml:space="preserve"><value>Direct</value></data>
   <data name="Widget.Paused" xml:space="preserve"><value>En pause</value></data>
+  <data name="Widget.Demo" xml:space="preserve"><value>Démo</value></data>
+
+  <!-- M6 : Gestion des données, sauvegardes, restauration, diagnostics, finitions -->
+  <data name="Common.None" xml:space="preserve"><value>Aucune</value></data>
+  <data name="Interface.Status.Up" xml:space="preserve"><value>Connectée</value></data>
+  <data name="Interface.Status.Down" xml:space="preserve"><value>Déconnectée</value></data>
+  <data name="Applications.Category.Browser" xml:space="preserve"><value>Navigateur</value></data>
+  <data name="Applications.Category.Dev" xml:space="preserve"><value>Développement</value></data>
+  <data name="Applications.Category.System" xml:space="preserve"><value>Système</value></data>
+  <data name="Applications.Category.Media" xml:space="preserve"><value>Médias</value></data>
+  <data name="Applications.Category.Comms" xml:space="preserve"><value>Communication</value></data>
+  <data name="Applications.Category.Sync" xml:space="preserve"><value>Synchronisation</value></data>
+  <data name="Applications.Category.Other" xml:space="preserve"><value>Autre</value></data>
+  <data name="Applications.Detail.DonutLegend" xml:space="preserve"><value>Anneau : répartition réception / envoi · Centre : part du trafic attribué hors VPN</value></data>
+  <data name="Budgets.DeleteConfirmPrompt" xml:space="preserve"><value>Supprimer le budget « {0} » ? Sa configuration sera retirée ; l'historique des seuils franchis reste conservé.</value></data>
+  <data name="Budgets.DeleteConfirmButton" xml:space="preserve"><value>Confirmer la suppression</value></data>
+  <data name="Budgets.PartialRemainingNote" xml:space="preserve"><value>Indicatif (couverture incomplète)</value></data>
+  <data name="Budgets.LimitReached" xml:space="preserve"><value>Limite atteinte</value></data>
+
+  <data name="Notification.Budget.ExceededTitle" xml:space="preserve"><value>Octelyo — {0} dépassé</value></data>
+  <data name="Notification.Budget.ReachedTitle" xml:space="preserve"><value>Octelyo — Limite de {0} atteinte</value></data>
+  <data name="Notification.Budget.ThresholdTitle" xml:space="preserve"><value>Octelyo — {0} ({1} %)</value></data>
+  <data name="Notification.Budget.Body" xml:space="preserve"><value>{0} / {1} ({2} %)</value></data>
+  <data name="Notification.Budget.BodyPartial" xml:space="preserve"><value>{0} / {1} ({2} %) — couverture partielle</value></data>
+
+  <data name="Settings.Data.DbNotCreated" xml:space="preserve"><value>Pas encore créée</value></data>
+  <data name="Settings.Data.DbPresent" xml:space="preserve"><value>Présente</value></data>
+  <data name="Settings.Data.DbUnreadable" xml:space="preserve"><value>Illisible</value></data>
+  <data name="Settings.Data.Backup.Title" xml:space="preserve"><value>Sauvegarde locale complète</value></data>
+  <data name="Settings.Data.Backup.Desc" xml:space="preserve"><value>Crée une archive ZIP cohérente de toutes les bases et paramètres d'Octelyo via des instantanés SQLite sûrs (sans jamais toucher à OctetLedger).</value></data>
+  <data name="Settings.Data.Backup.NowButton" xml:space="preserve"><value>Sauvegarder maintenant</value></data>
+  <data name="Settings.Data.Backup.AutoLabel" xml:space="preserve"><value>Sauvegardes hebdomadaires automatiques</value></data>
+  <data name="Settings.Data.Backup.AutoDesc" xml:space="preserve"><value>Désactivées par défaut. Conserve les 5 dernières sauvegardes automatiques ; les sauvegardes manuelles ne sont jamais supprimées par la rotation.</value></data>
+  <data name="Settings.Data.Backup.DirLabel" xml:space="preserve"><value>Dossier de sauvegarde</value></data>
+  <data name="Settings.Data.Backup.DirPlaceholder" xml:space="preserve"><value>Dossier local de sauvegardes par défaut</value></data>
+  <data name="Settings.Data.Backup.BrowseButton" xml:space="preserve"><value>Parcourir…</value></data>
+  <data name="Settings.Data.Backup.Summary" xml:space="preserve"><value>{0} sauvegarde(s) trouvée(s) · Dernière automatique : {1} · Dossier : {2}</value></data>
+  <data name="Settings.Data.Backup.IntegrityNote" xml:space="preserve"><value>Les empreintes SHA-256 vérifient l'intégrité des fichiers dans l'archive, mais ne constituent pas une preuve d'authenticité cryptographique.</value></data>
+  <data name="Settings.Data.Backup.CreatedToast" xml:space="preserve"><value>Sauvegarde créée : {0}</value></data>
+  <data name="Settings.Data.Backup.FailedToast" xml:space="preserve"><value>Échec de la sauvegarde : {0}</value></data>
+
+  <data name="Settings.Data.Restore.Title" xml:space="preserve"><value>Restaurer depuis une sauvegarde</value></data>
+  <data name="Settings.Data.Restore.Desc" xml:space="preserve"><value>Vérifie le format, les empreintes, l'identité des bases, la compatibilité des schémas et l'intégrité SQLite avant de créer une sauvegarde de sécurité et de remplacer les fichiers.</value></data>
+  <data name="Settings.Data.Restore.PickButton" xml:space="preserve"><value>Choisir une sauvegarde…</value></data>
+  <data name="Settings.Data.Restore.ConfirmButton" xml:space="preserve"><value>Restaurer maintenant</value></data>
+  <data name="Settings.Data.Restore.CancelButton" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Settings.Data.Restore.Preview" xml:space="preserve"><value>Sauvegarde valide « {0} » ({1}, Octelyo {2}). Fichiers : {3}. Une sauvegarde de sécurité de vos données actuelles sera créée avant la restauration.</value></data>
+  <data name="Settings.Data.Restore.Invalid" xml:space="preserve"><value>Sauvegarde refusée : {0}</value></data>
+  <data name="Settings.Data.Restore.SucceededToast" xml:space="preserve"><value>Restauration terminée ({0} fichier(s) restauré(s)).</value></data>
+  <data name="Settings.Data.Restore.FailedToast" xml:space="preserve"><value>Échec de la restauration (état initial rétabli) : {0}</value></data>
+
+  <data name="Settings.Data.Retention.Title" xml:space="preserve"><value>Politique de conservation</value></data>
+  <data name="Settings.Data.Retention.GlobalNote" xml:space="preserve"><value>L'historique global agrégé par jour est conservé indéfiniment par défaut. Les applications désinstallées conservent leur historique passé.</value></data>
+  <data name="Settings.Data.Retention.AppsRawLabel" xml:space="preserve"><value>Détail par minute des applications (jours)</value></data>
+  <data name="Settings.Data.Retention.AppsDailyLabel" xml:space="preserve"><value>Historique journalier des applications (jours)</value></data>
+  <data name="Settings.Data.Retention.ApplyButton" xml:space="preserve"><value>Appliquer la conservation</value></data>
+  <data name="Settings.Data.Retention.ConfirmButton" xml:space="preserve"><value>Confirmer la réduction</value></data>
+  <data name="Settings.Data.Retention.CancelButton" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Settings.Data.Retention.ShrinkWarning" xml:space="preserve"><value>Réduire la conservation par application à {0} jour(s) détaillé(s) / {1} jour(s) journalier(s) supprimera définitivement les données plus anciennes. Confirmez pour continuer.</value></data>
+  <data name="Settings.Data.Retention.SavedToast" xml:space="preserve"><value>Politique de conservation mise à jour.</value></data>
+
+  <data name="Settings.Data.Export.Title" xml:space="preserve"><value>Exports des budgets</value></data>
+  <data name="Settings.Data.Export.Desc" xml:space="preserve"><value>Exporte les définitions de budgets et l'historique des seuils en CSV (UTF-8 BOM) ou JSON sécurisés. Les statistiques et applications s'exportent depuis leurs pages dédiées.</value></data>
+  <data name="Settings.Data.Export.BudgetsCsv" xml:space="preserve"><value>Exporter l'historique des budgets (CSV)</value></data>
+  <data name="Settings.Data.Export.BudgetsJson" xml:space="preserve"><value>Exporter les budgets (JSON)</value></data>
+
+  <data name="Settings.Data.Diagnostics.Title" xml:space="preserve"><value>Diagnostics locaux</value></data>
+  <data name="Settings.Data.Diagnostics.Desc" xml:space="preserve"><value>Aperçu et export facultatif d'un rapport anonymisé pour le support. Exclut noms d'utilisateur, chemins personnels, adresses IP, noms de réseaux et historique détaillé. Aucun envoi automatique.</value></data>
+  <data name="Settings.Data.Diagnostics.PreviewButton" xml:space="preserve"><value>Afficher l'aperçu</value></data>
+  <data name="Settings.Data.Diagnostics.ExportButton" xml:space="preserve"><value>Exporter en JSON</value></data>
+
+  <data name="Settings.Data.Delete.Title" xml:space="preserve"><value>Suppression sélective</value></data>
+  <data name="Settings.Data.Delete.Desc" xml:space="preserve"><value>Supprime définitivement certaines catégories de données d'Octelyo. N'affecte jamais OctetLedger ni les autres utilisateurs.</value></data>
+  <data name="Settings.Data.Delete.GlobalButton" xml:space="preserve"><value>Effacer l'historique global</value></data>
+  <data name="Settings.Data.Delete.AppsButton" xml:space="preserve"><value>Effacer l'historique par app</value></data>
+  <data name="Settings.Data.Delete.BudgetsButton" xml:space="preserve"><value>Effacer l'historique des budgets</value></data>
+  <data name="Settings.Data.Delete.AllButton" xml:space="preserve"><value>Réinitialiser tout Octelyo</value></data>
+  <data name="Settings.Data.Delete.ConfirmGlobal" xml:space="preserve"><value>Effacer définitivement tout l'historique global dans octelyo.db ?</value></data>
+  <data name="Settings.Data.Delete.ConfirmApps" xml:space="preserve"><value>Effacer définitivement tout l'historique par application dans octelyo-apps.db ?</value></data>
+  <data name="Settings.Data.Delete.ConfirmBudgets" xml:space="preserve"><value>Effacer définitivement l'historique des alertes et notifications de budgets (les définitions restent conservées) ?</value></data>
+  <data name="Settings.Data.Delete.ConfirmAll" xml:space="preserve"><value>Réinitialiser définitivement tous les historiques, budgets et préférences d'Octelyo ? Cette opération est irréversible.</value></data>
+  <data name="Settings.Data.Delete.ConfirmButton" xml:space="preserve"><value>Confirmer la suppression</value></data>
+  <data name="Settings.Data.Delete.CancelButton" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Settings.Data.Delete.DoneToast" xml:space="preserve"><value>Les données Octelyo sélectionnées ont été supprimées.</value></data>
+
+  <data name="Settings.About.ArchitectureLabel" xml:space="preserve"><value>Architecture système et processus</value></data>
+  <data name="Settings.About.RepoLabel" xml:space="preserve"><value>Dépôt source</value></data>
+  <data name="Settings.About.RepoValue" xml:space="preserve"><value>Dépôt de développement privé (GPL-3.0). La documentation publique de publication sera ouverte lors de la v1.0.</value></data>
 </root>

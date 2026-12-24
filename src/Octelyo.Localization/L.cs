@@ -38,26 +38,26 @@ public static class L
 
     /// <summary>
     /// 15 target languages aligned with Moneta (C:\Users\stcui\Documents\moneta\docs\LOCALIZATION.md).
-    /// In M1 (0.1.0-alpha), English (en-US) and French (fr-FR) have complete embedded catalogues;
-    /// the remaining 13 languages are registered and fall back cleanly to English until M6.
+    /// All 15 languages carry complete, Unicode-NFC-normalized embedded catalogues since M6 (0.6.0-alpha),
+    /// with English (en-US) retained as automatic fallback.
     /// </summary>
     public static IReadOnlyList<LanguageOption> SupportedLanguages { get; } =
     [
         new("fr-FR", "Français", "fr-FR", "french", IsCompleteInAlpha: true),
         new("en-US", "English", "en-US", "germanic", IsCompleteInAlpha: true),
-        new("ru", "Русский", "ru-RU", "east_slavic", IsCompleteInAlpha: false),
-        new("de", "Deutsch", "de-DE", "germanic", IsCompleteInAlpha: false),
-        new("es", "Español", "es-ES", "germanic", IsCompleteInAlpha: false),
-        new("it", "Italiano", "it-IT", "germanic", IsCompleteInAlpha: false),
-        new("pt", "Português", "pt-PT", "germanic", IsCompleteInAlpha: false),
-        new("pl", "Polski", "pl-PL", "polish", IsCompleteInAlpha: false),
-        new("be", "Беларуская", "be-BY", "east_slavic", IsCompleteInAlpha: false),
-        new("uk", "Українська", "uk-UA", "east_slavic", IsCompleteInAlpha: false),
-        new("nl", "Nederlands", "nl-NL", "germanic", IsCompleteInAlpha: false),
-        new("cs", "Čeština", "cs-CZ", "czech", IsCompleteInAlpha: false),
-        new("zh-Hans", "简体中文", "zh-CN", "none", IsCompleteInAlpha: false),
-        new("ja", "日本語", "ja-JP", "none", IsCompleteInAlpha: false),
-        new("tr", "Türkçe", "tr-TR", "germanic", IsCompleteInAlpha: false)
+        new("ru", "Русский", "ru-RU", "east_slavic", IsCompleteInAlpha: true),
+        new("de", "Deutsch", "de-DE", "germanic", IsCompleteInAlpha: true),
+        new("es", "Español", "es-ES", "germanic", IsCompleteInAlpha: true),
+        new("it", "Italiano", "it-IT", "germanic", IsCompleteInAlpha: true),
+        new("pt", "Português", "pt-PT", "germanic", IsCompleteInAlpha: true),
+        new("pl", "Polski", "pl-PL", "polish", IsCompleteInAlpha: true),
+        new("be", "Беларуская", "be-BY", "east_slavic", IsCompleteInAlpha: true),
+        new("uk", "Українська", "uk-UA", "east_slavic", IsCompleteInAlpha: true),
+        new("nl", "Nederlands", "nl-NL", "germanic", IsCompleteInAlpha: true),
+        new("cs", "Čeština", "cs-CZ", "czech", IsCompleteInAlpha: true),
+        new("zh-Hans", "简体中文", "zh-CN", "none", IsCompleteInAlpha: true),
+        new("ja", "日本語", "ja-JP", "none", IsCompleteInAlpha: true),
+        new("tr", "Türkçe", "tr-TR", "germanic", IsCompleteInAlpha: true)
     ];
 
     public static event EventHandler? LanguageChanged;

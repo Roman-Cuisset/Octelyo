@@ -1,0 +1,565 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- Aplikace a okno -->
+  <data name="App.Name" xml:space="preserve"><value>Octelyo</value></data>
+  <data name="App.Wordmark" xml:space="preserve"><value>octelyo</value></data>
+  <data name="App.Tagline" xml:space="preserve"><value>Místní sledování síťového provozu</value></data>
+  <data name="App.WindowTitle" xml:space="preserve"><value>Octelyo — Alpha 0.6.0</value></data>
+  <data name="App.VersionBadge" xml:space="preserve"><value>v0.6.0-alpha</value></data>
+  <data name="App.LogoTooltip" xml:space="preserve"><value>Octelyo — soukromý místní monitor síťového provozu</value></data>
+  <data name="Win.Minimize" xml:space="preserve"><value>Minimalizovat</value></data>
+  <data name="Win.Maximize" xml:space="preserve"><value>Maximalizovat</value></data>
+  <data name="Win.Restore" xml:space="preserve"><value>Obnovit</value></data>
+  <data name="Win.Close" xml:space="preserve"><value>Zavřít</value></data>
+  <data name="Win.Fullscreen" xml:space="preserve"><value>Přepnout na celou obrazovku (F11)</value></data>
+
+  <!-- Ukázkový pruh -->
+  <data name="Demo.Badge" xml:space="preserve"><value>DEMO</value></data>
+  <data name="Demo.Banner" xml:space="preserve"><value>Ukázkový režim je aktivní — zobrazují se syntetická deterministická data pro kontrolu rozhraní; nikdy se nezapisují do databáze SQLite ani se neexportují jako skutečné statistiky.</value></data>
+  <data name="Demo.Toggle.On" xml:space="preserve"><value>Ukázková data: Zap.</value></data>
+  <data name="Demo.Toggle.Off" xml:space="preserve"><value>Ukázkový režim</value></data>
+  <data name="Demo.Budget.Daily" xml:space="preserve"><value>Denní domácí limit</value></data>
+  <data name="Demo.Budget.Weekly" xml:space="preserve"><value>Týdenní mobilní sdílení</value></data>
+  <data name="Demo.Budget.Monthly" xml:space="preserve"><value>Měsíční limit poskytovatele</value></data>
+
+  <!-- Navigace -->
+  <data name="Nav.Home" xml:space="preserve"><value>Domů</value></data>
+  <data name="Nav.Statistics" xml:space="preserve"><value>Statistiky</value></data>
+  <data name="Nav.Applications" xml:space="preserve"><value>Aplikace</value></data>
+  <data name="Nav.Budgets" xml:space="preserve"><value>Rozpočty</value></data>
+  <data name="Nav.Settings" xml:space="preserve"><value>Nastavení</value></data>
+  <data name="Nav.SidebarLabel" xml:space="preserve"><value>Hlavní navigace</value></data>
+  <data name="Nav.Collapse" xml:space="preserve"><value>Sbalit postranní panel</value></data>
+  <data name="Nav.Expand" xml:space="preserve"><value>Rozbalit postranní panel</value></data>
+  <data name="Nav.ShortcutHint" xml:space="preserve"><value>Ctrl+1–5</value></data>
+
+  <!-- Jednotky a metriky -->
+  <data name="Unit.B" xml:space="preserve"><value>B</value></data>
+  <data name="Unit.KiB" xml:space="preserve"><value>KiB</value></data>
+  <data name="Unit.MiB" xml:space="preserve"><value>MiB</value></data>
+  <data name="Unit.GiB" xml:space="preserve"><value>GiB</value></data>
+  <data name="Unit.TiB" xml:space="preserve"><value>TiB</value></data>
+  <data name="Unit.KB" xml:space="preserve"><value>KB</value></data>
+  <data name="Unit.MB" xml:space="preserve"><value>MB</value></data>
+  <data name="Unit.GB" xml:space="preserve"><value>GB</value></data>
+  <data name="Unit.TB" xml:space="preserve"><value>TB</value></data>
+  <data name="Unit.Bps" xml:space="preserve"><value>B/s</value></data>
+  <data name="Unit.KiBps" xml:space="preserve"><value>KiB/s</value></data>
+  <data name="Unit.MiBps" xml:space="preserve"><value>MiB/s</value></data>
+  <data name="Unit.GiBps" xml:space="preserve"><value>GiB/s</value></data>
+  <data name="Unit.KBps" xml:space="preserve"><value>KB/s</value></data>
+  <data name="Unit.MBps" xml:space="preserve"><value>MB/s</value></data>
+  <data name="Unit.GBps" xml:space="preserve"><value>GB/s</value></data>
+  <data name="Unit.BitPerSec" xml:space="preserve"><value>bit/s</value></data>
+  <data name="Unit.KbitPerSec" xml:space="preserve"><value>kbit/s</value></data>
+  <data name="Unit.MbitPerSec" xml:space="preserve"><value>Mbit/s</value></data>
+  <data name="Unit.GbitPerSec" xml:space="preserve"><value>Gbit/s</value></data>
+  <data name="Metric.Download" xml:space="preserve"><value>Stahování</value></data>
+  <data name="Metric.Upload" xml:space="preserve"><value>Odesílání</value></data>
+  <data name="Metric.Total" xml:space="preserve"><value>Celkem</value></data>
+  <data name="Metric.TotalBoth" xml:space="preserve"><value>Oba směry + Celkem</value></data>
+  <data name="Metric.Share" xml:space="preserve"><value>Podíl</value></data>
+  <data name="Metric.NotMeasured" xml:space="preserve"><value>Zatím žádná data</value></data>
+  <data name="Chart.MissingData" xml:space="preserve"><value>Pro tento interval nebyla nasbírána žádná data</value></data>
+  <data name="Common.PlannedBadge.M3" xml:space="preserve"><value>M3 · 0.3.0 Alpha</value></data>
+  <data name="Common.PlannedBadge.M4" xml:space="preserve"><value>M4 · 0.4.0 Alpha</value></data>
+  <data name="Common.PlannedBadge.M5" xml:space="preserve"><value>M5 · 0.6.0 Alpha</value></data>
+  <data name="Common.Refresh" xml:space="preserve"><value>Obnovit</value></data>
+  <data name="Common.AllInterfaces" xml:space="preserve"><value>Automaticky (pouze fyzická)</value></data>
+  <data name="Common.AllDetectedInterfaces" xml:space="preserve"><value>Všechna zjištěná rozhraní</value></data>
+
+  <!-- Stav sběrače -->
+  <data name="Collector.State.Running" xml:space="preserve"><value>Nepřetržitý sběr probíhá</value></data>
+  <data name="Collector.State.Stopped" xml:space="preserve"><value>Zastaveno</value></data>
+  <data name="Collector.State.ConsentPending" xml:space="preserve"><value>Čeká se na souhlas se sběrem</value></data>
+  <data name="Collector.State.Error" xml:space="preserve"><value>Chyba sběrače</value></data>
+  <data name="Collector.State.Starting" xml:space="preserve"><value>Spouštění sběrače…</value></data>
+
+  <!-- Domů -->
+  <data name="Home.Title" xml:space="preserve"><value>Přehled</value></data>
+  <data name="Home.Subtitle" xml:space="preserve"><value>Aktuální stav místního síťového připojení a zaznamenané využití.</value></data>
+  <data name="Home.Status.Label" xml:space="preserve"><value>Sběrač</value></data>
+  <data name="Home.Status.Idle" xml:space="preserve"><value>Zastaveno — povolte sběr pro zahájení záznamu</value></data>
+  <data name="Home.Status.Demo" xml:space="preserve"><value>Simulovaný náhled (nezaznamenává se)</value></data>
+  <data name="Home.Connection.Label" xml:space="preserve"><value>Aktivní připojení</value></data>
+  <data name="Home.Connection.None" xml:space="preserve"><value>Nebylo zjištěno žádné aktivní fyzické rozhraní</value></data>
+  <data name="Home.Connection.Count.One" xml:space="preserve"><value>{0} aktivní rozhraní</value></data>
+  <data name="Home.Connection.Count.Other" xml:space="preserve"><value>Aktivní rozhraní: {0}</value></data>
+  <data name="Home.Kpi.DownloadRate" xml:space="preserve"><value>Rychlost stahování</value></data>
+  <data name="Home.Kpi.UploadRate" xml:space="preserve"><value>Rychlost odesílání</value></data>
+  <data name="Home.Kpi.TodayTotal" xml:space="preserve"><value>Dnešní spotřeba</value></data>
+  <data name="Home.Kpi.MonthTotal" xml:space="preserve"><value>Tento měsíc</value></data>
+  <data name="Home.Kpi.Engine" xml:space="preserve"><value>Místní jádro</value></data>
+  <data name="Home.Kpi.RateHint" xml:space="preserve"><value>Měřeno živě (monotónně)</value></data>
+  <data name="Home.Kpi.RateUnavailable" xml:space="preserve"><value>Nedostupné</value></data>
+  <data name="Home.Kpi.TodayHint" xml:space="preserve"><value>Fyzické adaptéry (LAN + režie VPN)</value></data>
+  <data name="Home.Kpi.MonthHint" xml:space="preserve"><value>Zaznamenaný měsíční součet</value></data>
+  <data name="Home.Kpi.DemoHint" xml:space="preserve"><value>Syntetický náhled</value></data>
+  <data name="Home.Chart.Title" xml:space="preserve"><value>Vývoj provozu (dnes)</value></data>
+  <data name="Home.Chart.Subtitle" xml:space="preserve"><value>Kolečkem přiblížíte, dvojklikem obnovíte zobrazení. Mezery zůstávají nespojené.</value></data>
+  <data name="Home.Chart.Empty" xml:space="preserve"><value>Dnes nebyl zaznamenán žádný provoz. Povolte místní sběr v Nastavení nebo v úvodním průvodci a začněte měřit skutečný provoz.</value></data>
+  <data name="Home.Split.Title" xml:space="preserve"><value>Rozdělení provozu</value></data>
+  <data name="Home.Split.Empty" xml:space="preserve"><value>Čekání na naměřené vzorky</value></data>
+  <data name="Home.Period.Title" xml:space="preserve"><value>Poznámka k měření</value></data>
+  <data name="Home.Period.Body" xml:space="preserve"><value>Čítače fyzických adaptérů zahrnují místní provoz LAN a režii zapouzdření VPN. Nepředstavují přesnou spotřebu internetu účtovanou poskytovatelem. 100% místní úložiště SQLite oddělené od OctetLedger.</value></data>
+  <data name="Home.TopApps.Title" xml:space="preserve"><value>Nejaktivnější aplikace</value></data>
+  <data name="Home.TopApps.Empty" xml:space="preserve"><value>Sledování jednotlivých aplikací je vypnuté. V případě potřeby ho zapněte v Nastavení → Sběr.</value></data>
+  <data name="Home.Budgets.Title" xml:space="preserve"><value>Aktivní rozpočty</value></data>
+  <data name="Home.Budgets.Empty" xml:space="preserve"><value>Není nastaven žádný aktivní rozpočet. Vytvořte jej na stránce Rozpočty.</value></data>
+  <data name="Home.OpenOnboarding" xml:space="preserve"><value>Úvodní průvodce</value></data>
+  <data name="Home.ViewAll" xml:space="preserve"><value>Otevřít</value></data>
+
+  <!-- Statistiky -->
+  <data name="Statistics.Title" xml:space="preserve"><value>Statistiky</value></data>
+  <data name="Statistics.Subtitle" xml:space="preserve"><value>Analyzujte historický síťový provoz napříč obdobími a síťovými rozhraními.</value></data>
+  <data name="Statistics.Period.Label" xml:space="preserve"><value>Období</value></data>
+  <data name="Statistics.Period.Today" xml:space="preserve"><value>Dnes</value></data>
+  <data name="Statistics.Period.Yesterday" xml:space="preserve"><value>Včera</value></data>
+  <data name="Statistics.Period.Last7Days" xml:space="preserve"><value>Posledních 7 dní</value></data>
+  <data name="Statistics.Period.Last30Days" xml:space="preserve"><value>Posledních 30 dní</value></data>
+  <data name="Statistics.Period.CurrentMonth" xml:space="preserve"><value>Tento měsíc</value></data>
+  <data name="Statistics.Period.PreviousMonth" xml:space="preserve"><value>Minulý měsíc</value></data>
+  <data name="Statistics.Period.CurrentYear" xml:space="preserve"><value>Tento rok</value></data>
+  <data name="Statistics.Period.PreviousYear" xml:space="preserve"><value>Minulý rok</value></data>
+  <data name="Statistics.Period.AllHistory" xml:space="preserve"><value>Celá historie</value></data>
+  <data name="Statistics.Period.Custom" xml:space="preserve"><value>Vlastní rozsah</value></data>
+  <data name="Statistics.CustomFrom" xml:space="preserve"><value>Od</value></data>
+  <data name="Statistics.CustomTo" xml:space="preserve"><value>Do</value></data>
+  <data name="Statistics.Granularity.Hour" xml:space="preserve"><value>Podrobnost: Hodinová</value></data>
+  <data name="Statistics.Granularity.Day" xml:space="preserve"><value>Podrobnost: Denní</value></data>
+  <data name="Statistics.Granularity.Month" xml:space="preserve"><value>Podrobnost: Měsíční</value></data>
+  <data name="Statistics.Granularity.Minute" xml:space="preserve"><value>Podrobnost: Minutová</value></data>
+  <data name="Statistics.Comparison.Label" xml:space="preserve"><value>oproti předchozímu období: {0}</value></data>
+  <data name="Statistics.Comparison.Unavailable" xml:space="preserve"><value>Žádná data z předchozího období pro srovnání</value></data>
+  <data name="Statistics.MissingDataWarning" xml:space="preserve"><value>V některých intervalech tohoto období chybí data (zastavený sběrač, režim spánku nebo reset čítače). Chybějící intervaly se nedoplňují vymyšlenými hodnotami.</value></data>
+  <data name="Statistics.Interface.Label" xml:space="preserve"><value>Síťové rozhraní</value></data>
+  <data name="Statistics.Direction.Label" xml:space="preserve"><value>Filtr řad</value></data>
+  <data name="Statistics.ChartStyle.Label" xml:space="preserve"><value>Typ grafu</value></data>
+  <data name="Statistics.ChartStyle.Area" xml:space="preserve"><value>Plošný</value></data>
+  <data name="Statistics.ChartStyle.Line" xml:space="preserve"><value>Čárový</value></data>
+  <data name="Statistics.ChartStyle.Bar" xml:space="preserve"><value>Sloupcový</value></data>
+  <data name="Statistics.Export.Label" xml:space="preserve"><value>Export</value></data>
+  <data name="Statistics.Export.Csv" xml:space="preserve"><value>Exportovat CSV</value></data>
+  <data name="Statistics.Export.Json" xml:space="preserve"><value>Exportovat JSON</value></data>
+  <data name="Statistics.Export.Tooltip" xml:space="preserve"><value>Exportovat aktuálně zobrazené skutečné statistiky do CSV (UTF-8) nebo JSON.</value></data>
+  <data name="Statistics.Export.DemoBlocked" xml:space="preserve"><value>Data ukázkového náhledu nelze exportovat jako skutečné statistiky.</value></data>
+  <data name="Statistics.Export.Saved" xml:space="preserve"><value>Export uložen do {0}</value></data>
+  <data name="Statistics.Export.Failed" xml:space="preserve"><value>Export se nezdařil: {0}</value></data>
+  <data name="Statistics.Table.Title" xml:space="preserve"><value>Podrobný rozpis</value></data>
+  <data name="Statistics.Table.ColPeriod" xml:space="preserve"><value>Časový úsek</value></data>
+  <data name="Statistics.Table.ColDownload" xml:space="preserve"><value>Stahování</value></data>
+  <data name="Statistics.Table.ColUpload" xml:space="preserve"><value>Odesílání</value></data>
+  <data name="Statistics.Table.ColTotal" xml:space="preserve"><value>Celkem</value></data>
+  <data name="Statistics.Table.ColPrecision" xml:space="preserve"><value>Stav</value></data>
+  <data name="Statistics.Precision.Raw" xml:space="preserve"><value>Změřeno</value></data>
+  <data name="Statistics.Precision.Archive" xml:space="preserve"><value>Denní archiv</value></data>
+  <data name="Statistics.Precision.Mixed" xml:space="preserve"><value>Smíšené</value></data>
+  <data name="Statistics.Precision.Gap" xml:space="preserve"><value>Chybí</value></data>
+  <data name="Statistics.Precision.Demo" xml:space="preserve"><value>Demo</value></data>
+  <data name="Statistics.Precision.NoTraffic" xml:space="preserve"><value>Žádný provoz</value></data>
+  <data name="Statistics.Empty" xml:space="preserve"><value>Vybranému období a filtru rozhraní neodpovídá žádný zaznamenaný provoz.</value></data>
+  <data name="Statistics.Summary.Peak" xml:space="preserve"><value>Špičkový interval</value></data>
+  <data name="Statistics.Summary.Average" xml:space="preserve"><value>Průměr za interval</value></data>
+  <data name="Statistics.CustomHint" xml:space="preserve"><value>Níže zvolte počáteční a koncové datum. Podrobnost se přizpůsobí automaticky (hodinová do 3 dnů, denní do 120 dnů, měsíční nad tento limit).</value></data>
+
+  <!-- Aplikace -->
+  <data name="Applications.Title" xml:space="preserve"><value>Aplikace</value></data>
+  <data name="Applications.Subtitle" xml:space="preserve"><value>Síťová spotřeba jednotlivých aplikací pomocí nativního trasování operačního systému bez vlastních ovladačů jádra.</value></data>
+  <data name="Applications.DisabledBanner" xml:space="preserve"><value>Sledování jednotlivých aplikací je ve výchozím nastavení vypnuté. Zapněte jej v Nastavení → Sběr pro spuštění místního přiřazování (vyžaduje oprávnění správce Windows nebo členství ve skupině Performance Log Users).</value></data>
+  <data name="Applications.SearchPlaceholder" xml:space="preserve"><value>Hledat aplikace…</value></data>
+  <data name="Applications.Sort.Label" xml:space="preserve"><value>Seřadit podle</value></data>
+  <data name="Applications.Sort.Total" xml:space="preserve"><value>Celkem</value></data>
+  <data name="Applications.Sort.Download" xml:space="preserve"><value>Stahování</value></data>
+  <data name="Applications.Sort.Upload" xml:space="preserve"><value>Odesílání</value></data>
+  <data name="Applications.Sort.Share" xml:space="preserve"><value>Podíl</value></data>
+  <data name="Applications.Sort.Name" xml:space="preserve"><value>Název</value></data>
+  <data name="Applications.Col.App" xml:space="preserve"><value>Aplikace</value></data>
+  <data name="Applications.Col.Trend" xml:space="preserve"><value>Trend</value></data>
+  <data name="Applications.Detail.Title" xml:space="preserve"><value>Podrobnosti aplikace</value></data>
+  <data name="Applications.Detail.Empty" xml:space="preserve"><value>Vyberte aplikaci pro zobrazení rozložení jejího provozu, protokolů a historie.</value></data>
+  <data name="Applications.Empty" xml:space="preserve"><value>Pro toto období není žádný provoz přiřazený aplikacím.</value></data>
+  <data name="Applications.State.Disabled.Title" xml:space="preserve"><value>Sledování aplikací je vypnuté</value></data>
+  <data name="Applications.State.Disabled.Body" xml:space="preserve"><value>Ve výchozím nastavení vypnuto s nulovou režií zachytávání na pozadí. V případě potřeby jej zapněte v Nastavení → Sběr.</value></data>
+  <data name="Applications.State.ActiveNoData.Title" xml:space="preserve"><value>Sledování aktivní — čekání na data</value></data>
+  <data name="Applications.State.ActiveNoData.Body" xml:space="preserve"><value>Pro toto období zatím nebyl uložen žádný provoz přiřazený aplikacím. Data se před zápisem do SQLite agregují v paměti.</value></data>
+  <data name="Applications.State.CollectorStopped.Title" xml:space="preserve"><value>Sběrač zastaven</value></data>
+  <data name="Applications.State.CollectorStopped.Body" xml:space="preserve"><value>Samostatný sběrač neběží. Spusťte sběr v Nastavení → Sběr pro zachycení nového provozu. Stávající historie zůstává viditelná.</value></data>
+  <data name="Applications.State.InsufficientPrivileges.Title" xml:space="preserve"><value>Nedostatečná oprávnění systému</value></data>
+  <data name="Applications.State.InsufficientPrivileges.Body" xml:space="preserve"><value>Váš systém vyžaduje práva správce nebo členství ve skupině 'Performance Log Users' ke sledování provozu podle aplikací. Octelyo nikdy automaticky neupravuje systémové skupiny ani zásady zabezpečení.</value></data>
+  <data name="Applications.State.Partial.Title" xml:space="preserve"><value>Zjištěna částečná měření</value></data>
+  <data name="Applications.State.Partial.Body" xml:space="preserve"><value>Některé intervaly obsahují ztracené události trasování nebo nerozpoznané krátkodobé procesy. Součty se nikdy neodhadují ani nepřepočítávají pro zakrytí mezer.</value></data>
+  <data name="Applications.State.Unavailable.Title" xml:space="preserve"><value>Na této platformě zatím nedostupné</value></data>
+  <data name="Applications.State.Unavailable.Body" xml:space="preserve"><value>Nativní sledování jednotlivých aplikací pro Linux a macOS je plánováno pro pozdější milníky.</value></data>
+  <data name="Applications.State.Error.Title" xml:space="preserve"><value>Chyba sběru</value></data>
+  <data name="Applications.State.Error.Body" xml:space="preserve"><value>Zachytávání podle aplikací narazilo na chybu: {0}</value></data>
+  <data name="Applications.Summary.Attributed" xml:space="preserve"><value>Přiřazeno (mimo VPN)</value></data>
+  <data name="Applications.Summary.GlobalRef" xml:space="preserve"><value>Ref. fyzického rozhraní</value></data>
+  <data name="Applications.Summary.GlobalRefHint" xml:space="preserve"><value>Jiná síťová vrstva (zahrnuje hlavičky, LAN, zapouzdření VPN). Nikdy se neodečítá od provozu aplikací.</value></data>
+  <data name="Applications.Summary.VpnSeparate" xml:space="preserve"><value>Proces tunelu VPN</value></data>
+  <data name="Applications.Summary.VpnSeparateHint" xml:space="preserve"><value>Sledováno samostatně, aby nedocházelo ke dvojímu započítání šifrovaného tunelového provozu vedle aplikací.</value></data>
+  <data name="Applications.Summary.Unidentified" xml:space="preserve"><value>Nerozpoznané procesy</value></data>
+  <data name="Applications.Summary.ShareDenom" xml:space="preserve"><value>Jmenovatel podílu: přiřazený provoz aplikací mimo VPN.</value></data>
+  <data name="Applications.ShowHidden" xml:space="preserve"><value>Zobrazit skryté</value></data>
+  <data name="Applications.HideButton" xml:space="preserve"><value>Skrýt ze seznamu</value></data>
+  <data name="Applications.UnhideButton" xml:space="preserve"><value>Zobrazit v seznamu</value></data>
+  <data name="Applications.Badge.Vpn" xml:space="preserve"><value>VPN</value></data>
+  <data name="Applications.Badge.System" xml:space="preserve"><value>Systém</value></data>
+  <data name="Applications.Badge.Partial" xml:space="preserve"><value>Částečné</value></data>
+  <data name="Applications.Badge.Hidden" xml:space="preserve"><value>Skrytá</value></data>
+  <data name="Applications.Badge.Unidentified" xml:space="preserve"><value>Nerozpoznáno</value></data>
+  <data name="Applications.Detail.Protocols" xml:space="preserve"><value>Rozdělení podle protokolu</value></data>
+  <data name="Applications.Detail.Tcp" xml:space="preserve"><value>TCP</value></data>
+  <data name="Applications.Detail.Udp" xml:space="preserve"><value>UDP</value></data>
+  <data name="Applications.Detail.LiveRate" xml:space="preserve"><value>Aktuální rychlost</value></data>
+  <data name="Applications.Detail.History" xml:space="preserve"><value>Individuální historie</value></data>
+  <data name="Applications.Detail.Executable" xml:space="preserve"><value>Spustitelný soubor</value></data>
+  <data name="Applications.Detail.Publisher" xml:space="preserve"><value>Vydavatel</value></data>
+  <data name="Applications.Export.DemoBlocked" xml:space="preserve"><value>Data ukázkového náhledu nelze exportovat jako skutečné statistiky aplikací.</value></data>
+  <data name="Applications.Export.Tooltip" xml:space="preserve"><value>Exportovat skutečné statistiky jednotlivých aplikací (UTF-8, bajty)</value></data>
+  <data name="Applications.PrivacyNote" xml:space="preserve"><value>Soukromí: místně se uchovává pouze identita procesu, směr, protokol (TCP/UDP) a počty bajtů. Žádné URL, DNS, vzdálené IP adresy, obsah paketů ani příkazové řádky.</value></data>
+  <data name="Applications.TrendTitle" xml:space="preserve"><value>Trend přiřazeného provozu (bez obálky VPN)</value></data>
+  <data name="Applications.OpenSettings" xml:space="preserve"><value>Otevřít nastavení</value></data>
+  <data name="Common.On" xml:space="preserve"><value>Zap.</value></data>
+  <data name="Common.Off" xml:space="preserve"><value>Vyp.</value></data>
+  <data name="Apps.Category.Browser" xml:space="preserve"><value>Webový prohlížeč</value></data>
+  <data name="Apps.Category.Media" xml:space="preserve"><value>Média a streamování</value></data>
+  <data name="Apps.Category.Sync" xml:space="preserve"><value>Synchronizace souborů</value></data>
+  <data name="Apps.Category.Dev" xml:space="preserve"><value>Vývojářské nástroje</value></data>
+  <data name="Apps.Category.Comms" xml:space="preserve"><value>Komunikace</value></data>
+  <data name="Apps.Category.System" xml:space="preserve"><value>Operační systém</value></data>
+
+  <!-- Rozpočty -->
+  <data name="Budgets.Title" xml:space="preserve"><value>Rozpočty</value></data>
+  <data name="Budgets.Subtitle" xml:space="preserve"><value>Denní, týdenní a měsíční datové limity s místními odhady a prahovými upozorněními.</value></data>
+  <data name="Budgets.CreateButton" xml:space="preserve"><value>Vytvořit rozpočet</value></data>
+  <data name="Budgets.CreateTooltip" xml:space="preserve"><value>Nastavit vlastní datový limit s upozorněními při překročení prahu.</value></data>
+  <data name="Budgets.Empty.Title" xml:space="preserve"><value>Nejsou nastaveny žádné rozpočty</value></data>
+  <data name="Budgets.Empty.Body" xml:space="preserve"><value>Octelyo automaticky nevytváří žádné rozpočty. Přidejte denní, týdenní nebo měsíční limit pro sledování spotřeby a volitelná místní upozornění.</value></data>
+  <data name="Budgets.Period.Daily" xml:space="preserve"><value>Denní</value></data>
+  <data name="Budgets.Period.Weekly" xml:space="preserve"><value>Týdenní</value></data>
+  <data name="Budgets.Period.Monthly" xml:space="preserve"><value>Měsíční</value></data>
+  <data name="Budgets.Used" xml:space="preserve"><value>Využito</value></data>
+  <data name="Budgets.Remaining" xml:space="preserve"><value>Zbývá</value></data>
+  <data name="Budgets.Threshold" xml:space="preserve"><value>Upozornit při</value></data>
+  <data name="Budgets.Forecast" xml:space="preserve"><value>Odhad</value></data>
+  <data name="Budgets.Status.Warning" xml:space="preserve"><value>Blízko prahu</value></data>
+  <data name="Budgets.Status.Ok" xml:space="preserve"><value>Podle plánu</value></data>
+  <data name="Budgets.NoticeM5" xml:space="preserve"><value>Sledování rozpočtů, systémová oznámení a volitelný widget jsou naplánovány pro Misi 5 (0.6.0 Alpha).</value></data>
+
+  <!-- Nastavení -->
+  <data name="Settings.Title" xml:space="preserve"><value>Nastavení</value></data>
+  <data name="Settings.Subtitle" xml:space="preserve"><value>Přizpůsobte vzhled, jazyk, ovládání sběru a diagnostiku místních dat.</value></data>
+  <data name="Settings.Cat.Appearance" xml:space="preserve"><value>Vzhled</value></data>
+  <data name="Settings.Cat.General" xml:space="preserve"><value>Obecné</value></data>
+  <data name="Settings.Cat.Collection" xml:space="preserve"><value>Sběr</value></data>
+  <data name="Settings.Cat.Data" xml:space="preserve"><value>Data</value></data>
+  <data name="Settings.Cat.About" xml:space="preserve"><value>O aplikaci</value></data>
+
+  <data name="Settings.Theme.Label" xml:space="preserve"><value>Motiv</value></data>
+  <data name="Settings.Theme.System" xml:space="preserve"><value>Systémový</value></data>
+  <data name="Settings.Theme.Light" xml:space="preserve"><value>Světlý</value></data>
+  <data name="Settings.Theme.Dark" xml:space="preserve"><value>Tmavý</value></data>
+  <data name="Settings.Palette.Label" xml:space="preserve"><value>Paleta zvýraznění</value></data>
+  <data name="Settings.Palette.Note" xml:space="preserve"><value>Barvy palety zůstávají nezávislé na Světlém/Tmavém režimu. Oficiální logo Octelyo si vždy zachovává své firemní barvy.</value></data>
+  <data name="Settings.Palette.TurquoiseIndigo" xml:space="preserve"><value>Tyrkysová a indigo (Výchozí)</value></data>
+  <data name="Settings.Palette.Indigo" xml:space="preserve"><value>Indigo</value></data>
+  <data name="Settings.Palette.Blue" xml:space="preserve"><value>Modrá</value></data>
+  <data name="Settings.Palette.Emerald" xml:space="preserve"><value>Smaragdová</value></data>
+  <data name="Settings.Navigation.Label" xml:space="preserve"><value>Rozvržení postranního panelu</value></data>
+  <data name="Settings.Navigation.Expanded" xml:space="preserve"><value>Rozbalený</value></data>
+  <data name="Settings.Navigation.Compact" xml:space="preserve"><value>Kompaktní (ikony)</value></data>
+  <data name="Settings.ReduceAnimations.Label" xml:space="preserve"><value>Omezit animace</value></data>
+  <data name="Settings.ReduceAnimations.Desc" xml:space="preserve"><value>Minimalizovat pohybové přechody pro pohodlí a nižší zátěž.</value></data>
+
+  <data name="Settings.Language.Label" xml:space="preserve"><value>Jazyk</value></data>
+  <data name="Settings.Language.Note" xml:space="preserve"><value>K dispozici je 15 jazyků s kompletními offline překlady. Angličtina se použije jako automatická záloha, pokud některý výraz chybí.</value></data>
+  <data name="Settings.LocalePreview.Label" xml:space="preserve"><value>Náhled regionálního formátu</value></data>
+  <data name="Settings.AutoUnits.Label" xml:space="preserve"><value>Automatické jednotky</value></data>
+  <data name="Settings.AutoUnits.Desc" xml:space="preserve"><value>Automaticky škálovat hodnoty na vhodné řády jednotek.</value></data>
+  <data name="Settings.UnitSystem.Label" xml:space="preserve"><value>Jednotkový systém</value></data>
+  <data name="Settings.UnitSystem.Binary" xml:space="preserve"><value>Binární (IEC: KiB, MiB, GiB)</value></data>
+  <data name="Settings.UnitSystem.Decimal" xml:space="preserve"><value>Desítkový (SI: KB, MB, GB)</value></data>
+  <data name="Settings.UseBits.Label" xml:space="preserve"><value>Zobrazovat rychlosti v bitech za sekundu</value></data>
+  <data name="Settings.UseBits.Desc" xml:space="preserve"><value>Zobrazuje bit/s, kbit/s, Mbit/s, Gbit/s namísto rychlostí v bajtech (nikdy nemíchá MiB/s a Mbit/s).</value></data>
+  <data name="Settings.AutoStart.Label" xml:space="preserve"><value>Spustit při přihlášení (plánováno)</value></data>
+  <data name="Settings.AutoStart.Desc" xml:space="preserve"><value>Automatické spuštění s relací není v této náhledové verzi ještě k dispozici.</value></data>
+  <data name="Settings.Updates.Label" xml:space="preserve"><value>Kontrolovat aktualizace (plánováno)</value></data>
+  <data name="Settings.Updates.Desc" xml:space="preserve"><value>V této náhledové verzi se neodesílají žádné síťové požadavky na aktualizace. Automatická instalace zůstává vypnutá.</value></data>
+  <data name="Settings.Widget.Label" xml:space="preserve"><value>Widget plochy</value></data>
+  <data name="Settings.Widget.Desc" xml:space="preserve"><value>Volitelný kompaktní widget provozu — zpočátku vypnutý.</value></data>
+  <data name="Settings.ReopenOnboarding" xml:space="preserve"><value>Znovu otevřít úvodního průvodce</value></data>
+
+  <data name="Settings.Collection.StatusLabel" xml:space="preserve"><value>Sběrač na pozadí</value></data>
+  <data name="Settings.Collection.StatusBody" xml:space="preserve"><value>Samostatný sběrač pokračuje v záznamu na pozadí i po zavření okna, pokud je sběr povolen. Jeho vypnutí zastaví sběr a zachová všechna historická data.</value></data>
+  <data name="Settings.Collection.EnableLabel" xml:space="preserve"><value>Povolit nepřetržitý místní sběr</value></data>
+  <data name="Settings.Collection.EnableDesc" xml:space="preserve"><value>Zaznamenává místně každou minutu bajtové čítače rozhraní. Vypnutím zůstane stávající historie zachována.</value></data>
+  <data name="Settings.Collection.SampleNow" xml:space="preserve"><value>Sesbírat nyní</value></data>
+  <data name="Settings.Collection.PerAppLabel" xml:space="preserve"><value>Sledování podle aplikací</value></data>
+  <data name="Settings.Collection.PerAppDesc" xml:space="preserve"><value>Ve výchozím nastavení vypnuté. Měří provoz podle aplikací místně bez vlastního ovladače a bez zaznamenávání URL, IP adres nebo DNS dotazů. Vyžaduje práva správce nebo skupinu 'Performance Log Users'.</value></data>
+  <data name="Settings.Collection.PerAppToggledOn" xml:space="preserve"><value>Sledování podle aplikací zapnuto v nastavení.</value></data>
+  <data name="Settings.Collection.PerAppToggledOff" xml:space="preserve"><value>Sledování podle aplikací vypnuto. Historická data byla zachována.</value></data>
+  <data name="Settings.Collection.AuthorizedLabel" xml:space="preserve"><value>Sběr povolen</value></data>
+  <data name="Settings.Collection.ActiveCollectorLabel" xml:space="preserve"><value>Aktivní sběrač</value></data>
+  <data name="Settings.Collection.ConsentLabel" xml:space="preserve"><value>Stav souhlasu</value></data>
+  <data name="Settings.Collection.ConsentPending" xml:space="preserve"><value>Neudělen — Octelyo nikdy nespustí nepřetržitý sběr bez vašeho potvrzení.</value></data>
+  <data name="Settings.Collection.ConsentGranted" xml:space="preserve"><value>Udělen — nezávislý sběrač běží místně a přetrvá zavření okna.</value></data>
+  <data name="Settings.Collection.Diagnostics" xml:space="preserve"><value>Diagnostika sběrače</value></data>
+  <data name="Settings.Collection.InterfacesTitle" xml:space="preserve"><value>Síťová rozhraní a ochrana proti dvojímu započítání</value></data>
+  <data name="Settings.Collection.InterfacesNote" xml:space="preserve"><value>Ve výchozím nastavení Octelyo započítává pouze fyzické adaptéry (Ethernet, Wi-Fi), aby se tunely VPN a virtuální přepínače nepočítaly dvakrát. Fyzické čítače stále zahrnují provoz LAN a režii VPN.</value></data>
+  <data name="Settings.Collection.ManualMode" xml:space="preserve"><value>Ruční výběr rozhraní (pokročilé)</value></data>
+  <data name="Settings.Collection.Included" xml:space="preserve"><value>Zahrnuto</value></data>
+  <data name="Settings.Collection.Excluded" xml:space="preserve"><value>Vyloučeno</value></data>
+  <data name="Interface.Reason.included_physical" xml:space="preserve"><value>Fyzický adaptér — zahrnut automaticky, aby se zabránilo dvojímu započítání</value></data>
+  <data name="Interface.Reason.included_manual" xml:space="preserve"><value>Zahrnuto ručním výběrem</value></data>
+  <data name="Interface.Reason.excluded_loopback" xml:space="preserve"><value>Vyloučeno — místní provoz zpětné smyčky (interní v tomto PC)</value></data>
+  <data name="Interface.Reason.excluded_vpn" xml:space="preserve"><value>Vyloučeno — provoz VPN/tunelu je již započítán na fyzickém adaptéru</value></data>
+  <data name="Interface.Reason.excluded_hypervisor" xml:space="preserve"><value>Vyloučeno — virtuální přepínač (Hyper-V / WSL / VM)</value></data>
+  <data name="Interface.Reason.excluded_virtual" xml:space="preserve"><value>Vyloučeno — virtuální nebo nefyzické rozhraní</value></data>
+  <data name="Interface.Reason.excluded_manual" xml:space="preserve"><value>Vyloučeno ručním výběrem</value></data>
+  <data name="Interface.Reason.excluded_other" xml:space="preserve"><value>Vyloučeno — nevybráno jako primární fyzické rozhraní</value></data>
+  <data name="Interface.Class.Physical" xml:space="preserve"><value>Fyzické</value></data>
+  <data name="Interface.Class.VirtualVpn" xml:space="preserve"><value>VPN</value></data>
+  <data name="Interface.Class.VirtualHypervisor" xml:space="preserve"><value>Virtuální přepínač</value></data>
+  <data name="Interface.Class.Loopback" xml:space="preserve"><value>Zpětná smyčka</value></data>
+  <data name="Interface.Class.VirtualOther" xml:space="preserve"><value>Virtuální</value></data>
+
+  <data name="Settings.DataDir.Label" xml:space="preserve"><value>Datový adresář</value></data>
+  <data name="Settings.Data.DbPath" xml:space="preserve"><value>Soubor databáze</value></data>
+  <data name="Settings.Data.DbStats" xml:space="preserve"><value>Přehled databáze</value></data>
+  <data name="Settings.Data.DbStatsValue" xml:space="preserve"><value>{0} · {1} rozhraní · {2} minutových záznamů</value></data>
+  <data name="Settings.Data.CheckIntegrity" xml:space="preserve"><value>Zkontrolovat integritu</value></data>
+  <data name="Settings.Data.IntegrityOk" xml:space="preserve"><value>Kontrola integrity databáze proběhla úspěšně (ok).</value></data>
+  <data name="Settings.Data.IntegrityFailed" xml:space="preserve"><value>Kontrola integrity zjistila potíže: {0}</value></data>
+  <data name="Settings.Data.Retention" xml:space="preserve"><value>Strategie uchovávání historie</value></data>
+  <data name="Settings.Data.RetentionValue" xml:space="preserve"><value>Minutové podrobnosti uchovávány {0} dní (pokrývá 48h minutové zobrazení a 90denní hodinové souhrny); denní archivy uchovávány trvale.</value></data>
+  <data name="Settings.Data.BackupNote" xml:space="preserve"><value>Octelyo ukládá své databáze odděleně od OctetLedger. Poškozené databáze se nikdy automaticky nemažou. Pro bezpečnou archivaci a obnovu použijte kompletní zálohy ZIP níže.</value></data>
+  <data name="Settings.Data.DemoNote" xml:space="preserve"><value>Ukázkový náhled používá pouze deterministická data v paměti a nikdy nezapisuje do databáze SQLite.</value></data>
+  <data name="Settings.Data.ImportTitle" xml:space="preserve"><value>Importovat historii OctetLedger (kopie nebo testovací soubor)</value></data>
+  <data name="Settings.Data.ImportNote" xml:space="preserve"><value>Otevře vybraný soubor jen pro čtení, odhalí přesné duplicity a nejednoznačné překryvy, vytvoří zálohu octelyo.db a provede atomický import bez dvojího započítání.</value></data>
+  <data name="Settings.Data.ImportPickButton" xml:space="preserve"><value>Vybrat kopii databáze…</value></data>
+  <data name="Settings.Data.ImportConfirmButton" xml:space="preserve"><value>Potvrdit atomický import</value></data>
+  <data name="Settings.Data.ImportCancelButton" xml:space="preserve"><value>Zrušit</value></data>
+  <data name="Settings.Data.ImportSuccess" xml:space="preserve"><value>Import dokončen: importováno {0} minut a {1} dnů; přeskočeno {2} duplicit a {3} nejednoznačných řádků.</value></data>
+  <data name="Settings.Data.ImportFailed" xml:space="preserve"><value>Import se nezdařil (databáze zachována): {0}</value></data>
+
+  <data name="Settings.About.Desc" xml:space="preserve"><value>Svobodný, open-source a multiplatformní místní monitor síťového provozu navržený pro přehlednost a soukromí.</value></data>
+  <data name="Settings.Engine.Label" xml:space="preserve"><value>Sdílené jádro</value></data>
+  <data name="Settings.About.LicenseLabel" xml:space="preserve"><value>Licence</value></data>
+  <data name="Settings.About.LicenseValue" xml:space="preserve"><value>GNU General Public License v3.0 (GPL-3.0)</value></data>
+  <data name="Settings.About.PrivacyLabel" xml:space="preserve"><value>Záruka soukromí</value></data>
+  <data name="Settings.About.PrivacyValue" xml:space="preserve"><value>100% místní zpracování · Nulová telemetrie · Žádné reklamy · Žádné účty · Žádné cloudové služby</value></data>
+  <data name="Settings.About.ThirdPartyLabel" xml:space="preserve"><value>Komponenty třetích stran</value></data>
+  <data name="Settings.About.ThirdPartyValue" xml:space="preserve"><value>OctetLedger.Core (MIT), Avalonia UI (MIT), CommunityToolkit.Mvvm (MIT), Microsoft.Data.Sqlite (MIT), SQLitePCLRaw (Apache-2.0). Úplná oznámení v souboru THIRD_PARTY_NOTICES.md.</value></data>
+
+  <!-- Úvodní průvodce -->
+  <data name="Onboarding.Title" xml:space="preserve"><value>Vítejte v Octelyo</value></data>
+  <data name="Onboarding.Subtitle" xml:space="preserve"><value>Soukromé místní sledování sítě — žádná telemetrie, žádné účty, žádný cloud. Níže zkontrolujte své výchozí předvolby.</value></data>
+  <data name="Onboarding.Opt.Language" xml:space="preserve"><value>Rozpoznaný jazyk</value></data>
+  <data name="Onboarding.Opt.Theme" xml:space="preserve"><value>Motiv (výchozí Systémový)</value></data>
+  <data name="Onboarding.Opt.Collection" xml:space="preserve"><value>Povolit místní sběr síťového provozu (pouze bajty na rozhraní — žádné URL, žádný obsah paketů, 100% místní)</value></data>
+  <data name="Onboarding.Opt.CollectionExplain" xml:space="preserve"><value>Před vaším potvrzením se nic nespustí. Zavření okna ponechá nezávislý sběrač aktivní, pokud byl povolen; pozdější vypnutí zachová vaši historii.</value></data>
+  <data name="Onboarding.Opt.AutoStart" xml:space="preserve"><value>Spustit při přihlášení (plánováno — nepovoleno)</value></data>
+  <data name="Onboarding.Opt.Updates" xml:space="preserve"><value>Kontrolovat aktualizace (plánováno — nepovoleno)</value></data>
+  <data name="Onboarding.DefaultsNote" xml:space="preserve"><value>Ve výchozím nastavení vypnuto: sledování aplikací, widget plochy, přednastavené rozpočty (žádné), automatické spuštění, automatické aktualizace a telemetrie (neexistuje).</value></data>
+  <data name="Onboarding.Action.Skip" xml:space="preserve"><value>Rozhodnout později</value></data>
+  <data name="Onboarding.Action.Save" xml:space="preserve"><value>Potvrdit předvolby</value></data>
+  <data name="Onboarding.SavedNotice" xml:space="preserve"><value>Předvolby místně uloženy. Souhlas se sběrem aktualizován.</value></data>
+  <data name="Onboarding.SavedWithStart" xml:space="preserve"><value>Předvolby uloženy a místní sběrač spuštěn.</value></data>
+  <data name="Onboarding.SavedWithoutStart" xml:space="preserve"><value>Předvolby uloženy. Místní sběr zůstává zastaven.</value></data>
+  <data name="Settings.Collection.ToggledOn" xml:space="preserve"><value>Místní sběrač spuštěn.</value></data>
+  <data name="Settings.Collection.ToggledOff" xml:space="preserve"><value>Místní sběr zastaven. Stávající historie byla zachována.</value></data>
+  <data name="Settings.Collection.StartFailed" xml:space="preserve"><value>Nepodařilo se spustit samostatný spustitelný soubor sběrače.</value></data>
+
+  <!-- M5: Rozpočty, odhady, oznámení a widget plochy -->
+  <data name="Budgets.EditButton" xml:space="preserve"><value>Upravit</value></data>
+  <data name="Budgets.DeleteButton" xml:space="preserve"><value>Smazat</value></data>
+  <data name="Budgets.EnableLabel" xml:space="preserve"><value>Obnovit</value></data>
+  <data name="Budgets.DisableLabel" xml:space="preserve"><value>Pozastavit</value></data>
+  <data name="Budgets.SaveButton" xml:space="preserve"><value>Uložit rozpočet</value></data>
+  <data name="Budgets.CancelButton" xml:space="preserve"><value>Zrušit</value></data>
+  <data name="Budgets.Form.CreateTitle" xml:space="preserve"><value>Vytvořit rozpočet</value></data>
+  <data name="Budgets.Form.EditTitle" xml:space="preserve"><value>Upravit rozpočet</value></data>
+  <data name="Budgets.Form.Name" xml:space="preserve"><value>Název rozpočtu</value></data>
+  <data name="Budgets.Form.NamePlaceholder" xml:space="preserve"><value>např. Měsíční domácí limit</value></data>
+  <data name="Budgets.Form.Limit" xml:space="preserve"><value>Limit</value></data>
+  <data name="Budgets.Form.Unit" xml:space="preserve"><value>Jednotka</value></data>
+  <data name="Budgets.Form.Period" xml:space="preserve"><value>Období</value></data>
+  <data name="Budgets.Form.ResetDayMonthly" xml:space="preserve"><value>Den obnovení v měsíci (1–31)</value></data>
+  <data name="Budgets.Form.ResetDayWeekly" xml:space="preserve"><value>První den týdne</value></data>
+  <data name="Budgets.Form.Direction" xml:space="preserve"><value>Směr provozu</value></data>
+  <data name="Budgets.Form.Scope" xml:space="preserve"><value>Rozsah sítě</value></data>
+  <data name="Budgets.Form.ScopeAuto" xml:space="preserve"><value>Všechna zahrnutá fyzická rozhraní</value></data>
+  <data name="Budgets.Form.ScopeSpecific" xml:space="preserve"><value>Konkrétní rozhraní</value></data>
+  <data name="Budgets.Form.Interface" xml:space="preserve"><value>Rozhraní</value></data>
+  <data name="Budgets.Form.Thresholds" xml:space="preserve"><value>Prahové hodnoty upozornění (%)</value></data>
+  <data name="Budgets.Form.ThresholdsHint" xml:space="preserve"><value>Procenta oddělená čárkou, např. 50, 80, 100</value></data>
+  <data name="Budgets.Form.NotificationsEnabled" xml:space="preserve"><value>Odesílat oznámení pro tento rozpočet</value></data>
+  <data name="Budgets.Form.Enabled" xml:space="preserve"><value>Rozpočet aktivní</value></data>
+  <data name="Budgets.Form.ValidationName" xml:space="preserve"><value>Zadejte název rozpočtu.</value></data>
+  <data name="Budgets.Form.ValidationLimit" xml:space="preserve"><value>Zadejte platný kladný limit.</value></data>
+  <data name="Budgets.Form.ValidationThresholds" xml:space="preserve"><value>Zadejte jeden nebo více prahů mezi 1 a 1000.</value></data>
+  <data name="Budgets.Form.ValidationInterface" xml:space="preserve"><value>Vyberte síťové rozhraní.</value></data>
+  <data name="Budgets.Direction.Total" xml:space="preserve"><value>Celkem (↓ + ↑)</value></data>
+  <data name="Budgets.Direction.Download" xml:space="preserve"><value>Stahování (↓)</value></data>
+  <data name="Budgets.Direction.Upload" xml:space="preserve"><value>Odesílání (↑)</value></data>
+  <data name="Budgets.Weekday.1" xml:space="preserve"><value>Pondělí</value></data>
+  <data name="Budgets.Weekday.2" xml:space="preserve"><value>Úterý</value></data>
+  <data name="Budgets.Weekday.3" xml:space="preserve"><value>Středa</value></data>
+  <data name="Budgets.Weekday.4" xml:space="preserve"><value>Čtvrtek</value></data>
+  <data name="Budgets.Weekday.5" xml:space="preserve"><value>Pátek</value></data>
+  <data name="Budgets.Weekday.6" xml:space="preserve"><value>Sobota</value></data>
+  <data name="Budgets.Weekday.7" xml:space="preserve"><value>Neděle</value></data>
+  <data name="Budgets.Status.Normal" xml:space="preserve"><value>Podle plánu</value></data>
+  <data name="Budgets.Status.NearThreshold" xml:space="preserve"><value>Blízko limitu</value></data>
+  <data name="Budgets.Status.Exceeded" xml:space="preserve"><value>Překročeno</value></data>
+  <data name="Budgets.Status.Disabled" xml:space="preserve"><value>Pozastaveno</value></data>
+  <data name="Budgets.LimitLabel" xml:space="preserve"><value>Limit</value></data>
+  <data name="Budgets.ExceededLabel" xml:space="preserve"><value>Překročeno o</value></data>
+  <data name="Budgets.ResetDateLabel" xml:space="preserve"><value>Obnovuje se {0}</value></data>
+  <data name="Budgets.ThresholdsLabel" xml:space="preserve"><value>Prahy: {0}</value></data>
+  <data name="Budgets.ForecastEstimate" xml:space="preserve"><value>≈ {0} (odhad)</value></data>
+  <data name="Budgets.ForecastInsufficient" xml:space="preserve"><value>Nedostatek dat</value></data>
+  <data name="Budgets.ForecastNote" xml:space="preserve"><value>Místní deterministický odhad založený výhradně na naměřeném pokrytí — nikdy nepovažuje výpadky sběru za nulovou spotřebu.</value></data>
+  <data name="Budgets.PartialDataNote" xml:space="preserve"><value>Částečná data: některé intervaly nebyly v tomto období sesbírány.</value></data>
+  <data name="Budgets.PerAppDeferredNote" xml:space="preserve"><value>Rozpočty podle aplikací jsou odloženy do plného ověření sledování aplikací se zvýšenými oprávněními; rozpočty rozhraní používají přesné systémové čítače bez práv správce.</value></data>
+  <data name="Budgets.PassiveNotice" xml:space="preserve"><value>Rozpočty jsou čistě informativní — Octelyo nikdy neblokuje, neomezuje ani nemění síťová připojení.</value></data>
+  <data name="Budgets.HistoryTitle" xml:space="preserve"><value>Nedávná historie prahů a obnovení</value></data>
+  <data name="Budgets.HistoryEmpty" xml:space="preserve"><value>Zatím nebyla zaznamenána žádná upozornění na prahy ani obnovení období.</value></data>
+  <data name="Budgets.History.threshold_reached" xml:space="preserve"><value>Dosažen práh {0}%</value></data>
+  <data name="Budgets.History.exceeded" xml:space="preserve"><value>Rozpočet překročen ({0}%)</value></data>
+  <data name="Budgets.History.period_reset" xml:space="preserve"><value>Období obnoveno</value></data>
+  <data name="Budgets.SavedToast" xml:space="preserve"><value>Rozpočet místně uložen.</value></data>
+  <data name="Budgets.DeletedToast" xml:space="preserve"><value>Rozpočet smazán.</value></data>
+  <data name="Budgets.EmptyHint" xml:space="preserve"><value>Žádný rozpočet se nevytváří automaticky. Klikněte na „Vytvořit rozpočet“ pro nastavení prvního limitu.</value></data>
+
+  <data name="Settings.Notifications.Title" xml:space="preserve"><value>Oznámení rozpočtů</value></data>
+  <data name="Settings.Notifications.Desc" xml:space="preserve"><value>Zobrazit nativní systémová oznámení při překročení prahu rozpočtu, i když je hlavní okno zavřené a sběrač běží.</value></data>
+  <data name="Settings.Notifications.BackendLabel" xml:space="preserve"><value>Systém oznámení: {0}</value></data>
+  <data name="Settings.Notifications.TestButton" xml:space="preserve"><value>Odeslat testovací oznámení</value></data>
+  <data name="Settings.Notifications.TestSent" xml:space="preserve"><value>Testovací oznámení odesláno ({0}).</value></data>
+  <data name="Settings.Notifications.TestUnavailable" xml:space="preserve"><value>Nativní oznámení není dostupné ({0}). Zkontrolujte systémové nastavení oznámení.</value></data>
+  <data name="Settings.Notifications.TestTitle" xml:space="preserve"><value>Octelyo — Test oznámení</value></data>
+  <data name="Settings.Notifications.TestBody" xml:space="preserve"><value>Upozornění rozpočtů jsou aktivní a respektují systémový režim Nerušit / Pomocník pro soustředění.</value></data>
+
+  <data name="Settings.Widget.EnabledLabel" xml:space="preserve"><value>Povolit widget plochy</value></data>
+  <data name="Settings.Widget.EnabledDesc" xml:space="preserve"><value>Lehký plovoucí monitor rychlosti sdílený s hlavním sběračem (ve výchozím nastavení vypnutý). Zůstává spuštěný i po zavření hlavního okna.</value></data>
+  <data name="Settings.Widget.ModeLabel" xml:space="preserve"><value>Režim widgetu</value></data>
+  <data name="Settings.Widget.ModeCompact" xml:space="preserve"><value>Kompaktní</value></data>
+  <data name="Settings.Widget.ModeGraph" xml:space="preserve"><value>Graf</value></data>
+  <data name="Settings.Widget.AlwaysOnTopLabel" xml:space="preserve"><value>Vždy navrchu</value></data>
+  <data name="Settings.Widget.AlwaysOnTopDesc" xml:space="preserve"><value>Udržovat plovoucí widget viditelný nad ostatními okny plochy.</value></data>
+  <data name="Settings.Widget.ResetPosition" xml:space="preserve"><value>Obnovit polohu widgetu</value></data>
+  <data name="Settings.Widget.PositionResetToast" xml:space="preserve"><value>Poloha widgetu obnovena na hlavní obrazovku.</value></data>
+
+  <data name="Widget.Title" xml:space="preserve"><value>Widget Octelyo</value></data>
+  <data name="Widget.CollectorStopped" xml:space="preserve"><value>Sběrač zastaven</value></data>
+  <data name="Widget.Unavailable" xml:space="preserve"><value>Nedostupné</value></data>
+  <data name="Widget.OpenMain" xml:space="preserve"><value>Otevřít Octelyo</value></data>
+  <data name="Widget.SwitchToGraph" xml:space="preserve"><value>Režim grafu</value></data>
+  <data name="Widget.SwitchToCompact" xml:space="preserve"><value>Kompaktní režim</value></data>
+  <data name="Widget.ToggleTopmost" xml:space="preserve"><value>Připnout navrch</value></data>
+  <data name="Widget.Close" xml:space="preserve"><value>Zavřít widget</value></data>
+  <data name="Widget.Live" xml:space="preserve"><value>Živě</value></data>
+  <data name="Widget.Paused" xml:space="preserve"><value>Pozastaveno</value></data>
+  <data name="Widget.Demo" xml:space="preserve"><value>Demo</value></data>
+
+  <!-- M6: Správa dat, zálohy, obnovení, diagnostika, lokalizace -->
+  <data name="Common.None" xml:space="preserve"><value>Žádné</value></data>
+  <data name="Interface.Status.Up" xml:space="preserve"><value>Připojeno</value></data>
+  <data name="Interface.Status.Down" xml:space="preserve"><value>Odpojeno</value></data>
+  <data name="Applications.Category.Browser" xml:space="preserve"><value>Prohlížeč</value></data>
+  <data name="Applications.Category.Dev" xml:space="preserve"><value>Vývoj</value></data>
+  <data name="Applications.Category.System" xml:space="preserve"><value>Systém</value></data>
+  <data name="Applications.Category.Media" xml:space="preserve"><value>Média</value></data>
+  <data name="Applications.Category.Comms" xml:space="preserve"><value>Komunikace</value></data>
+  <data name="Applications.Category.Sync" xml:space="preserve"><value>Synchronizace a cloud</value></data>
+  <data name="Applications.Category.Other" xml:space="preserve"><value>Ostatní</value></data>
+  <data name="Applications.Detail.DonutLegend" xml:space="preserve"><value>Prstenec: poměr Stahování / Odesílání · Střed: podíl přiřazeného provozu mimo VPN</value></data>
+  <data name="Budgets.DeleteConfirmPrompt" xml:space="preserve"><value>Smazat rozpočet „{0}“? Jeho konfigurace bude odstraněna; dosavadní historie prahů zůstane zachována.</value></data>
+  <data name="Budgets.DeleteConfirmButton" xml:space="preserve"><value>Potvrdit smazání</value></data>
+  <data name="Budgets.PartialRemainingNote" xml:space="preserve"><value>Orientační (neúplné pokrytí)</value></data>
+  <data name="Budgets.LimitReached" xml:space="preserve"><value>Dosažen limit</value></data>
+
+  <data name="Notification.Budget.ExceededTitle" xml:space="preserve"><value>Octelyo — {0} překročen</value></data>
+  <data name="Notification.Budget.ReachedTitle" xml:space="preserve"><value>Octelyo — dosažen limit {0}</value></data>
+  <data name="Notification.Budget.ThresholdTitle" xml:space="preserve"><value>Octelyo — {0} ({1}%)</value></data>
+  <data name="Notification.Budget.Body" xml:space="preserve"><value>{0} / {1} ({2}%)</value></data>
+  <data name="Notification.Budget.BodyPartial" xml:space="preserve"><value>{0} / {1} ({2}%) — částečné pokrytí</value></data>
+
+  <data name="Settings.Data.DbNotCreated" xml:space="preserve"><value>Zatím nevytvořena</value></data>
+  <data name="Settings.Data.DbPresent" xml:space="preserve"><value>Přítomna</value></data>
+  <data name="Settings.Data.DbUnreadable" xml:space="preserve"><value>Nečitelná</value></data>
+  <data name="Settings.Data.Backup.Title" xml:space="preserve"><value>Kompletní místní záloha</value></data>
+  <data name="Settings.Data.Backup.Desc" xml:space="preserve"><value>Vytvoří konzistentní archiv ZIP všech databází a nastavení Octelyo pomocí bezpečných snímků SQLite (nikdy nezasahuje do OctetLedger).</value></data>
+  <data name="Settings.Data.Backup.NowButton" xml:space="preserve"><value>Zálohovat nyní</value></data>
+  <data name="Settings.Data.Backup.AutoLabel" xml:space="preserve"><value>Automatické týdenní zálohy</value></data>
+  <data name="Settings.Data.Backup.AutoDesc" xml:space="preserve"><value>Ve výchozím nastavení vypnuté. Uchovává 5 nejnovějších automatických záloh; ruční zálohy se rotací nikdy nemažou.</value></data>
+  <data name="Settings.Data.Backup.DirLabel" xml:space="preserve"><value>Složka záloh</value></data>
+  <data name="Settings.Data.Backup.DirPlaceholder" xml:space="preserve"><value>Výchozí místní složka záloh</value></data>
+  <data name="Settings.Data.Backup.BrowseButton" xml:space="preserve"><value>Procházet…</value></data>
+  <data name="Settings.Data.Backup.Summary" xml:space="preserve"><value>Nalezeno záloh: {0} · Poslední automatická: {1} · Složka: {2}</value></data>
+  <data name="Settings.Data.Backup.IntegrityNote" xml:space="preserve"><value>Kontrolní součty SHA-256 ověřují integritu souborů proti poškození v archivu, nikoli kryptografickou pravost.</value></data>
+  <data name="Settings.Data.Backup.CreatedToast" xml:space="preserve"><value>Záloha vytvořena: {0}</value></data>
+  <data name="Settings.Data.Backup.FailedToast" xml:space="preserve"><value>Zálohování se nezdařilo: {0}</value></data>
+
+  <data name="Settings.Data.Restore.Title" xml:space="preserve"><value>Obnovit ze zálohy</value></data>
+  <data name="Settings.Data.Restore.Desc" xml:space="preserve"><value>Před vytvořením bezpečnostní zálohy a výměnou souborů ověří formát archivu, kontrolní součty, identitu databáze, kompatibilitu schématu a integritu SQLite.</value></data>
+  <data name="Settings.Data.Restore.PickButton" xml:space="preserve"><value>Vybrat zálohu…</value></data>
+  <data name="Settings.Data.Restore.ConfirmButton" xml:space="preserve"><value>Obnovit nyní</value></data>
+  <data name="Settings.Data.Restore.CancelButton" xml:space="preserve"><value>Zrušit</value></data>
+  <data name="Settings.Data.Restore.Preview" xml:space="preserve"><value>Platná záloha „{0}“ ({1}, Octelyo {2}). Soubory: {3}. Nejprve bude vytvořena bezpečnostní záloha vašich současných dat.</value></data>
+  <data name="Settings.Data.Restore.Invalid" xml:space="preserve"><value>Záloha odmítnuta: {0}</value></data>
+  <data name="Settings.Data.Restore.SucceededToast" xml:space="preserve"><value>Obnovení dokončeno (obnoveno souborů: {0}).</value></data>
+  <data name="Settings.Data.Restore.FailedToast" xml:space="preserve"><value>Obnovení se nezdařilo (vráceno zpět): {0}</value></data>
+
+  <data name="Settings.Data.Retention.Title" xml:space="preserve"><value>Zásady uchovávání dat</value></data>
+  <data name="Settings.Data.Retention.GlobalNote" xml:space="preserve"><value>Globální agregovaná denní historie se ve výchozím nastavení uchovává neomezeně. Odinstalované aplikace si zachovávají svou minulou historii provozu.</value></data>
+  <data name="Settings.Data.Retention.AppsRawLabel" xml:space="preserve"><value>Minutové podrobnosti na aplikaci (dny)</value></data>
+  <data name="Settings.Data.Retention.AppsDailyLabel" xml:space="preserve"><value>Denní historie na aplikaci (dny)</value></data>
+  <data name="Settings.Data.Retention.ApplyButton" xml:space="preserve"><value>Použít uchovávání</value></data>
+  <data name="Settings.Data.Retention.ConfirmButton" xml:space="preserve"><value>Potvrdit zkrácení</value></data>
+  <data name="Settings.Data.Retention.CancelButton" xml:space="preserve"><value>Zrušit</value></data>
+  <data name="Settings.Data.Retention.ShrinkWarning" xml:space="preserve"><value>Zkrácením uchovávání podle aplikací na {0} minutových dnů / {1} denních dnů se starší podrobné řádky trvale smažou. Potvrďte pro pokračování.</value></data>
+  <data name="Settings.Data.Retention.SavedToast" xml:space="preserve"><value>Zásady uchovávání aktualizovány.</value></data>
+
+  <data name="Settings.Data.Export.Title" xml:space="preserve"><value>Exporty rozpočtů</value></data>
+  <data name="Settings.Data.Export.Desc" xml:space="preserve"><value>Exportujte definice rozpočtů a historii prahů do bezpečného CSV (UTF-8 BOM) nebo JSON. Statistiky a aplikace lze exportovat z příslušných stránek.</value></data>
+  <data name="Settings.Data.Export.BudgetsCsv" xml:space="preserve"><value>Exportovat historii rozpočtů (CSV)</value></data>
+  <data name="Settings.Data.Export.BudgetsJson" xml:space="preserve"><value>Exportovat rozpočty (JSON)</value></data>
+
+  <data name="Settings.Data.Diagnostics.Title" xml:space="preserve"><value>Místní diagnostika</value></data>
+  <data name="Settings.Data.Diagnostics.Desc" xml:space="preserve"><value>Zobrazte náhled a volitelně exportujte anonymizovanou zprávu podpory. Vylučuje uživatelská jména, osobní cesty, IP adresy, názvy sítí a historii provozu. Nikdy se neodesílá automaticky.</value></data>
+  <data name="Settings.Data.Diagnostics.PreviewButton" xml:space="preserve"><value>Náhled zprávy</value></data>
+  <data name="Settings.Data.Diagnostics.ExportButton" xml:space="preserve"><value>Exportovat JSON</value></data>
+
+  <data name="Settings.Data.Delete.Title" xml:space="preserve"><value>Výběrové mazání dat</value></data>
+  <data name="Settings.Data.Delete.Desc" xml:space="preserve"><value>Nevratně odstraňte vybrané kategorie dat Octelyo. Nikdy neovlivní OctetLedger ani ostatní uživatele.</value></data>
+  <data name="Settings.Data.Delete.GlobalButton" xml:space="preserve"><value>Vymazat globální historii</value></data>
+  <data name="Settings.Data.Delete.AppsButton" xml:space="preserve"><value>Vymazat historii aplikací</value></data>
+  <data name="Settings.Data.Delete.BudgetsButton" xml:space="preserve"><value>Vymazat historii rozpočtů</value></data>
+  <data name="Settings.Data.Delete.AllButton" xml:space="preserve"><value>Obnovit všechna data Octelyo</value></data>
+  <data name="Settings.Data.Delete.ConfirmGlobal" xml:space="preserve"><value>Trvale vymazat veškerou globální historii provozu v octelyo.db?</value></data>
+  <data name="Settings.Data.Delete.ConfirmApps" xml:space="preserve"><value>Trvale vymazat veškerou historii jednotlivých aplikací v octelyo-apps.db?</value></data>
+  <data name="Settings.Data.Delete.ConfirmBudgets" xml:space="preserve"><value>Trvale vymazat historii upozornění rozpočtů a protokoly oznámení (definice rozpočtů zůstanou zachovány)?</value></data>
+  <data name="Settings.Data.Delete.ConfirmAll" xml:space="preserve"><value>Trvale obnovit veškerou historii, rozpočty a předvolby Octelyo? Tuto akci nelze vrátit zpět.</value></data>
+  <data name="Settings.Data.Delete.ConfirmButton" xml:space="preserve"><value>Potvrdit smazání</value></data>
+  <data name="Settings.Data.Delete.CancelButton" xml:space="preserve"><value>Zrušit</value></data>
+  <data name="Settings.Data.Delete.DoneToast" xml:space="preserve"><value>Vybraná data Octelyo smazána.</value></data>
+
+  <data name="Settings.About.ArchitectureLabel" xml:space="preserve"><value>Architektura systému a procesu</value></data>
+  <data name="Settings.About.RepoLabel" xml:space="preserve"><value>Zdrojový repozitář</value></data>
+  <data name="Settings.About.RepoValue" xml:space="preserve"><value>Soukromý vývojový repozitář (GPL-3.0). Veřejná dokumentace vydání bude zveřejněna při verzi v1.0.</value></data>
+</root>

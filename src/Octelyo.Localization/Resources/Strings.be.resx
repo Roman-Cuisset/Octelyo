@@ -1,0 +1,565 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- Праграма і загаловак акна -->
+  <data name="App.Name" xml:space="preserve"><value>Octelyo</value></data>
+  <data name="App.Wordmark" xml:space="preserve"><value>octelyo</value></data>
+  <data name="App.Tagline" xml:space="preserve"><value>Лакальны манітор сеткавага трафіку</value></data>
+  <data name="App.WindowTitle" xml:space="preserve"><value>Octelyo — Alpha 0.6.0</value></data>
+  <data name="App.VersionBadge" xml:space="preserve"><value>v0.6.0-alpha</value></data>
+  <data name="App.LogoTooltip" xml:space="preserve"><value>Octelyo — прыватны лакальны манітор трафіку</value></data>
+  <data name="Win.Minimize" xml:space="preserve"><value>Згарнуць</value></data>
+  <data name="Win.Maximize" xml:space="preserve"><value>Разгарнуць</value></data>
+  <data name="Win.Restore" xml:space="preserve"><value>Аднавіць</value></data>
+  <data name="Win.Close" xml:space="preserve"><value>Закрыць</value></data>
+  <data name="Win.Fullscreen" xml:space="preserve"><value>Поўнаэкранны рэжым (F11)</value></data>
+
+  <!-- Банер дэма-рэжыму -->
+  <data name="Demo.Badge" xml:space="preserve"><value>ДЭМА</value></data>
+  <data name="Demo.Banner" xml:space="preserve"><value>Уключаны дэма-рэжым — паказваюцца сінтэтычныя дэтэрмінаваныя даныя для агляду інтэрфейсу; яны ніколі не запісваюцца ў вашу базу SQLite і не экспартуюцца як рэальная статыстыка.</value></data>
+  <data name="Demo.Toggle.On" xml:space="preserve"><value>Дэма-даныя: укл.</value></data>
+  <data name="Demo.Toggle.Off" xml:space="preserve"><value>Дэма-прагляд</value></data>
+  <data name="Demo.Budget.Daily" xml:space="preserve"><value>Дзённы хатні ліміт</value></data>
+  <data name="Demo.Budget.Weekly" xml:space="preserve"><value>Тыднёвы мабільны мадэм</value></data>
+  <data name="Demo.Budget.Monthly" xml:space="preserve"><value>Месячны ліміт правайдара</value></data>
+
+  <!-- Навігацыя -->
+  <data name="Nav.Home" xml:space="preserve"><value>Галоўная</value></data>
+  <data name="Nav.Statistics" xml:space="preserve"><value>Статыстыка</value></data>
+  <data name="Nav.Applications" xml:space="preserve"><value>Праграмы</value></data>
+  <data name="Nav.Budgets" xml:space="preserve"><value>Бюджэты</value></data>
+  <data name="Nav.Settings" xml:space="preserve"><value>Налады</value></data>
+  <data name="Nav.SidebarLabel" xml:space="preserve"><value>Галоўная навігацыя</value></data>
+  <data name="Nav.Collapse" xml:space="preserve"><value>Згарнуць бакавую панэль</value></data>
+  <data name="Nav.Expand" xml:space="preserve"><value>Разгарнуць бакавую панэль</value></data>
+  <data name="Nav.ShortcutHint" xml:space="preserve"><value>Ctrl+1–5</value></data>
+
+  <!-- Адзінкі і паказчыкі -->
+  <data name="Unit.B" xml:space="preserve"><value>Б</value></data>
+  <data name="Unit.KiB" xml:space="preserve"><value>КіБ</value></data>
+  <data name="Unit.MiB" xml:space="preserve"><value>МіБ</value></data>
+  <data name="Unit.GiB" xml:space="preserve"><value>ГіБ</value></data>
+  <data name="Unit.TiB" xml:space="preserve"><value>ТіБ</value></data>
+  <data name="Unit.KB" xml:space="preserve"><value>КБ</value></data>
+  <data name="Unit.MB" xml:space="preserve"><value>МБ</value></data>
+  <data name="Unit.GB" xml:space="preserve"><value>ГБ</value></data>
+  <data name="Unit.TB" xml:space="preserve"><value>ТБ</value></data>
+  <data name="Unit.Bps" xml:space="preserve"><value>Б/с</value></data>
+  <data name="Unit.KiBps" xml:space="preserve"><value>КіБ/с</value></data>
+  <data name="Unit.MiBps" xml:space="preserve"><value>МіБ/с</value></data>
+  <data name="Unit.GiBps" xml:space="preserve"><value>ГіБ/с</value></data>
+  <data name="Unit.KBps" xml:space="preserve"><value>КБ/с</value></data>
+  <data name="Unit.MBps" xml:space="preserve"><value>МБ/с</value></data>
+  <data name="Unit.GBps" xml:space="preserve"><value>ГБ/с</value></data>
+  <data name="Unit.BitPerSec" xml:space="preserve"><value>біт/с</value></data>
+  <data name="Unit.KbitPerSec" xml:space="preserve"><value>кбіт/с</value></data>
+  <data name="Unit.MbitPerSec" xml:space="preserve"><value>Мбіт/с</value></data>
+  <data name="Unit.GbitPerSec" xml:space="preserve"><value>Гбіт/с</value></data>
+  <data name="Metric.Download" xml:space="preserve"><value>Спампоўванне</value></data>
+  <data name="Metric.Upload" xml:space="preserve"><value>Адпраўка</value></data>
+  <data name="Metric.Total" xml:space="preserve"><value>Усяго</value></data>
+  <data name="Metric.TotalBoth" xml:space="preserve"><value>Абодва + Усяго</value></data>
+  <data name="Metric.Share" xml:space="preserve"><value>Доля</value></data>
+  <data name="Metric.NotMeasured" xml:space="preserve"><value>Пакуль няма даных</value></data>
+  <data name="Chart.MissingData" xml:space="preserve"><value>За гэты інтэрвал даныя не збіраліся</value></data>
+  <data name="Common.PlannedBadge.M3" xml:space="preserve"><value>M3 · 0.3.0 Alpha</value></data>
+  <data name="Common.PlannedBadge.M4" xml:space="preserve"><value>M4 · 0.4.0 Alpha</value></data>
+  <data name="Common.PlannedBadge.M5" xml:space="preserve"><value>M5 · 0.6.0 Alpha</value></data>
+  <data name="Common.Refresh" xml:space="preserve"><value>Абнавіць</value></data>
+  <data name="Common.AllInterfaces" xml:space="preserve"><value>Аўтаматычна (толькі фізічныя)</value></data>
+  <data name="Common.AllDetectedInterfaces" xml:space="preserve"><value>Усе выяўленыя інтэрфейсы</value></data>
+
+  <!-- Стан зборшчыка -->
+  <data name="Collector.State.Running" xml:space="preserve"><value>Бесперапынны збор</value></data>
+  <data name="Collector.State.Stopped" xml:space="preserve"><value>Спынены</value></data>
+  <data name="Collector.State.ConsentPending" xml:space="preserve"><value>Чаканне згоды на збор</value></data>
+  <data name="Collector.State.Error" xml:space="preserve"><value>Памылка зборшчыка</value></data>
+  <data name="Collector.State.Starting" xml:space="preserve"><value>Запуск зборшчыка…</value></data>
+
+  <!-- Галоўная -->
+  <data name="Home.Title" xml:space="preserve"><value>Агляд</value></data>
+  <data name="Home.Subtitle" xml:space="preserve"><value>Стан вашага лакальнага сеткавага падключэння і зафіксаванае выкарыстанне ў рэальным часе.</value></data>
+  <data name="Home.Status.Label" xml:space="preserve"><value>Зборшчык</value></data>
+  <data name="Home.Status.Idle" xml:space="preserve"><value>Спынены — дазвольце збор, каб пачаць запіс</value></data>
+  <data name="Home.Status.Demo" xml:space="preserve"><value>Сімуляцыйны прагляд (не запісваецца)</value></data>
+  <data name="Home.Connection.Label" xml:space="preserve"><value>Актыўнае падключэнне</value></data>
+  <data name="Home.Connection.None" xml:space="preserve"><value>Актыўных фізічных інтэрфейсаў не выяўлена</value></data>
+  <data name="Home.Connection.Count.One" xml:space="preserve"><value>{0} актыўны інтэрфейс</value></data>
+  <data name="Home.Connection.Count.Other" xml:space="preserve"><value>Актыўных інтэрфейсаў: {0}</value></data>
+  <data name="Home.Kpi.DownloadRate" xml:space="preserve"><value>Хуткасць спампоўвання</value></data>
+  <data name="Home.Kpi.UploadRate" xml:space="preserve"><value>Хуткасць адпраўкі</value></data>
+  <data name="Home.Kpi.TodayTotal" xml:space="preserve"><value>За сёння</value></data>
+  <data name="Home.Kpi.MonthTotal" xml:space="preserve"><value>За гэты месяц</value></data>
+  <data name="Home.Kpi.Engine" xml:space="preserve"><value>Лакальны рухавік</value></data>
+  <data name="Home.Kpi.RateHint" xml:space="preserve"><value>Вымерана ў рэальным часе (манатонна)</value></data>
+  <data name="Home.Kpi.RateUnavailable" xml:space="preserve"><value>Недаступна</value></data>
+  <data name="Home.Kpi.TodayHint" xml:space="preserve"><value>Фізічныя адаптары (LAN + выдаткі VPN)</value></data>
+  <data name="Home.Kpi.MonthHint" xml:space="preserve"><value>Зафіксаваны вынік за месяц</value></data>
+  <data name="Home.Kpi.DemoHint" xml:space="preserve"><value>Сінтэтычны прагляд</value></data>
+  <data name="Home.Chart.Title" xml:space="preserve"><value>Дынаміка трафіку (сёння)</value></data>
+  <data name="Home.Chart.Subtitle" xml:space="preserve"><value>Пракруціце для маштабавання, падвойны клік — скід выгляду. Прагалы застаюцца раз’яднанымі.</value></data>
+  <data name="Home.Chart.Empty" xml:space="preserve"><value>Сёння трафік не зафіксаваны. Дазвольце лакальны збор у «Наладах» або ў дапаможніку першага запуску, каб пачаць вымярэнне рэальнага трафіку.</value></data>
+  <data name="Home.Split.Title" xml:space="preserve"><value>Размеркаванне трафіку</value></data>
+  <data name="Home.Split.Empty" xml:space="preserve"><value>Чаканне вымераных выбарак</value></data>
+  <data name="Home.Period.Title" xml:space="preserve"><value>Заўвага да вымярэнняў</value></data>
+  <data name="Home.Period.Body" xml:space="preserve"><value>Лічыльнікі фізічных адаптараў улічваюць лакальны трафік LAN і накладныя выдаткі інкапсуляцыі VPN. Яны не адлюстроўваюць дакладны інтэрнэт-трафік па рахунку правайдара. Поўнасцю лакальнае сховішча SQLite, ізаляванае ад OctetLedger.</value></data>
+  <data name="Home.TopApps.Title" xml:space="preserve"><value>Вядучыя праграмы</value></data>
+  <data name="Home.TopApps.Empty" xml:space="preserve"><value>Маніторынг па праграмах адключаны. Пры неабходнасці ўключыце яго ў раздзеле «Налады → Збор даных».</value></data>
+  <data name="Home.Budgets.Title" xml:space="preserve"><value>Актыўныя бюджэты</value></data>
+  <data name="Home.Budgets.Empty" xml:space="preserve"><value>Актыўных бюджэтаў не наладжана. Стварыце бюджэт на старонцы «Бюджэты».</value></data>
+  <data name="Home.OpenOnboarding" xml:space="preserve"><value>Дапаможнік запуску</value></data>
+  <data name="Home.ViewAll" xml:space="preserve"><value>Адкрыць</value></data>
+
+  <!-- Статыстыка -->
+  <data name="Statistics.Title" xml:space="preserve"><value>Статыстыка</value></data>
+  <data name="Statistics.Subtitle" xml:space="preserve"><value>Аналізуйце гісторыю сеткавага трафіку па перыядах і сеткавых інтэрфейсах.</value></data>
+  <data name="Statistics.Period.Label" xml:space="preserve"><value>Перыяд</value></data>
+  <data name="Statistics.Period.Today" xml:space="preserve"><value>Сёння</value></data>
+  <data name="Statistics.Period.Yesterday" xml:space="preserve"><value>Учора</value></data>
+  <data name="Statistics.Period.Last7Days" xml:space="preserve"><value>Апошнія 7 дзён</value></data>
+  <data name="Statistics.Period.Last30Days" xml:space="preserve"><value>Апошнія 30 дзён</value></data>
+  <data name="Statistics.Period.CurrentMonth" xml:space="preserve"><value>Гэты месяц</value></data>
+  <data name="Statistics.Period.PreviousMonth" xml:space="preserve"><value>Мінулы месяц</value></data>
+  <data name="Statistics.Period.CurrentYear" xml:space="preserve"><value>Гэты год</value></data>
+  <data name="Statistics.Period.PreviousYear" xml:space="preserve"><value>Мінулы год</value></data>
+  <data name="Statistics.Period.AllHistory" xml:space="preserve"><value>Уся гісторыя</value></data>
+  <data name="Statistics.Period.Custom" xml:space="preserve"><value>Адвольны дыяпазон</value></data>
+  <data name="Statistics.CustomFrom" xml:space="preserve"><value>Ад</value></data>
+  <data name="Statistics.CustomTo" xml:space="preserve"><value>Па</value></data>
+  <data name="Statistics.Granularity.Hour" xml:space="preserve"><value>Дэталізацыя: па гадзінах</value></data>
+  <data name="Statistics.Granularity.Day" xml:space="preserve"><value>Дэталізацыя: па днях</value></data>
+  <data name="Statistics.Granularity.Month" xml:space="preserve"><value>Дэталізацыя: па месяцах</value></data>
+  <data name="Statistics.Granularity.Minute" xml:space="preserve"><value>Дэталізацыя: па хвілінах</value></data>
+  <data name="Statistics.Comparison.Label" xml:space="preserve"><value>да папярэдняга перыяду: {0}</value></data>
+  <data name="Statistics.Comparison.Unavailable" xml:space="preserve"><value>Няма даных папярэдняга перыяду для параўнання</value></data>
+  <data name="Statistics.MissingDataWarning" xml:space="preserve"><value>У некаторых інтэрвалах гэтага перыяду адсутнічаюць даныя (спыненне зборшчыка, сон або скід лічыльнікаў). Прапушчаныя інтэрвалы не запаўняюцца выдуманымі значэннямі.</value></data>
+  <data name="Statistics.Interface.Label" xml:space="preserve"><value>Сеткавы інтэрфейс</value></data>
+  <data name="Statistics.Direction.Label" xml:space="preserve"><value>Фільтр серый</value></data>
+  <data name="Statistics.ChartStyle.Label" xml:space="preserve"><value>Тып дыяграмы</value></data>
+  <data name="Statistics.ChartStyle.Area" xml:space="preserve"><value>З абласцямі</value></data>
+  <data name="Statistics.ChartStyle.Line" xml:space="preserve"><value>Лінейная</value></data>
+  <data name="Statistics.ChartStyle.Bar" xml:space="preserve"><value>Слупкі</value></data>
+  <data name="Statistics.Export.Label" xml:space="preserve"><value>Экспарт</value></data>
+  <data name="Statistics.Export.Csv" xml:space="preserve"><value>Экспарт у CSV</value></data>
+  <data name="Statistics.Export.Json" xml:space="preserve"><value>Экспарт у JSON</value></data>
+  <data name="Statistics.Export.Tooltip" xml:space="preserve"><value>Экспартаваць паказаную рэальную статыстыку ў CSV (UTF-8) або JSON.</value></data>
+  <data name="Statistics.Export.DemoBlocked" xml:space="preserve"><value>Дэманстрацыйныя даныя нельга экспартаваць як рэальную статыстыку.</value></data>
+  <data name="Statistics.Export.Saved" xml:space="preserve"><value>Экспарт захаваны ў {0}</value></data>
+  <data name="Statistics.Export.Failed" xml:space="preserve"><value>Памылка экспарту: {0}</value></data>
+  <data name="Statistics.Table.Title" xml:space="preserve"><value>Падрабязная разбіўка</value></data>
+  <data name="Statistics.Table.ColPeriod" xml:space="preserve"><value>Часавы інтэрвал</value></data>
+  <data name="Statistics.Table.ColDownload" xml:space="preserve"><value>Спампоўванне</value></data>
+  <data name="Statistics.Table.ColUpload" xml:space="preserve"><value>Адпраўка</value></data>
+  <data name="Statistics.Table.ColTotal" xml:space="preserve"><value>Усяго</value></data>
+  <data name="Statistics.Table.ColPrecision" xml:space="preserve"><value>Стан</value></data>
+  <data name="Statistics.Precision.Raw" xml:space="preserve"><value>Вымерана</value></data>
+  <data name="Statistics.Precision.Archive" xml:space="preserve"><value>Дзённы архіў</value></data>
+  <data name="Statistics.Precision.Mixed" xml:space="preserve"><value>Змяшаныя</value></data>
+  <data name="Statistics.Precision.Gap" xml:space="preserve"><value>Пропуск</value></data>
+  <data name="Statistics.Precision.Demo" xml:space="preserve"><value>Дэма</value></data>
+  <data name="Statistics.Precision.NoTraffic" xml:space="preserve"><value>Без трафіку</value></data>
+  <data name="Statistics.Empty" xml:space="preserve"><value>За выбраны перыяд і фільтр інтэрфейсу няма запісанага трафіку.</value></data>
+  <data name="Statistics.Summary.Peak" xml:space="preserve"><value>Пікавы інтэрвал</value></data>
+  <data name="Statistics.Summary.Average" xml:space="preserve"><value>Сярэдняе за інтэрвал</value></data>
+  <data name="Statistics.CustomHint" xml:space="preserve"><value>Выберыце пачатковую і канцавую даты ніжэй. Дэталізацыя падбіраецца аўтаматычна (пагадзінная да 3 дзён, пасутачная да 120 дзён, памесячная звыш 120 дзён).</value></data>
+
+  <!-- Праграмы -->
+  <data name="Applications.Title" xml:space="preserve"><value>Праграмы</value></data>
+  <data name="Applications.Subtitle" xml:space="preserve"><value>Спажыванне сеткі асобнымі праграмамі праз убудаваную трасіроўку АС без уласных драйвераў ядра.</value></data>
+  <data name="Applications.DisabledBanner" xml:space="preserve"><value>Маніторынг па праграмах адключаны па змаўчанні. Уключыце яго ў раздзеле «Налады → Збор даных» для лакальнага ўліку (патрабуюцца правы адміністратара Windows або членства ў групе «Карыстальнікі журнала прадукцыйнасці» / Performance Log Users).</value></data>
+  <data name="Applications.SearchPlaceholder" xml:space="preserve"><value>Пошук праграм…</value></data>
+  <data name="Applications.Sort.Label" xml:space="preserve"><value>Сартаваць па</value></data>
+  <data name="Applications.Sort.Total" xml:space="preserve"><value>Усяго</value></data>
+  <data name="Applications.Sort.Download" xml:space="preserve"><value>Спампоўванне</value></data>
+  <data name="Applications.Sort.Upload" xml:space="preserve"><value>Адпраўка</value></data>
+  <data name="Applications.Sort.Share" xml:space="preserve"><value>Доля</value></data>
+  <data name="Applications.Sort.Name" xml:space="preserve"><value>Назва</value></data>
+  <data name="Applications.Col.App" xml:space="preserve"><value>Праграма</value></data>
+  <data name="Applications.Col.Trend" xml:space="preserve"><value>Трэнд</value></data>
+  <data name="Applications.Detail.Title" xml:space="preserve"><value>Звесткі пра праграму</value></data>
+  <data name="Applications.Detail.Empty" xml:space="preserve"><value>Выберыце праграму, каб праглядзець размеркаванне трафіку, пратаколы і гісторыю.</value></data>
+  <data name="Applications.Empty" xml:space="preserve"><value>За гэты перыяд няма трафіку, аднесенага да праграм.</value></data>
+  <data name="Applications.State.Disabled.Title" xml:space="preserve"><value>Маніторынг па праграмах адключаны</value></data>
+  <data name="Applications.State.Disabled.Body" xml:space="preserve"><value>Адключаны па змаўчанні для нулявой фонавай нагрузкі. Пры неабходнасці ўключыце ў раздзеле «Налады → Збор даных».</value></data>
+  <data name="Applications.State.ActiveNoData.Title" xml:space="preserve"><value>Маніторынг актыўны — чаканне даных</value></data>
+  <data name="Applications.State.ActiveNoData.Body" xml:space="preserve"><value>Трафік праграм за гэты перыяд яшчэ не запісаны на дыск. Даныя агрэгуюцца ў памяці перад захаваннем у SQLite.</value></data>
+  <data name="Applications.State.CollectorStopped.Title" xml:space="preserve"><value>Зборшчык спынены</value></data>
+  <data name="Applications.State.CollectorStopped.Body" xml:space="preserve"><value>Аўтаномны зборшчык не запушчаны. Запусціце збор у раздзеле «Налады → Збор даных», каб фіксаваць новы трафік. Наяўная гісторыя застаецца даступнай.</value></data>
+  <data name="Applications.State.InsufficientPrivileges.Title" xml:space="preserve"><value>Недастаткова прывілеяў АС</value></data>
+  <data name="Applications.State.InsufficientPrivileges.Body" xml:space="preserve"><value>Для маніторынгу трафіку па праграмах сістэме патрабуюцца правы адміністратара або членства ў групе «Карыстальнікі журнала прадукцыйнасці» (Performance Log Users). Octelyo ніколі не змяняе сістэмныя групы або палітыкі бяспекі аўтаматычна.</value></data>
+  <data name="Applications.State.Partial.Title" xml:space="preserve"><value>Выяўлены няпоўныя вымярэнні</value></data>
+  <data name="Applications.State.Partial.Body" xml:space="preserve"><value>Некаторыя інтэрвалы ўтрымліваюць страчаныя падзеі трасіроўкі або неапазнаныя кароткачасовыя працэсы. Вынікі ніколі не ацэньваюцца прыблізна і не маштабуюцца для ўтойвання прагалаў.</value></data>
+  <data name="Applications.State.Unavailable.Title" xml:space="preserve"><value>Пакуль недаступна на гэтай платформе</value></data>
+  <data name="Applications.State.Unavailable.Body" xml:space="preserve"><value>Натыўны маніторынг па праграмах для Linux і macOS запланаваны на наступныя этапы.</value></data>
+  <data name="Applications.State.Error.Title" xml:space="preserve"><value>Памылка збору даных</value></data>
+  <data name="Applications.State.Error.Body" xml:space="preserve"><value>Падчас захопу трафіку па праграмах адбылася памылка: {0}</value></data>
+  <data name="Applications.Summary.Attributed" xml:space="preserve"><value>Аднесена да праграм (без VPN)</value></data>
+  <data name="Applications.Summary.GlobalRef" xml:space="preserve"><value>Эталон фізічнага інтэрфейсу</value></data>
+  <data name="Applications.Summary.GlobalRefHint" xml:space="preserve"><value>Іншы сеткавы ўзровень (уключае загалоўкі, LAN, інкапсуляцыю VPN). Ніколі не адымаецца ад трафіку праграм.</value></data>
+  <data name="Applications.Summary.VpnSeparate" xml:space="preserve"><value>Працэс VPN-тунэля</value></data>
+  <data name="Applications.Summary.VpnSeparateHint" xml:space="preserve"><value>Адсочваецца асобна, каб пазбегнуць падвойнага ўліку зашыфраванага трафіку тунэля разам з праграмамі.</value></data>
+  <data name="Applications.Summary.Unidentified" xml:space="preserve"><value>Неапазнаныя працэсы</value></data>
+  <data name="Applications.Summary.ShareDenom" xml:space="preserve"><value>Назоўнік долі: аднесены да праграм трафік без VPN.</value></data>
+  <data name="Applications.ShowHidden" xml:space="preserve"><value>Паказаць схаваныя</value></data>
+  <data name="Applications.HideButton" xml:space="preserve"><value>Схаваць са спіса</value></data>
+  <data name="Applications.UnhideButton" xml:space="preserve"><value>Паказаць у спісе</value></data>
+  <data name="Applications.Badge.Vpn" xml:space="preserve"><value>VPN</value></data>
+  <data name="Applications.Badge.System" xml:space="preserve"><value>Сістэма</value></data>
+  <data name="Applications.Badge.Partial" xml:space="preserve"><value>Часткова</value></data>
+  <data name="Applications.Badge.Hidden" xml:space="preserve"><value>Схавана</value></data>
+  <data name="Applications.Badge.Unidentified" xml:space="preserve"><value>Не апазнана</value></data>
+  <data name="Applications.Detail.Protocols" xml:space="preserve"><value>Размеркаванне па пратаколах</value></data>
+  <data name="Applications.Detail.Tcp" xml:space="preserve"><value>TCP</value></data>
+  <data name="Applications.Detail.Udp" xml:space="preserve"><value>UDP</value></data>
+  <data name="Applications.Detail.LiveRate" xml:space="preserve"><value>Бягучая хуткасць</value></data>
+  <data name="Applications.Detail.History" xml:space="preserve"><value>Індывідуальная гісторыя</value></data>
+  <data name="Applications.Detail.Executable" xml:space="preserve"><value>Выканальны файл</value></data>
+  <data name="Applications.Detail.Publisher" xml:space="preserve"><value>Выдавец</value></data>
+  <data name="Applications.Export.DemoBlocked" xml:space="preserve"><value>Дэманстрацыйныя даныя нельга экспартаваць як рэальную статыстыку праграм.</value></data>
+  <data name="Applications.Export.Tooltip" xml:space="preserve"><value>Экспартаваць рэальную статыстыку па праграмах (UTF-8, байты)</value></data>
+  <data name="Applications.PrivacyNote" xml:space="preserve"><value>Прыватнасць: лакальна захоўваюцца толькі ідэнтыфікацыя працэсу, кірунак, пратакол (TCP/UDP) і колькасць байтаў. Ніякіх URL, DNS, аддаленых IP, змесціва пакетаў або камандных радкоў.</value></data>
+  <data name="Applications.TrendTitle" xml:space="preserve"><value>Тэндэнцыя ўлічанага трафіку (без абгорткі VPN)</value></data>
+  <data name="Applications.OpenSettings" xml:space="preserve"><value>Адкрыць налады</value></data>
+  <data name="Common.On" xml:space="preserve"><value>Укл.</value></data>
+  <data name="Common.Off" xml:space="preserve"><value>Выкл.</value></data>
+  <data name="Apps.Category.Browser" xml:space="preserve"><value>Вэб-браўзер</value></data>
+  <data name="Apps.Category.Media" xml:space="preserve"><value>Медыя і патокавае вяшчанне</value></data>
+  <data name="Apps.Category.Sync" xml:space="preserve"><value>Сінхранізацыя файлаў</value></data>
+  <data name="Apps.Category.Dev" xml:space="preserve"><value>Інструменты распрацоўкі</value></data>
+  <data name="Apps.Category.Comms" xml:space="preserve"><value>Сувязь</value></data>
+  <data name="Apps.Category.System" xml:space="preserve"><value>Аперацыйная сістэма</value></data>
+
+  <!-- Бюджэты -->
+  <data name="Budgets.Title" xml:space="preserve"><value>Бюджэты</value></data>
+  <data name="Budgets.Subtitle" xml:space="preserve"><value>Штодзённыя, штотыднёвыя і штомесячныя ліміты трафіку з лакальнымі прагнозамі і папярэджаннямі аб парогах.</value></data>
+  <data name="Budgets.CreateButton" xml:space="preserve"><value>Стварыць бюджэт</value></data>
+  <data name="Budgets.CreateTooltip" xml:space="preserve"><value>Задаць уласны ліміт трафіку з апавяшчэннямі аб парогах.</value></data>
+  <data name="Budgets.Empty.Title" xml:space="preserve"><value>Бюджэты не наладжаны</value></data>
+  <data name="Budgets.Empty.Body" xml:space="preserve"><value>Octelyo не стварае ніякіх бюджэтаў аўтаматычна. Дадайце штодзённы, штотыднёвы або штомесячны ліміт, каб адсочваць расход і атрымліваць неабавязковыя лакальныя апавяшчэнні.</value></data>
+  <data name="Budgets.Period.Daily" xml:space="preserve"><value>Штодзённы</value></data>
+  <data name="Budgets.Period.Weekly" xml:space="preserve"><value>Штотыднёвы</value></data>
+  <data name="Budgets.Period.Monthly" xml:space="preserve"><value>Штомесячны</value></data>
+  <data name="Budgets.Used" xml:space="preserve"><value>Выкарыстана</value></data>
+  <data name="Budgets.Remaining" xml:space="preserve"><value>Засталося</value></data>
+  <data name="Budgets.Threshold" xml:space="preserve"><value>Папярэдзіць пры</value></data>
+  <data name="Budgets.Forecast" xml:space="preserve"><value>Прагноз</value></data>
+  <data name="Budgets.Status.Warning" xml:space="preserve"><value>Блізка да парога</value></data>
+  <data name="Budgets.Status.Ok" xml:space="preserve"><value>У межах нормы</value></data>
+  <data name="Budgets.NoticeM5" xml:space="preserve"><value>Адсочванне бюджэтаў, сістэмныя апавяшчэнні і неабавязковы віджэт запланаваны для этапу 5 (0.6.0 Alpha).</value></data>
+
+  <!-- Налады -->
+  <data name="Settings.Title" xml:space="preserve"><value>Налады</value></data>
+  <data name="Settings.Subtitle" xml:space="preserve"><value>Наладзьце афармленне, мову, кіраванне зборам і лакальную дыягностыку даных.</value></data>
+  <data name="Settings.Cat.Appearance" xml:space="preserve"><value>Выгляд</value></data>
+  <data name="Settings.Cat.General" xml:space="preserve"><value>Агульныя</value></data>
+  <data name="Settings.Cat.Collection" xml:space="preserve"><value>Збор даных</value></data>
+  <data name="Settings.Cat.Data" xml:space="preserve"><value>Даныя</value></data>
+  <data name="Settings.Cat.About" xml:space="preserve"><value>Аб праграме</value></data>
+
+  <data name="Settings.Theme.Label" xml:space="preserve"><value>Тэма</value></data>
+  <data name="Settings.Theme.System" xml:space="preserve"><value>Сістэмная</value></data>
+  <data name="Settings.Theme.Light" xml:space="preserve"><value>Светлая</value></data>
+  <data name="Settings.Theme.Dark" xml:space="preserve"><value>Цёмная</value></data>
+  <data name="Settings.Palette.Label" xml:space="preserve"><value>Акцэнтная палітра</value></data>
+  <data name="Settings.Palette.Note" xml:space="preserve"><value>Колеры палітры не залежаць ад светлай або цёмнай тэмы. Афіцыйны лагатып Octelyo заўсёды захоўвае фірмовыя колеры.</value></data>
+  <data name="Settings.Palette.TurquoiseIndigo" xml:space="preserve"><value>Бірузова-індыгавая (па змаўчанні)</value></data>
+  <data name="Settings.Palette.Indigo" xml:space="preserve"><value>Індыга</value></data>
+  <data name="Settings.Palette.Blue" xml:space="preserve"><value>Сіняя</value></data>
+  <data name="Settings.Palette.Emerald" xml:space="preserve"><value>Смарагдавая</value></data>
+  <data name="Settings.Navigation.Label" xml:space="preserve"><value>Макет бакавой панэлі</value></data>
+  <data name="Settings.Navigation.Expanded" xml:space="preserve"><value>Разгорнутая</value></data>
+  <data name="Settings.Navigation.Compact" xml:space="preserve"><value>Кампактная (значкі)</value></data>
+  <data name="Settings.ReduceAnimations.Label" xml:space="preserve"><value>Паменшыць анімацыю</value></data>
+  <data name="Settings.ReduceAnimations.Desc" xml:space="preserve"><value>Мінімізуе плыўныя пераходы для камфорту і меншай нагрузкі.</value></data>
+
+  <data name="Settings.Language.Label" xml:space="preserve"><value>Мова</value></data>
+  <data name="Settings.Language.Note" xml:space="preserve"><value>Даступна 15 моў з поўным афлайн-перакладам. Калі нейкая фраза адсутнічае, аўтаматычна выкарыстоўваецца англійская.</value></data>
+  <data name="Settings.LocalePreview.Label" xml:space="preserve"><value>Папярэдні прагляд рэгіянальнага фармату</value></data>
+  <data name="Settings.AutoUnits.Label" xml:space="preserve"><value>Аўтаматычныя адзінкі</value></data>
+  <data name="Settings.AutoUnits.Desc" xml:space="preserve"><value>Аўтаматычна маштабаваць значэнні да адпаведных адзінак вымярэння.</value></data>
+  <data name="Settings.UnitSystem.Label" xml:space="preserve"><value>Сістэма адзінак</value></data>
+  <data name="Settings.UnitSystem.Binary" xml:space="preserve"><value>Двайковая (IEC: КіБ, МіБ, ГіБ)</value></data>
+  <data name="Settings.UnitSystem.Decimal" xml:space="preserve"><value>Дзесятковая (SI: КБ, МБ, ГБ)</value></data>
+  <data name="Settings.UseBits.Label" xml:space="preserve"><value>Паказваць хуткасць у бітах за секунду</value></data>
+  <data name="Settings.UseBits.Desc" xml:space="preserve"><value>Паказвае біт/с, кбіт/с, Мбіт/с, Гбіт/с замест хуткасцей на аснове байтаў (ніколі не змешвае МіБ/с і Мбіт/с).</value></data>
+  <data name="Settings.AutoStart.Label" xml:space="preserve"><value>Запуск пры ўваходзе (запланавана)</value></data>
+  <data name="Settings.AutoStart.Desc" xml:space="preserve"><value>Аўтаматычны запуск разам з сеансам пакуль недаступны ў гэтай папярэдняй версіі.</value></data>
+  <data name="Settings.Updates.Label" xml:space="preserve"><value>Правяраць абнаўленні (запланавана)</value></data>
+  <data name="Settings.Updates.Desc" xml:space="preserve"><value>У гэтай папярэдняй версіі сеткавыя запыты абнаўленняў не выконваюцца. Аўтаматычнае ўсталяванне застаецца адключаным.</value></data>
+  <data name="Settings.Widget.Label" xml:space="preserve"><value>Віджэт працоўнага стала</value></data>
+  <data name="Settings.Widget.Desc" xml:space="preserve"><value>Неабавязковы кампактны віджэт трафіку — першапачаткова адключаны.</value></data>
+  <data name="Settings.ReopenOnboarding" xml:space="preserve"><value>Праглядзець дапаможнік першага запуску</value></data>
+
+  <data name="Settings.Collection.StatusLabel" xml:space="preserve"><value>Фонавы зборшчык</value></data>
+  <data name="Settings.Collection.StatusBody" xml:space="preserve"><value>Аўтаномны зборшчык працягвае запіс у фоне пасля закрыцця акна, пакуль збор дазволены. Адключэнне спыняе збор, захоўваючы ўсю гісторыю даных.</value></data>
+  <data name="Settings.Collection.EnableLabel" xml:space="preserve"><value>Уключыць бесперапынны лакальны збор</value></data>
+  <data name="Settings.Collection.EnableDesc" xml:space="preserve"><value>Лакальна запісвае лічыльнікі байтаў інтэрфейсаў кожную хвіліну. Адключэнне захоўвае наяўную гісторыю.</value></data>
+  <data name="Settings.Collection.SampleNow" xml:space="preserve"><value>Сабраць зараз</value></data>
+  <data name="Settings.Collection.PerAppLabel" xml:space="preserve"><value>Маніторынг па праграмах</value></data>
+  <data name="Settings.Collection.PerAppDesc" xml:space="preserve"><value>Адключаны па змаўчанні. Лакальна вымярае трафік па праграмах без уласнага драйвера і без запісу URL, IP-адрасоў або DNS-запытаў. Патрабуе правоў адміністратара або групы «Карыстальнікі журнала прадукцыйнасці» (Performance Log Users).</value></data>
+  <data name="Settings.Collection.PerAppToggledOn" xml:space="preserve"><value>Маніторынг па праграмах уключаны ў наладах.</value></data>
+  <data name="Settings.Collection.PerAppToggledOff" xml:space="preserve"><value>Маніторынг па праграмах адключаны. Гісторыя даных захавана.</value></data>
+  <data name="Settings.Collection.AuthorizedLabel" xml:space="preserve"><value>Збор дазволены</value></data>
+  <data name="Settings.Collection.ActiveCollectorLabel" xml:space="preserve"><value>Актыўны зборшчык</value></data>
+  <data name="Settings.Collection.ConsentLabel" xml:space="preserve"><value>Стан згоды</value></data>
+  <data name="Settings.Collection.ConsentPending" xml:space="preserve"><value>Не прадастаўлена — Octelyo ніколі не запускае бесперапынны збор без вашага пацвярджэння.</value></data>
+  <data name="Settings.Collection.ConsentGranted" xml:space="preserve"><value>Прадастаўлена — незалежны зборшчык працуе лакальна і працягвае працу пасля закрыцця акна.</value></data>
+  <data name="Settings.Collection.Diagnostics" xml:space="preserve"><value>Дыягностыка зборшчыка</value></data>
+  <data name="Settings.Collection.InterfacesTitle" xml:space="preserve"><value>Сеткавыя інтэрфейсы і абарона ад падвойнага ўліку</value></data>
+  <data name="Settings.Collection.InterfacesNote" xml:space="preserve"><value>Па змаўчанні Octelyo ўлічвае толькі фізічныя адаптары (Ethernet, Wi-Fi), каб VPN-тунэлі і віртуальныя камутатары не падлічваліся двойчы. Пры гэтым лічыльнікі фізічных адаптараў уключаюць трафік LAN і накладныя выдаткі VPN.</value></data>
+  <data name="Settings.Collection.ManualMode" xml:space="preserve"><value>Ручны выбар інтэрфейсаў (пашыраны)</value></data>
+  <data name="Settings.Collection.Included" xml:space="preserve"><value>Уключаны</value></data>
+  <data name="Settings.Collection.Excluded" xml:space="preserve"><value>Выключаны</value></data>
+  <data name="Interface.Reason.included_physical" xml:space="preserve"><value>Фізічны адаптар — уключаны аўтаматычна для пазбягання падвойнага ўліку</value></data>
+  <data name="Interface.Reason.included_manual" xml:space="preserve"><value>Уключаны ўручную</value></data>
+  <data name="Interface.Reason.excluded_loopback" xml:space="preserve"><value>Выключаны — лакальны трафік зваротнай пятлі (унутры гэтага ПК)</value></data>
+  <data name="Interface.Reason.excluded_vpn" xml:space="preserve"><value>Выключаны — трафік VPN/тунэля ўжо ўлічаны на фізічным адаптары</value></data>
+  <data name="Interface.Reason.excluded_hypervisor" xml:space="preserve"><value>Выключаны — віртуальны камутатар (Hyper-V / WSL / ВМ)</value></data>
+  <data name="Interface.Reason.excluded_virtual" xml:space="preserve"><value>Выключаны — віртуальны або нефізічны інтэрфейс</value></data>
+  <data name="Interface.Reason.excluded_manual" xml:space="preserve"><value>Выключаны ўручную</value></data>
+  <data name="Interface.Reason.excluded_other" xml:space="preserve"><value>Выключаны — не выбраны ў якасці асноўнага фізічнага інтэрфейсу</value></data>
+  <data name="Interface.Class.Physical" xml:space="preserve"><value>Фізічны</value></data>
+  <data name="Interface.Class.VirtualVpn" xml:space="preserve"><value>VPN</value></data>
+  <data name="Interface.Class.VirtualHypervisor" xml:space="preserve"><value>Віртуальны камутатар</value></data>
+  <data name="Interface.Class.Loopback" xml:space="preserve"><value>Пятля (Loopback)</value></data>
+  <data name="Interface.Class.VirtualOther" xml:space="preserve"><value>Віртуальны</value></data>
+
+  <data name="Settings.DataDir.Label" xml:space="preserve"><value>Каталог даных</value></data>
+  <data name="Settings.Data.DbPath" xml:space="preserve"><value>Файл базы даных</value></data>
+  <data name="Settings.Data.DbStats" xml:space="preserve"><value>Зводка базы даных</value></data>
+  <data name="Settings.Data.DbStatsValue" xml:space="preserve"><value>{0} · інтэрфейсаў: {1} · хвілінных запісаў: {2}</value></data>
+  <data name="Settings.Data.CheckIntegrity" xml:space="preserve"><value>Праверыць цэласнасць</value></data>
+  <data name="Settings.Data.IntegrityOk" xml:space="preserve"><value>Праверка цэласнасці базы даных прайшла паспяхова (ok).</value></data>
+  <data name="Settings.Data.IntegrityFailed" xml:space="preserve"><value>Праверка цэласнасці выявіла праблемы: {0}</value></data>
+  <data name="Settings.Data.Retention" xml:space="preserve"><value>Палітыка захоўвання гісторыі</value></data>
+  <data name="Settings.Data.RetentionValue" xml:space="preserve"><value>Пахвілінная дэталізацыя захоўваецца {0} дз. (пакрывае 48 гадз. пахвілінна і 90 дз. пагадзінных зводак); сутачныя архівы захоўваюцца бестэрмінова.</value></data>
+  <data name="Settings.Data.BackupNote" xml:space="preserve"><value>Octelyo захоўвае свае базы даных асобна ад OctetLedger. Пашкоджаныя базы ніколі не выдаляюцца аўтаматычна. Карыстайцеся поўнымі рэзервовымі копіямі ZIP ніжэй для бяспечнага архівавання і аднаўлення.</value></data>
+  <data name="Settings.Data.DemoNote" xml:space="preserve"><value>Дэма-прагляд выкарыстоўвае дэтэрмінаваныя даныя толькі ў памяці і ніколі не запісвае ў вашу базу SQLite.</value></data>
+  <data name="Settings.Data.ImportTitle" xml:space="preserve"><value>Імпарт гісторыі OctetLedger (копія або фікстура)</value></data>
+  <data name="Settings.Data.ImportNote" xml:space="preserve"><value>Адкрывае выбраны файл толькі для чытання, выяўляе дакладныя дублікаты і неадназначныя перакрыцці, стварае рэзервовую копію octelyo.db і выконвае атамарны імпарт без падвойнага ўліку.</value></data>
+  <data name="Settings.Data.ImportPickButton" xml:space="preserve"><value>Выбраць копію базы…</value></data>
+  <data name="Settings.Data.ImportConfirmButton" xml:space="preserve"><value>Пацвердзіць атамарны імпарт</value></data>
+  <data name="Settings.Data.ImportCancelButton" xml:space="preserve"><value>Скасаваць</value></data>
+  <data name="Settings.Data.ImportSuccess" xml:space="preserve"><value>Імпарт завершаны: імпартавана хвілін — {0}, дзён — {1}; прапушчана дублікатаў — {2}, неадназначных радкоў — {3}.</value></data>
+  <data name="Settings.Data.ImportFailed" xml:space="preserve"><value>Памылка імпарту (база захавана): {0}</value></data>
+
+  <data name="Settings.About.Desc" xml:space="preserve"><value>Вольны, адкрыты і кросплатформавы лакальны манітор сеткавага трафіку, створаны дзеля яснасці і прыватнасці.</value></data>
+  <data name="Settings.Engine.Label" xml:space="preserve"><value>Агульны рухавік</value></data>
+  <data name="Settings.About.LicenseLabel" xml:space="preserve"><value>Ліцэнзія</value></data>
+  <data name="Settings.About.LicenseValue" xml:space="preserve"><value>GNU General Public License v3.0 (GPL-3.0)</value></data>
+  <data name="Settings.About.PrivacyLabel" xml:space="preserve"><value>Гарантыя прыватнасці</value></data>
+  <data name="Settings.About.PrivacyValue" xml:space="preserve"><value>100% лакальная апрацоўка · Нуль тэлеметрыі · Без рэкламы · Без уліковых запісаў · Без воблачных сэрвісаў</value></data>
+  <data name="Settings.About.ThirdPartyLabel" xml:space="preserve"><value>Іншыя кампаненты</value></data>
+  <data name="Settings.About.ThirdPartyValue" xml:space="preserve"><value>OctetLedger.Core (MIT), Avalonia UI (MIT), CommunityToolkit.Mvvm (MIT), Microsoft.Data.Sqlite (MIT), SQLitePCLRaw (Apache-2.0). Поўныя паведамленні прыведзены ў THIRD_PARTY_NOTICES.md.</value></data>
+
+  <!-- Першы запуск -->
+  <data name="Onboarding.Title" xml:space="preserve"><value>Сардэчна запрашаем у Octelyo</value></data>
+  <data name="Onboarding.Subtitle" xml:space="preserve"><value>Прыватны лакальны маніторынг сеткі — без тэлеметрыі, без уліковых запісаў і воблака. Праверце пачатковыя налады ніжэй.</value></data>
+  <data name="Onboarding.Opt.Language" xml:space="preserve"><value>Вызначаная мова</value></data>
+  <data name="Onboarding.Opt.Theme" xml:space="preserve"><value>Тэма (Сістэмная па змаўчанні)</value></data>
+  <data name="Onboarding.Opt.Collection" xml:space="preserve"><value>Дазволіць лакальны збор сеткавага трафіку (толькі байты па інтэрфейсах — без URL, без змесціва пакетаў, 100% лакальна)</value></data>
+  <data name="Onboarding.Opt.CollectionExplain" xml:space="preserve"><value>Нічога не запускаецца да вашага пацвярджэння. Калі збор дазволены, пры закрыцці акна незалежны зборшчык застанецца актыўным; калі адключыць пазней, ваша гісторыя захаваецца.</value></data>
+  <data name="Onboarding.Opt.AutoStart" xml:space="preserve"><value>Запуск пры ўваходзе (запланавана — не ўключана)</value></data>
+  <data name="Onboarding.Opt.Updates" xml:space="preserve"><value>Правяраць абнаўленні (запланавана — не ўключана)</value></data>
+  <data name="Onboarding.DefaultsNote" xml:space="preserve"><value>Адключана па змаўчанні: маніторынг па праграмах, віджэт працоўнага стала, прадусталяваныя бюджэты (адсутнічаюць), аўтазапуск, аўтаабнаўленне і тэлеметрыя (яе не існуе).</value></data>
+  <data name="Onboarding.Action.Skip" xml:space="preserve"><value>Вырашыць пазней</value></data>
+  <data name="Onboarding.Action.Save" xml:space="preserve"><value>Пацвердзіць налады</value></data>
+  <data name="Onboarding.SavedNotice" xml:space="preserve"><value>Налады захаваны лакальна. Згода на збор абноўлена.</value></data>
+  <data name="Onboarding.SavedWithStart" xml:space="preserve"><value>Налады захаваны, лакальны зборшчык запушчаны.</value></data>
+  <data name="Onboarding.SavedWithoutStart" xml:space="preserve"><value>Налады захаваны. Лакальны збор застаецца спыненым.</value></data>
+  <data name="Settings.Collection.ToggledOn" xml:space="preserve"><value>Лакальны зборшчык запушчаны.</value></data>
+  <data name="Settings.Collection.ToggledOff" xml:space="preserve"><value>Лакальны збор спынены. Наяўная гісторыя захавана.</value></data>
+  <data name="Settings.Collection.StartFailed" xml:space="preserve"><value>Не ўдалося запусціць выканальны файл аўтаномнага зборшчыка.</value></data>
+
+  <!-- M5: Бюджэты, прагнозы, апавяшчэнні і віджэт працоўнага стала -->
+  <data name="Budgets.EditButton" xml:space="preserve"><value>Змяніць</value></data>
+  <data name="Budgets.DeleteButton" xml:space="preserve"><value>Выдаліць</value></data>
+  <data name="Budgets.EnableLabel" xml:space="preserve"><value>Аднавіць</value></data>
+  <data name="Budgets.DisableLabel" xml:space="preserve"><value>Прыпыніць</value></data>
+  <data name="Budgets.SaveButton" xml:space="preserve"><value>Захаваць бюджэт</value></data>
+  <data name="Budgets.CancelButton" xml:space="preserve"><value>Скасаваць</value></data>
+  <data name="Budgets.Form.CreateTitle" xml:space="preserve"><value>Стварыць бюджэт</value></data>
+  <data name="Budgets.Form.EditTitle" xml:space="preserve"><value>Рэдагаваць бюджэт</value></data>
+  <data name="Budgets.Form.Name" xml:space="preserve"><value>Назва бюджэту</value></data>
+  <data name="Budgets.Form.NamePlaceholder" xml:space="preserve"><value>напр., Месячны хатні ліміт</value></data>
+  <data name="Budgets.Form.Limit" xml:space="preserve"><value>Ліміт</value></data>
+  <data name="Budgets.Form.Unit" xml:space="preserve"><value>Адзінка</value></data>
+  <data name="Budgets.Form.Period" xml:space="preserve"><value>Перыяд</value></data>
+  <data name="Budgets.Form.ResetDayMonthly" xml:space="preserve"><value>Дзень абнаўлення ў месяцы (1–31)</value></data>
+  <data name="Budgets.Form.ResetDayWeekly" xml:space="preserve"><value>Першы дзень тыдня</value></data>
+  <data name="Budgets.Form.Direction" xml:space="preserve"><value>Кірунак трафіку</value></data>
+  <data name="Budgets.Form.Scope" xml:space="preserve"><value>Сеткавы ахоп</value></data>
+  <data name="Budgets.Form.ScopeAuto" xml:space="preserve"><value>Усе ўключаныя фізічныя інтэрфейсы</value></data>
+  <data name="Budgets.Form.ScopeSpecific" xml:space="preserve"><value>Канкрэтны інтэрфейс</value></data>
+  <data name="Budgets.Form.Interface" xml:space="preserve"><value>Інтэрфейс</value></data>
+  <data name="Budgets.Form.Thresholds" xml:space="preserve"><value>Парогі апавяшчэння (%)</value></data>
+  <data name="Budgets.Form.ThresholdsHint" xml:space="preserve"><value>Працэнты праз коску, напр. 50, 80, 100</value></data>
+  <data name="Budgets.Form.NotificationsEnabled" xml:space="preserve"><value>Адпраўляць апавяшчэнні для гэтага бюджэту</value></data>
+  <data name="Budgets.Form.Enabled" xml:space="preserve"><value>Бюджэт актыўны</value></data>
+  <data name="Budgets.Form.ValidationName" xml:space="preserve"><value>Калі ласка, увядзіце назву бюджэту.</value></data>
+  <data name="Budgets.Form.ValidationLimit" xml:space="preserve"><value>Калі ласка, увядзіце карэктны дадатны ліміт.</value></data>
+  <data name="Budgets.Form.ValidationThresholds" xml:space="preserve"><value>Укажыце адзін або некалькі парогаў ад 1 да 1000.</value></data>
+  <data name="Budgets.Form.ValidationInterface" xml:space="preserve"><value>Калі ласка, выберыце сеткавы інтэрфейс.</value></data>
+  <data name="Budgets.Direction.Total" xml:space="preserve"><value>Усяго (↓ + ↑)</value></data>
+  <data name="Budgets.Direction.Download" xml:space="preserve"><value>Спампоўванне (↓)</value></data>
+  <data name="Budgets.Direction.Upload" xml:space="preserve"><value>Адпраўка (↑)</value></data>
+  <data name="Budgets.Weekday.1" xml:space="preserve"><value>Панядзелак</value></data>
+  <data name="Budgets.Weekday.2" xml:space="preserve"><value>Аўторак</value></data>
+  <data name="Budgets.Weekday.3" xml:space="preserve"><value>Серада</value></data>
+  <data name="Budgets.Weekday.4" xml:space="preserve"><value>Чацвер</value></data>
+  <data name="Budgets.Weekday.5" xml:space="preserve"><value>Пятніца</value></data>
+  <data name="Budgets.Weekday.6" xml:space="preserve"><value>Субота</value></data>
+  <data name="Budgets.Weekday.7" xml:space="preserve"><value>Нядзеля</value></data>
+  <data name="Budgets.Status.Normal" xml:space="preserve"><value>У межах нормы</value></data>
+  <data name="Budgets.Status.NearThreshold" xml:space="preserve"><value>Блізка да ліміту</value></data>
+  <data name="Budgets.Status.Exceeded" xml:space="preserve"><value>Перавышаны</value></data>
+  <data name="Budgets.Status.Disabled" xml:space="preserve"><value>Прыпынены</value></data>
+  <data name="Budgets.LimitLabel" xml:space="preserve"><value>Ліміт</value></data>
+  <data name="Budgets.ExceededLabel" xml:space="preserve"><value>Перавышаны на</value></data>
+  <data name="Budgets.ResetDateLabel" xml:space="preserve"><value>Абновіцца {0}</value></data>
+  <data name="Budgets.ThresholdsLabel" xml:space="preserve"><value>Парогі: {0}</value></data>
+  <data name="Budgets.ForecastEstimate" xml:space="preserve"><value>≈ {0} (прагноз)</value></data>
+  <data name="Budgets.ForecastInsufficient" xml:space="preserve"><value>Недастаткова даных</value></data>
+  <data name="Budgets.ForecastNote" xml:space="preserve"><value>Лакальная дэтэрмінаваная ацэнка толькі па вымераным пакрыцці — перапынкі ў зборы ніколі не лічацца нулявым спажываннем.</value></data>
+  <data name="Budgets.PartialDataNote" xml:space="preserve"><value>Няпоўныя даныя: частка інтэрвалаў на працягу гэтага перыяду не збіралася.</value></data>
+  <data name="Budgets.PerAppDeferredNote" xml:space="preserve"><value>Бюджэты па праграмах адкладзены да поўнай кваліфікацыі пашыранага маніторынгу праграм; інтэрфейсныя бюджэты выкарыстоўваюць дакладныя сістэмныя лічыльнікі без правоў адміністратара.</value></data>
+  <data name="Budgets.PassiveNotice" xml:space="preserve"><value>Бюджэты маюць выключна інфармацыйны характар — Octelyo ніколі не блакуе, не абмяжоўвае і не змяняе сеткавыя злучэнні.</value></data>
+  <data name="Budgets.HistoryTitle" xml:space="preserve"><value>Нядаўняя гісторыя парогаў і абнаўленняў</value></data>
+  <data name="Budgets.HistoryEmpty" xml:space="preserve"><value>Спрацоўванняў парогаў або абнаўленняў перыяду пакуль не зафіксавана.</value></data>
+  <data name="Budgets.History.threshold_reached" xml:space="preserve"><value>Дасягнуты парог {0}%</value></data>
+  <data name="Budgets.History.exceeded" xml:space="preserve"><value>Бюджэт перавышаны ({0}%)</value></data>
+  <data name="Budgets.History.period_reset" xml:space="preserve"><value>Перыяд абноўлены</value></data>
+  <data name="Budgets.SavedToast" xml:space="preserve"><value>Бюджэт захаваны лакальна.</value></data>
+  <data name="Budgets.DeletedToast" xml:space="preserve"><value>Бюджэт выдалены.</value></data>
+  <data name="Budgets.EmptyHint" xml:space="preserve"><value>Ніякія бюджэты не ствараюцца аўтаматычна. Націсніце «Стварыць бюджэт», каб задаць першы ліміт.</value></data>
+
+  <data name="Settings.Notifications.Title" xml:space="preserve"><value>Апавяшчэнні аб бюджэтах</value></data>
+  <data name="Settings.Notifications.Desc" xml:space="preserve"><value>Паказваць сістэмныя апавяшчэнні АС пры перасячэнні парога бюджэту, нават калі галоўнае акно закрыта, а зборшчык працуе.</value></data>
+  <data name="Settings.Notifications.BackendLabel" xml:space="preserve"><value>Механізм апавяшчэнняў: {0}</value></data>
+  <data name="Settings.Notifications.TestButton" xml:space="preserve"><value>Адправіць тэставае апавяшчэнне</value></data>
+  <data name="Settings.Notifications.TestSent" xml:space="preserve"><value>Тэставае апавяшчэнне адпраўлена ({0}).</value></data>
+  <data name="Settings.Notifications.TestUnavailable" xml:space="preserve"><value>Сістэмныя апавяшчэнні недаступныя ({0}). Праверце налады апавяшчэнняў АС.</value></data>
+  <data name="Settings.Notifications.TestTitle" xml:space="preserve"><value>Octelyo — Праверка апавяшчэнняў</value></data>
+  <data name="Settings.Notifications.TestBody" xml:space="preserve"><value>Папярэджанні аб бюджэтах актыўныя і ўлічваюць сістэмны рэжым «Факусіроўка / Не турбаваць».</value></data>
+
+  <data name="Settings.Widget.EnabledLabel" xml:space="preserve"><value>Уключыць віджэт працоўнага стала</value></data>
+  <data name="Settings.Widget.EnabledDesc" xml:space="preserve"><value>Лёгкі плаваючы манітор хуткасці, які працуе сумесна з асноўным зборшчыкам (выключаны па змаўчанні). Працягвае працаваць пасля закрыцця галоўнага акна.</value></data>
+  <data name="Settings.Widget.ModeLabel" xml:space="preserve"><value>Рэжым віджэта</value></data>
+  <data name="Settings.Widget.ModeCompact" xml:space="preserve"><value>Кампактны</value></data>
+  <data name="Settings.Widget.ModeGraph" xml:space="preserve"><value>Графік</value></data>
+  <data name="Settings.Widget.AlwaysOnTopLabel" xml:space="preserve"><value>Паверх усіх вокнаў</value></data>
+  <data name="Settings.Widget.AlwaysOnTopDesc" xml:space="preserve"><value>Утрымліваць плаваючы віджэт бачным паверх іншых вокнаў працоўнага стала.</value></data>
+  <data name="Settings.Widget.ResetPosition" xml:space="preserve"><value>Скінуць размяшчэнне віджэта</value></data>
+  <data name="Settings.Widget.PositionResetToast" xml:space="preserve"><value>Размяшчэнне віджэта скінута на асноўны экран.</value></data>
+
+  <data name="Widget.Title" xml:space="preserve"><value>Віджэт Octelyo</value></data>
+  <data name="Widget.CollectorStopped" xml:space="preserve"><value>Зборшчык спынены</value></data>
+  <data name="Widget.Unavailable" xml:space="preserve"><value>Недаступна</value></data>
+  <data name="Widget.OpenMain" xml:space="preserve"><value>Адкрыць Octelyo</value></data>
+  <data name="Widget.SwitchToGraph" xml:space="preserve"><value>Рэжым графіка</value></data>
+  <data name="Widget.SwitchToCompact" xml:space="preserve"><value>Кампактны рэжым</value></data>
+  <data name="Widget.ToggleTopmost" xml:space="preserve"><value>Замацаваць паверх вокнаў</value></data>
+  <data name="Widget.Close" xml:space="preserve"><value>Закрыць віджэт</value></data>
+  <data name="Widget.Live" xml:space="preserve"><value>У рэальным часе</value></data>
+  <data name="Widget.Paused" xml:space="preserve"><value>Паўза</value></data>
+  <data name="Widget.Demo" xml:space="preserve"><value>Дэма</value></data>
+
+  <!-- M6: Кіраванне данымі, рэзервовае капіраванне, аднаўленне, дыягностыка -->
+  <data name="Common.None" xml:space="preserve"><value>Няма</value></data>
+  <data name="Interface.Status.Up" xml:space="preserve"><value>Падключана</value></data>
+  <data name="Interface.Status.Down" xml:space="preserve"><value>Адключана</value></data>
+  <data name="Applications.Category.Browser" xml:space="preserve"><value>Браўзер</value></data>
+  <data name="Applications.Category.Dev" xml:space="preserve"><value>Распрацоўка</value></data>
+  <data name="Applications.Category.System" xml:space="preserve"><value>Сістэма</value></data>
+  <data name="Applications.Category.Media" xml:space="preserve"><value>Медыя</value></data>
+  <data name="Applications.Category.Comms" xml:space="preserve"><value>Сувязь</value></data>
+  <data name="Applications.Category.Sync" xml:space="preserve"><value>Сінхранізацыя і воблака</value></data>
+  <data name="Applications.Category.Other" xml:space="preserve"><value>Іншае</value></data>
+  <data name="Applications.Detail.DonutLegend" xml:space="preserve"><value>Кальцо: размеркаванне Спампоўванне / Адпраўка · Цэнтр: доля ад улічанага трафіку без VPN</value></data>
+  <data name="Budgets.DeleteConfirmPrompt" xml:space="preserve"><value>Выдаліць бюджэт «{0}»? Яго канфігурацыя будзе выдалена; мінулая гісторыя парогаў захаваецца.</value></data>
+  <data name="Budgets.DeleteConfirmButton" xml:space="preserve"><value>Пацвердзіць выдаленне</value></data>
+  <data name="Budgets.PartialRemainingNote" xml:space="preserve"><value>Прыблізна (няпоўнае пакрыццё)</value></data>
+  <data name="Budgets.LimitReached" xml:space="preserve"><value>Ліміт дасягнуты</value></data>
+
+  <data name="Notification.Budget.ExceededTitle" xml:space="preserve"><value>Octelyo — {0} перавышаны</value></data>
+  <data name="Notification.Budget.ReachedTitle" xml:space="preserve"><value>Octelyo — ліміт «{0}» дасягнуты</value></data>
+  <data name="Notification.Budget.ThresholdTitle" xml:space="preserve"><value>Octelyo — {0} ({1}%)</value></data>
+  <data name="Notification.Budget.Body" xml:space="preserve"><value>{0} / {1} ({2}%)</value></data>
+  <data name="Notification.Budget.BodyPartial" xml:space="preserve"><value>{0} / {1} ({2}%) — няпоўнае пакрыццё</value></data>
+
+  <data name="Settings.Data.DbNotCreated" xml:space="preserve"><value>Яшчэ не створана</value></data>
+  <data name="Settings.Data.DbPresent" xml:space="preserve"><value>Прысутнічае</value></data>
+  <data name="Settings.Data.DbUnreadable" xml:space="preserve"><value>Нечытальная</value></data>
+  <data name="Settings.Data.Backup.Title" xml:space="preserve"><value>Поўная лакальная рэзервовая копія</value></data>
+  <data name="Settings.Data.Backup.Desc" xml:space="preserve"><value>Стварае ўзгоднены ZIP-архіў усіх баз даных і налад Octelyo з дапамогай бяспечных здымкаў SQLite (ніколі не закранае OctetLedger).</value></data>
+  <data name="Settings.Data.Backup.NowButton" xml:space="preserve"><value>Стварыць копію зараз</value></data>
+  <data name="Settings.Data.Backup.AutoLabel" xml:space="preserve"><value>Аўтаматычныя штотыднёвыя копіі</value></data>
+  <data name="Settings.Data.Backup.AutoDesc" xml:space="preserve"><value>Адключана па змаўчанні. Захоўвае 5 найноўшых аўтаматычных копій; ручныя копіі ніколі не выдаляюцца ратацыяй.</value></data>
+  <data name="Settings.Data.Backup.DirLabel" xml:space="preserve"><value>Папка рэзервовых копій</value></data>
+  <data name="Settings.Data.Backup.DirPlaceholder" xml:space="preserve"><value>Прадвызначаная лакальная папка копій</value></data>
+  <data name="Settings.Data.Backup.BrowseButton" xml:space="preserve"><value>Агляд…</value></data>
+  <data name="Settings.Data.Backup.Summary" xml:space="preserve"><value>Знойдзена копій: {0} · Апошняя аўтаматычная: {1} · Папка: {2}</value></data>
+  <data name="Settings.Data.Backup.IntegrityNote" xml:space="preserve"><value>Кантрольныя сумы SHA-256 правяраюць цэласнасць файлаў ад пашкоджанняў унутры архіва, а не крыптаграфічную сапраўднасць.</value></data>
+  <data name="Settings.Data.Backup.CreatedToast" xml:space="preserve"><value>Рэзервовая копія створана: {0}</value></data>
+  <data name="Settings.Data.Backup.FailedToast" xml:space="preserve"><value>Памылка рэзервовага капіравання: {0}</value></data>
+
+  <data name="Settings.Data.Restore.Title" xml:space="preserve"><value>Аднаўленне з рэзервовай копіі</value></data>
+  <data name="Settings.Data.Restore.Desc" xml:space="preserve"><value>Правярае фармат архіва, кантрольныя сумы, ідэнтычнасць баз даных, сумяшчальнасць схемы і цэласнасць SQLite перад стварэннем страхавой копіі і заменай файлаў.</value></data>
+  <data name="Settings.Data.Restore.PickButton" xml:space="preserve"><value>Выбраць копію…</value></data>
+  <data name="Settings.Data.Restore.ConfirmButton" xml:space="preserve"><value>Аднавіць зараз</value></data>
+  <data name="Settings.Data.Restore.CancelButton" xml:space="preserve"><value>Скасаваць</value></data>
+  <data name="Settings.Data.Restore.Preview" xml:space="preserve"><value>Сапраўдная копія «{0}» ({1}, Octelyo {2}). Файлаў: {3}. Спачатку будзе створана страхавая копія бягучых даных.</value></data>
+  <data name="Settings.Data.Restore.Invalid" xml:space="preserve"><value>Копія адхілена: {0}</value></data>
+  <data name="Settings.Data.Restore.SucceededToast" xml:space="preserve"><value>Аднаўленне завершана (адноўлена файлаў: {0}).</value></data>
+  <data name="Settings.Data.Restore.FailedToast" xml:space="preserve"><value>Памылка аднаўлення (выкананы адкат): {0}</value></data>
+
+  <data name="Settings.Data.Retention.Title" xml:space="preserve"><value>Палітыка захоўвання даных</value></data>
+  <data name="Settings.Data.Retention.GlobalNote" xml:space="preserve"><value>Агульная агрэгаваная сутачная гісторыя па змаўчанні захоўваецца бестэрмінова. Выдаленыя праграмы захоўваюць сваю мінулую гісторыю трафіку.</value></data>
+  <data name="Settings.Data.Retention.AppsRawLabel" xml:space="preserve"><value>Пахвілінная дэталізацыя па праграмах (дзён)</value></data>
+  <data name="Settings.Data.Retention.AppsDailyLabel" xml:space="preserve"><value>Сутачная гісторыя па праграмах (дзён)</value></data>
+  <data name="Settings.Data.Retention.ApplyButton" xml:space="preserve"><value>Ужыць тэрмін захоўвання</value></data>
+  <data name="Settings.Data.Retention.ConfirmButton" xml:space="preserve"><value>Пацвердзіць скарачэнне</value></data>
+  <data name="Settings.Data.Retention.CancelButton" xml:space="preserve"><value>Скасаваць</value></data>
+  <data name="Settings.Data.Retention.ShrinkWarning" xml:space="preserve"><value>Скарачэнне захоўвання даных па праграмах да {0} дз. (хвіліны) / {1} дз. (суткі) назаўсёды выдаліць старэйшыя падрабязныя запісы. Пацвердзіце, каб працягнуць.</value></data>
+  <data name="Settings.Data.Retention.SavedToast" xml:space="preserve"><value>Палітыка захоўвання абноўлена.</value></data>
+
+  <data name="Settings.Data.Export.Title" xml:space="preserve"><value>Экспарт бюджэтаў</value></data>
+  <data name="Settings.Data.Export.Desc" xml:space="preserve"><value>Экспарт вызначэнняў бюджэтаў і гісторыі парогаў у бяспечны CSV (UTF-8 BOM) або JSON. Статыстыку і праграмы можна экспартаваць з адпаведных старонак.</value></data>
+  <data name="Settings.Data.Export.BudgetsCsv" xml:space="preserve"><value>Экспарт гісторыі бюджэтаў (CSV)</value></data>
+  <data name="Settings.Data.Export.BudgetsJson" xml:space="preserve"><value>Экспарт бюджэтаў (JSON)</value></data>
+
+  <data name="Settings.Data.Diagnostics.Title" xml:space="preserve"><value>Лакальная дыягностыка</value></data>
+  <data name="Settings.Data.Diagnostics.Desc" xml:space="preserve"><value>Папярэдні прагляд і пры неабходнасці экспарт абязлічанай справаздачы для падтрымкі. Выключае імёны карыстальнікаў, асабістыя шляхі, IP-адрасы, назвы сетак і гісторыю трафіку. Ніколі не адпраўляецца аўтаматычна.</value></data>
+  <data name="Settings.Data.Diagnostics.PreviewButton" xml:space="preserve"><value>Праглядзець справаздачу</value></data>
+  <data name="Settings.Data.Diagnostics.ExportButton" xml:space="preserve"><value>Экспарт у JSON</value></data>
+
+  <data name="Settings.Data.Delete.Title" xml:space="preserve"><value>Выбарачнае выдаленне даных</value></data>
+  <data name="Settings.Data.Delete.Desc" xml:space="preserve"><value>Беззваротна выдаліць асобныя катэгорыі даных Octelyo. Ніколі не закранае OctetLedger або іншых карыстальнікаў.</value></data>
+  <data name="Settings.Data.Delete.GlobalButton" xml:space="preserve"><value>Ачысціць агульную гісторыю</value></data>
+  <data name="Settings.Data.Delete.AppsButton" xml:space="preserve"><value>Ачысціць гісторыю праграм</value></data>
+  <data name="Settings.Data.Delete.BudgetsButton" xml:space="preserve"><value>Ачысціць гісторыю бюджэтаў</value></data>
+  <data name="Settings.Data.Delete.AllButton" xml:space="preserve"><value>Скінуць усе даныя Octelyo</value></data>
+  <data name="Settings.Data.Delete.ConfirmGlobal" xml:space="preserve"><value>Назаўсёды ачысціць усю агульную гісторыю трафіку ў octelyo.db?</value></data>
+  <data name="Settings.Data.Delete.ConfirmApps" xml:space="preserve"><value>Назаўсёды ачысціць усю гісторыю па праграмах у octelyo-apps.db?</value></data>
+  <data name="Settings.Data.Delete.ConfirmBudgets" xml:space="preserve"><value>Назаўсёды ачысціць гісторыю апавяшчэнняў бюджэтаў і журналы паведамленняў (вызначэнні бюджэтаў застануцца)?</value></data>
+  <data name="Settings.Data.Delete.ConfirmAll" xml:space="preserve"><value>Назаўсёды скінуць усю гісторыю, бюджэты і налады Octelyo? Гэта дзеянне нельга скасаваць.</value></data>
+  <data name="Settings.Data.Delete.ConfirmButton" xml:space="preserve"><value>Пацвердзіць выдаленне</value></data>
+  <data name="Settings.Data.Delete.CancelButton" xml:space="preserve"><value>Скасаваць</value></data>
+  <data name="Settings.Data.Delete.DoneToast" xml:space="preserve"><value>Выбраныя даныя Octelyo выдалены.</value></data>
+
+  <data name="Settings.About.ArchitectureLabel" xml:space="preserve"><value>Архітэктура сістэмы і працэсу</value></data>
+  <data name="Settings.About.RepoLabel" xml:space="preserve"><value>Рэпазіторый зыходнага кода</value></data>
+  <data name="Settings.About.RepoValue" xml:space="preserve"><value>Прыватны рэпазіторый распрацоўкі (GPL-3.0). Публічная дакументацыя выпуску будзе апублікавана з версіяй v1.0.</value></data>
+</root>

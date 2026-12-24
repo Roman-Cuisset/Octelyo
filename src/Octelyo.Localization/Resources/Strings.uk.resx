@@ -1,0 +1,565 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- Програма та заголовок вікна -->
+  <data name="App.Name" xml:space="preserve"><value>Octelyo</value></data>
+  <data name="App.Wordmark" xml:space="preserve"><value>octelyo</value></data>
+  <data name="App.Tagline" xml:space="preserve"><value>Локальний монітор мережевого трафіку</value></data>
+  <data name="App.WindowTitle" xml:space="preserve"><value>Octelyo — Alpha 0.6.0</value></data>
+  <data name="App.VersionBadge" xml:space="preserve"><value>v0.6.0-alpha</value></data>
+  <data name="App.LogoTooltip" xml:space="preserve"><value>Octelyo — приватний локальний монітор трафіку</value></data>
+  <data name="Win.Minimize" xml:space="preserve"><value>Згорнути</value></data>
+  <data name="Win.Maximize" xml:space="preserve"><value>Розгорнути</value></data>
+  <data name="Win.Restore" xml:space="preserve"><value>Відновити</value></data>
+  <data name="Win.Close" xml:space="preserve"><value>Закрити</value></data>
+  <data name="Win.Fullscreen" xml:space="preserve"><value>Повноекранний режим (F11)</value></data>
+
+  <!-- Банер демо-режиму -->
+  <data name="Demo.Badge" xml:space="preserve"><value>ДЕМО</value></data>
+  <data name="Demo.Banner" xml:space="preserve"><value>Увімкнено демо-режим — відображаються синтетичні детерміновані дані для перегляду інтерфейсу; вони ніколи не записуються до вашої бази SQLite і не експортуються як реальна статистика.</value></data>
+  <data name="Demo.Toggle.On" xml:space="preserve"><value>Демо-дані: увімк.</value></data>
+  <data name="Demo.Toggle.Off" xml:space="preserve"><value>Демо-перегляд</value></data>
+  <data name="Demo.Budget.Daily" xml:space="preserve"><value>Денний домашній ліміт</value></data>
+  <data name="Demo.Budget.Weekly" xml:space="preserve"><value>Тижневий мобільний модем</value></data>
+  <data name="Demo.Budget.Monthly" xml:space="preserve"><value>Місячний ліміт провайдера</value></data>
+
+  <!-- Навігація -->
+  <data name="Nav.Home" xml:space="preserve"><value>Головна</value></data>
+  <data name="Nav.Statistics" xml:space="preserve"><value>Статистика</value></data>
+  <data name="Nav.Applications" xml:space="preserve"><value>Програми</value></data>
+  <data name="Nav.Budgets" xml:space="preserve"><value>Бюджети</value></data>
+  <data name="Nav.Settings" xml:space="preserve"><value>Налаштування</value></data>
+  <data name="Nav.SidebarLabel" xml:space="preserve"><value>Головна навігація</value></data>
+  <data name="Nav.Collapse" xml:space="preserve"><value>Згорнути бічну панель</value></data>
+  <data name="Nav.Expand" xml:space="preserve"><value>Розгорнути бічну панель</value></data>
+  <data name="Nav.ShortcutHint" xml:space="preserve"><value>Ctrl+1–5</value></data>
+
+  <!-- Одиниці та показники -->
+  <data name="Unit.B" xml:space="preserve"><value>Б</value></data>
+  <data name="Unit.KiB" xml:space="preserve"><value>КіБ</value></data>
+  <data name="Unit.MiB" xml:space="preserve"><value>МіБ</value></data>
+  <data name="Unit.GiB" xml:space="preserve"><value>ГіБ</value></data>
+  <data name="Unit.TiB" xml:space="preserve"><value>ТіБ</value></data>
+  <data name="Unit.KB" xml:space="preserve"><value>КБ</value></data>
+  <data name="Unit.MB" xml:space="preserve"><value>МБ</value></data>
+  <data name="Unit.GB" xml:space="preserve"><value>ГБ</value></data>
+  <data name="Unit.TB" xml:space="preserve"><value>ТБ</value></data>
+  <data name="Unit.Bps" xml:space="preserve"><value>Б/с</value></data>
+  <data name="Unit.KiBps" xml:space="preserve"><value>КіБ/с</value></data>
+  <data name="Unit.MiBps" xml:space="preserve"><value>МіБ/с</value></data>
+  <data name="Unit.GiBps" xml:space="preserve"><value>ГіБ/с</value></data>
+  <data name="Unit.KBps" xml:space="preserve"><value>КБ/с</value></data>
+  <data name="Unit.MBps" xml:space="preserve"><value>МБ/с</value></data>
+  <data name="Unit.GBps" xml:space="preserve"><value>ГБ/с</value></data>
+  <data name="Unit.BitPerSec" xml:space="preserve"><value>біт/с</value></data>
+  <data name="Unit.KbitPerSec" xml:space="preserve"><value>кбіт/с</value></data>
+  <data name="Unit.MbitPerSec" xml:space="preserve"><value>Мбіт/с</value></data>
+  <data name="Unit.GbitPerSec" xml:space="preserve"><value>Гбіт/с</value></data>
+  <data name="Metric.Download" xml:space="preserve"><value>Завантаження</value></data>
+  <data name="Metric.Upload" xml:space="preserve"><value>Вивантаження</value></data>
+  <data name="Metric.Total" xml:space="preserve"><value>Разом</value></data>
+  <data name="Metric.TotalBoth" xml:space="preserve"><value>Обидва + Разом</value></data>
+  <data name="Metric.Share" xml:space="preserve"><value>Частка</value></data>
+  <data name="Metric.NotMeasured" xml:space="preserve"><value>Ще немає даних</value></data>
+  <data name="Chart.MissingData" xml:space="preserve"><value>За цей інтервал дані не збиралися</value></data>
+  <data name="Common.PlannedBadge.M3" xml:space="preserve"><value>M3 · 0.3.0 Alpha</value></data>
+  <data name="Common.PlannedBadge.M4" xml:space="preserve"><value>M4 · 0.4.0 Alpha</value></data>
+  <data name="Common.PlannedBadge.M5" xml:space="preserve"><value>M5 · 0.6.0 Alpha</value></data>
+  <data name="Common.Refresh" xml:space="preserve"><value>Оновити</value></data>
+  <data name="Common.AllInterfaces" xml:space="preserve"><value>Автоматично (лише фізичні)</value></data>
+  <data name="Common.AllDetectedInterfaces" xml:space="preserve"><value>Усі виявлені інтерфейси</value></data>
+
+  <!-- Стан збирача -->
+  <data name="Collector.State.Running" xml:space="preserve"><value>Безперервний збір</value></data>
+  <data name="Collector.State.Stopped" xml:space="preserve"><value>Зупинено</value></data>
+  <data name="Collector.State.ConsentPending" xml:space="preserve"><value>Очікування згоди на збір</value></data>
+  <data name="Collector.State.Error" xml:space="preserve"><value>Помилка збирача</value></data>
+  <data name="Collector.State.Starting" xml:space="preserve"><value>Запуск збирача…</value></data>
+
+  <!-- Головна -->
+  <data name="Home.Title" xml:space="preserve"><value>Огляд</value></data>
+  <data name="Home.Subtitle" xml:space="preserve"><value>Стан вашого локального підключення до мережі та зафіксоване використання в реальному часі.</value></data>
+  <data name="Home.Status.Label" xml:space="preserve"><value>Збирач</value></data>
+  <data name="Home.Status.Idle" xml:space="preserve"><value>Зупинено — надайте дозвіл на збір, щоб розпочати запис</value></data>
+  <data name="Home.Status.Demo" xml:space="preserve"><value>Імітаційний перегляд (не записується)</value></data>
+  <data name="Home.Connection.Label" xml:space="preserve"><value>Активне підключення</value></data>
+  <data name="Home.Connection.None" xml:space="preserve"><value>Активних фізичних інтерфейсів не виявлено</value></data>
+  <data name="Home.Connection.Count.One" xml:space="preserve"><value>{0} активний інтерфейс</value></data>
+  <data name="Home.Connection.Count.Other" xml:space="preserve"><value>Активних інтерфейсів: {0}</value></data>
+  <data name="Home.Kpi.DownloadRate" xml:space="preserve"><value>Швидкість завантаження</value></data>
+  <data name="Home.Kpi.UploadRate" xml:space="preserve"><value>Швидкість вивантаження</value></data>
+  <data name="Home.Kpi.TodayTotal" xml:space="preserve"><value>За сьогодні</value></data>
+  <data name="Home.Kpi.MonthTotal" xml:space="preserve"><value>За цей місяць</value></data>
+  <data name="Home.Kpi.Engine" xml:space="preserve"><value>Локальний рушій</value></data>
+  <data name="Home.Kpi.RateHint" xml:space="preserve"><value>Виміряно наживо (монотонно)</value></data>
+  <data name="Home.Kpi.RateUnavailable" xml:space="preserve"><value>Недоступно</value></data>
+  <data name="Home.Kpi.TodayHint" xml:space="preserve"><value>Фізичні адаптери (LAN + накладні витрати VPN)</value></data>
+  <data name="Home.Kpi.MonthHint" xml:space="preserve"><value>Зафіксований місячний підсумок</value></data>
+  <data name="Home.Kpi.DemoHint" xml:space="preserve"><value>Синтетичний перегляд</value></data>
+  <data name="Home.Chart.Title" xml:space="preserve"><value>Динаміка трафіку (сьогодні)</value></data>
+  <data name="Home.Chart.Subtitle" xml:space="preserve"><value>Прокрутіть для масштабування, подвійний клік — скидання вигляду. Прогалини не з’єднуються.</value></data>
+  <data name="Home.Chart.Empty" xml:space="preserve"><value>Сьогодні трафік ще не зафіксовано. Дозвольте локальний збір у «Налаштуваннях» або в посібнику першого запуску, щоб почати вимірювання реального трафіку.</value></data>
+  <data name="Home.Split.Title" xml:space="preserve"><value>Розподіл трафіку</value></data>
+  <data name="Home.Split.Empty" xml:space="preserve"><value>Очікування виміряних зразків</value></data>
+  <data name="Home.Period.Title" xml:space="preserve"><value>Примітка щодо вимірювань</value></data>
+  <data name="Home.Period.Body" xml:space="preserve"><value>Лічильники фізичних адаптерів враховують локальний трафік LAN та накладні витрати інкапсуляції VPN. Вони не відображають точний інтернет-трафік за рахунком провайдера. Повністю локальне сховище SQLite, ізольоване від OctetLedger.</value></data>
+  <data name="Home.TopApps.Title" xml:space="preserve"><value>Найактивніші програми</value></data>
+  <data name="Home.TopApps.Empty" xml:space="preserve"><value>Моніторинг за програмами вимкнено. За потреби увімкніть його в розділі «Налаштування → Збір даних».</value></data>
+  <data name="Home.Budgets.Title" xml:space="preserve"><value>Активні бюджети</value></data>
+  <data name="Home.Budgets.Empty" xml:space="preserve"><value>Активні бюджети не налаштовано. Створіть бюджет на сторінці «Бюджети».</value></data>
+  <data name="Home.OpenOnboarding" xml:space="preserve"><value>Посібник першого запуску</value></data>
+  <data name="Home.ViewAll" xml:space="preserve"><value>Відкрити</value></data>
+
+  <!-- Статистика -->
+  <data name="Statistics.Title" xml:space="preserve"><value>Статистика</value></data>
+  <data name="Statistics.Subtitle" xml:space="preserve"><value>Аналізуйте історію мережевого трафіку за періодами та мережевими інтерфейсами.</value></data>
+  <data name="Statistics.Period.Label" xml:space="preserve"><value>Період</value></data>
+  <data name="Statistics.Period.Today" xml:space="preserve"><value>Сьогодні</value></data>
+  <data name="Statistics.Period.Yesterday" xml:space="preserve"><value>Учора</value></data>
+  <data name="Statistics.Period.Last7Days" xml:space="preserve"><value>Останні 7 днів</value></data>
+  <data name="Statistics.Period.Last30Days" xml:space="preserve"><value>Останні 30 днів</value></data>
+  <data name="Statistics.Period.CurrentMonth" xml:space="preserve"><value>Цей місяць</value></data>
+  <data name="Statistics.Period.PreviousMonth" xml:space="preserve"><value>Минулий місяць</value></data>
+  <data name="Statistics.Period.CurrentYear" xml:space="preserve"><value>Цей рік</value></data>
+  <data name="Statistics.Period.PreviousYear" xml:space="preserve"><value>Минулий рік</value></data>
+  <data name="Statistics.Period.AllHistory" xml:space="preserve"><value>Уся історія</value></data>
+  <data name="Statistics.Period.Custom" xml:space="preserve"><value>Довільний діапазон</value></data>
+  <data name="Statistics.CustomFrom" xml:space="preserve"><value>Від</value></data>
+  <data name="Statistics.CustomTo" xml:space="preserve"><value>До</value></data>
+  <data name="Statistics.Granularity.Hour" xml:space="preserve"><value>Деталізація: погодинна</value></data>
+  <data name="Statistics.Granularity.Day" xml:space="preserve"><value>Деталізація: поденна</value></data>
+  <data name="Statistics.Granularity.Month" xml:space="preserve"><value>Деталізація: помісячна</value></data>
+  <data name="Statistics.Granularity.Minute" xml:space="preserve"><value>Деталізація: похвилинна</value></data>
+  <data name="Statistics.Comparison.Label" xml:space="preserve"><value>до попереднього періоду: {0}</value></data>
+  <data name="Statistics.Comparison.Unavailable" xml:space="preserve"><value>Немає даних попереднього періоду для порівняння</value></data>
+  <data name="Statistics.MissingDataWarning" xml:space="preserve"><value>У деяких інтервалах цього періоду бракує даних (зупинка збирача, режим сну або скидання лічильників). Пропущені інтервали не заповнюються вигаданими значеннями.</value></data>
+  <data name="Statistics.Interface.Label" xml:space="preserve"><value>Мережевий інтерфейс</value></data>
+  <data name="Statistics.Direction.Label" xml:space="preserve"><value>Фільтр серій</value></data>
+  <data name="Statistics.ChartStyle.Label" xml:space="preserve"><value>Тип діаграми</value></data>
+  <data name="Statistics.ChartStyle.Area" xml:space="preserve"><value>З областями</value></data>
+  <data name="Statistics.ChartStyle.Line" xml:space="preserve"><value>Лінійна</value></data>
+  <data name="Statistics.ChartStyle.Bar" xml:space="preserve"><value>Стовпчики</value></data>
+  <data name="Statistics.Export.Label" xml:space="preserve"><value>Експорт</value></data>
+  <data name="Statistics.Export.Csv" xml:space="preserve"><value>Експорт у CSV</value></data>
+  <data name="Statistics.Export.Json" xml:space="preserve"><value>Експорт у JSON</value></data>
+  <data name="Statistics.Export.Tooltip" xml:space="preserve"><value>Експортувати відображувану реальну статистику в CSV (UTF-8) або JSON.</value></data>
+  <data name="Statistics.Export.DemoBlocked" xml:space="preserve"><value>Демонстраційні дані не можна експортувати як реальну статистику.</value></data>
+  <data name="Statistics.Export.Saved" xml:space="preserve"><value>Експорт збережено у {0}</value></data>
+  <data name="Statistics.Export.Failed" xml:space="preserve"><value>Помилка експорту: {0}</value></data>
+  <data name="Statistics.Table.Title" xml:space="preserve"><value>Детальна розбивка</value></data>
+  <data name="Statistics.Table.ColPeriod" xml:space="preserve"><value>Часовий інтервал</value></data>
+  <data name="Statistics.Table.ColDownload" xml:space="preserve"><value>Завантаження</value></data>
+  <data name="Statistics.Table.ColUpload" xml:space="preserve"><value>Вивантаження</value></data>
+  <data name="Statistics.Table.ColTotal" xml:space="preserve"><value>Разом</value></data>
+  <data name="Statistics.Table.ColPrecision" xml:space="preserve"><value>Стан</value></data>
+  <data name="Statistics.Precision.Raw" xml:space="preserve"><value>Виміряно</value></data>
+  <data name="Statistics.Precision.Archive" xml:space="preserve"><value>Денний архів</value></data>
+  <data name="Statistics.Precision.Mixed" xml:space="preserve"><value>Змішані</value></data>
+  <data name="Statistics.Precision.Gap" xml:space="preserve"><value>Пропуск</value></data>
+  <data name="Statistics.Precision.Demo" xml:space="preserve"><value>Демо</value></data>
+  <data name="Statistics.Precision.NoTraffic" xml:space="preserve"><value>Без трафіку</value></data>
+  <data name="Statistics.Empty" xml:space="preserve"><value>За вибраним періодом та фільтром інтерфейсу немає записаного трафіку.</value></data>
+  <data name="Statistics.Summary.Peak" xml:space="preserve"><value>Піковий інтервал</value></data>
+  <data name="Statistics.Summary.Average" xml:space="preserve"><value>Середнє за інтервал</value></data>
+  <data name="Statistics.CustomHint" xml:space="preserve"><value>Оберіть початкову та кінцеву дати нижче. Деталізація підбирається автоматично (погодинна до 3 днів, поденна до 120 днів, помісячна понад 120 днів).</value></data>
+
+  <!-- Програми -->
+  <data name="Applications.Title" xml:space="preserve"><value>Програми</value></data>
+  <data name="Applications.Subtitle" xml:space="preserve"><value>Споживання мережі окремими програмами за допомогою штатного трасування ОС без власних драйверів ядра.</value></data>
+  <data name="Applications.DisabledBanner" xml:space="preserve"><value>Моніторинг за програмами вимкнено за замовчуванням. Увімкніть його в розділі «Налаштування → Збір даних» для локального обліку (потрібні права адміністратора Windows або членство в групі «Користувачі журналу продуктивності» / Performance Log Users).</value></data>
+  <data name="Applications.SearchPlaceholder" xml:space="preserve"><value>Пошук програм…</value></data>
+  <data name="Applications.Sort.Label" xml:space="preserve"><value>Сортувати за</value></data>
+  <data name="Applications.Sort.Total" xml:space="preserve"><value>Разом</value></data>
+  <data name="Applications.Sort.Download" xml:space="preserve"><value>Завантаження</value></data>
+  <data name="Applications.Sort.Upload" xml:space="preserve"><value>Вивантаження</value></data>
+  <data name="Applications.Sort.Share" xml:space="preserve"><value>Частка</value></data>
+  <data name="Applications.Sort.Name" xml:space="preserve"><value>Назва</value></data>
+  <data name="Applications.Col.App" xml:space="preserve"><value>Програма</value></data>
+  <data name="Applications.Col.Trend" xml:space="preserve"><value>Тенденція</value></data>
+  <data name="Applications.Detail.Title" xml:space="preserve"><value>Відомості про програму</value></data>
+  <data name="Applications.Detail.Empty" xml:space="preserve"><value>Виберіть програму, щоб переглянути розподіл трафіку, протоколи та історію.</value></data>
+  <data name="Applications.Empty" xml:space="preserve"><value>За цей період немає трафіку, віднесеного до програм.</value></data>
+  <data name="Applications.State.Disabled.Title" xml:space="preserve"><value>Моніторинг за програмами вимкнено</value></data>
+  <data name="Applications.State.Disabled.Body" xml:space="preserve"><value>Вимкнено за замовчуванням для нульового фонового навантаження. За потреби увімкніть у розділі «Налаштування → Збір даних».</value></data>
+  <data name="Applications.State.ActiveNoData.Title" xml:space="preserve"><value>Моніторинг активний — очікування даних</value></data>
+  <data name="Applications.State.ActiveNoData.Body" xml:space="preserve"><value>Трафік програм за цей період ще не записано на диск. Дані агрегуються в пам’яті перед збереженням у SQLite.</value></data>
+  <data name="Applications.State.CollectorStopped.Title" xml:space="preserve"><value>Збирач зупинено</value></data>
+  <data name="Applications.State.CollectorStopped.Body" xml:space="preserve"><value>Автономний збирач не запущено. Запустіть збір у розділі «Налаштування → Збір даних», щоб фіксувати новий трафік. Наявна історія залишається доступною.</value></data>
+  <data name="Applications.State.InsufficientPrivileges.Title" xml:space="preserve"><value>Недостатньо привілеїв ОС</value></data>
+  <data name="Applications.State.InsufficientPrivileges.Body" xml:space="preserve"><value>Для моніторингу трафіку за програмами системі потрібні права адміністратора або членство в групі «Користувачі журналу продуктивності» (Performance Log Users). Octelyo ніколи не змінює системні групи чи політики безпеки автоматично.</value></data>
+  <data name="Applications.State.Partial.Title" xml:space="preserve"><value>Виявлено неповні вимірювання</value></data>
+  <data name="Applications.State.Partial.Body" xml:space="preserve"><value>Деякі інтервали містять втрачені події трасування або неідентифіковані короткочасні процеси. Підсумки ніколи не оцінюються приблизно і не масштабуються для приховування прогалин.</value></data>
+  <data name="Applications.State.Unavailable.Title" xml:space="preserve"><value>Ще недоступно на цій платформі</value></data>
+  <data name="Applications.State.Unavailable.Body" xml:space="preserve"><value>Нативний моніторинг за програмами для Linux і macOS заплановано на наступні етапи.</value></data>
+  <data name="Applications.State.Error.Title" xml:space="preserve"><value>Помилка збору</value></data>
+  <data name="Applications.State.Error.Body" xml:space="preserve"><value>Під час захоплення трафіку за програмами сталася помилка: {0}</value></data>
+  <data name="Applications.Summary.Attributed" xml:space="preserve"><value>Віднесено до програм (без VPN)</value></data>
+  <data name="Applications.Summary.GlobalRef" xml:space="preserve"><value>Еталон фізичного інтерфейсу</value></data>
+  <data name="Applications.Summary.GlobalRefHint" xml:space="preserve"><value>Інший мережевий рівень (включає заголовки, LAN, інкапсуляцію VPN). Ніколи не віднімається від трафіку програм.</value></data>
+  <data name="Applications.Summary.VpnSeparate" xml:space="preserve"><value>Процес VPN-тунелю</value></data>
+  <data name="Applications.Summary.VpnSeparateHint" xml:space="preserve"><value>Відстежується окремо, щоб уникнути подвійного обліку зашифрованого трафіку тунелю разом із програмами.</value></data>
+  <data name="Applications.Summary.Unidentified" xml:space="preserve"><value>Неідентифіковані процеси</value></data>
+  <data name="Applications.Summary.ShareDenom" xml:space="preserve"><value>Знаменник частки: віднесений до програм трафік без VPN.</value></data>
+  <data name="Applications.ShowHidden" xml:space="preserve"><value>Показати приховані</value></data>
+  <data name="Applications.HideButton" xml:space="preserve"><value>Приховати зі списку</value></data>
+  <data name="Applications.UnhideButton" xml:space="preserve"><value>Показати у списку</value></data>
+  <data name="Applications.Badge.Vpn" xml:space="preserve"><value>VPN</value></data>
+  <data name="Applications.Badge.System" xml:space="preserve"><value>Система</value></data>
+  <data name="Applications.Badge.Partial" xml:space="preserve"><value>Частково</value></data>
+  <data name="Applications.Badge.Hidden" xml:space="preserve"><value>Приховано</value></data>
+  <data name="Applications.Badge.Unidentified" xml:space="preserve"><value>Неідентифіковано</value></data>
+  <data name="Applications.Detail.Protocols" xml:space="preserve"><value>Розподіл за протоколами</value></data>
+  <data name="Applications.Detail.Tcp" xml:space="preserve"><value>TCP</value></data>
+  <data name="Applications.Detail.Udp" xml:space="preserve"><value>UDP</value></data>
+  <data name="Applications.Detail.LiveRate" xml:space="preserve"><value>Поточна швидкість</value></data>
+  <data name="Applications.Detail.History" xml:space="preserve"><value>Індивідуальна історія</value></data>
+  <data name="Applications.Detail.Executable" xml:space="preserve"><value>Виконуваний файл</value></data>
+  <data name="Applications.Detail.Publisher" xml:space="preserve"><value>Видавець</value></data>
+  <data name="Applications.Export.DemoBlocked" xml:space="preserve"><value>Демонстраційні дані не можна експортувати як реальну статистику програм.</value></data>
+  <data name="Applications.Export.Tooltip" xml:space="preserve"><value>Експортувати реальну статистику за програмами (UTF-8, байти)</value></data>
+  <data name="Applications.PrivacyNote" xml:space="preserve"><value>Приватність: локально зберігаються лише відомості про процес, напрямок, протокол (TCP/UDP) та кількість байтів. Жодних URL, DNS, віддалених IP, вмісту пакетів чи командних рядків.</value></data>
+  <data name="Applications.TrendTitle" xml:space="preserve"><value>Тенденція облікованого трафіку (без обгортки VPN)</value></data>
+  <data name="Applications.OpenSettings" xml:space="preserve"><value>Відкрити налаштування</value></data>
+  <data name="Common.On" xml:space="preserve"><value>Увімк.</value></data>
+  <data name="Common.Off" xml:space="preserve"><value>Вимк.</value></data>
+  <data name="Apps.Category.Browser" xml:space="preserve"><value>Веббраузер</value></data>
+  <data name="Apps.Category.Media" xml:space="preserve"><value>Медіа та потокове відтворення</value></data>
+  <data name="Apps.Category.Sync" xml:space="preserve"><value>Синхронізація файлів</value></data>
+  <data name="Apps.Category.Dev" xml:space="preserve"><value>Інструменти розробки</value></data>
+  <data name="Apps.Category.Comms" xml:space="preserve"><value>Зв’язок</value></data>
+  <data name="Apps.Category.System" xml:space="preserve"><value>Операційна система</value></data>
+
+  <!-- Бюджети -->
+  <data name="Budgets.Title" xml:space="preserve"><value>Бюджети</value></data>
+  <data name="Budgets.Subtitle" xml:space="preserve"><value>Щоденні, щотижневі та щомісячні ліміти трафіку з локальними прогнозами та сповіщеннями про пороги.</value></data>
+  <data name="Budgets.CreateButton" xml:space="preserve"><value>Створити бюджет</value></data>
+  <data name="Budgets.CreateTooltip" xml:space="preserve"><value>Задати власний ліміт трафіку зі сповіщеннями про пороги.</value></data>
+  <data name="Budgets.Empty.Title" xml:space="preserve"><value>Бюджети не налаштовано</value></data>
+  <data name="Budgets.Empty.Body" xml:space="preserve"><value>Octelyo не створює жодного бюджету автоматично. Додайте щоденний, щотижневий або щомісячний ліміт, щоб відстежувати споживання та отримувати необов’язкові локальні сповіщення.</value></data>
+  <data name="Budgets.Period.Daily" xml:space="preserve"><value>Щоденний</value></data>
+  <data name="Budgets.Period.Weekly" xml:space="preserve"><value>Щотижневий</value></data>
+  <data name="Budgets.Period.Monthly" xml:space="preserve"><value>Щомісячний</value></data>
+  <data name="Budgets.Used" xml:space="preserve"><value>Використано</value></data>
+  <data name="Budgets.Remaining" xml:space="preserve"><value>Залишилося</value></data>
+  <data name="Budgets.Threshold" xml:space="preserve"><value>Сповістити при</value></data>
+  <data name="Budgets.Forecast" xml:space="preserve"><value>Прогноз</value></data>
+  <data name="Budgets.Status.Warning" xml:space="preserve"><value>Близько до порогу</value></data>
+  <data name="Budgets.Status.Ok" xml:space="preserve"><value>У межах норми</value></data>
+  <data name="Budgets.NoticeM5" xml:space="preserve"><value>Відстеження бюджетів, системні сповіщення та необов’язковий віджет заплановано для етапу 5 (0.6.0 Alpha).</value></data>
+
+  <!-- Налаштування -->
+  <data name="Settings.Title" xml:space="preserve"><value>Налаштування</value></data>
+  <data name="Settings.Subtitle" xml:space="preserve"><value>Налаштуйте оформлення, мову, керування збором та локальну діагностику даних.</value></data>
+  <data name="Settings.Cat.Appearance" xml:space="preserve"><value>Оформлення</value></data>
+  <data name="Settings.Cat.General" xml:space="preserve"><value>Загальні</value></data>
+  <data name="Settings.Cat.Collection" xml:space="preserve"><value>Збір даних</value></data>
+  <data name="Settings.Cat.Data" xml:space="preserve"><value>Дані</value></data>
+  <data name="Settings.Cat.About" xml:space="preserve"><value>Про програму</value></data>
+
+  <data name="Settings.Theme.Label" xml:space="preserve"><value>Тема</value></data>
+  <data name="Settings.Theme.System" xml:space="preserve"><value>Системна</value></data>
+  <data name="Settings.Theme.Light" xml:space="preserve"><value>Світла</value></data>
+  <data name="Settings.Theme.Dark" xml:space="preserve"><value>Темна</value></data>
+  <data name="Settings.Palette.Label" xml:space="preserve"><value>Акцентна палітра</value></data>
+  <data name="Settings.Palette.Note" xml:space="preserve"><value>Кольори палітри не залежать від світлої чи темної теми. Офіційний логотип Octelyo завжди зберігає фірмові кольори.</value></data>
+  <data name="Settings.Palette.TurquoiseIndigo" xml:space="preserve"><value>Бірюзово-індигова (за замовчуванням)</value></data>
+  <data name="Settings.Palette.Indigo" xml:space="preserve"><value>Індиго</value></data>
+  <data name="Settings.Palette.Blue" xml:space="preserve"><value>Синя</value></data>
+  <data name="Settings.Palette.Emerald" xml:space="preserve"><value>Смарагдова</value></data>
+  <data name="Settings.Navigation.Label" xml:space="preserve"><value>Макет бічної панелі</value></data>
+  <data name="Settings.Navigation.Expanded" xml:space="preserve"><value>Розгорнута</value></data>
+  <data name="Settings.Navigation.Compact" xml:space="preserve"><value>Компактна (піктограми)</value></data>
+  <data name="Settings.ReduceAnimations.Label" xml:space="preserve"><value>Зменшити анімацію</value></data>
+  <data name="Settings.ReduceAnimations.Desc" xml:space="preserve"><value>Мінімізує плавні переходи для комфорту та меншого навантаження.</value></data>
+
+  <data name="Settings.Language.Label" xml:space="preserve"><value>Мова</value></data>
+  <data name="Settings.Language.Note" xml:space="preserve"><value>Доступно 15 мов із повним офлайн-перекладом. Якщо якась фраза відсутня, автоматично використовується англійська.</value></data>
+  <data name="Settings.LocalePreview.Label" xml:space="preserve"><value>Попередній перегляд регіонального формату</value></data>
+  <data name="Settings.AutoUnits.Label" xml:space="preserve"><value>Автоматичні одиниці</value></data>
+  <data name="Settings.AutoUnits.Desc" xml:space="preserve"><value>Автоматично масштабувати значення до відповідних одиниць вимірювання.</value></data>
+  <data name="Settings.UnitSystem.Label" xml:space="preserve"><value>Система одиниць</value></data>
+  <data name="Settings.UnitSystem.Binary" xml:space="preserve"><value>Двійкова (IEC: КіБ, МіБ, ГіБ)</value></data>
+  <data name="Settings.UnitSystem.Decimal" xml:space="preserve"><value>Десяткова (SI: КБ, МБ, ГБ)</value></data>
+  <data name="Settings.UseBits.Label" xml:space="preserve"><value>Показувати швидкість у бітах за секунду</value></data>
+  <data name="Settings.UseBits.Desc" xml:space="preserve"><value>Показує біт/с, кбіт/с, Мбіт/с, Гбіт/с замість швидкості на основі байтів (ніколи не змішує МіБ/с і Мбіт/с).</value></data>
+  <data name="Settings.AutoStart.Label" xml:space="preserve"><value>Запуск під час входу (заплановано)</value></data>
+  <data name="Settings.AutoStart.Desc" xml:space="preserve"><value>Автоматичний запуск разом із сеансом ще недоступний у цій попередній версії.</value></data>
+  <data name="Settings.Updates.Label" xml:space="preserve"><value>Перевіряти оновлення (заплановано)</value></data>
+  <data name="Settings.Updates.Desc" xml:space="preserve"><value>У цій попередній версії мережеві запити оновлень не виконуються. Автоматичне встановлення залишається вимкненим.</value></data>
+  <data name="Settings.Widget.Label" xml:space="preserve"><value>Віджет робочого столу</value></data>
+  <data name="Settings.Widget.Desc" xml:space="preserve"><value>Необов’язковий компактний віджет трафіку — спочатку вимкнений.</value></data>
+  <data name="Settings.ReopenOnboarding" xml:space="preserve"><value>Переглянути посібник першого запуску</value></data>
+
+  <data name="Settings.Collection.StatusLabel" xml:space="preserve"><value>Фоновий збирач</value></data>
+  <data name="Settings.Collection.StatusBody" xml:space="preserve"><value>Автономний збирач продовжує запис у фоні після закриття вікна, доки збір дозволено. Вимкнення припиняє збір, зберігаючи всю історію даних.</value></data>
+  <data name="Settings.Collection.EnableLabel" xml:space="preserve"><value>Увімкнути безперервний локальний збір</value></data>
+  <data name="Settings.Collection.EnableDesc" xml:space="preserve"><value>Локально записує лічильники байтів інтерфейсів щохвилини. Вимкнення зберігає наявну історію.</value></data>
+  <data name="Settings.Collection.SampleNow" xml:space="preserve"><value>Зібрати зараз</value></data>
+  <data name="Settings.Collection.PerAppLabel" xml:space="preserve"><value>Моніторинг за програмами</value></data>
+  <data name="Settings.Collection.PerAppDesc" xml:space="preserve"><value>Вимкнено за замовчуванням. Локально вимірює трафік за програмами без власного драйвера та без запису URL, IP-адрес чи DNS-запитів. Потребує прав адміністратора або групи «Користувачі журналу продуктивності» (Performance Log Users).</value></data>
+  <data name="Settings.Collection.PerAppToggledOn" xml:space="preserve"><value>Моніторинг за програмами увімкнено в налаштуваннях.</value></data>
+  <data name="Settings.Collection.PerAppToggledOff" xml:space="preserve"><value>Моніторинг за програмами вимкнено. Історію даних збережено.</value></data>
+  <data name="Settings.Collection.AuthorizedLabel" xml:space="preserve"><value>Збір дозволено</value></data>
+  <data name="Settings.Collection.ActiveCollectorLabel" xml:space="preserve"><value>Активний збирач</value></data>
+  <data name="Settings.Collection.ConsentLabel" xml:space="preserve"><value>Стан згоди</value></data>
+  <data name="Settings.Collection.ConsentPending" xml:space="preserve"><value>Не надано — Octelyo ніколи не запускає безперервний збір без вашого підтвердження.</value></data>
+  <data name="Settings.Collection.ConsentGranted" xml:space="preserve"><value>Надано — незалежний збирач працює локально та продовжує роботу після закриття вікна.</value></data>
+  <data name="Settings.Collection.Diagnostics" xml:space="preserve"><value>Діагностика збирача</value></data>
+  <data name="Settings.Collection.InterfacesTitle" xml:space="preserve"><value>Мережеві інтерфейси та захист від подвійного обліку</value></data>
+  <data name="Settings.Collection.InterfacesNote" xml:space="preserve"><value>За замовчуванням Octelyo враховує лише фізичні адаптери (Ethernet, Wi-Fi), щоб VPN-тунелі та віртуальні комутатори не підраховувалися двічі. Водночас лічильники фізичних адаптерів включають трафік LAN і накладні витрати VPN.</value></data>
+  <data name="Settings.Collection.ManualMode" xml:space="preserve"><value>Ручний вибір інтерфейсів (розширений)</value></data>
+  <data name="Settings.Collection.Included" xml:space="preserve"><value>Включено</value></data>
+  <data name="Settings.Collection.Excluded" xml:space="preserve"><value>Виключено</value></data>
+  <data name="Interface.Reason.included_physical" xml:space="preserve"><value>Фізичний адаптер — включено автоматично для уникнення подвійного обліку</value></data>
+  <data name="Interface.Reason.included_manual" xml:space="preserve"><value>Включено вручну</value></data>
+  <data name="Interface.Reason.excluded_loopback" xml:space="preserve"><value>Виключено — локальний трафік замикання на себе (усередині цього ПК)</value></data>
+  <data name="Interface.Reason.excluded_vpn" xml:space="preserve"><value>Виключено — трафік VPN/тунелю вже враховано на фізичному адаптері</value></data>
+  <data name="Interface.Reason.excluded_hypervisor" xml:space="preserve"><value>Виключено — віртуальний комутатор (Hyper-V / WSL / ВМ)</value></data>
+  <data name="Interface.Reason.excluded_virtual" xml:space="preserve"><value>Виключено — віртуальний або нефізичний інтерфейс</value></data>
+  <data name="Interface.Reason.excluded_manual" xml:space="preserve"><value>Виключено вручну</value></data>
+  <data name="Interface.Reason.excluded_other" xml:space="preserve"><value>Виключено — не вибрано як основний фізичний інтерфейс</value></data>
+  <data name="Interface.Class.Physical" xml:space="preserve"><value>Фізичний</value></data>
+  <data name="Interface.Class.VirtualVpn" xml:space="preserve"><value>VPN</value></data>
+  <data name="Interface.Class.VirtualHypervisor" xml:space="preserve"><value>Віртуальний комутатор</value></data>
+  <data name="Interface.Class.Loopback" xml:space="preserve"><value>Петля (Loopback)</value></data>
+  <data name="Interface.Class.VirtualOther" xml:space="preserve"><value>Віртуальний</value></data>
+
+  <data name="Settings.DataDir.Label" xml:space="preserve"><value>Каталог даних</value></data>
+  <data name="Settings.Data.DbPath" xml:space="preserve"><value>Файл бази даних</value></data>
+  <data name="Settings.Data.DbStats" xml:space="preserve"><value>Зведення бази даних</value></data>
+  <data name="Settings.Data.DbStatsValue" xml:space="preserve"><value>{0} · інтерфейсів: {1} · хвилинних записів: {2}</value></data>
+  <data name="Settings.Data.CheckIntegrity" xml:space="preserve"><value>Перевірити цілісність</value></data>
+  <data name="Settings.Data.IntegrityOk" xml:space="preserve"><value>Перевірка цілісності бази даних успішна (ok).</value></data>
+  <data name="Settings.Data.IntegrityFailed" xml:space="preserve"><value>Перевірка цілісності виявила проблеми: {0}</value></data>
+  <data name="Settings.Data.Retention" xml:space="preserve"><value>Політика зберігання історії</value></data>
+  <data name="Settings.Data.RetentionValue" xml:space="preserve"><value>Похвилинна деталізація зберігається {0} дн. (покриває 48 год похвилинно та 90 дн. погодинних зведень); добові архіви зберігаються безстроково.</value></data>
+  <data name="Settings.Data.BackupNote" xml:space="preserve"><value>Octelyo зберігає свої бази даних окремо від OctetLedger. Пошкоджені бази ніколи не видаляються автоматично. Користуйтеся повними резервними копіями ZIP нижче для надійного архівування та відновлення.</value></data>
+  <data name="Settings.Data.DemoNote" xml:space="preserve"><value>Демо-перегляд використовує детерміновані дані лише в пам’яті й ніколи не записує до вашої бази SQLite.</value></data>
+  <data name="Settings.Data.ImportTitle" xml:space="preserve"><value>Імпорт історії OctetLedger (копія або фікстура)</value></data>
+  <data name="Settings.Data.ImportNote" xml:space="preserve"><value>Відкриває вибраний файл лише для читання, виявляє точні дублікати та неоднозначні перетини, створює резервну копію octelyo.db та виконує атомарний імпорт без подвійного обліку.</value></data>
+  <data name="Settings.Data.ImportPickButton" xml:space="preserve"><value>Вибрати копію бази…</value></data>
+  <data name="Settings.Data.ImportConfirmButton" xml:space="preserve"><value>Підтвердити атомарний імпорт</value></data>
+  <data name="Settings.Data.ImportCancelButton" xml:space="preserve"><value>Скасувати</value></data>
+  <data name="Settings.Data.ImportSuccess" xml:space="preserve"><value>Імпорт завершено: імпортовано хвилин — {0}, днів — {1}; пропущено дублікатів — {2}, неоднозначних рядків — {3}.</value></data>
+  <data name="Settings.Data.ImportFailed" xml:space="preserve"><value>Помилка імпорту (базу збережено): {0}</value></data>
+
+  <data name="Settings.About.Desc" xml:space="preserve"><value>Вільний кросплатформний локальний монітор мережевого трафіку з відкритим кодом, створений заради ясності та приватності.</value></data>
+  <data name="Settings.Engine.Label" xml:space="preserve"><value>Спільний рушій</value></data>
+  <data name="Settings.About.LicenseLabel" xml:space="preserve"><value>Ліцензія</value></data>
+  <data name="Settings.About.LicenseValue" xml:space="preserve"><value>GNU General Public License v3.0 (GPL-3.0)</value></data>
+  <data name="Settings.About.PrivacyLabel" xml:space="preserve"><value>Гарантія приватності</value></data>
+  <data name="Settings.About.PrivacyValue" xml:space="preserve"><value>100% локальна обробка · Нуль телеметрії · Без реклами · Без облікових записів · Без хмарних сервісів</value></data>
+  <data name="Settings.About.ThirdPartyLabel" xml:space="preserve"><value>Сторонні компоненти</value></data>
+  <data name="Settings.About.ThirdPartyValue" xml:space="preserve"><value>OctetLedger.Core (MIT), Avalonia UI (MIT), CommunityToolkit.Mvvm (MIT), Microsoft.Data.Sqlite (MIT), SQLitePCLRaw (Apache-2.0). Повні повідомлення наведено в THIRD_PARTY_NOTICES.md.</value></data>
+
+  <!-- Перший запуск -->
+  <data name="Onboarding.Title" xml:space="preserve"><value>Ласкаво просимо до Octelyo</value></data>
+  <data name="Onboarding.Subtitle" xml:space="preserve"><value>Приватний локальний моніторинг мережі — жодної телеметрії, жодних облікових записів, жодної хмари. Перевірте початкові налаштування нижче.</value></data>
+  <data name="Onboarding.Opt.Language" xml:space="preserve"><value>Визначена мова</value></data>
+  <data name="Onboarding.Opt.Theme" xml:space="preserve"><value>Тема (Системна за замовчуванням)</value></data>
+  <data name="Onboarding.Opt.Collection" xml:space="preserve"><value>Дозволити локальний збір мережевого трафіку (лише байти за інтерфейсами — без URL, без вмісту пакетів, 100% локально)</value></data>
+  <data name="Onboarding.Opt.CollectionExplain" xml:space="preserve"><value>Ніщо не запускається до вашого підтвердження. Якщо збір дозволено, після закриття вікна незалежний збирач залишатиметься активним; якщо вимкнути пізніше, ваша історія збережеться.</value></data>
+  <data name="Onboarding.Opt.AutoStart" xml:space="preserve"><value>Запуск під час входу (заплановано — не ввімкнено)</value></data>
+  <data name="Onboarding.Opt.Updates" xml:space="preserve"><value>Перевіряти оновлення (заплановано — не ввімкнено)</value></data>
+  <data name="Onboarding.DefaultsNote" xml:space="preserve"><value>Вимкнено за замовчуванням: моніторинг за програмами, віджет робочого столу, попередньо встановлені бюджети (відсутні), автозапуск, автооновлення та телеметрія (її не існує).</value></data>
+  <data name="Onboarding.Action.Skip" xml:space="preserve"><value>Вирішити пізніше</value></data>
+  <data name="Onboarding.Action.Save" xml:space="preserve"><value>Підтвердити налаштування</value></data>
+  <data name="Onboarding.SavedNotice" xml:space="preserve"><value>Налаштування збережено локально. Згоду на збір оновлено.</value></data>
+  <data name="Onboarding.SavedWithStart" xml:space="preserve"><value>Налаштування збережено, локальний збирач запущено.</value></data>
+  <data name="Onboarding.SavedWithoutStart" xml:space="preserve"><value>Налаштування збережено. Локальний збір залишається зупиненим.</value></data>
+  <data name="Settings.Collection.ToggledOn" xml:space="preserve"><value>Локальний збирач запущено.</value></data>
+  <data name="Settings.Collection.ToggledOff" xml:space="preserve"><value>Локальний збір зупинено. Наявну історію збережено.</value></data>
+  <data name="Settings.Collection.StartFailed" xml:space="preserve"><value>Не вдалося запустити виконуваний файл автономного збирача.</value></data>
+
+  <!-- M5: Бюджети, прогнози, сповіщення та віджет робочого столу -->
+  <data name="Budgets.EditButton" xml:space="preserve"><value>Змінити</value></data>
+  <data name="Budgets.DeleteButton" xml:space="preserve"><value>Видалити</value></data>
+  <data name="Budgets.EnableLabel" xml:space="preserve"><value>Відновити</value></data>
+  <data name="Budgets.DisableLabel" xml:space="preserve"><value>Призупинити</value></data>
+  <data name="Budgets.SaveButton" xml:space="preserve"><value>Зберегти бюджет</value></data>
+  <data name="Budgets.CancelButton" xml:space="preserve"><value>Скасувати</value></data>
+  <data name="Budgets.Form.CreateTitle" xml:space="preserve"><value>Створити бюджет</value></data>
+  <data name="Budgets.Form.EditTitle" xml:space="preserve"><value>Редагувати бюджет</value></data>
+  <data name="Budgets.Form.Name" xml:space="preserve"><value>Назва бюджету</value></data>
+  <data name="Budgets.Form.NamePlaceholder" xml:space="preserve"><value>напр., Місячний домашній ліміт</value></data>
+  <data name="Budgets.Form.Limit" xml:space="preserve"><value>Ліміт</value></data>
+  <data name="Budgets.Form.Unit" xml:space="preserve"><value>Одиниця</value></data>
+  <data name="Budgets.Form.Period" xml:space="preserve"><value>Період</value></data>
+  <data name="Budgets.Form.ResetDayMonthly" xml:space="preserve"><value>День оновлення в місяці (1–31)</value></data>
+  <data name="Budgets.Form.ResetDayWeekly" xml:space="preserve"><value>Перший день тижня</value></data>
+  <data name="Budgets.Form.Direction" xml:space="preserve"><value>Напрямок трафіку</value></data>
+  <data name="Budgets.Form.Scope" xml:space="preserve"><value>Мережеве охоплення</value></data>
+  <data name="Budgets.Form.ScopeAuto" xml:space="preserve"><value>Усі включені фізичні інтерфейси</value></data>
+  <data name="Budgets.Form.ScopeSpecific" xml:space="preserve"><value>Конкретний інтерфейс</value></data>
+  <data name="Budgets.Form.Interface" xml:space="preserve"><value>Інтерфейс</value></data>
+  <data name="Budgets.Form.Thresholds" xml:space="preserve"><value>Пороги сповіщення (%)</value></data>
+  <data name="Budgets.Form.ThresholdsHint" xml:space="preserve"><value>Відсотки через кому, напр. 50, 80, 100</value></data>
+  <data name="Budgets.Form.NotificationsEnabled" xml:space="preserve"><value>Надсилати сповіщення для цього бюджету</value></data>
+  <data name="Budgets.Form.Enabled" xml:space="preserve"><value>Бюджет активний</value></data>
+  <data name="Budgets.Form.ValidationName" xml:space="preserve"><value>Будь ласка, введіть назву бюджету.</value></data>
+  <data name="Budgets.Form.ValidationLimit" xml:space="preserve"><value>Будь ласка, введіть коректний додатний ліміт.</value></data>
+  <data name="Budgets.Form.ValidationThresholds" xml:space="preserve"><value>Укажіть один або кілька порогів від 1 до 1000.</value></data>
+  <data name="Budgets.Form.ValidationInterface" xml:space="preserve"><value>Будь ласка, виберіть мережевий інтерфейс.</value></data>
+  <data name="Budgets.Direction.Total" xml:space="preserve"><value>Разом (↓ + ↑)</value></data>
+  <data name="Budgets.Direction.Download" xml:space="preserve"><value>Завантаження (↓)</value></data>
+  <data name="Budgets.Direction.Upload" xml:space="preserve"><value>Вивантаження (↑)</value></data>
+  <data name="Budgets.Weekday.1" xml:space="preserve"><value>Понеділок</value></data>
+  <data name="Budgets.Weekday.2" xml:space="preserve"><value>Вівторок</value></data>
+  <data name="Budgets.Weekday.3" xml:space="preserve"><value>Середа</value></data>
+  <data name="Budgets.Weekday.4" xml:space="preserve"><value>Четвер</value></data>
+  <data name="Budgets.Weekday.5" xml:space="preserve"><value>П’ятниця</value></data>
+  <data name="Budgets.Weekday.6" xml:space="preserve"><value>Субота</value></data>
+  <data name="Budgets.Weekday.7" xml:space="preserve"><value>Неділя</value></data>
+  <data name="Budgets.Status.Normal" xml:space="preserve"><value>У межах норми</value></data>
+  <data name="Budgets.Status.NearThreshold" xml:space="preserve"><value>Близько до ліміту</value></data>
+  <data name="Budgets.Status.Exceeded" xml:space="preserve"><value>Перевищено</value></data>
+  <data name="Budgets.Status.Disabled" xml:space="preserve"><value>Призупинено</value></data>
+  <data name="Budgets.LimitLabel" xml:space="preserve"><value>Ліміт</value></data>
+  <data name="Budgets.ExceededLabel" xml:space="preserve"><value>Перевищено на</value></data>
+  <data name="Budgets.ResetDateLabel" xml:space="preserve"><value>Оновиться {0}</value></data>
+  <data name="Budgets.ThresholdsLabel" xml:space="preserve"><value>Пороги: {0}</value></data>
+  <data name="Budgets.ForecastEstimate" xml:space="preserve"><value>≈ {0} (прогноз)</value></data>
+  <data name="Budgets.ForecastInsufficient" xml:space="preserve"><value>Недостатньо даних</value></data>
+  <data name="Budgets.ForecastNote" xml:space="preserve"><value>Локальна детермінована оцінка лише за виміряним покриттям — перерви в зборі ніколи не вважаються нульовим споживанням.</value></data>
+  <data name="Budgets.PartialDataNote" xml:space="preserve"><value>Неповні дані: деякі інтервали протягом цього періоду не збиралися.</value></data>
+  <data name="Budgets.PerAppDeferredNote" xml:space="preserve"><value>Бюджети за програмами відкладено до повної кваліфікації розширеного моніторингу програм; інтерфейсні бюджети використовують точні системні лічильники без прав адміністратора.</value></data>
+  <data name="Budgets.PassiveNotice" xml:space="preserve"><value>Бюджети є суто інформаційними — Octelyo ніколи не блокує, не обмежує і не змінює мережеві з’єднання.</value></data>
+  <data name="Budgets.HistoryTitle" xml:space="preserve"><value>Нещодавня історія порогів та оновлень</value></data>
+  <data name="Budgets.HistoryEmpty" xml:space="preserve"><value>Спрацювань порогів або оновлень періоду ще не зафіксовано.</value></data>
+  <data name="Budgets.History.threshold_reached" xml:space="preserve"><value>Досягнуто порогу {0}%</value></data>
+  <data name="Budgets.History.exceeded" xml:space="preserve"><value>Бюджет перевищено ({0}%)</value></data>
+  <data name="Budgets.History.period_reset" xml:space="preserve"><value>Період оновлено</value></data>
+  <data name="Budgets.SavedToast" xml:space="preserve"><value>Бюджет збережено локально.</value></data>
+  <data name="Budgets.DeletedToast" xml:space="preserve"><value>Бюджет видалено.</value></data>
+  <data name="Budgets.EmptyHint" xml:space="preserve"><value>Жоден бюджет не створюється автоматично. Натисніть «Створити бюджет», щоб задати перший ліміт.</value></data>
+
+  <data name="Settings.Notifications.Title" xml:space="preserve"><value>Сповіщення про бюджети</value></data>
+  <data name="Settings.Notifications.Desc" xml:space="preserve"><value>Показувати системні сповіщення ОС при перетині порогу бюджету, навіть коли головне вікно закрите, а збирач працює.</value></data>
+  <data name="Settings.Notifications.BackendLabel" xml:space="preserve"><value>Механізм сповіщень: {0}</value></data>
+  <data name="Settings.Notifications.TestButton" xml:space="preserve"><value>Надіслати тестове сповіщення</value></data>
+  <data name="Settings.Notifications.TestSent" xml:space="preserve"><value>Тестове сповіщення надіслано ({0}).</value></data>
+  <data name="Settings.Notifications.TestUnavailable" xml:space="preserve"><value>Системні сповіщення недоступні ({0}). Перевірте параметри сповіщень ОС.</value></data>
+  <data name="Settings.Notifications.TestTitle" xml:space="preserve"><value>Octelyo — Перевірка сповіщень</value></data>
+  <data name="Settings.Notifications.TestBody" xml:space="preserve"><value>Сповіщення про бюджети активні та враховують системний режим «Фокусування / Не турбувати».</value></data>
+
+  <data name="Settings.Widget.EnabledLabel" xml:space="preserve"><value>Увімкнути віджет робочого столу</value></data>
+  <data name="Settings.Widget.EnabledDesc" xml:space="preserve"><value>Легкий плаваючий монітор швидкості, що працює спільно з основним збирачем (вимкнений за замовчуванням). Продовжує роботу після закриття головного вікна.</value></data>
+  <data name="Settings.Widget.ModeLabel" xml:space="preserve"><value>Режим віджета</value></data>
+  <data name="Settings.Widget.ModeCompact" xml:space="preserve"><value>Компактний</value></data>
+  <data name="Settings.Widget.ModeGraph" xml:space="preserve"><value>Графік</value></data>
+  <data name="Settings.Widget.AlwaysOnTopLabel" xml:space="preserve"><value>Поверх усіх вікон</value></data>
+  <data name="Settings.Widget.AlwaysOnTopDesc" xml:space="preserve"><value>Утримувати плаваючий віджет видимим поверх інших вікон робочого столу.</value></data>
+  <data name="Settings.Widget.ResetPosition" xml:space="preserve"><value>Скинути розташування віджета</value></data>
+  <data name="Settings.Widget.PositionResetToast" xml:space="preserve"><value>Розташування віджета скинуто на основний екран.</value></data>
+
+  <data name="Widget.Title" xml:space="preserve"><value>Віджет Octelyo</value></data>
+  <data name="Widget.CollectorStopped" xml:space="preserve"><value>Збирач зупинено</value></data>
+  <data name="Widget.Unavailable" xml:space="preserve"><value>Недоступно</value></data>
+  <data name="Widget.OpenMain" xml:space="preserve"><value>Відкрити Octelyo</value></data>
+  <data name="Widget.SwitchToGraph" xml:space="preserve"><value>Режим графіка</value></data>
+  <data name="Widget.SwitchToCompact" xml:space="preserve"><value>Компактний режим</value></data>
+  <data name="Widget.ToggleTopmost" xml:space="preserve"><value>Закріпити поверх вікон</value></data>
+  <data name="Widget.Close" xml:space="preserve"><value>Закрити віджет</value></data>
+  <data name="Widget.Live" xml:space="preserve"><value>Наживо</value></data>
+  <data name="Widget.Paused" xml:space="preserve"><value>Пауза</value></data>
+  <data name="Widget.Demo" xml:space="preserve"><value>Демо</value></data>
+
+  <!-- M6: Керування даними, резервне копіювання, відновлення, діагностика -->
+  <data name="Common.None" xml:space="preserve"><value>Немає</value></data>
+  <data name="Interface.Status.Up" xml:space="preserve"><value>Підключено</value></data>
+  <data name="Interface.Status.Down" xml:space="preserve"><value>Відключено</value></data>
+  <data name="Applications.Category.Browser" xml:space="preserve"><value>Браузер</value></data>
+  <data name="Applications.Category.Dev" xml:space="preserve"><value>Розробка</value></data>
+  <data name="Applications.Category.System" xml:space="preserve"><value>Система</value></data>
+  <data name="Applications.Category.Media" xml:space="preserve"><value>Медіа</value></data>
+  <data name="Applications.Category.Comms" xml:space="preserve"><value>Зв’язок</value></data>
+  <data name="Applications.Category.Sync" xml:space="preserve"><value>Синхронізація та хмара</value></data>
+  <data name="Applications.Category.Other" xml:space="preserve"><value>Інше</value></data>
+  <data name="Applications.Detail.DonutLegend" xml:space="preserve"><value>Кільце: розподіл Завантаження / Вивантаження · Центр: частка від облікованого трафіку без VPN</value></data>
+  <data name="Budgets.DeleteConfirmPrompt" xml:space="preserve"><value>Видалити бюджет «{0}»? Його конфігурацію буде прибрано; минула історія порогів збережеться.</value></data>
+  <data name="Budgets.DeleteConfirmButton" xml:space="preserve"><value>Підтвердити видалення</value></data>
+  <data name="Budgets.PartialRemainingNote" xml:space="preserve"><value>Орієнтовно (неповне покриття)</value></data>
+  <data name="Budgets.LimitReached" xml:space="preserve"><value>Ліміт досягнуто</value></data>
+
+  <data name="Notification.Budget.ExceededTitle" xml:space="preserve"><value>Octelyo — {0} перевищено</value></data>
+  <data name="Notification.Budget.ReachedTitle" xml:space="preserve"><value>Octelyo — ліміт «{0}» досягнуто</value></data>
+  <data name="Notification.Budget.ThresholdTitle" xml:space="preserve"><value>Octelyo — {0} ({1}%)</value></data>
+  <data name="Notification.Budget.Body" xml:space="preserve"><value>{0} / {1} ({2}%)</value></data>
+  <data name="Notification.Budget.BodyPartial" xml:space="preserve"><value>{0} / {1} ({2}%) — неповне покриття</value></data>
+
+  <data name="Settings.Data.DbNotCreated" xml:space="preserve"><value>Ще не створено</value></data>
+  <data name="Settings.Data.DbPresent" xml:space="preserve"><value>Присутня</value></data>
+  <data name="Settings.Data.DbUnreadable" xml:space="preserve"><value>Нечитабельна</value></data>
+  <data name="Settings.Data.Backup.Title" xml:space="preserve"><value>Повна локальна резервна копія</value></data>
+  <data name="Settings.Data.Backup.Desc" xml:space="preserve"><value>Створює узгоджений ZIP-архів усіх баз даних і налаштувань Octelyo за допомогою безпечних знімків SQLite (ніколи не торкається OctetLedger).</value></data>
+  <data name="Settings.Data.Backup.NowButton" xml:space="preserve"><value>Створити копію зараз</value></data>
+  <data name="Settings.Data.Backup.AutoLabel" xml:space="preserve"><value>Автоматичні щотижневі копії</value></data>
+  <data name="Settings.Data.Backup.AutoDesc" xml:space="preserve"><value>Вимкнено за замовчуванням. Зберігає 5 найновіших автоматичних копій; ручні копії ніколи не видаляються ротацією.</value></data>
+  <data name="Settings.Data.Backup.DirLabel" xml:space="preserve"><value>Тека резервних копій</value></data>
+  <data name="Settings.Data.Backup.DirPlaceholder" xml:space="preserve"><value>Типова локальна тека резервних копій</value></data>
+  <data name="Settings.Data.Backup.BrowseButton" xml:space="preserve"><value>Огляд…</value></data>
+  <data name="Settings.Data.Backup.Summary" xml:space="preserve"><value>Знайдено копій: {0} · Остання автоматична: {1} · Тека: {2}</value></data>
+  <data name="Settings.Data.Backup.IntegrityNote" xml:space="preserve"><value>Контрольні суми SHA-256 перевіряють цілісність файлів від пошкоджень усередині архіву, а не криптографічну автентичність.</value></data>
+  <data name="Settings.Data.Backup.CreatedToast" xml:space="preserve"><value>Резервну копію створено: {0}</value></data>
+  <data name="Settings.Data.Backup.FailedToast" xml:space="preserve"><value>Помилка резервного копіювання: {0}</value></data>
+
+  <data name="Settings.Data.Restore.Title" xml:space="preserve"><value>Відновлення з резервної копії</value></data>
+  <data name="Settings.Data.Restore.Desc" xml:space="preserve"><value>Перевіряє формат архіву, контрольні суми, ідентичність баз даних, сумісність схеми та цілісність SQLite перед створенням страхової копії та заміною файлів.</value></data>
+  <data name="Settings.Data.Restore.PickButton" xml:space="preserve"><value>Вибрати копію…</value></data>
+  <data name="Settings.Data.Restore.ConfirmButton" xml:space="preserve"><value>Відновити зараз</value></data>
+  <data name="Settings.Data.Restore.CancelButton" xml:space="preserve"><value>Скасувати</value></data>
+  <data name="Settings.Data.Restore.Preview" xml:space="preserve"><value>Дійсна копія «{0}» ({1}, Octelyo {2}). Файлів: {3}. Спершу буде створено страхову копію поточних даних.</value></data>
+  <data name="Settings.Data.Restore.Invalid" xml:space="preserve"><value>Копію відхилено: {0}</value></data>
+  <data name="Settings.Data.Restore.SucceededToast" xml:space="preserve"><value>Відновлення завершено (відновлено файлів: {0}).</value></data>
+  <data name="Settings.Data.Restore.FailedToast" xml:space="preserve"><value>Помилка відновлення (відкочено): {0}</value></data>
+
+  <data name="Settings.Data.Retention.Title" xml:space="preserve"><value>Політика зберігання даних</value></data>
+  <data name="Settings.Data.Retention.GlobalNote" xml:space="preserve"><value>Загальна агрегована добова історія за замовчуванням зберігається безстроково. Видалені програми зберігають свою минулу історію трафіку.</value></data>
+  <data name="Settings.Data.Retention.AppsRawLabel" xml:space="preserve"><value>Похвилинна деталізація за програмами (днів)</value></data>
+  <data name="Settings.Data.Retention.AppsDailyLabel" xml:space="preserve"><value>Добова історія за програмами (днів)</value></data>
+  <data name="Settings.Data.Retention.ApplyButton" xml:space="preserve"><value>Застосувати термін зберігання</value></data>
+  <data name="Settings.Data.Retention.ConfirmButton" xml:space="preserve"><value>Підтвердити скорочення</value></data>
+  <data name="Settings.Data.Retention.CancelButton" xml:space="preserve"><value>Скасувати</value></data>
+  <data name="Settings.Data.Retention.ShrinkWarning" xml:space="preserve"><value>Скорочення зберігання даних за програмами до {0} дн. (хвилини) / {1} дн. (доба) назавжди видалить старіші детальні записи. Підтвердьте, щоб продовжити.</value></data>
+  <data name="Settings.Data.Retention.SavedToast" xml:space="preserve"><value>Політику зберігання оновлено.</value></data>
+
+  <data name="Settings.Data.Export.Title" xml:space="preserve"><value>Експорт бюджетів</value></data>
+  <data name="Settings.Data.Export.Desc" xml:space="preserve"><value>Експорт визначень бюджетів та історії порогів у безпечний CSV (UTF-8 BOM) або JSON. Статистику й програми можна експортувати з відповідних сторінок.</value></data>
+  <data name="Settings.Data.Export.BudgetsCsv" xml:space="preserve"><value>Експорт історії бюджетів (CSV)</value></data>
+  <data name="Settings.Data.Export.BudgetsJson" xml:space="preserve"><value>Експорт бюджетів (JSON)</value></data>
+
+  <data name="Settings.Data.Diagnostics.Title" xml:space="preserve"><value>Локальна діагностика</value></data>
+  <data name="Settings.Data.Diagnostics.Desc" xml:space="preserve"><value>Перегляд і за потреби експорт знеособленого звіту для підтримки. Виключає імена користувачів, особисті шляхи, IP-адреси, назви мереж та історію трафіку. Ніколи не надсилається автоматично.</value></data>
+  <data name="Settings.Data.Diagnostics.PreviewButton" xml:space="preserve"><value>Переглянути звіт</value></data>
+  <data name="Settings.Data.Diagnostics.ExportButton" xml:space="preserve"><value>Експорт у JSON</value></data>
+
+  <data name="Settings.Data.Delete.Title" xml:space="preserve"><value>Вибіркове видалення даних</value></data>
+  <data name="Settings.Data.Delete.Desc" xml:space="preserve"><value>Незворотно видалити окремі категорії даних Octelyo. Ніколи не зачіпає OctetLedger або інших користувачів.</value></data>
+  <data name="Settings.Data.Delete.GlobalButton" xml:space="preserve"><value>Очистити загальну історію</value></data>
+  <data name="Settings.Data.Delete.AppsButton" xml:space="preserve"><value>Очистити історію програм</value></data>
+  <data name="Settings.Data.Delete.BudgetsButton" xml:space="preserve"><value>Очистити історію бюджетів</value></data>
+  <data name="Settings.Data.Delete.AllButton" xml:space="preserve"><value>Скинути всі дані Octelyo</value></data>
+  <data name="Settings.Data.Delete.ConfirmGlobal" xml:space="preserve"><value>Назавжди очистити всю загальну історію трафіку в octelyo.db?</value></data>
+  <data name="Settings.Data.Delete.ConfirmApps" xml:space="preserve"><value>Назавжди очистити всю історію за програмами в octelyo-apps.db?</value></data>
+  <data name="Settings.Data.Delete.ConfirmBudgets" xml:space="preserve"><value>Назавжди очистити історію сповіщень бюджетів і журнали повідомлень (визначення бюджетів залишаться)?</value></data>
+  <data name="Settings.Data.Delete.ConfirmAll" xml:space="preserve"><value>Назавжди скинути всю історію, бюджети та налаштування Octelyo? Цю дію неможливо скасувати.</value></data>
+  <data name="Settings.Data.Delete.ConfirmButton" xml:space="preserve"><value>Підтвердити видалення</value></data>
+  <data name="Settings.Data.Delete.CancelButton" xml:space="preserve"><value>Скасувати</value></data>
+  <data name="Settings.Data.Delete.DoneToast" xml:space="preserve"><value>Вибрані дані Octelyo видалено.</value></data>
+
+  <data name="Settings.About.ArchitectureLabel" xml:space="preserve"><value>Архітектура системи та процесу</value></data>
+  <data name="Settings.About.RepoLabel" xml:space="preserve"><value>Репозиторій вихідного коду</value></data>
+  <data name="Settings.About.RepoValue" xml:space="preserve"><value>Приватний репозиторій розробки (GPL-3.0). Публічну документацію випуску буде опубліковано з версією v1.0.</value></data>
+</root>

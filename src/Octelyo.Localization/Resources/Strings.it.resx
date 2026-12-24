@@ -1,0 +1,565 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- App e barra del titolo -->
+  <data name="App.Name" xml:space="preserve"><value>Octelyo</value></data>
+  <data name="App.Wordmark" xml:space="preserve"><value>octelyo</value></data>
+  <data name="App.Tagline" xml:space="preserve"><value>Monitor locale del traffico di rete</value></data>
+  <data name="App.WindowTitle" xml:space="preserve"><value>Octelyo — Alpha 0.6.0</value></data>
+  <data name="App.VersionBadge" xml:space="preserve"><value>v0.6.0-alpha</value></data>
+  <data name="App.LogoTooltip" xml:space="preserve"><value>Octelyo — monitor locale privato del traffico di rete</value></data>
+  <data name="Win.Minimize" xml:space="preserve"><value>Riduci a icona</value></data>
+  <data name="Win.Maximize" xml:space="preserve"><value>Ingrandisci</value></data>
+  <data name="Win.Restore" xml:space="preserve"><value>Ripristina</value></data>
+  <data name="Win.Close" xml:space="preserve"><value>Chiudi</value></data>
+  <data name="Win.Fullscreen" xml:space="preserve"><value>Attiva/disattiva schermo intero (F11)</value></data>
+
+  <!-- Banner demo -->
+  <data name="Demo.Badge" xml:space="preserve"><value>DEMO</value></data>
+  <data name="Demo.Banner" xml:space="preserve"><value>Anteprima demo attiva — vengono mostrati dati sintetici deterministici per la revisione dell'interfaccia, mai scritti nel database SQLite né esportati come statistiche reali.</value></data>
+  <data name="Demo.Toggle.On" xml:space="preserve"><value>Dati demo: Attivi</value></data>
+  <data name="Demo.Toggle.Off" xml:space="preserve"><value>Anteprima demo</value></data>
+  <data name="Demo.Budget.Daily" xml:space="preserve"><value>Soglia giornaliera casa</value></data>
+  <data name="Demo.Budget.Weekly" xml:space="preserve"><value>Tethering mobile settimanale</value></data>
+  <data name="Demo.Budget.Monthly" xml:space="preserve"><value>Limite mensile ISP</value></data>
+
+  <!-- Navigazione -->
+  <data name="Nav.Home" xml:space="preserve"><value>Panoramica</value></data>
+  <data name="Nav.Statistics" xml:space="preserve"><value>Statistiche</value></data>
+  <data name="Nav.Applications" xml:space="preserve"><value>Applicazioni</value></data>
+  <data name="Nav.Budgets" xml:space="preserve"><value>Budget</value></data>
+  <data name="Nav.Settings" xml:space="preserve"><value>Impostazioni</value></data>
+  <data name="Nav.SidebarLabel" xml:space="preserve"><value>Navigazione principale</value></data>
+  <data name="Nav.Collapse" xml:space="preserve"><value>Comprimi barra laterale</value></data>
+  <data name="Nav.Expand" xml:space="preserve"><value>Espandi barra laterale</value></data>
+  <data name="Nav.ShortcutHint" xml:space="preserve"><value>Ctrl+1–5</value></data>
+
+  <!-- Unità e metriche -->
+  <data name="Unit.B" xml:space="preserve"><value>B</value></data>
+  <data name="Unit.KiB" xml:space="preserve"><value>KiB</value></data>
+  <data name="Unit.MiB" xml:space="preserve"><value>MiB</value></data>
+  <data name="Unit.GiB" xml:space="preserve"><value>GiB</value></data>
+  <data name="Unit.TiB" xml:space="preserve"><value>TiB</value></data>
+  <data name="Unit.KB" xml:space="preserve"><value>KB</value></data>
+  <data name="Unit.MB" xml:space="preserve"><value>MB</value></data>
+  <data name="Unit.GB" xml:space="preserve"><value>GB</value></data>
+  <data name="Unit.TB" xml:space="preserve"><value>TB</value></data>
+  <data name="Unit.Bps" xml:space="preserve"><value>B/s</value></data>
+  <data name="Unit.KiBps" xml:space="preserve"><value>KiB/s</value></data>
+  <data name="Unit.MiBps" xml:space="preserve"><value>MiB/s</value></data>
+  <data name="Unit.GiBps" xml:space="preserve"><value>GiB/s</value></data>
+  <data name="Unit.KBps" xml:space="preserve"><value>KB/s</value></data>
+  <data name="Unit.MBps" xml:space="preserve"><value>MB/s</value></data>
+  <data name="Unit.GBps" xml:space="preserve"><value>GB/s</value></data>
+  <data name="Unit.BitPerSec" xml:space="preserve"><value>bit/s</value></data>
+  <data name="Unit.KbitPerSec" xml:space="preserve"><value>kbit/s</value></data>
+  <data name="Unit.MbitPerSec" xml:space="preserve"><value>Mbit/s</value></data>
+  <data name="Unit.GbitPerSec" xml:space="preserve"><value>Gbit/s</value></data>
+  <data name="Metric.Download" xml:space="preserve"><value>Download</value></data>
+  <data name="Metric.Upload" xml:space="preserve"><value>Upload</value></data>
+  <data name="Metric.Total" xml:space="preserve"><value>Totale</value></data>
+  <data name="Metric.TotalBoth" xml:space="preserve"><value>Entrambi + Totale</value></data>
+  <data name="Metric.Share" xml:space="preserve"><value>Quota</value></data>
+  <data name="Metric.NotMeasured" xml:space="preserve"><value>Nessun dato ancora</value></data>
+  <data name="Chart.MissingData" xml:space="preserve"><value>Nessun dato raccolto per questo intervallo</value></data>
+  <data name="Common.PlannedBadge.M3" xml:space="preserve"><value>M3 · 0.3.0 Alpha</value></data>
+  <data name="Common.PlannedBadge.M4" xml:space="preserve"><value>M4 · 0.4.0 Alpha</value></data>
+  <data name="Common.PlannedBadge.M5" xml:space="preserve"><value>M5 · 0.6.0 Alpha</value></data>
+  <data name="Common.Refresh" xml:space="preserve"><value>Aggiorna</value></data>
+  <data name="Common.AllInterfaces" xml:space="preserve"><value>Automatico (solo fisiche)</value></data>
+  <data name="Common.AllDetectedInterfaces" xml:space="preserve"><value>Tutte le interfacce rilevate</value></data>
+
+  <!-- Stato del raccoglitore -->
+  <data name="Collector.State.Running" xml:space="preserve"><value>Raccolta continua attiva</value></data>
+  <data name="Collector.State.Stopped" xml:space="preserve"><value>Arrestato</value></data>
+  <data name="Collector.State.ConsentPending" xml:space="preserve"><value>In attesa di consenso alla raccolta</value></data>
+  <data name="Collector.State.Error" xml:space="preserve"><value>Errore del raccoglitore</value></data>
+  <data name="Collector.State.Starting" xml:space="preserve"><value>Avvio del raccoglitore…</value></data>
+
+  <!-- Panoramica -->
+  <data name="Home.Title" xml:space="preserve"><value>Panoramica</value></data>
+  <data name="Home.Subtitle" xml:space="preserve"><value>Stato in tempo reale della connessione di rete locale e del consumo registrato.</value></data>
+  <data name="Home.Status.Label" xml:space="preserve"><value>Raccoglitore</value></data>
+  <data name="Home.Status.Idle" xml:space="preserve"><value>Arrestato — autorizza la raccolta per iniziare a registrare</value></data>
+  <data name="Home.Status.Demo" xml:space="preserve"><value>Anteprima simulata (non registrata)</value></data>
+  <data name="Home.Connection.Label" xml:space="preserve"><value>Connessione attiva</value></data>
+  <data name="Home.Connection.None" xml:space="preserve"><value>Nessuna interfaccia fisica attiva rilevata</value></data>
+  <data name="Home.Connection.Count.One" xml:space="preserve"><value>{0} interfaccia attiva</value></data>
+  <data name="Home.Connection.Count.Other" xml:space="preserve"><value>{0} interfacce attive</value></data>
+  <data name="Home.Kpi.DownloadRate" xml:space="preserve"><value>Velocità di download</value></data>
+  <data name="Home.Kpi.UploadRate" xml:space="preserve"><value>Velocità di upload</value></data>
+  <data name="Home.Kpi.TodayTotal" xml:space="preserve"><value>Consumo di oggi</value></data>
+  <data name="Home.Kpi.MonthTotal" xml:space="preserve"><value>Questo mese</value></data>
+  <data name="Home.Kpi.Engine" xml:space="preserve"><value>Motore locale</value></data>
+  <data name="Home.Kpi.RateHint" xml:space="preserve"><value>Misurata dal vivo (monotona)</value></data>
+  <data name="Home.Kpi.RateUnavailable" xml:space="preserve"><value>Non disponibile</value></data>
+  <data name="Home.Kpi.TodayHint" xml:space="preserve"><value>Schede fisiche (LAN + overhead VPN)</value></data>
+  <data name="Home.Kpi.MonthHint" xml:space="preserve"><value>Totale mensile registrato</value></data>
+  <data name="Home.Kpi.DemoHint" xml:space="preserve"><value>Anteprima sintetica</value></data>
+  <data name="Home.Chart.Title" xml:space="preserve"><value>Andamento del traffico (oggi)</value></data>
+  <data name="Home.Chart.Subtitle" xml:space="preserve"><value>Scorri per ingrandire, doppio clic per ripristinare la vista. Gli intervalli mancanti restano scollegati.</value></data>
+  <data name="Home.Chart.Empty" xml:space="preserve"><value>Nessun traffico registrato oggi. Autorizza la raccolta locale in Impostazioni o nella Guida iniziale per iniziare a misurare il traffico reale.</value></data>
+  <data name="Home.Split.Title" xml:space="preserve"><value>Ripartizione traffico</value></data>
+  <data name="Home.Split.Empty" xml:space="preserve"><value>In attesa di campioni misurati</value></data>
+  <data name="Home.Period.Title" xml:space="preserve"><value>Nota di misurazione</value></data>
+  <data name="Home.Period.Body" xml:space="preserve"><value>I contatori delle schede fisiche includono il traffico LAN locale e l'overhead di incapsulamento VPN. Non rappresentano esattamente il traffico Internet fatturato dall'operatore. Archiviazione 100% locale in SQLite, isolata da OctetLedger.</value></data>
+  <data name="Home.TopApps.Title" xml:space="preserve"><value>Applicazioni principali</value></data>
+  <data name="Home.TopApps.Empty" xml:space="preserve"><value>Il monitoraggio per applicazione è disabilitato. Abilitalo in Impostazioni → Raccolta quando necessario.</value></data>
+  <data name="Home.Budgets.Title" xml:space="preserve"><value>Budget attivi</value></data>
+  <data name="Home.Budgets.Empty" xml:space="preserve"><value>Nessun budget attivo configurato. Creane uno dalla pagina Budget.</value></data>
+  <data name="Home.OpenOnboarding" xml:space="preserve"><value>Guida iniziale</value></data>
+  <data name="Home.ViewAll" xml:space="preserve"><value>Apri</value></data>
+
+  <!-- Statistiche -->
+  <data name="Statistics.Title" xml:space="preserve"><value>Statistiche</value></data>
+  <data name="Statistics.Subtitle" xml:space="preserve"><value>Analizza lo storico del traffico di rete per periodi e interfacce di rete.</value></data>
+  <data name="Statistics.Period.Label" xml:space="preserve"><value>Periodo</value></data>
+  <data name="Statistics.Period.Today" xml:space="preserve"><value>Oggi</value></data>
+  <data name="Statistics.Period.Yesterday" xml:space="preserve"><value>Ieri</value></data>
+  <data name="Statistics.Period.Last7Days" xml:space="preserve"><value>Ultimi 7 giorni</value></data>
+  <data name="Statistics.Period.Last30Days" xml:space="preserve"><value>Ultimi 30 giorni</value></data>
+  <data name="Statistics.Period.CurrentMonth" xml:space="preserve"><value>Questo mese</value></data>
+  <data name="Statistics.Period.PreviousMonth" xml:space="preserve"><value>Mese scorso</value></data>
+  <data name="Statistics.Period.CurrentYear" xml:space="preserve"><value>Quest'anno</value></data>
+  <data name="Statistics.Period.PreviousYear" xml:space="preserve"><value>Anno scorso</value></data>
+  <data name="Statistics.Period.AllHistory" xml:space="preserve"><value>Tutto lo storico</value></data>
+  <data name="Statistics.Period.Custom" xml:space="preserve"><value>Intervallo personalizzato</value></data>
+  <data name="Statistics.CustomFrom" xml:space="preserve"><value>Da</value></data>
+  <data name="Statistics.CustomTo" xml:space="preserve"><value>A</value></data>
+  <data name="Statistics.Granularity.Hour" xml:space="preserve"><value>Granularità: Oraria</value></data>
+  <data name="Statistics.Granularity.Day" xml:space="preserve"><value>Granularità: Giornaliera</value></data>
+  <data name="Statistics.Granularity.Month" xml:space="preserve"><value>Granularità: Mensile</value></data>
+  <data name="Statistics.Granularity.Minute" xml:space="preserve"><value>Granularità: Al minuto</value></data>
+  <data name="Statistics.Comparison.Label" xml:space="preserve"><value>rispetto al periodo precedente: {0}</value></data>
+  <data name="Statistics.Comparison.Unavailable" xml:space="preserve"><value>Nessun dato del periodo precedente per il confronto</value></data>
+  <data name="Statistics.MissingDataWarning" xml:space="preserve"><value>Alcuni intervalli in questo periodo presentano dati mancanti (raccoglitore arrestato, sospensione o azzeramento dei contatori). Gli intervalli mancanti non vengono mai riempiti con valori inventati.</value></data>
+  <data name="Statistics.Interface.Label" xml:space="preserve"><value>Interfaccia di rete</value></data>
+  <data name="Statistics.Direction.Label" xml:space="preserve"><value>Filtro serie</value></data>
+  <data name="Statistics.ChartStyle.Label" xml:space="preserve"><value>Tipo di grafico</value></data>
+  <data name="Statistics.ChartStyle.Area" xml:space="preserve"><value>Area</value></data>
+  <data name="Statistics.ChartStyle.Line" xml:space="preserve"><value>Linea</value></data>
+  <data name="Statistics.ChartStyle.Bar" xml:space="preserve"><value>Barre</value></data>
+  <data name="Statistics.Export.Label" xml:space="preserve"><value>Esporta</value></data>
+  <data name="Statistics.Export.Csv" xml:space="preserve"><value>Esporta CSV</value></data>
+  <data name="Statistics.Export.Json" xml:space="preserve"><value>Esporta JSON</value></data>
+  <data name="Statistics.Export.Tooltip" xml:space="preserve"><value>Esporta le statistiche reali attualmente visualizzate in CSV UTF-8 o JSON.</value></data>
+  <data name="Statistics.Export.DemoBlocked" xml:space="preserve"><value>I dati di anteprima demo non possono essere esportati come statistiche reali.</value></data>
+  <data name="Statistics.Export.Saved" xml:space="preserve"><value>Esportazione salvata in {0}</value></data>
+  <data name="Statistics.Export.Failed" xml:space="preserve"><value>Esportazione non riuscita: {0}</value></data>
+  <data name="Statistics.Table.Title" xml:space="preserve"><value>Ripartizione dettagliata</value></data>
+  <data name="Statistics.Table.ColPeriod" xml:space="preserve"><value>Fascia oraria</value></data>
+  <data name="Statistics.Table.ColDownload" xml:space="preserve"><value>Download</value></data>
+  <data name="Statistics.Table.ColUpload" xml:space="preserve"><value>Upload</value></data>
+  <data name="Statistics.Table.ColTotal" xml:space="preserve"><value>Totale</value></data>
+  <data name="Statistics.Table.ColPrecision" xml:space="preserve"><value>Stato</value></data>
+  <data name="Statistics.Precision.Raw" xml:space="preserve"><value>Misurato</value></data>
+  <data name="Statistics.Precision.Archive" xml:space="preserve"><value>Archivio giornaliero</value></data>
+  <data name="Statistics.Precision.Mixed" xml:space="preserve"><value>Misto</value></data>
+  <data name="Statistics.Precision.Gap" xml:space="preserve"><value>Mancante</value></data>
+  <data name="Statistics.Precision.Demo" xml:space="preserve"><value>Demo</value></data>
+  <data name="Statistics.Precision.NoTraffic" xml:space="preserve"><value>Nessun traffico</value></data>
+  <data name="Statistics.Empty" xml:space="preserve"><value>Nessun traffico registrato corrisponde al periodo e al filtro interfaccia selezionati.</value></data>
+  <data name="Statistics.Summary.Peak" xml:space="preserve"><value>Intervallo di picco</value></data>
+  <data name="Statistics.Summary.Average" xml:space="preserve"><value>Media per intervallo</value></data>
+  <data name="Statistics.CustomHint" xml:space="preserve"><value>Scegli qui sotto le date di inizio e fine. La granularità si adatta automaticamente (oraria fino a 3 giorni, giornaliera fino a 120 giorni, mensile oltre).</value></data>
+
+  <!-- Applicazioni -->
+  <data name="Applications.Title" xml:space="preserve"><value>Applicazioni</value></data>
+  <data name="Applications.Subtitle" xml:space="preserve"><value>Consumo di rete per applicazione tramite tracciamento nativo del sistema operativo senza driver kernel personalizzati.</value></data>
+  <data name="Applications.DisabledBanner" xml:space="preserve"><value>Il monitoraggio per applicazione è disabilitato per impostazione predefinita. Abilitalo in Impostazioni → Raccolta per avviare l'attribuzione locale (su Windows richiede privilegi di Amministratore o l'appartenenza al gruppo «Utenti log prestazioni»).</value></data>
+  <data name="Applications.SearchPlaceholder" xml:space="preserve"><value>Cerca applicazioni…</value></data>
+  <data name="Applications.Sort.Label" xml:space="preserve"><value>Ordina per</value></data>
+  <data name="Applications.Sort.Total" xml:space="preserve"><value>Totale</value></data>
+  <data name="Applications.Sort.Download" xml:space="preserve"><value>Download</value></data>
+  <data name="Applications.Sort.Upload" xml:space="preserve"><value>Upload</value></data>
+  <data name="Applications.Sort.Share" xml:space="preserve"><value>Quota</value></data>
+  <data name="Applications.Sort.Name" xml:space="preserve"><value>Nome</value></data>
+  <data name="Applications.Col.App" xml:space="preserve"><value>Applicazione</value></data>
+  <data name="Applications.Col.Trend" xml:space="preserve"><value>Andamento</value></data>
+  <data name="Applications.Detail.Title" xml:space="preserve"><value>Dettagli applicazione</value></data>
+  <data name="Applications.Detail.Empty" xml:space="preserve"><value>Seleziona un'applicazione per esaminarne distribuzione del traffico, protocolli e cronologia.</value></data>
+  <data name="Applications.Empty" xml:space="preserve"><value>Nessun traffico attribuito alle applicazioni per questo periodo.</value></data>
+  <data name="Applications.State.Disabled.Title" xml:space="preserve"><value>Il monitoraggio per applicazione è disabilitato</value></data>
+  <data name="Applications.State.Disabled.Body" xml:space="preserve"><value>Disabilitato per impostazione predefinita con zero carico di acquisizione in background. Abilitalo in Impostazioni → Raccolta quando necessario.</value></data>
+  <data name="Applications.State.ActiveNoData.Title" xml:space="preserve"><value>Monitoraggio attivo — in attesa di dati</value></data>
+  <data name="Applications.State.ActiveNoData.Body" xml:space="preserve"><value>Nessun traffico applicativo attribuito è stato ancora scaricato su disco per questo periodo. I dati vengono aggregati in memoria prima del salvataggio in SQLite.</value></data>
+  <data name="Applications.State.CollectorStopped.Title" xml:space="preserve"><value>Raccoglitore arrestato</value></data>
+  <data name="Applications.State.CollectorStopped.Body" xml:space="preserve"><value>Il raccoglitore autonomo non è in esecuzione. Avvia la raccolta in Impostazioni → Raccolta per acquisire nuovo traffico. Lo storico esistente resta visibile.</value></data>
+  <data name="Applications.State.InsufficientPrivileges.Title" xml:space="preserve"><value>Privilegi di sistema insufficienti</value></data>
+  <data name="Applications.State.InsufficientPrivileges.Body" xml:space="preserve"><value>Il sistema richiede i privilegi di Amministratore o l'appartenenza al gruppo «Utenti log prestazioni» per monitorare il traffico per applicazione. Octelyo non modifica mai automaticamente gruppi di sistema o criteri di sicurezza.</value></data>
+  <data name="Applications.State.Partial.Title" xml:space="preserve"><value>Rilevate misurazioni parziali</value></data>
+  <data name="Applications.State.Partial.Body" xml:space="preserve"><value>Alcuni intervalli contengono eventi di traccia persi o processi brevi non identificati. I totali non vengono mai stimati né riscalati per nascondere lacune.</value></data>
+  <data name="Applications.State.Unavailable.Title" xml:space="preserve"><value>Non ancora disponibile su questa piattaforma</value></data>
+  <data name="Applications.State.Unavailable.Body" xml:space="preserve"><value>Il monitoraggio nativo per applicazione per Linux e macOS è pianificato per traguardi successivi.</value></data>
+  <data name="Applications.State.Error.Title" xml:space="preserve"><value>Errore di raccolta</value></data>
+  <data name="Applications.State.Error.Body" xml:space="preserve"><value>L'acquisizione per applicazione ha riscontrato un errore: {0}</value></data>
+  <data name="Applications.Summary.Attributed" xml:space="preserve"><value>Attribuito (non-VPN)</value></data>
+  <data name="Applications.Summary.GlobalRef" xml:space="preserve"><value>Rif. interfaccia fisica</value></data>
+  <data name="Applications.Summary.GlobalRefHint" xml:space="preserve"><value>Livello di rete diverso (include intestazioni, LAN, incapsulamento VPN). Mai sottratto dal traffico delle app.</value></data>
+  <data name="Applications.Summary.VpnSeparate" xml:space="preserve"><value>Processo tunnel VPN</value></data>
+  <data name="Applications.Summary.VpnSeparateHint" xml:space="preserve"><value>Tracciato separatamente per evitare il doppio conteggio del traffico cifrato del tunnel insieme alle applicazioni.</value></data>
+  <data name="Applications.Summary.Unidentified" xml:space="preserve"><value>Processi non identificati</value></data>
+  <data name="Applications.Summary.ShareDenom" xml:space="preserve"><value>Denominatore delle quote: traffico applicativo attribuito escluso VPN.</value></data>
+  <data name="Applications.ShowHidden" xml:space="preserve"><value>Mostra nascoste</value></data>
+  <data name="Applications.HideButton" xml:space="preserve"><value>Nascondi dall'elenco</value></data>
+  <data name="Applications.UnhideButton" xml:space="preserve"><value>Mostra nell'elenco</value></data>
+  <data name="Applications.Badge.Vpn" xml:space="preserve"><value>VPN</value></data>
+  <data name="Applications.Badge.System" xml:space="preserve"><value>Sistema</value></data>
+  <data name="Applications.Badge.Partial" xml:space="preserve"><value>Parziale</value></data>
+  <data name="Applications.Badge.Hidden" xml:space="preserve"><value>Nascosta</value></data>
+  <data name="Applications.Badge.Unidentified" xml:space="preserve"><value>Non identificato</value></data>
+  <data name="Applications.Detail.Protocols" xml:space="preserve"><value>Ripartizione per protocollo</value></data>
+  <data name="Applications.Detail.Tcp" xml:space="preserve"><value>TCP</value></data>
+  <data name="Applications.Detail.Udp" xml:space="preserve"><value>UDP</value></data>
+  <data name="Applications.Detail.LiveRate" xml:space="preserve"><value>Velocità istantanea</value></data>
+  <data name="Applications.Detail.History" xml:space="preserve"><value>Cronologia individuale</value></data>
+  <data name="Applications.Detail.Executable" xml:space="preserve"><value>Eseguibile</value></data>
+  <data name="Applications.Detail.Publisher" xml:space="preserve"><value>Editore</value></data>
+  <data name="Applications.Export.DemoBlocked" xml:space="preserve"><value>I dati di anteprima demo non possono essere esportati come statistiche reali delle applicazioni.</value></data>
+  <data name="Applications.Export.Tooltip" xml:space="preserve"><value>Esporta statistiche reali per applicazione (UTF-8, byte)</value></data>
+  <data name="Applications.PrivacyNote" xml:space="preserve"><value>Privacy: solo identità del processo, direzione, protocollo (TCP/UDP) e conteggi di byte vengono conservati localmente. Nessun URL, DNS, IP remoto, payload o riga di comando.</value></data>
+  <data name="Applications.TrendTitle" xml:space="preserve"><value>Andamento traffico attribuito (escluso involucro VPN)</value></data>
+  <data name="Applications.OpenSettings" xml:space="preserve"><value>Apri impostazioni</value></data>
+  <data name="Common.On" xml:space="preserve"><value>Attivo</value></data>
+  <data name="Common.Off" xml:space="preserve"><value>Disattivo</value></data>
+  <data name="Apps.Category.Browser" xml:space="preserve"><value>Browser web</value></data>
+  <data name="Apps.Category.Media" xml:space="preserve"><value>Media e streaming</value></data>
+  <data name="Apps.Category.Sync" xml:space="preserve"><value>Sincronizzazione file</value></data>
+  <data name="Apps.Category.Dev" xml:space="preserve"><value>Strumenti di sviluppo</value></data>
+  <data name="Apps.Category.Comms" xml:space="preserve"><value>Comunicazione</value></data>
+  <data name="Apps.Category.System" xml:space="preserve"><value>Sistema operativo</value></data>
+
+  <!-- Budget -->
+  <data name="Budgets.Title" xml:space="preserve"><value>Budget</value></data>
+  <data name="Budgets.Subtitle" xml:space="preserve"><value>Soglie dati giornaliere, settimanali e mensili con previsioni locali e avvisi di soglia.</value></data>
+  <data name="Budgets.CreateButton" xml:space="preserve"><value>Crea budget</value></data>
+  <data name="Budgets.CreateTooltip" xml:space="preserve"><value>Definisci un limite di dati personalizzato con notifiche di soglia.</value></data>
+  <data name="Budgets.Empty.Title" xml:space="preserve"><value>Nessun budget configurato</value></data>
+  <data name="Budgets.Empty.Body" xml:space="preserve"><value>Octelyo non crea alcun budget automaticamente. Aggiungi una soglia giornaliera, settimanale o mensile per monitorare il consumo e ricevere avvisi locali facoltativi.</value></data>
+  <data name="Budgets.Period.Daily" xml:space="preserve"><value>Giornaliero</value></data>
+  <data name="Budgets.Period.Weekly" xml:space="preserve"><value>Settimanale</value></data>
+  <data name="Budgets.Period.Monthly" xml:space="preserve"><value>Mensile</value></data>
+  <data name="Budgets.Used" xml:space="preserve"><value>Usato</value></data>
+  <data name="Budgets.Remaining" xml:space="preserve"><value>Rimanente</value></data>
+  <data name="Budgets.Threshold" xml:space="preserve"><value>Avvisa al</value></data>
+  <data name="Budgets.Forecast" xml:space="preserve"><value>Previsione</value></data>
+  <data name="Budgets.Status.Warning" xml:space="preserve"><value>Vicino alla soglia</value></data>
+  <data name="Budgets.Status.Ok" xml:space="preserve"><value>Nella norma</value></data>
+  <data name="Budgets.NoticeM5" xml:space="preserve"><value>Il tracciamento dei budget, le notifiche desktop e il widget opzionale sono previsti per la Missione 5 (0.6.0 Alpha).</value></data>
+
+  <!-- Impostazioni -->
+  <data name="Settings.Title" xml:space="preserve"><value>Impostazioni</value></data>
+  <data name="Settings.Subtitle" xml:space="preserve"><value>Personalizza aspetto, lingua, controlli di raccolta e diagnostica locale dei dati.</value></data>
+  <data name="Settings.Cat.Appearance" xml:space="preserve"><value>Aspetto</value></data>
+  <data name="Settings.Cat.General" xml:space="preserve"><value>Generale</value></data>
+  <data name="Settings.Cat.Collection" xml:space="preserve"><value>Raccolta</value></data>
+  <data name="Settings.Cat.Data" xml:space="preserve"><value>Dati</value></data>
+  <data name="Settings.Cat.About" xml:space="preserve"><value>Informazioni</value></data>
+
+  <data name="Settings.Theme.Label" xml:space="preserve"><value>Tema</value></data>
+  <data name="Settings.Theme.System" xml:space="preserve"><value>Sistema</value></data>
+  <data name="Settings.Theme.Light" xml:space="preserve"><value>Chiaro</value></data>
+  <data name="Settings.Theme.Dark" xml:space="preserve"><value>Scuro</value></data>
+  <data name="Settings.Palette.Label" xml:space="preserve"><value>Tavolozza colori</value></data>
+  <data name="Settings.Palette.Note" xml:space="preserve"><value>I colori della tavolozza sono indipendenti dalla modalità Chiara/Scura. Il logo ufficiale di Octelyo mantiene sempre i colori del marchio.</value></data>
+  <data name="Settings.Palette.TurquoiseIndigo" xml:space="preserve"><value>Turchese e Indaco (Predefinita)</value></data>
+  <data name="Settings.Palette.Indigo" xml:space="preserve"><value>Indaco</value></data>
+  <data name="Settings.Palette.Blue" xml:space="preserve"><value>Blu</value></data>
+  <data name="Settings.Palette.Emerald" xml:space="preserve"><value>Smeraldo</value></data>
+  <data name="Settings.Navigation.Label" xml:space="preserve"><value>Layout barra laterale</value></data>
+  <data name="Settings.Navigation.Expanded" xml:space="preserve"><value>Espansa</value></data>
+  <data name="Settings.Navigation.Compact" xml:space="preserve"><value>Compatta (icone)</value></data>
+  <data name="Settings.ReduceAnimations.Label" xml:space="preserve"><value>Riduci animazioni</value></data>
+  <data name="Settings.ReduceAnimations.Desc" xml:space="preserve"><value>Riduce al minimo le transizioni visive per maggior comfort e minor carico.</value></data>
+
+  <data name="Settings.Language.Label" xml:space="preserve"><value>Lingua</value></data>
+  <data name="Settings.Language.Note" xml:space="preserve"><value>15 lingue sono disponibili con traduzione completa offline. L'inglese viene usato automaticamente come ripiego se dovesse mancare una frase.</value></data>
+  <data name="Settings.LocalePreview.Label" xml:space="preserve"><value>Anteprima formato regionale</value></data>
+  <data name="Settings.AutoUnits.Label" xml:space="preserve"><value>Unità automatiche</value></data>
+  <data name="Settings.AutoUnits.Desc" xml:space="preserve"><value>Adatta automaticamente i valori all'ordine di grandezza più appropriato.</value></data>
+  <data name="Settings.UnitSystem.Label" xml:space="preserve"><value>Sistema di unità</value></data>
+  <data name="Settings.UnitSystem.Binary" xml:space="preserve"><value>Binario (IEC: KiB, MiB, GiB)</value></data>
+  <data name="Settings.UnitSystem.Decimal" xml:space="preserve"><value>Decimale (SI: KB, MB, GB)</value></data>
+  <data name="Settings.UseBits.Label" xml:space="preserve"><value>Mostra velocità in bit al secondo</value></data>
+  <data name="Settings.UseBits.Desc" xml:space="preserve"><value>Mostra bit/s, kbit/s, Mbit/s, Gbit/s invece di velocità in byte (non mescola mai MiB/s e Mbit/s).</value></data>
+  <data name="Settings.AutoStart.Label" xml:space="preserve"><value>Avvia all'accesso (pianificato)</value></data>
+  <data name="Settings.AutoStart.Desc" xml:space="preserve"><value>L'avvio automatico con la sessione non è ancora disponibile in questa versione di anteprima.</value></data>
+  <data name="Settings.Updates.Label" xml:space="preserve"><value>Verifica aggiornamenti (pianificato)</value></data>
+  <data name="Settings.Updates.Desc" xml:space="preserve"><value>In questa versione di anteprima non viene effettuata alcuna richiesta di aggiornamento in rete. L'installazione automatica resta disattivata.</value></data>
+  <data name="Settings.Widget.Label" xml:space="preserve"><value>Widget desktop</value></data>
+  <data name="Settings.Widget.Desc" xml:space="preserve"><value>Widget compatto opzionale del traffico — disabilitato inizialmente.</value></data>
+  <data name="Settings.ReopenOnboarding" xml:space="preserve"><value>Rivedi la guida iniziale</value></data>
+
+  <data name="Settings.Collection.StatusLabel" xml:space="preserve"><value>Raccoglitore in background</value></data>
+  <data name="Settings.Collection.StatusBody" xml:space="preserve"><value>Il raccoglitore autonomo continua a registrare in background quando chiudi la finestra, finché la raccolta è abilitata. Disabilitarla interrompe l'acquisizione mantenendo tutto lo storico.</value></data>
+  <data name="Settings.Collection.EnableLabel" xml:space="preserve"><value>Abilita raccolta locale continua</value></data>
+  <data name="Settings.Collection.EnableDesc" xml:space="preserve"><value>Registra localmente ogni minuto i contatori di byte delle interfacce. La disabilitazione conserva lo storico esistente.</value></data>
+  <data name="Settings.Collection.SampleNow" xml:space="preserve"><value>Raccogli ora</value></data>
+  <data name="Settings.Collection.PerAppLabel" xml:space="preserve"><value>Monitoraggio per applicazione</value></data>
+  <data name="Settings.Collection.PerAppDesc" xml:space="preserve"><value>Disabilitato per impostazione predefinita. Misura localmente il traffico per applicazione senza driver personalizzati e senza registrare URL, indirizzi IP o query DNS. Richiede privilegi di Amministratore o il gruppo «Utenti log prestazioni».</value></data>
+  <data name="Settings.Collection.PerAppToggledOn" xml:space="preserve"><value>Monitoraggio per applicazione abilitato nelle impostazioni.</value></data>
+  <data name="Settings.Collection.PerAppToggledOff" xml:space="preserve"><value>Monitoraggio per applicazione disabilitato. I dati storici sono stati conservati.</value></data>
+  <data name="Settings.Collection.AuthorizedLabel" xml:space="preserve"><value>Raccolta autorizzata</value></data>
+  <data name="Settings.Collection.ActiveCollectorLabel" xml:space="preserve"><value>Raccoglitore attivo</value></data>
+  <data name="Settings.Collection.ConsentLabel" xml:space="preserve"><value>Stato del consenso</value></data>
+  <data name="Settings.Collection.ConsentPending" xml:space="preserve"><value>Non concesso — Octelyo non avvierà mai la raccolta continua senza la tua conferma.</value></data>
+  <data name="Settings.Collection.ConsentGranted" xml:space="preserve"><value>Concesso — il raccoglitore indipendente funziona localmente e sopravvive alla chiusura della finestra.</value></data>
+  <data name="Settings.Collection.Diagnostics" xml:space="preserve"><value>Diagnostica raccoglitore</value></data>
+  <data name="Settings.Collection.InterfacesTitle" xml:space="preserve"><value>Interfacce di rete e prevenzione doppio conteggio</value></data>
+  <data name="Settings.Collection.InterfacesNote" xml:space="preserve"><value>Per impostazione predefinita, Octelyo conta solo le schede fisiche (Ethernet, Wi-Fi) affinché i tunnel VPN e gli switch virtuali non vengano contati due volte. I contatori fisici includono comunque il traffico LAN e l'overhead VPN.</value></data>
+  <data name="Settings.Collection.ManualMode" xml:space="preserve"><value>Selezione manuale interfacce (avanzato)</value></data>
+  <data name="Settings.Collection.Included" xml:space="preserve"><value>Inclusa</value></data>
+  <data name="Settings.Collection.Excluded" xml:space="preserve"><value>Esclusa</value></data>
+  <data name="Interface.Reason.included_physical" xml:space="preserve"><value>Scheda fisica — inclusa automaticamente per evitare il doppio conteggio</value></data>
+  <data name="Interface.Reason.included_manual" xml:space="preserve"><value>Inclusa tramite selezione manuale</value></data>
+  <data name="Interface.Reason.excluded_loopback" xml:space="preserve"><value>Esclusa — traffico loopback locale (interno a questo PC)</value></data>
+  <data name="Interface.Reason.excluded_vpn" xml:space="preserve"><value>Esclusa — il traffico VPN/tunnel è già conteggiato sulla scheda fisica</value></data>
+  <data name="Interface.Reason.excluded_hypervisor" xml:space="preserve"><value>Esclusa — switch virtuale (Hyper-V / WSL / VM)</value></data>
+  <data name="Interface.Reason.excluded_virtual" xml:space="preserve"><value>Esclusa — interfaccia virtuale o non fisica</value></data>
+  <data name="Interface.Reason.excluded_manual" xml:space="preserve"><value>Esclusa tramite selezione manuale</value></data>
+  <data name="Interface.Reason.excluded_other" xml:space="preserve"><value>Esclusa — non selezionata come interfaccia fisica principale</value></data>
+  <data name="Interface.Class.Physical" xml:space="preserve"><value>Fisica</value></data>
+  <data name="Interface.Class.VirtualVpn" xml:space="preserve"><value>VPN</value></data>
+  <data name="Interface.Class.VirtualHypervisor" xml:space="preserve"><value>Switch virtuale</value></data>
+  <data name="Interface.Class.Loopback" xml:space="preserve"><value>Loopback</value></data>
+  <data name="Interface.Class.VirtualOther" xml:space="preserve"><value>Virtuale</value></data>
+
+  <data name="Settings.DataDir.Label" xml:space="preserve"><value>Cartella dati</value></data>
+  <data name="Settings.Data.DbPath" xml:space="preserve"><value>File del database</value></data>
+  <data name="Settings.Data.DbStats" xml:space="preserve"><value>Riepilogo del database</value></data>
+  <data name="Settings.Data.DbStatsValue" xml:space="preserve"><value>{0} · {1} interfaccia/e · {2} record al minuto</value></data>
+  <data name="Settings.Data.CheckIntegrity" xml:space="preserve"><value>Verifica integrità</value></data>
+  <data name="Settings.Data.IntegrityOk" xml:space="preserve"><value>Controllo di integrità del database superato (ok).</value></data>
+  <data name="Settings.Data.IntegrityFailed" xml:space="preserve"><value>Il controllo di integrità ha rilevato problemi: {0}</value></data>
+  <data name="Settings.Data.Retention" xml:space="preserve"><value>Strategia di conservazione storico</value></data>
+  <data name="Settings.Data.RetentionValue" xml:space="preserve"><value>Dettaglio al minuto conservato per {0} giorni (copre vista al minuto 48h e aggregazioni orarie 90g); archivi giornalieri conservati a tempo indeterminato.</value></data>
+  <data name="Settings.Data.BackupNote" xml:space="preserve"><value>Octelyo archivia i propri database separatamente da OctetLedger. I database danneggiati non vengono mai eliminati automaticamente. Usa i backup ZIP completi qui sotto per archiviazione e ripristino sicuri.</value></data>
+  <data name="Settings.Data.DemoNote" xml:space="preserve"><value>L'anteprima demo utilizza solo dati deterministici in memoria e non scrive mai nel database SQLite.</value></data>
+  <data name="Settings.Data.ImportTitle" xml:space="preserve"><value>Importa storico OctetLedger (copia o fixture)</value></data>
+  <data name="Settings.Data.ImportNote" xml:space="preserve"><value>Apre il file selezionato in sola lettura, rileva duplicati esatti e sovrapposizioni ambigue, crea un backup di octelyo.db e importa atomicamente senza doppio conteggio.</value></data>
+  <data name="Settings.Data.ImportPickButton" xml:space="preserve"><value>Seleziona copia del database…</value></data>
+  <data name="Settings.Data.ImportConfirmButton" xml:space="preserve"><value>Conferma importazione atomica</value></data>
+  <data name="Settings.Data.ImportCancelButton" xml:space="preserve"><value>Annulla</value></data>
+  <data name="Settings.Data.ImportSuccess" xml:space="preserve"><value>Importazione completata: {0} minuto/i, {1} giorno/i importati; {2} duplicato/i e {3} riga/e ambigue ignorate.</value></data>
+  <data name="Settings.Data.ImportFailed" xml:space="preserve"><value>Importazione non riuscita (database preservato): {0}</value></data>
+
+  <data name="Settings.About.Desc" xml:space="preserve"><value>Monitor locale del traffico di rete gratuito, open-source e multipiattaforma, progettato per chiarezza e privacy.</value></data>
+  <data name="Settings.Engine.Label" xml:space="preserve"><value>Motore condiviso</value></data>
+  <data name="Settings.About.LicenseLabel" xml:space="preserve"><value>Licenza</value></data>
+  <data name="Settings.About.LicenseValue" xml:space="preserve"><value>GNU General Public License v3.0 (GPL-3.0)</value></data>
+  <data name="Settings.About.PrivacyLabel" xml:space="preserve"><value>Garanzia di privacy</value></data>
+  <data name="Settings.About.PrivacyValue" xml:space="preserve"><value>Elaborazione 100% locale · Zero telemetria · Zero pubblicità · Zero account · Zero servizi cloud</value></data>
+  <data name="Settings.About.ThirdPartyLabel" xml:space="preserve"><value>Componenti di terze parti</value></data>
+  <data name="Settings.About.ThirdPartyValue" xml:space="preserve"><value>OctetLedger.Core (MIT), Avalonia UI (MIT), CommunityToolkit.Mvvm (MIT), Microsoft.Data.Sqlite (MIT), SQLitePCLRaw (Apache-2.0). Note complete in THIRD_PARTY_NOTICES.md.</value></data>
+
+  <!-- Configurazione iniziale -->
+  <data name="Onboarding.Title" xml:space="preserve"><value>Benvenuto in Octelyo</value></data>
+  <data name="Onboarding.Subtitle" xml:space="preserve"><value>Monitoraggio locale privato della rete — nessuna telemetria, nessun account, nessun cloud. Verifica le tue preferenze iniziali qui sotto.</value></data>
+  <data name="Onboarding.Opt.Language" xml:space="preserve"><value>Lingua rilevata</value></data>
+  <data name="Onboarding.Opt.Theme" xml:space="preserve"><value>Tema (Sistema per impostazione predefinita)</value></data>
+  <data name="Onboarding.Opt.Collection" xml:space="preserve"><value>Autorizza la raccolta locale del traffico di rete (solo byte per interfaccia — nessun URL, nessun contenuto dei pacchetti, 100% locale)</value></data>
+  <data name="Onboarding.Opt.CollectionExplain" xml:space="preserve"><value>Nulla parte prima della tua conferma. Chiudendo la finestra, il raccoglitore indipendente resta attivo se autorizzato; disabilitandolo in seguito lo storico viene preservato.</value></data>
+  <data name="Onboarding.Opt.AutoStart" xml:space="preserve"><value>Avvia all'accesso (pianificato — non abilitato)</value></data>
+  <data name="Onboarding.Opt.Updates" xml:space="preserve"><value>Verifica aggiornamenti (pianificato — non abilitato)</value></data>
+  <data name="Onboarding.DefaultsNote" xml:space="preserve"><value>Disabilitati per impostazione predefinita: monitoraggio per app, widget desktop, budget predefiniti (nessuno), avvio automatico, aggiornamenti automatici e telemetria (non esiste).</value></data>
+  <data name="Onboarding.Action.Skip" xml:space="preserve"><value>Decidi più tardi</value></data>
+  <data name="Onboarding.Action.Save" xml:space="preserve"><value>Conferma preferenze</value></data>
+  <data name="Onboarding.SavedNotice" xml:space="preserve"><value>Preferenze salvate localmente. Consenso alla raccolta aggiornato.</value></data>
+  <data name="Onboarding.SavedWithStart" xml:space="preserve"><value>Preferenze salvate e raccoglitore locale avviato.</value></data>
+  <data name="Onboarding.SavedWithoutStart" xml:space="preserve"><value>Preferenze salvate. La raccolta locale rimane arrestata.</value></data>
+  <data name="Settings.Collection.ToggledOn" xml:space="preserve"><value>Raccoglitore locale avviato.</value></data>
+  <data name="Settings.Collection.ToggledOff" xml:space="preserve"><value>Raccolta locale arrestata. Lo storico esistente è stato preservato.</value></data>
+  <data name="Settings.Collection.StartFailed" xml:space="preserve"><value>Impossibile avviare l'eseguibile del raccoglitore autonomo.</value></data>
+
+  <!-- M5: Budget, previsioni, notifiche e widget desktop -->
+  <data name="Budgets.EditButton" xml:space="preserve"><value>Modifica</value></data>
+  <data name="Budgets.DeleteButton" xml:space="preserve"><value>Elimina</value></data>
+  <data name="Budgets.EnableLabel" xml:space="preserve"><value>Riprendi</value></data>
+  <data name="Budgets.DisableLabel" xml:space="preserve"><value>Metti in pausa</value></data>
+  <data name="Budgets.SaveButton" xml:space="preserve"><value>Salva budget</value></data>
+  <data name="Budgets.CancelButton" xml:space="preserve"><value>Annulla</value></data>
+  <data name="Budgets.Form.CreateTitle" xml:space="preserve"><value>Crea un budget</value></data>
+  <data name="Budgets.Form.EditTitle" xml:space="preserve"><value>Modifica budget</value></data>
+  <data name="Budgets.Form.Name" xml:space="preserve"><value>Nome del budget</value></data>
+  <data name="Budgets.Form.NamePlaceholder" xml:space="preserve"><value>es. Limite mensile casa</value></data>
+  <data name="Budgets.Form.Limit" xml:space="preserve"><value>Limite</value></data>
+  <data name="Budgets.Form.Unit" xml:space="preserve"><value>Unità</value></data>
+  <data name="Budgets.Form.Period" xml:space="preserve"><value>Periodo</value></data>
+  <data name="Budgets.Form.ResetDayMonthly" xml:space="preserve"><value>Giorno di rinnovo del mese (1–31)</value></data>
+  <data name="Budgets.Form.ResetDayWeekly" xml:space="preserve"><value>Primo giorno della settimana</value></data>
+  <data name="Budgets.Form.Direction" xml:space="preserve"><value>Direzione del traffico</value></data>
+  <data name="Budgets.Form.Scope" xml:space="preserve"><value>Ambito di rete</value></data>
+  <data name="Budgets.Form.ScopeAuto" xml:space="preserve"><value>Tutte le interfacce fisiche incluse</value></data>
+  <data name="Budgets.Form.ScopeSpecific" xml:space="preserve"><value>Interfaccia specifica</value></data>
+  <data name="Budgets.Form.Interface" xml:space="preserve"><value>Interfaccia</value></data>
+  <data name="Budgets.Form.Thresholds" xml:space="preserve"><value>Soglie di avviso (%)</value></data>
+  <data name="Budgets.Form.ThresholdsHint" xml:space="preserve"><value>Percentuali separate da virgola, es. 50, 80, 100</value></data>
+  <data name="Budgets.Form.NotificationsEnabled" xml:space="preserve"><value>Invia notifiche per questo budget</value></data>
+  <data name="Budgets.Form.Enabled" xml:space="preserve"><value>Budget attivo</value></data>
+  <data name="Budgets.Form.ValidationName" xml:space="preserve"><value>Inserisci un nome per il budget.</value></data>
+  <data name="Budgets.Form.ValidationLimit" xml:space="preserve"><value>Inserisci un limite positivo valido.</value></data>
+  <data name="Budgets.Form.ValidationThresholds" xml:space="preserve"><value>Inserisci una o più soglie comprese tra 1 e 1000.</value></data>
+  <data name="Budgets.Form.ValidationInterface" xml:space="preserve"><value>Seleziona un'interfaccia di rete.</value></data>
+  <data name="Budgets.Direction.Total" xml:space="preserve"><value>Totale (↓ + ↑)</value></data>
+  <data name="Budgets.Direction.Download" xml:space="preserve"><value>Download (↓)</value></data>
+  <data name="Budgets.Direction.Upload" xml:space="preserve"><value>Upload (↑)</value></data>
+  <data name="Budgets.Weekday.1" xml:space="preserve"><value>Lunedì</value></data>
+  <data name="Budgets.Weekday.2" xml:space="preserve"><value>Martedì</value></data>
+  <data name="Budgets.Weekday.3" xml:space="preserve"><value>Mercoledì</value></data>
+  <data name="Budgets.Weekday.4" xml:space="preserve"><value>Giovedì</value></data>
+  <data name="Budgets.Weekday.5" xml:space="preserve"><value>Venerdì</value></data>
+  <data name="Budgets.Weekday.6" xml:space="preserve"><value>Sabato</value></data>
+  <data name="Budgets.Weekday.7" xml:space="preserve"><value>Domenica</value></data>
+  <data name="Budgets.Status.Normal" xml:space="preserve"><value>Nella norma</value></data>
+  <data name="Budgets.Status.NearThreshold" xml:space="preserve"><value>Vicino al limite</value></data>
+  <data name="Budgets.Status.Exceeded" xml:space="preserve"><value>Superato</value></data>
+  <data name="Budgets.Status.Disabled" xml:space="preserve"><value>In pausa</value></data>
+  <data name="Budgets.LimitLabel" xml:space="preserve"><value>Limite</value></data>
+  <data name="Budgets.ExceededLabel" xml:space="preserve"><value>Superato di</value></data>
+  <data name="Budgets.ResetDateLabel" xml:space="preserve"><value>Si rinnova il {0}</value></data>
+  <data name="Budgets.ThresholdsLabel" xml:space="preserve"><value>Soglie: {0}</value></data>
+  <data name="Budgets.ForecastEstimate" xml:space="preserve"><value>≈ {0} (stima)</value></data>
+  <data name="Budgets.ForecastInsufficient" xml:space="preserve"><value>Dati insufficienti</value></data>
+  <data name="Budgets.ForecastNote" xml:space="preserve"><value>Stima deterministica locale basata esclusivamente sulla copertura misurata — non considera mai le interruzioni della raccolta come consumo zero.</value></data>
+  <data name="Budgets.PartialDataNote" xml:space="preserve"><value>Dati parziali: alcuni intervalli non sono stati raccolti durante questo periodo.</value></data>
+  <data name="Budgets.PerAppDeferredNote" xml:space="preserve"><value>I budget per applicazione sono rinviati finché il monitoraggio elevato delle applicazioni non sarà completamente qualificato; i budget per interfaccia usano contatori di sistema esatti senza privilegi di amministratore.</value></data>
+  <data name="Budgets.PassiveNotice" xml:space="preserve"><value>I budget sono strettamente informativi — Octelyo non blocca, limita o altera mai le connessioni di rete.</value></data>
+  <data name="Budgets.HistoryTitle" xml:space="preserve"><value>Cronologia recente di soglie e rinnovi</value></data>
+  <data name="Budgets.HistoryEmpty" xml:space="preserve"><value>Nessun avviso di soglia o rinnovo di periodo ancora registrato.</value></data>
+  <data name="Budgets.History.threshold_reached" xml:space="preserve"><value>Soglia del {0}% raggiunta</value></data>
+  <data name="Budgets.History.exceeded" xml:space="preserve"><value>Budget superato ({0}%)</value></data>
+  <data name="Budgets.History.period_reset" xml:space="preserve"><value>Periodo rinnovato</value></data>
+  <data name="Budgets.SavedToast" xml:space="preserve"><value>Budget salvato localmente.</value></data>
+  <data name="Budgets.DeletedToast" xml:space="preserve"><value>Budget eliminato.</value></data>
+  <data name="Budgets.EmptyHint" xml:space="preserve"><value>Nessun budget viene creato automaticamente. Fai clic su “Crea budget” per definire il tuo primo limite.</value></data>
+
+  <data name="Settings.Notifications.Title" xml:space="preserve"><value>Notifiche budget</value></data>
+  <data name="Settings.Notifications.Desc" xml:space="preserve"><value>Mostra notifiche native del sistema operativo al superamento di una soglia del budget, anche quando la finestra principale è chiusa e il raccoglitore è attivo.</value></data>
+  <data name="Settings.Notifications.BackendLabel" xml:space="preserve"><value>Backend notifiche: {0}</value></data>
+  <data name="Settings.Notifications.TestButton" xml:space="preserve"><value>Invia notifica di prova</value></data>
+  <data name="Settings.Notifications.TestSent" xml:space="preserve"><value>Notifica di prova inviata ({0}).</value></data>
+  <data name="Settings.Notifications.TestUnavailable" xml:space="preserve"><value>Notifica nativa non disponibile ({0}). Controlla le impostazioni di notifica del sistema.</value></data>
+  <data name="Settings.Notifications.TestTitle" xml:space="preserve"><value>Octelyo — Prova notifica</value></data>
+  <data name="Settings.Notifications.TestBody" xml:space="preserve"><value>Gli avvisi di budget sono attivi e rispettano le modalità Assistente notifiche / Non disturbare del sistema.</value></data>
+
+  <data name="Settings.Widget.EnabledLabel" xml:space="preserve"><value>Abilita widget desktop</value></data>
+  <data name="Settings.Widget.EnabledDesc" xml:space="preserve"><value>Leggero monitor di velocità mobile condiviso con il raccoglitore principale (disattivato per impostazione predefinita). Resta attivo se chiudi la finestra principale.</value></data>
+  <data name="Settings.Widget.ModeLabel" xml:space="preserve"><value>Modalità widget</value></data>
+  <data name="Settings.Widget.ModeCompact" xml:space="preserve"><value>Compatta</value></data>
+  <data name="Settings.Widget.ModeGraph" xml:space="preserve"><value>Grafico</value></data>
+  <data name="Settings.Widget.AlwaysOnTopLabel" xml:space="preserve"><value>Sempre in primo piano</value></data>
+  <data name="Settings.Widget.AlwaysOnTopDesc" xml:space="preserve"><value>Mantieni il widget mobile visibile sopra le altre finestre del desktop.</value></data>
+  <data name="Settings.Widget.ResetPosition" xml:space="preserve"><value>Ripristina posizione widget</value></data>
+  <data name="Settings.Widget.PositionResetToast" xml:space="preserve"><value>Posizione del widget ripristinata sullo schermo principale.</value></data>
+
+  <data name="Widget.Title" xml:space="preserve"><value>Widget Octelyo</value></data>
+  <data name="Widget.CollectorStopped" xml:space="preserve"><value>Raccoglitore arrestato</value></data>
+  <data name="Widget.Unavailable" xml:space="preserve"><value>Non disponibile</value></data>
+  <data name="Widget.OpenMain" xml:space="preserve"><value>Apri Octelyo</value></data>
+  <data name="Widget.SwitchToGraph" xml:space="preserve"><value>Modalità grafico</value></data>
+  <data name="Widget.SwitchToCompact" xml:space="preserve"><value>Modalità compatta</value></data>
+  <data name="Widget.ToggleTopmost" xml:space="preserve"><value>Fissa in primo piano</value></data>
+  <data name="Widget.Close" xml:space="preserve"><value>Chiudi widget</value></data>
+  <data name="Widget.Live" xml:space="preserve"><value>Dal vivo</value></data>
+  <data name="Widget.Paused" xml:space="preserve"><value>In pausa</value></data>
+  <data name="Widget.Demo" xml:space="preserve"><value>Demo</value></data>
+
+  <!-- M6: Gestione dati, backup, ripristino, diagnostica, localizzazione -->
+  <data name="Common.None" xml:space="preserve"><value>Nessuno</value></data>
+  <data name="Interface.Status.Up" xml:space="preserve"><value>Connessa</value></data>
+  <data name="Interface.Status.Down" xml:space="preserve"><value>Disconnessa</value></data>
+  <data name="Applications.Category.Browser" xml:space="preserve"><value>Browser</value></data>
+  <data name="Applications.Category.Dev" xml:space="preserve"><value>Sviluppo</value></data>
+  <data name="Applications.Category.System" xml:space="preserve"><value>Sistema</value></data>
+  <data name="Applications.Category.Media" xml:space="preserve"><value>Multimedia</value></data>
+  <data name="Applications.Category.Comms" xml:space="preserve"><value>Comunicazione</value></data>
+  <data name="Applications.Category.Sync" xml:space="preserve"><value>Sincronizzazione e cloud</value></data>
+  <data name="Applications.Category.Other" xml:space="preserve"><value>Altro</value></data>
+  <data name="Applications.Detail.DonutLegend" xml:space="preserve"><value>Anello: ripartizione Download / Upload · Centro: quota del traffico attribuito non-VPN</value></data>
+  <data name="Budgets.DeleteConfirmPrompt" xml:space="preserve"><value>Eliminare il budget «{0}»? La sua configurazione verrà rimossa; la cronologia passata delle soglie resterà conservata.</value></data>
+  <data name="Budgets.DeleteConfirmButton" xml:space="preserve"><value>Conferma eliminazione</value></data>
+  <data name="Budgets.PartialRemainingNote" xml:space="preserve"><value>Indicativo (copertura incompleta)</value></data>
+  <data name="Budgets.LimitReached" xml:space="preserve"><value>Limite raggiunto</value></data>
+
+  <data name="Notification.Budget.ExceededTitle" xml:space="preserve"><value>Octelyo — {0} superato</value></data>
+  <data name="Notification.Budget.ReachedTitle" xml:space="preserve"><value>Octelyo — limite {0} raggiunto</value></data>
+  <data name="Notification.Budget.ThresholdTitle" xml:space="preserve"><value>Octelyo — {0} ({1}%)</value></data>
+  <data name="Notification.Budget.Body" xml:space="preserve"><value>{0} / {1} ({2}%)</value></data>
+  <data name="Notification.Budget.BodyPartial" xml:space="preserve"><value>{0} / {1} ({2}%) — copertura parziale</value></data>
+
+  <data name="Settings.Data.DbNotCreated" xml:space="preserve"><value>Non ancora creato</value></data>
+  <data name="Settings.Data.DbPresent" xml:space="preserve"><value>Presente</value></data>
+  <data name="Settings.Data.DbUnreadable" xml:space="preserve"><value>Illeggibile</value></data>
+  <data name="Settings.Data.Backup.Title" xml:space="preserve"><value>Backup locale completo</value></data>
+  <data name="Settings.Data.Backup.Desc" xml:space="preserve"><value>Crea un archivio ZIP coerente di tutti i database e delle impostazioni di Octelyo tramite snapshot SQLite sicuri (non tocca mai OctetLedger).</value></data>
+  <data name="Settings.Data.Backup.NowButton" xml:space="preserve"><value>Esegui backup ora</value></data>
+  <data name="Settings.Data.Backup.AutoLabel" xml:space="preserve"><value>Backup settimanali automatici</value></data>
+  <data name="Settings.Data.Backup.AutoDesc" xml:space="preserve"><value>Disabilitati per impostazione predefinita. Conserva i 5 backup automatici più recenti; i backup manuali non vengono mai eliminati dalla rotazione.</value></data>
+  <data name="Settings.Data.Backup.DirLabel" xml:space="preserve"><value>Cartella dei backup</value></data>
+  <data name="Settings.Data.Backup.DirPlaceholder" xml:space="preserve"><value>Cartella locale predefinita dei backup</value></data>
+  <data name="Settings.Data.Backup.BrowseButton" xml:space="preserve"><value>Sfoglia…</value></data>
+  <data name="Settings.Data.Backup.Summary" xml:space="preserve"><value>{0} backup trovato/i · Ultimo automatico: {1} · Cartella: {2}</value></data>
+  <data name="Settings.Data.Backup.IntegrityNote" xml:space="preserve"><value>I checksum SHA-256 verificano l'integrità dei file contro la corruzione nell'archivio, non l'autenticità crittografica.</value></data>
+  <data name="Settings.Data.Backup.CreatedToast" xml:space="preserve"><value>Backup creato: {0}</value></data>
+  <data name="Settings.Data.Backup.FailedToast" xml:space="preserve"><value>Backup non riuscito: {0}</value></data>
+
+  <data name="Settings.Data.Restore.Title" xml:space="preserve"><value>Ripristina da backup</value></data>
+  <data name="Settings.Data.Restore.Desc" xml:space="preserve"><value>Verifica formato dell'archivio, checksum, identità del database, compatibilità dello schema e integrità SQLite prima di creare un backup di sicurezza e sostituire i file.</value></data>
+  <data name="Settings.Data.Restore.PickButton" xml:space="preserve"><value>Scegli backup…</value></data>
+  <data name="Settings.Data.Restore.ConfirmButton" xml:space="preserve"><value>Ripristina ora</value></data>
+  <data name="Settings.Data.Restore.CancelButton" xml:space="preserve"><value>Annulla</value></data>
+  <data name="Settings.Data.Restore.Preview" xml:space="preserve"><value>Backup valido «{0}» ({1}, Octelyo {2}). File: {3}. Verrà prima creato un backup di sicurezza dei dati attuali.</value></data>
+  <data name="Settings.Data.Restore.Invalid" xml:space="preserve"><value>Backup rifiutato: {0}</value></data>
+  <data name="Settings.Data.Restore.SucceededToast" xml:space="preserve"><value>Ripristino completato ({0} file ripristinati).</value></data>
+  <data name="Settings.Data.Restore.FailedToast" xml:space="preserve"><value>Ripristino non riuscito (annullato): {0}</value></data>
+
+  <data name="Settings.Data.Retention.Title" xml:space="preserve"><value>Criteri di conservazione dei dati</value></data>
+  <data name="Settings.Data.Retention.GlobalNote" xml:space="preserve"><value>Lo storico giornaliero aggregato globale viene conservato a tempo indeterminato per impostazione predefinita. Le applicazioni disinstallate mantengono il proprio storico di traffico passato.</value></data>
+  <data name="Settings.Data.Retention.AppsRawLabel" xml:space="preserve"><value>Dettaglio al minuto per app (giorni)</value></data>
+  <data name="Settings.Data.Retention.AppsDailyLabel" xml:space="preserve"><value>Storico giornaliero per app (giorni)</value></data>
+  <data name="Settings.Data.Retention.ApplyButton" xml:space="preserve"><value>Applica conservazione</value></data>
+  <data name="Settings.Data.Retention.ConfirmButton" xml:space="preserve"><value>Conferma riduzione</value></data>
+  <data name="Settings.Data.Retention.CancelButton" xml:space="preserve"><value>Annulla</value></data>
+  <data name="Settings.Data.Retention.ShrinkWarning" xml:space="preserve"><value>Ridurre la conservazione per app a {0} giorno/i al minuto / {1} giorno/i giornaliero eliminerà definitivamente le righe dettagliate più vecchie. Conferma per continuare.</value></data>
+  <data name="Settings.Data.Retention.SavedToast" xml:space="preserve"><value>Criteri di conservazione aggiornati.</value></data>
+
+  <data name="Settings.Data.Export.Title" xml:space="preserve"><value>Esportazione budget</value></data>
+  <data name="Settings.Data.Export.Desc" xml:space="preserve"><value>Esporta definizioni dei budget e storico delle soglie in CSV sicuro (UTF-8 BOM) o JSON. Statistiche e applicazioni possono essere esportate dalle rispettive pagine.</value></data>
+  <data name="Settings.Data.Export.BudgetsCsv" xml:space="preserve"><value>Esporta storico budget (CSV)</value></data>
+  <data name="Settings.Data.Export.BudgetsJson" xml:space="preserve"><value>Esporta budget (JSON)</value></data>
+
+  <data name="Settings.Data.Diagnostics.Title" xml:space="preserve"><value>Diagnostica locale</value></data>
+  <data name="Settings.Data.Diagnostics.Desc" xml:space="preserve"><value>Visualizza in anteprima ed esporta facoltativamente un report di supporto anonimizzato. Esclude nomi utente, percorsi personali, indirizzi IP, nomi di rete e storico del traffico. Non viene mai inviato automaticamente.</value></data>
+  <data name="Settings.Data.Diagnostics.PreviewButton" xml:space="preserve"><value>Anteprima report</value></data>
+  <data name="Settings.Data.Diagnostics.ExportButton" xml:space="preserve"><value>Esporta JSON</value></data>
+
+  <data name="Settings.Data.Delete.Title" xml:space="preserve"><value>Eliminazione selettiva dei dati</value></data>
+  <data name="Settings.Data.Delete.Desc" xml:space="preserve"><value>Rimuovi irreversibilmente specifiche categorie di dati Octelyo. Non influisce mai su OctetLedger né su altri utenti.</value></data>
+  <data name="Settings.Data.Delete.GlobalButton" xml:space="preserve"><value>Cancella storico globale</value></data>
+  <data name="Settings.Data.Delete.AppsButton" xml:space="preserve"><value>Cancella storico app</value></data>
+  <data name="Settings.Data.Delete.BudgetsButton" xml:space="preserve"><value>Cancella storico budget</value></data>
+  <data name="Settings.Data.Delete.AllButton" xml:space="preserve"><value>Reimposta tutti i dati Octelyo</value></data>
+  <data name="Settings.Data.Delete.ConfirmGlobal" xml:space="preserve"><value>Cancellare definitivamente tutto lo storico globale del traffico in octelyo.db?</value></data>
+  <data name="Settings.Data.Delete.ConfirmApps" xml:space="preserve"><value>Cancellare definitivamente tutto lo storico per applicazione in octelyo-apps.db?</value></data>
+  <data name="Settings.Data.Delete.ConfirmBudgets" xml:space="preserve"><value>Cancellare definitivamente lo storico degli avvisi budget e i log delle notifiche in octelyo-budgets.db (le definizioni dei budget restano)?</value></data>
+  <data name="Settings.Data.Delete.ConfirmAll" xml:space="preserve"><value>Reimpostare definitivamente tutti gli storici, i budget e le preferenze di Octelyo? L'operazione non può essere annullata.</value></data>
+  <data name="Settings.Data.Delete.ConfirmButton" xml:space="preserve"><value>Conferma eliminazione</value></data>
+  <data name="Settings.Data.Delete.CancelButton" xml:space="preserve"><value>Annulla</value></data>
+  <data name="Settings.Data.Delete.DoneToast" xml:space="preserve"><value>Dati Octelyo selezionati eliminati.</value></data>
+
+  <data name="Settings.About.ArchitectureLabel" xml:space="preserve"><value>Architettura di sistema e processo</value></data>
+  <data name="Settings.About.RepoLabel" xml:space="preserve"><value>Repository sorgente</value></data>
+  <data name="Settings.About.RepoValue" xml:space="preserve"><value>Repository di sviluppo privato (GPL-3.0). La documentazione di rilascio pubblica sarà pubblicata alla v1.0.</value></data>
+</root>

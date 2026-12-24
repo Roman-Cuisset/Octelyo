@@ -1,0 +1,565 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- Uygulama ve Pencere -->
+  <data name="App.Name" xml:space="preserve"><value>Octelyo</value></data>
+  <data name="App.Wordmark" xml:space="preserve"><value>octelyo</value></data>
+  <data name="App.Tagline" xml:space="preserve"><value>Yerel ağ trafiği izleyicisi</value></data>
+  <data name="App.WindowTitle" xml:space="preserve"><value>Octelyo — Alpha 0.6.0</value></data>
+  <data name="App.VersionBadge" xml:space="preserve"><value>v0.6.0-alpha</value></data>
+  <data name="App.LogoTooltip" xml:space="preserve"><value>Octelyo — gizlilik odaklı yerel ağ trafiği izleyicisi</value></data>
+  <data name="Win.Minimize" xml:space="preserve"><value>Simge durumuna küçült</value></data>
+  <data name="Win.Maximize" xml:space="preserve"><value>Ekranı kapla</value></data>
+  <data name="Win.Restore" xml:space="preserve"><value>Geri yükle</value></data>
+  <data name="Win.Close" xml:space="preserve"><value>Kapat</value></data>
+  <data name="Win.Fullscreen" xml:space="preserve"><value>Tam ekranı aç/kapat (F11)</value></data>
+
+  <!-- Demo başlığı -->
+  <data name="Demo.Badge" xml:space="preserve"><value>DEMO</value></data>
+  <data name="Demo.Banner" xml:space="preserve"><value>Demo önizlemesi etkin — arayüz incelemesi için deterministik sentetik veriler gösterilmektedir; SQLite veritabanınıza kesinlikle yazılmaz veya gerçek istatistik olarak dışa aktarılmaz.</value></data>
+  <data name="Demo.Toggle.On" xml:space="preserve"><value>Demo verisi: Açık</value></data>
+  <data name="Demo.Toggle.Off" xml:space="preserve"><value>Demo önizleme</value></data>
+  <data name="Demo.Budget.Daily" xml:space="preserve"><value>Günlük ev kotası</value></data>
+  <data name="Demo.Budget.Weekly" xml:space="preserve"><value>Haftalık mobil erişim noktası</value></data>
+  <data name="Demo.Budget.Monthly" xml:space="preserve"><value>Aylık İSS limiti</value></data>
+
+  <!-- Gezinme -->
+  <data name="Nav.Home" xml:space="preserve"><value>Ana Sayfa</value></data>
+  <data name="Nav.Statistics" xml:space="preserve"><value>İstatistikler</value></data>
+  <data name="Nav.Applications" xml:space="preserve"><value>Uygulamalar</value></data>
+  <data name="Nav.Budgets" xml:space="preserve"><value>Bütçeler</value></data>
+  <data name="Nav.Settings" xml:space="preserve"><value>Ayarlar</value></data>
+  <data name="Nav.SidebarLabel" xml:space="preserve"><value>Ana gezinme</value></data>
+  <data name="Nav.Collapse" xml:space="preserve"><value>Kenar çubuğunu daralt</value></data>
+  <data name="Nav.Expand" xml:space="preserve"><value>Kenar çubuğunu genişlet</value></data>
+  <data name="Nav.ShortcutHint" xml:space="preserve"><value>Ctrl+1–5</value></data>
+
+  <!-- Birimler ve Ölçümler -->
+  <data name="Unit.B" xml:space="preserve"><value>B</value></data>
+  <data name="Unit.KiB" xml:space="preserve"><value>KiB</value></data>
+  <data name="Unit.MiB" xml:space="preserve"><value>MiB</value></data>
+  <data name="Unit.GiB" xml:space="preserve"><value>GiB</value></data>
+  <data name="Unit.TiB" xml:space="preserve"><value>TiB</value></data>
+  <data name="Unit.KB" xml:space="preserve"><value>KB</value></data>
+  <data name="Unit.MB" xml:space="preserve"><value>MB</value></data>
+  <data name="Unit.GB" xml:space="preserve"><value>GB</value></data>
+  <data name="Unit.TB" xml:space="preserve"><value>TB</value></data>
+  <data name="Unit.Bps" xml:space="preserve"><value>B/s</value></data>
+  <data name="Unit.KiBps" xml:space="preserve"><value>KiB/s</value></data>
+  <data name="Unit.MiBps" xml:space="preserve"><value>MiB/s</value></data>
+  <data name="Unit.GiBps" xml:space="preserve"><value>GiB/s</value></data>
+  <data name="Unit.KBps" xml:space="preserve"><value>KB/s</value></data>
+  <data name="Unit.MBps" xml:space="preserve"><value>MB/s</value></data>
+  <data name="Unit.GBps" xml:space="preserve"><value>GB/s</value></data>
+  <data name="Unit.BitPerSec" xml:space="preserve"><value>bit/s</value></data>
+  <data name="Unit.KbitPerSec" xml:space="preserve"><value>kbit/s</value></data>
+  <data name="Unit.MbitPerSec" xml:space="preserve"><value>Mbit/s</value></data>
+  <data name="Unit.GbitPerSec" xml:space="preserve"><value>Gbit/s</value></data>
+  <data name="Metric.Download" xml:space="preserve"><value>İndirme</value></data>
+  <data name="Metric.Upload" xml:space="preserve"><value>Yükleme</value></data>
+  <data name="Metric.Total" xml:space="preserve"><value>Toplam</value></data>
+  <data name="Metric.TotalBoth" xml:space="preserve"><value>Her ikisi + Toplam</value></data>
+  <data name="Metric.Share" xml:space="preserve"><value>Pay</value></data>
+  <data name="Metric.NotMeasured" xml:space="preserve"><value>Henüz veri yok</value></data>
+  <data name="Chart.MissingData" xml:space="preserve"><value>Bu aralık için veri toplanmadı</value></data>
+  <data name="Common.PlannedBadge.M3" xml:space="preserve"><value>M3 · 0.3.0 Alpha</value></data>
+  <data name="Common.PlannedBadge.M4" xml:space="preserve"><value>M4 · 0.4.0 Alpha</value></data>
+  <data name="Common.PlannedBadge.M5" xml:space="preserve"><value>M5 · 0.6.0 Alpha</value></data>
+  <data name="Common.Refresh" xml:space="preserve"><value>Yenile</value></data>
+  <data name="Common.AllInterfaces" xml:space="preserve"><value>Otomatik (yalnızca fiziksel)</value></data>
+  <data name="Common.AllDetectedInterfaces" xml:space="preserve"><value>Algılanan tüm arayüzler</value></data>
+
+  <!-- Toplayıcı Durumu -->
+  <data name="Collector.State.Running" xml:space="preserve"><value>Sürekli toplama etkin</value></data>
+  <data name="Collector.State.Stopped" xml:space="preserve"><value>Durduruldu</value></data>
+  <data name="Collector.State.ConsentPending" xml:space="preserve"><value>Toplama onayı bekleniyor</value></data>
+  <data name="Collector.State.Error" xml:space="preserve"><value>Toplayıcı hatası</value></data>
+  <data name="Collector.State.Starting" xml:space="preserve"><value>Toplayıcı başlatılıyor…</value></data>
+
+  <!-- Ana Sayfa -->
+  <data name="Home.Title" xml:space="preserve"><value>Genel Bakış</value></data>
+  <data name="Home.Subtitle" xml:space="preserve"><value>Yerel ağ bağlantınızın gerçek zamanlı durumu ve kaydedilen kullanımı.</value></data>
+  <data name="Home.Status.Label" xml:space="preserve"><value>Toplayıcı</value></data>
+  <data name="Home.Status.Idle" xml:space="preserve"><value>Durduruldu — kayda başlamak için toplama izni verin</value></data>
+  <data name="Home.Status.Demo" xml:space="preserve"><value>Simüle edilmiş önizleme (kaydedilmez)</value></data>
+  <data name="Home.Connection.Label" xml:space="preserve"><value>Etkin bağlantı</value></data>
+  <data name="Home.Connection.None" xml:space="preserve"><value>Etkin fiziksel arayüz algılanmadı</value></data>
+  <data name="Home.Connection.Count.One" xml:space="preserve"><value>{0} etkin arayüz</value></data>
+  <data name="Home.Connection.Count.Other" xml:space="preserve"><value>{0} etkin arayüz</value></data>
+  <data name="Home.Kpi.DownloadRate" xml:space="preserve"><value>İndirme hızı</value></data>
+  <data name="Home.Kpi.UploadRate" xml:space="preserve"><value>Yükleme hızı</value></data>
+  <data name="Home.Kpi.TodayTotal" xml:space="preserve"><value>Bugünkü kullanım</value></data>
+  <data name="Home.Kpi.MonthTotal" xml:space="preserve"><value>Bu ay</value></data>
+  <data name="Home.Kpi.Engine" xml:space="preserve"><value>Yerel motor</value></data>
+  <data name="Home.Kpi.RateHint" xml:space="preserve"><value>Canlı ölçüm (monoton)</value></data>
+  <data name="Home.Kpi.RateUnavailable" xml:space="preserve"><value>Kullanılamıyor</value></data>
+  <data name="Home.Kpi.TodayHint" xml:space="preserve"><value>Fiziksel bağdaştırıcılar (LAN + VPN ek yükü)</value></data>
+  <data name="Home.Kpi.MonthHint" xml:space="preserve"><value>Kaydedilen aylık toplam</value></data>
+  <data name="Home.Kpi.DemoHint" xml:space="preserve"><value>Sentetik önizleme</value></data>
+  <data name="Home.Chart.Title" xml:space="preserve"><value>Trafik gelişimi (bugün)</value></data>
+  <data name="Home.Chart.Subtitle" xml:space="preserve"><value>Yakınlaştırmak için kaydırın, görünümü sıfırlamak için çift tıklayın. Boşluklar birleştirilmez.</value></data>
+  <data name="Home.Chart.Empty" xml:space="preserve"><value>Bugün kaydedilmiş trafik yok. Gerçek trafiği ölçmeye başlamak için Ayarlar veya İlk Çalıştırma Rehberi üzerinden yerel toplamaya izin verin.</value></data>
+  <data name="Home.Split.Title" xml:space="preserve"><value>Trafik dağılımı</value></data>
+  <data name="Home.Split.Empty" xml:space="preserve"><value>Ölçüm örnekleri bekleniyor</value></data>
+  <data name="Home.Period.Title" xml:space="preserve"><value>Ölçüm notu</value></data>
+  <data name="Home.Period.Body" xml:space="preserve"><value>Fiziksel bağdaştırıcı sayaçları yerel LAN trafiğini ve VPN kapsülleme ek yükünü içerir; İSS tarafından faturalandırılan kesin internet kullanımını temsil etmez. OctetLedger’dan tamamen izole, %100 yerel SQLite depolama kullanılır.</value></data>
+  <data name="Home.TopApps.Title" xml:space="preserve"><value>En çok veri kullanan uygulamalar</value></data>
+  <data name="Home.TopApps.Empty" xml:space="preserve"><value>Uygulama bazlı izleme devre dışı. Gerektiğinde Ayarlar → Toplama bölümünden etkinleştirin.</value></data>
+  <data name="Home.Budgets.Title" xml:space="preserve"><value>Etkin bütçeler</value></data>
+  <data name="Home.Budgets.Empty" xml:space="preserve"><value>Yapılandırılmış etkin bütçe yok. Bütçeler sayfasından bir tane oluşturabilirsiniz.</value></data>
+  <data name="Home.OpenOnboarding" xml:space="preserve"><value>İlk çalıştırma rehberi</value></data>
+  <data name="Home.ViewAll" xml:space="preserve"><value>Aç</value></data>
+
+  <!-- İstatistikler -->
+  <data name="Statistics.Title" xml:space="preserve"><value>İstatistikler</value></data>
+  <data name="Statistics.Subtitle" xml:space="preserve"><value>Geçmiş ağ trafiğini dönemlere ve ağ arayüzlerine göre analiz edin.</value></data>
+  <data name="Statistics.Period.Label" xml:space="preserve"><value>Dönem</value></data>
+  <data name="Statistics.Period.Today" xml:space="preserve"><value>Bugün</value></data>
+  <data name="Statistics.Period.Yesterday" xml:space="preserve"><value>Dün</value></data>
+  <data name="Statistics.Period.Last7Days" xml:space="preserve"><value>Son 7 gün</value></data>
+  <data name="Statistics.Period.Last30Days" xml:space="preserve"><value>Son 30 gün</value></data>
+  <data name="Statistics.Period.CurrentMonth" xml:space="preserve"><value>Bu ay</value></data>
+  <data name="Statistics.Period.PreviousMonth" xml:space="preserve"><value>Geçen ay</value></data>
+  <data name="Statistics.Period.CurrentYear" xml:space="preserve"><value>Bu yıl</value></data>
+  <data name="Statistics.Period.PreviousYear" xml:space="preserve"><value>Geçen yıl</value></data>
+  <data name="Statistics.Period.AllHistory" xml:space="preserve"><value>Tüm geçmiş</value></data>
+  <data name="Statistics.Period.Custom" xml:space="preserve"><value>Özel aralık</value></data>
+  <data name="Statistics.CustomFrom" xml:space="preserve"><value>Başlangıç</value></data>
+  <data name="Statistics.CustomTo" xml:space="preserve"><value>Bitiş</value></data>
+  <data name="Statistics.Granularity.Hour" xml:space="preserve"><value>Ayrıntı düzeyi: Saatlik</value></data>
+  <data name="Statistics.Granularity.Day" xml:space="preserve"><value>Ayrıntı düzeyi: Günlük</value></data>
+  <data name="Statistics.Granularity.Month" xml:space="preserve"><value>Ayrıntı düzeyi: Aylık</value></data>
+  <data name="Statistics.Granularity.Minute" xml:space="preserve"><value>Ayrıntı düzeyi: Dakikalık</value></data>
+  <data name="Statistics.Comparison.Label" xml:space="preserve"><value>önceki döneme kıyasla: {0}</value></data>
+  <data name="Statistics.Comparison.Unavailable" xml:space="preserve"><value>Karşılaştırma için önceki dönem verisi yok</value></data>
+  <data name="Statistics.MissingDataWarning" xml:space="preserve"><value>Bu dönemdeki bazı aralıklarda eksik veri bulunuyor (toplayıcı durduruldu, uyku modu veya sayaç sıfırlaması). Eksik aralıklar uydurma değerlerle doldurulmaz.</value></data>
+  <data name="Statistics.Interface.Label" xml:space="preserve"><value>Ağ arayüzü</value></data>
+  <data name="Statistics.Direction.Label" xml:space="preserve"><value>Seri filtresi</value></data>
+  <data name="Statistics.ChartStyle.Label" xml:space="preserve"><value>Grafik türü</value></data>
+  <data name="Statistics.ChartStyle.Area" xml:space="preserve"><value>Alan</value></data>
+  <data name="Statistics.ChartStyle.Line" xml:space="preserve"><value>Çizgi</value></data>
+  <data name="Statistics.ChartStyle.Bar" xml:space="preserve"><value>Çubuk</value></data>
+  <data name="Statistics.Export.Label" xml:space="preserve"><value>Dışa aktar</value></data>
+  <data name="Statistics.Export.Csv" xml:space="preserve"><value>CSV olarak dışa aktar</value></data>
+  <data name="Statistics.Export.Json" xml:space="preserve"><value>JSON olarak dışa aktar</value></data>
+  <data name="Statistics.Export.Tooltip" xml:space="preserve"><value>Şu anda görüntülenen gerçek istatistikleri UTF-8 CSV veya JSON olarak dışa aktarır.</value></data>
+  <data name="Statistics.Export.DemoBlocked" xml:space="preserve"><value>Demo önizleme verileri gerçek istatistik olarak dışa aktarılamaz.</value></data>
+  <data name="Statistics.Export.Saved" xml:space="preserve"><value>Dışa aktarma şuraya kaydedildi: {0}</value></data>
+  <data name="Statistics.Export.Failed" xml:space="preserve"><value>Dışa aktarma başarısız: {0}</value></data>
+  <data name="Statistics.Table.Title" xml:space="preserve"><value>Ayrıntılı döküm</value></data>
+  <data name="Statistics.Table.ColPeriod" xml:space="preserve"><value>Zaman dilimi</value></data>
+  <data name="Statistics.Table.ColDownload" xml:space="preserve"><value>İndirme</value></data>
+  <data name="Statistics.Table.ColUpload" xml:space="preserve"><value>Yükleme</value></data>
+  <data name="Statistics.Table.ColTotal" xml:space="preserve"><value>Toplam</value></data>
+  <data name="Statistics.Table.ColPrecision" xml:space="preserve"><value>Durum</value></data>
+  <data name="Statistics.Precision.Raw" xml:space="preserve"><value>Ölçüldü</value></data>
+  <data name="Statistics.Precision.Archive" xml:space="preserve"><value>Günlük arşiv</value></data>
+  <data name="Statistics.Precision.Mixed" xml:space="preserve"><value>Karışık</value></data>
+  <data name="Statistics.Precision.Gap" xml:space="preserve"><value>Eksik</value></data>
+  <data name="Statistics.Precision.Demo" xml:space="preserve"><value>Demo</value></data>
+  <data name="Statistics.Precision.NoTraffic" xml:space="preserve"><value>Trafik yok</value></data>
+  <data name="Statistics.Empty" xml:space="preserve"><value>Seçilen dönem ve arayüz filtresiyle eşleşen kaydedilmiş trafik yok.</value></data>
+  <data name="Statistics.Summary.Peak" xml:space="preserve"><value>En yoğun aralık</value></data>
+  <data name="Statistics.Summary.Average" xml:space="preserve"><value>Aralık ortalaması</value></data>
+  <data name="Statistics.CustomHint" xml:space="preserve"><value>Aşağıdan başlangıç ve bitiş tarihlerini seçin. Ayrıntı düzeyi otomatik olarak uyarlanır (3 güne kadar saatlik, 120 güne kadar günlük, sonrasında aylık).</value></data>
+
+  <!-- Uygulamalar -->
+  <data name="Applications.Title" xml:space="preserve"><value>Uygulamalar</value></data>
+  <data name="Applications.Subtitle" xml:space="preserve"><value>Özel çekirdek sürücüleri olmadan yerel işletim sistemi izleme altyapısıyla uygulama bazlı ağ tüketimi.</value></data>
+  <data name="Applications.DisabledBanner" xml:space="preserve"><value>Uygulama bazlı izleme varsayılan olarak devre dışıdır. Yerel ilişkilendirmeyi başlatmak için Ayarlar → Toplama bölümünden etkinleştirin (Windows Yönetici hakları veya 'Performance Log Users' grup üyeliği gerektirir).</value></data>
+  <data name="Applications.SearchPlaceholder" xml:space="preserve"><value>Uygulama ara…</value></data>
+  <data name="Applications.Sort.Label" xml:space="preserve"><value>Sıralama</value></data>
+  <data name="Applications.Sort.Total" xml:space="preserve"><value>Toplam</value></data>
+  <data name="Applications.Sort.Download" xml:space="preserve"><value>İndirme</value></data>
+  <data name="Applications.Sort.Upload" xml:space="preserve"><value>Yükleme</value></data>
+  <data name="Applications.Sort.Share" xml:space="preserve"><value>Pay</value></data>
+  <data name="Applications.Sort.Name" xml:space="preserve"><value>Ad</value></data>
+  <data name="Applications.Col.App" xml:space="preserve"><value>Uygulama</value></data>
+  <data name="Applications.Col.Trend" xml:space="preserve"><value>Eğilim</value></data>
+  <data name="Applications.Detail.Title" xml:space="preserve"><value>Uygulama ayrıntıları</value></data>
+  <data name="Applications.Detail.Empty" xml:space="preserve"><value>Trafik dağılımını, protokollerini ve geçmişini incelemek için bir uygulama seçin.</value></data>
+  <data name="Applications.Empty" xml:space="preserve"><value>Bu dönem için ilişkilendirilmiş uygulama trafiği yok.</value></data>
+  <data name="Applications.State.Disabled.Title" xml:space="preserve"><value>Uygulama bazlı izleme devre dışı</value></data>
+  <data name="Applications.State.Disabled.Body" xml:space="preserve"><value>Varsayılan olarak devre dışıdır ve arka planda sıfır yakalama yükü oluşturur. Gerektiğinde Ayarlar → Toplama bölümünden etkinleştirin.</value></data>
+  <data name="Applications.State.ActiveNoData.Title" xml:space="preserve"><value>İzleme etkin — veri bekleniyor</value></data>
+  <data name="Applications.State.ActiveNoData.Body" xml:space="preserve"><value>Bu dönem için henüz diske yazılmış uygulama trafiği yok. Veriler SQLite’a kaydedilmeden önce bellekte toplanır.</value></data>
+  <data name="Applications.State.CollectorStopped.Title" xml:space="preserve"><value>Toplayıcı durduruldu</value></data>
+  <data name="Applications.State.CollectorStopped.Body" xml:space="preserve"><value>Bağımsız toplayıcı çalışmıyor. Yeni trafiği yakalamak için Ayarlar → Toplama bölümünden toplamayı başlatın. Mevcut geçmiş görünür kalır.</value></data>
+  <data name="Applications.State.InsufficientPrivileges.Title" xml:space="preserve"><value>Yetersiz işletim sistemi ayrıcalıkları</value></data>
+  <data name="Applications.State.InsufficientPrivileges.Body" xml:space="preserve"><value>Sisteminiz, trafiği uygulama bazında izlemek için Yönetici hakları veya 'Performance Log Users' grubu üyeliği gerektirir. Octelyo sistem gruplarını veya güvenlik ilkelerini asla otomatik olarak değiştirmez.</value></data>
+  <data name="Applications.State.Partial.Title" xml:space="preserve"><value>Kısmi ölçümler algılandı</value></data>
+  <data name="Applications.State.Partial.Body" xml:space="preserve"><value>Bazı aralıklarda kaybolan izleme olayları veya tanımlanamayan kısa ömürlü işlemler bulunuyor. Boşlukları gizlemek için toplamlar asla tahmin edilmez veya yeniden ölçeklendirilmez.</value></data>
+  <data name="Applications.State.Unavailable.Title" xml:space="preserve"><value>Bu platformda henüz kullanılamıyor</value></data>
+  <data name="Applications.State.Unavailable.Body" xml:space="preserve"><value>Linux ve macOS için yerel uygulama bazlı izleme sonraki aşamalar için planlanmıştır.</value></data>
+  <data name="Applications.State.Error.Title" xml:space="preserve"><value>Toplama hatası</value></data>
+  <data name="Applications.State.Error.Body" xml:space="preserve"><value>Uygulama bazlı yakalamada bir hata oluştu: {0}</value></data>
+  <data name="Applications.Summary.Attributed" xml:space="preserve"><value>İlişkilendirilen (VPN dışı)</value></data>
+  <data name="Applications.Summary.GlobalRef" xml:space="preserve"><value>Fiziksel arayüz ref.</value></data>
+  <data name="Applications.Summary.GlobalRefHint" xml:space="preserve"><value>Farklı ağ katmanı (üstbilgiler, LAN, VPN kapsülleme içerir). Uygulama trafiğinden asla düşülmez.</value></data>
+  <data name="Applications.Summary.VpnSeparate" xml:space="preserve"><value>VPN tünel işlemi</value></data>
+  <data name="Applications.Summary.VpnSeparateHint" xml:space="preserve"><value>Şifrelenmiş tünel trafiğinin uygulamalarla birlikte çift sayılmasını önlemek için ayrı izlenir.</value></data>
+  <data name="Applications.Summary.Unidentified" xml:space="preserve"><value>Tanımlanamayan işlemler</value></data>
+  <data name="Applications.Summary.ShareDenom" xml:space="preserve"><value>Pay paydası: ilişkilendirilen VPN dışı uygulama trafiği.</value></data>
+  <data name="Applications.ShowHidden" xml:space="preserve"><value>Gizlileri göster</value></data>
+  <data name="Applications.HideButton" xml:space="preserve"><value>Listeden gizle</value></data>
+  <data name="Applications.UnhideButton" xml:space="preserve"><value>Listede göster</value></data>
+  <data name="Applications.Badge.Vpn" xml:space="preserve"><value>VPN</value></data>
+  <data name="Applications.Badge.System" xml:space="preserve"><value>Sistem</value></data>
+  <data name="Applications.Badge.Partial" xml:space="preserve"><value>Kısmi</value></data>
+  <data name="Applications.Badge.Hidden" xml:space="preserve"><value>Gizli</value></data>
+  <data name="Applications.Badge.Unidentified" xml:space="preserve"><value>Tanımlanamayan</value></data>
+  <data name="Applications.Detail.Protocols" xml:space="preserve"><value>Protokol dağılımı</value></data>
+  <data name="Applications.Detail.Tcp" xml:space="preserve"><value>TCP</value></data>
+  <data name="Applications.Detail.Udp" xml:space="preserve"><value>UDP</value></data>
+  <data name="Applications.Detail.LiveRate" xml:space="preserve"><value>Canlı hız</value></data>
+  <data name="Applications.Detail.History" xml:space="preserve"><value>Tekil geçmiş</value></data>
+  <data name="Applications.Detail.Executable" xml:space="preserve"><value>Yürütülebilir dosya</value></data>
+  <data name="Applications.Detail.Publisher" xml:space="preserve"><value>Yayımcı</value></data>
+  <data name="Applications.Export.DemoBlocked" xml:space="preserve"><value>Demo önizleme verileri gerçek uygulama istatistikleri olarak dışa aktarılamaz.</value></data>
+  <data name="Applications.Export.Tooltip" xml:space="preserve"><value>Gerçek uygulama bazlı istatistikleri dışa aktar (UTF-8, bayt)</value></data>
+  <data name="Applications.PrivacyNote" xml:space="preserve"><value>Gizlilik: yalnızca işlem kimliği, yön, protokol (TCP/UDP) ve bayt sayıları yerel olarak saklanır. URL, DNS, uzak IP, veri yükü veya komut satırı kaydedilmez.</value></data>
+  <data name="Applications.TrendTitle" xml:space="preserve"><value>İlişkilendirilen trafik eğilimi (VPN sarmalayıcı hariç)</value></data>
+  <data name="Applications.OpenSettings" xml:space="preserve"><value>Ayarları aç</value></data>
+  <data name="Common.On" xml:space="preserve"><value>Açık</value></data>
+  <data name="Common.Off" xml:space="preserve"><value>Kapalı</value></data>
+  <data name="Apps.Category.Browser" xml:space="preserve"><value>Web tarayıcısı</value></data>
+  <data name="Apps.Category.Media" xml:space="preserve"><value>Medya ve akış</value></data>
+  <data name="Apps.Category.Sync" xml:space="preserve"><value>Dosya eşitleme</value></data>
+  <data name="Apps.Category.Dev" xml:space="preserve"><value>Geliştirici araçları</value></data>
+  <data name="Apps.Category.Comms" xml:space="preserve"><value>İletişim</value></data>
+  <data name="Apps.Category.System" xml:space="preserve"><value>İşletim sistemi</value></data>
+
+  <!-- Bütçeler -->
+  <data name="Budgets.Title" xml:space="preserve"><value>Bütçeler</value></data>
+  <data name="Budgets.Subtitle" xml:space="preserve"><value>Yerel tahminler ve eşik uyarılarıyla günlük, haftalık ve aylık veri kotaları.</value></data>
+  <data name="Budgets.CreateButton" xml:space="preserve"><value>Bütçe oluştur</value></data>
+  <data name="Budgets.CreateTooltip" xml:space="preserve"><value>Eşik bildirimleriyle özel bir veri limiti tanımlayın.</value></data>
+  <data name="Budgets.Empty.Title" xml:space="preserve"><value>Yapılandırılmış bütçe yok</value></data>
+  <data name="Budgets.Empty.Body" xml:space="preserve"><value>Octelyo otomatik olarak bütçe oluşturmaz. Tüketimi izlemek ve isteğe bağlı yerel uyarılar almak için günlük, haftalık veya aylık bir kota ekleyin.</value></data>
+  <data name="Budgets.Period.Daily" xml:space="preserve"><value>Günlük</value></data>
+  <data name="Budgets.Period.Weekly" xml:space="preserve"><value>Haftalık</value></data>
+  <data name="Budgets.Period.Monthly" xml:space="preserve"><value>Aylık</value></data>
+  <data name="Budgets.Used" xml:space="preserve"><value>Kullanılan</value></data>
+  <data name="Budgets.Remaining" xml:space="preserve"><value>Kalan</value></data>
+  <data name="Budgets.Threshold" xml:space="preserve"><value>Uyarı eşiği</value></data>
+  <data name="Budgets.Forecast" xml:space="preserve"><value>Tahmin</value></data>
+  <data name="Budgets.Status.Warning" xml:space="preserve"><value>Eşiğe yakın</value></data>
+  <data name="Budgets.Status.Ok" xml:space="preserve"><value>Yolunda</value></data>
+  <data name="Budgets.NoticeM5" xml:space="preserve"><value>Bütçe takibi, masaüstü bildirimleri ve isteğe bağlı araç Mission 5 (0.6.0 Alpha) için planlanmıştır.</value></data>
+
+  <!-- Ayarlar -->
+  <data name="Settings.Title" xml:space="preserve"><value>Ayarlar</value></data>
+  <data name="Settings.Subtitle" xml:space="preserve"><value>Görünümü, dili, toplama denetimlerini ve yerel veri tanılamasını özelleştirin.</value></data>
+  <data name="Settings.Cat.Appearance" xml:space="preserve"><value>Görünüm</value></data>
+  <data name="Settings.Cat.General" xml:space="preserve"><value>Genel</value></data>
+  <data name="Settings.Cat.Collection" xml:space="preserve"><value>Toplama</value></data>
+  <data name="Settings.Cat.Data" xml:space="preserve"><value>Veri</value></data>
+  <data name="Settings.Cat.About" xml:space="preserve"><value>Hakkında</value></data>
+
+  <data name="Settings.Theme.Label" xml:space="preserve"><value>Tema</value></data>
+  <data name="Settings.Theme.System" xml:space="preserve"><value>Sistem</value></data>
+  <data name="Settings.Theme.Light" xml:space="preserve"><value>Açık</value></data>
+  <data name="Settings.Theme.Dark" xml:space="preserve"><value>Koyu</value></data>
+  <data name="Settings.Palette.Label" xml:space="preserve"><value>Vurgu paleti</value></data>
+  <data name="Settings.Palette.Note" xml:space="preserve"><value>Palet renkleri Açık/Koyu moddan bağımsız kalır. Resmi Octelyo logosu her zaman marka renklerini korur.</value></data>
+  <data name="Settings.Palette.TurquoiseIndigo" xml:space="preserve"><value>Turkuaz ve Çivit (Varsayılan)</value></data>
+  <data name="Settings.Palette.Indigo" xml:space="preserve"><value>Çivit</value></data>
+  <data name="Settings.Palette.Blue" xml:space="preserve"><value>Mavi</value></data>
+  <data name="Settings.Palette.Emerald" xml:space="preserve"><value>Zümrüt</value></data>
+  <data name="Settings.Navigation.Label" xml:space="preserve"><value>Kenar çubuğu düzeni</value></data>
+  <data name="Settings.Navigation.Expanded" xml:space="preserve"><value>Genişletilmiş</value></data>
+  <data name="Settings.Navigation.Compact" xml:space="preserve"><value>Kompakt (simgeler)</value></data>
+  <data name="Settings.ReduceAnimations.Label" xml:space="preserve"><value>Animasyonları azalt</value></data>
+  <data name="Settings.ReduceAnimations.Desc" xml:space="preserve"><value>Konfor ve daha düşük kaynak yükü için hareket geçişlerini en aza indirin.</value></data>
+
+  <data name="Settings.Language.Label" xml:space="preserve"><value>Dil</value></data>
+  <data name="Settings.Language.Note" xml:space="preserve"><value>Tam çevrimdışı çevirilerle 15 dil kullanılabilir. Bir ifade eksik kalırsa otomatik yedek olarak İngilizce kullanılır.</value></data>
+  <data name="Settings.LocalePreview.Label" xml:space="preserve"><value>Bölgesel biçim önizlemesi</value></data>
+  <data name="Settings.AutoUnits.Label" xml:space="preserve"><value>Otomatik birimler</value></data>
+  <data name="Settings.AutoUnits.Desc" xml:space="preserve"><value>Değerleri uygun birim büyüklüklerine göre otomatik olarak ölçeklendirir.</value></data>
+  <data name="Settings.UnitSystem.Label" xml:space="preserve"><value>Birim sistemi</value></data>
+  <data name="Settings.UnitSystem.Binary" xml:space="preserve"><value>İkili (IEC: KiB, MiB, GiB)</value></data>
+  <data name="Settings.UnitSystem.Decimal" xml:space="preserve"><value>Ondalık (SI: KB, MB, GB)</value></data>
+  <data name="Settings.UseBits.Label" xml:space="preserve"><value>Hızları saniyedeki bit cinsinden göster</value></data>
+  <data name="Settings.UseBits.Desc" xml:space="preserve"><value>Bayt tabanlı hızlar yerine bit/s, kbit/s, Mbit/s, Gbit/s gösterir (MiB/s ile Mbit/s asla karıştırılmaz).</value></data>
+  <data name="Settings.AutoStart.Label" xml:space="preserve"><value>Oturum açılışında başlat (planlanan)</value></data>
+  <data name="Settings.AutoStart.Desc" xml:space="preserve"><value>Bu önizleme sürümünde oturumunuzla otomatik başlatma henüz kullanılabilir değildir.</value></data>
+  <data name="Settings.Updates.Label" xml:space="preserve"><value>Güncellemeleri denetle (planlanan)</value></data>
+  <data name="Settings.Updates.Desc" xml:space="preserve"><value>Bu önizleme sürümünde hiçbir ağ güncelleme isteği yapılmaz. Otomatik kurulum devre dışı bırakılmıştır.</value></data>
+  <data name="Settings.Widget.Label" xml:space="preserve"><value>Masaüstü aracı</value></data>
+  <data name="Settings.Widget.Desc" xml:space="preserve"><value>İsteğe bağlı kompakt trafik aracı — başlangıçta devre dışıdır.</value></data>
+  <data name="Settings.ReopenOnboarding" xml:space="preserve"><value>İlk çalıştırma rehberini yeniden incele</value></data>
+
+  <data name="Settings.Collection.StatusLabel" xml:space="preserve"><value>Arka plan toplayıcısı</value></data>
+  <data name="Settings.Collection.StatusBody" xml:space="preserve"><value>Toplama etkin olduğu sürece pencereyi kapatsanız bile bağımsız toplayıcı arka planda kayıt yapmaya devam eder. Devre dışı bırakmak toplamayı durdurur ancak tüm geçmiş verileri korur.</value></data>
+  <data name="Settings.Collection.EnableLabel" xml:space="preserve"><value>Sürekli yerel toplamayı etkinleştir</value></data>
+  <data name="Settings.Collection.EnableDesc" xml:space="preserve"><value>Arayüz bayt sayaçlarını her dakika yerel olarak kaydeder. Devre dışı bırakıldığında mevcut geçmiş korunur.</value></data>
+  <data name="Settings.Collection.SampleNow" xml:space="preserve"><value>Şimdi topla</value></data>
+  <data name="Settings.Collection.PerAppLabel" xml:space="preserve"><value>Uygulama bazlı izleme</value></data>
+  <data name="Settings.Collection.PerAppDesc" xml:space="preserve"><value>Varsayılan olarak devre dışıdır. Özel sürücü olmadan ve URL, IP adresi veya DNS sorgularını kaydetmeden uygulama başına trafiği yerel olarak ölçer. Yönetici hakları veya 'Performance Log Users' grubu gerektirir.</value></data>
+  <data name="Settings.Collection.PerAppToggledOn" xml:space="preserve"><value>Ayarlarda uygulama bazlı izleme etkinleştirildi.</value></data>
+  <data name="Settings.Collection.PerAppToggledOff" xml:space="preserve"><value>Uygulama bazlı izleme devre dışı bırakıldı. Geçmiş veriler korundu.</value></data>
+  <data name="Settings.Collection.AuthorizedLabel" xml:space="preserve"><value>Toplama yetkilendirildi</value></data>
+  <data name="Settings.Collection.ActiveCollectorLabel" xml:space="preserve"><value>Etkin toplayıcı</value></data>
+  <data name="Settings.Collection.ConsentLabel" xml:space="preserve"><value>Onay durumu</value></data>
+  <data name="Settings.Collection.ConsentPending" xml:space="preserve"><value>Verilmedi — Octelyo onayınız olmadan asla sürekli toplama başlatmaz.</value></data>
+  <data name="Settings.Collection.ConsentGranted" xml:space="preserve"><value>Verildi — bağımsız toplayıcı yerel olarak çalışır ve pencere kapatılsa da sürer.</value></data>
+  <data name="Settings.Collection.Diagnostics" xml:space="preserve"><value>Toplayıcı tanılaması</value></data>
+  <data name="Settings.Collection.InterfacesTitle" xml:space="preserve"><value>Ağ arayüzleri ve çift sayımı önleme</value></data>
+  <data name="Settings.Collection.InterfacesNote" xml:space="preserve"><value>Varsayılan olarak Octelyo, VPN tünellerinin ve sanal anahtarların iki kez sayılmaması için yalnızca fiziksel bağdaştırıcıları (Ethernet, Wi-Fi) sayar. Fiziksel sayaçlar yine de LAN trafiğini ve VPN ek yükünü içerir.</value></data>
+  <data name="Settings.Collection.ManualMode" xml:space="preserve"><value>Elle arayüz seçimi (gelişmiş)</value></data>
+  <data name="Settings.Collection.Included" xml:space="preserve"><value>Dahil</value></data>
+  <data name="Settings.Collection.Excluded" xml:space="preserve"><value>Hariç</value></data>
+  <data name="Interface.Reason.included_physical" xml:space="preserve"><value>Fiziksel bağdaştırıcı — çift sayımı önlemek için otomatik olarak dahil edildi</value></data>
+  <data name="Interface.Reason.included_manual" xml:space="preserve"><value>Elle seçim ile dahil edildi</value></data>
+  <data name="Interface.Reason.excluded_loopback" xml:space="preserve"><value>Hariç tutuldu — yerel geri döngü trafiği (bu bilgisayarın içinde)</value></data>
+  <data name="Interface.Reason.excluded_vpn" xml:space="preserve"><value>Hariç tutuldu — VPN/tünel trafiği zaten fiziksel bağdaştırıcıda sayılıyor</value></data>
+  <data name="Interface.Reason.excluded_hypervisor" xml:space="preserve"><value>Hariç tutuldu — sanal anahtar (Hyper-V / WSL / VM)</value></data>
+  <data name="Interface.Reason.excluded_virtual" xml:space="preserve"><value>Hariç tutuldu — sanal veya fiziksel olmayan arayüz</value></data>
+  <data name="Interface.Reason.excluded_manual" xml:space="preserve"><value>Elle seçim ile hariç tutuldu</value></data>
+  <data name="Interface.Reason.excluded_other" xml:space="preserve"><value>Hariç tutuldu — birincil fiziksel arayüz olarak seçilmedi</value></data>
+  <data name="Interface.Class.Physical" xml:space="preserve"><value>Fiziksel</value></data>
+  <data name="Interface.Class.VirtualVpn" xml:space="preserve"><value>VPN</value></data>
+  <data name="Interface.Class.VirtualHypervisor" xml:space="preserve"><value>Sanal anahtar</value></data>
+  <data name="Interface.Class.Loopback" xml:space="preserve"><value>Geri döngü</value></data>
+  <data name="Interface.Class.VirtualOther" xml:space="preserve"><value>Sanal</value></data>
+
+  <data name="Settings.DataDir.Label" xml:space="preserve"><value>Veri dizini</value></data>
+  <data name="Settings.Data.DbPath" xml:space="preserve"><value>Veritabanı dosyası</value></data>
+  <data name="Settings.Data.DbStats" xml:space="preserve"><value>Veritabanı özeti</value></data>
+  <data name="Settings.Data.DbStatsValue" xml:space="preserve"><value>{0} · {1} arayüz · {2} dakikalık kayıt</value></data>
+  <data name="Settings.Data.CheckIntegrity" xml:space="preserve"><value>Bütünlüğü denetle</value></data>
+  <data name="Settings.Data.IntegrityOk" xml:space="preserve"><value>Veritabanı bütünlük denetimi başarılı (ok).</value></data>
+  <data name="Settings.Data.IntegrityFailed" xml:space="preserve"><value>Bütünlük denetimi sorunlar bildirdi: {0}</value></data>
+  <data name="Settings.Data.Retention" xml:space="preserve"><value>Geçmiş saklama stratejisi</value></data>
+  <data name="Settings.Data.RetentionValue" xml:space="preserve"><value>Dakikalık ayrıntılar {0} gün saklanır (48 saatlik dakikalık görünümü ve 90 günlük saatlik özetleri kapsar); günlük arşivler süresiz saklanır.</value></data>
+  <data name="Settings.Data.BackupNote" xml:space="preserve"><value>Octelyo veritabanlarını OctetLedger’dan ayrı saklar. Bozulmuş veritabanları asla otomatik olarak silinmez. Güvenli arşivleme ve kurtarma için aşağıdaki tam ZIP yedeklerini kullanın.</value></data>
+  <data name="Settings.Data.DemoNote" xml:space="preserve"><value>Demo önizlemesi yalnızca bellekteki deterministik verileri kullanır ve SQLite veritabanınıza asla yazmaz.</value></data>
+  <data name="Settings.Data.ImportTitle" xml:space="preserve"><value>OctetLedger geçmişini içe aktar (kopya veya test verisi)</value></data>
+  <data name="Settings.Data.ImportNote" xml:space="preserve"><value>Seçilen dosyayı salt okunur açar, birebir kopyaları ve belirsiz çakışmaları algılar, octelyo.db yedeği oluşturur ve çift sayım olmadan atomik olarak içe aktarır.</value></data>
+  <data name="Settings.Data.ImportPickButton" xml:space="preserve"><value>Veritabanı kopyası seç…</value></data>
+  <data name="Settings.Data.ImportConfirmButton" xml:space="preserve"><value>Atomik içe aktarmayı onayla</value></data>
+  <data name="Settings.Data.ImportCancelButton" xml:space="preserve"><value>İptal</value></data>
+  <data name="Settings.Data.ImportSuccess" xml:space="preserve"><value>İçe aktarma tamamlandı: {0} dakika, {1} gün içe aktarıldı; {2} yinelenen ve {3} belirsiz satır atlandı.</value></data>
+  <data name="Settings.Data.ImportFailed" xml:space="preserve"><value>İçe aktarma başarısız (veritabanı korundu): {0}</value></data>
+
+  <data name="Settings.About.Desc" xml:space="preserve"><value>Netlik ve gizlilik için tasarlanmış özgür, açık kaynaklı ve platformlar arası yerel ağ trafiği izleyicisi.</value></data>
+  <data name="Settings.Engine.Label" xml:space="preserve"><value>Paylaşılan motor</value></data>
+  <data name="Settings.About.LicenseLabel" xml:space="preserve"><value>Lisans</value></data>
+  <data name="Settings.About.LicenseValue" xml:space="preserve"><value>GNU Genel Kamu Lisansı v3.0 (GPL-3.0)</value></data>
+  <data name="Settings.About.PrivacyLabel" xml:space="preserve"><value>Gizlilik garantisi</value></data>
+  <data name="Settings.About.PrivacyValue" xml:space="preserve"><value>%100 yerel işleme · Sıfır telemetri · Sıfır reklam · Sıfır hesap · Sıfır bulut hizmeti</value></data>
+  <data name="Settings.About.ThirdPartyLabel" xml:space="preserve"><value>Üçüncü taraf bileşenler</value></data>
+  <data name="Settings.About.ThirdPartyValue" xml:space="preserve"><value>OctetLedger.Core (MIT), Avalonia UI (MIT), CommunityToolkit.Mvvm (MIT), Microsoft.Data.Sqlite (MIT), SQLitePCLRaw (Apache-2.0). Tam bildirimler THIRD_PARTY_NOTICES.md dosyasındadır.</value></data>
+
+  <!-- İlk Çalıştırma Rehberi -->
+  <data name="Onboarding.Title" xml:space="preserve"><value>Octelyo’ya Hoş Geldiniz</value></data>
+  <data name="Onboarding.Subtitle" xml:space="preserve"><value>Gizli yerel ağ izleme — telemetri yok, hesap yok, bulut yok. Başlangıç tercihlerinizi aşağıda gözden geçirin.</value></data>
+  <data name="Onboarding.Opt.Language" xml:space="preserve"><value>Algılanan dil</value></data>
+  <data name="Onboarding.Opt.Theme" xml:space="preserve"><value>Tema (varsayılan olarak Sistem)</value></data>
+  <data name="Onboarding.Opt.Collection" xml:space="preserve"><value>Yerel ağ trafiği toplamaya izin ver (yalnızca arayüz başına bayt — URL yok, paket içeriği yok, %100 yerel)</value></data>
+  <data name="Onboarding.Opt.CollectionExplain" xml:space="preserve"><value>Siz onaylamadan hiçbir şey başlamaz. İzin verilirse pencereyi kapatmak bağımsız toplayıcıyı etkin tutar; daha sonra devre dışı bırakmak geçmişinizi korur.</value></data>
+  <data name="Onboarding.Opt.AutoStart" xml:space="preserve"><value>Oturum açılışında başlat (planlanan — etkin değil)</value></data>
+  <data name="Onboarding.Opt.Updates" xml:space="preserve"><value>Güncellemeleri denetle (planlanan — etkin değil)</value></data>
+  <data name="Onboarding.DefaultsNote" xml:space="preserve"><value>Varsayılan olarak devre dışı: uygulama bazlı izleme, masaüstü aracı, hazır bütçeler (yok), otomatik başlatma, otomatik güncellemeler ve telemetri (hiç yoktur).</value></data>
+  <data name="Onboarding.Action.Skip" xml:space="preserve"><value>Daha sonra karar ver</value></data>
+  <data name="Onboarding.Action.Save" xml:space="preserve"><value>Tercihleri onayla</value></data>
+  <data name="Onboarding.SavedNotice" xml:space="preserve"><value>Tercihler yerel olarak kaydedildi. Toplama onayı güncellendi.</value></data>
+  <data name="Onboarding.SavedWithStart" xml:space="preserve"><value>Tercihler kaydedildi ve yerel toplayıcı başlatıldı.</value></data>
+  <data name="Onboarding.SavedWithoutStart" xml:space="preserve"><value>Tercihler kaydedildi. Yerel toplama durdurulmuş durumda kalıyor.</value></data>
+  <data name="Settings.Collection.ToggledOn" xml:space="preserve"><value>Yerel toplayıcı başlatıldı.</value></data>
+  <data name="Settings.Collection.ToggledOff" xml:space="preserve"><value>Yerel toplama durduruldu. Mevcut geçmiş korundu.</value></data>
+  <data name="Settings.Collection.StartFailed" xml:space="preserve"><value>Bağımsız toplayıcı yürütülebilir dosyası başlatılamadı.</value></data>
+
+  <!-- M5: Bütçeler, Tahminler, Bildirimler ve Masaüstü Aracı -->
+  <data name="Budgets.EditButton" xml:space="preserve"><value>Düzenle</value></data>
+  <data name="Budgets.DeleteButton" xml:space="preserve"><value>Sil</value></data>
+  <data name="Budgets.EnableLabel" xml:space="preserve"><value>Sürdür</value></data>
+  <data name="Budgets.DisableLabel" xml:space="preserve"><value>Duraklat</value></data>
+  <data name="Budgets.SaveButton" xml:space="preserve"><value>Bütçeyi kaydet</value></data>
+  <data name="Budgets.CancelButton" xml:space="preserve"><value>İptal</value></data>
+  <data name="Budgets.Form.CreateTitle" xml:space="preserve"><value>Bütçe oluştur</value></data>
+  <data name="Budgets.Form.EditTitle" xml:space="preserve"><value>Bütçeyi düzenle</value></data>
+  <data name="Budgets.Form.Name" xml:space="preserve"><value>Bütçe adı</value></data>
+  <data name="Budgets.Form.NamePlaceholder" xml:space="preserve"><value>ör. Aylık ev kotası</value></data>
+  <data name="Budgets.Form.Limit" xml:space="preserve"><value>Limit</value></data>
+  <data name="Budgets.Form.Unit" xml:space="preserve"><value>Birim</value></data>
+  <data name="Budgets.Form.Period" xml:space="preserve"><value>Dönem</value></data>
+  <data name="Budgets.Form.ResetDayMonthly" xml:space="preserve"><value>Ayın yenileme günü (1–31)</value></data>
+  <data name="Budgets.Form.ResetDayWeekly" xml:space="preserve"><value>Haftanın ilk günü</value></data>
+  <data name="Budgets.Form.Direction" xml:space="preserve"><value>Trafik yönü</value></data>
+  <data name="Budgets.Form.Scope" xml:space="preserve"><value>Ağ kapsamı</value></data>
+  <data name="Budgets.Form.ScopeAuto" xml:space="preserve"><value>Dahil edilen tüm fiziksel arayüzler</value></data>
+  <data name="Budgets.Form.ScopeSpecific" xml:space="preserve"><value>Belirli arayüz</value></data>
+  <data name="Budgets.Form.Interface" xml:space="preserve"><value>Arayüz</value></data>
+  <data name="Budgets.Form.Thresholds" xml:space="preserve"><value>Uyarı eşikleri (%)</value></data>
+  <data name="Budgets.Form.ThresholdsHint" xml:space="preserve"><value>Virgülle ayrılmış yüzdeler, ör. 50, 80, 100</value></data>
+  <data name="Budgets.Form.NotificationsEnabled" xml:space="preserve"><value>Bu bütçe için bildirim gönder</value></data>
+  <data name="Budgets.Form.Enabled" xml:space="preserve"><value>Bütçe etkin</value></data>
+  <data name="Budgets.Form.ValidationName" xml:space="preserve"><value>Lütfen bir bütçe adı girin.</value></data>
+  <data name="Budgets.Form.ValidationLimit" xml:space="preserve"><value>Lütfen geçerli bir pozitif limit girin.</value></data>
+  <data name="Budgets.Form.ValidationThresholds" xml:space="preserve"><value>1 ile 1000 arasında bir veya daha fazla eşik girin.</value></data>
+  <data name="Budgets.Form.ValidationInterface" xml:space="preserve"><value>Lütfen bir ağ arayüzü seçin.</value></data>
+  <data name="Budgets.Direction.Total" xml:space="preserve"><value>Toplam (↓ + ↑)</value></data>
+  <data name="Budgets.Direction.Download" xml:space="preserve"><value>İndirme (↓)</value></data>
+  <data name="Budgets.Direction.Upload" xml:space="preserve"><value>Yükleme (↑)</value></data>
+  <data name="Budgets.Weekday.1" xml:space="preserve"><value>Pazartesi</value></data>
+  <data name="Budgets.Weekday.2" xml:space="preserve"><value>Salı</value></data>
+  <data name="Budgets.Weekday.3" xml:space="preserve"><value>Çarşamba</value></data>
+  <data name="Budgets.Weekday.4" xml:space="preserve"><value>Perşembe</value></data>
+  <data name="Budgets.Weekday.5" xml:space="preserve"><value>Cuma</value></data>
+  <data name="Budgets.Weekday.6" xml:space="preserve"><value>Cumartesi</value></data>
+  <data name="Budgets.Weekday.7" xml:space="preserve"><value>Pazar</value></data>
+  <data name="Budgets.Status.Normal" xml:space="preserve"><value>Yolunda</value></data>
+  <data name="Budgets.Status.NearThreshold" xml:space="preserve"><value>Limite yakın</value></data>
+  <data name="Budgets.Status.Exceeded" xml:space="preserve"><value>Aşıldı</value></data>
+  <data name="Budgets.Status.Disabled" xml:space="preserve"><value>Duraklatıldı</value></data>
+  <data name="Budgets.LimitLabel" xml:space="preserve"><value>Limit</value></data>
+  <data name="Budgets.ExceededLabel" xml:space="preserve"><value>Aşım miktarı</value></data>
+  <data name="Budgets.ResetDateLabel" xml:space="preserve"><value>Yenilenme tarihi: {0}</value></data>
+  <data name="Budgets.ThresholdsLabel" xml:space="preserve"><value>Eşikler: {0}</value></data>
+  <data name="Budgets.ForecastEstimate" xml:space="preserve"><value>≈ {0} (tahm.)</value></data>
+  <data name="Budgets.ForecastInsufficient" xml:space="preserve"><value>Yetersiz veri</value></data>
+  <data name="Budgets.ForecastNote" xml:space="preserve"><value>Yalnızca ölçülen kapsama dayalı yerel deterministik tahmin — toplama kesintilerini asla sıfır kullanım olarak değerlendirmez.</value></data>
+  <data name="Budgets.PartialDataNote" xml:space="preserve"><value>Kısmi veri: bu dönemde bazı aralıklarda veri toplanmadı.</value></data>
+  <data name="Budgets.PerAppDeferredNote" xml:space="preserve"><value>Uygulama bazlı bütçeler, yükseltilmiş uygulama izleme tam olarak doğrulanana kadar ertelenmiştir; arayüz bütçeleri yönetici ayrıcalığı olmadan kesin sistem sayaçlarını kullanır.</value></data>
+  <data name="Budgets.PassiveNotice" xml:space="preserve"><value>Bütçeler yalnızca bilgilendirme amaçlıdır — Octelyo ağ bağlantılarını asla engellemez, kısıtlamaz veya değiştirmez.</value></data>
+  <data name="Budgets.HistoryTitle" xml:space="preserve"><value>Son eşik ve yenilenme geçmişi</value></data>
+  <data name="Budgets.HistoryEmpty" xml:space="preserve"><value>Henüz eşik uyarısı veya dönem yenilenmesi kaydedilmedi.</value></data>
+  <data name="Budgets.History.threshold_reached" xml:space="preserve"><value>%{0} eşiğine ulaşıldı</value></data>
+  <data name="Budgets.History.exceeded" xml:space="preserve"><value>Bütçe aşıldı (%{0})</value></data>
+  <data name="Budgets.History.period_reset" xml:space="preserve"><value>Dönem yenilendi</value></data>
+  <data name="Budgets.SavedToast" xml:space="preserve"><value>Bütçe yerel olarak kaydedildi.</value></data>
+  <data name="Budgets.DeletedToast" xml:space="preserve"><value>Bütçe silindi.</value></data>
+  <data name="Budgets.EmptyHint" xml:space="preserve"><value>Hiçbir bütçe otomatik oluşturulmaz. İlk limitinizi tanımlamak için “Bütçe oluştur”a tıklayın.</value></data>
+
+  <data name="Settings.Notifications.Title" xml:space="preserve"><value>Bütçe bildirimleri</value></data>
+  <data name="Settings.Notifications.Desc" xml:space="preserve"><value>Bir bütçe eşiği aşıldığında, ana pencere kapalı olup toplayıcı çalışırken bile yerel işletim sistemi bildirimleri gösterir.</value></data>
+  <data name="Settings.Notifications.BackendLabel" xml:space="preserve"><value>Bildirim arka ucu: {0}</value></data>
+  <data name="Settings.Notifications.TestButton" xml:space="preserve"><value>Test bildirimi gönder</value></data>
+  <data name="Settings.Notifications.TestSent" xml:space="preserve"><value>Test bildirimi gönderildi ({0}).</value></data>
+  <data name="Settings.Notifications.TestUnavailable" xml:space="preserve"><value>Yerel bildirim kullanılamıyor ({0}). İşletim sistemi bildirim ayarlarını denetleyin.</value></data>
+  <data name="Settings.Notifications.TestTitle" xml:space="preserve"><value>Octelyo — Bildirim testi</value></data>
+  <data name="Settings.Notifications.TestBody" xml:space="preserve"><value>Bütçe uyarıları etkindir ve sistemin Odaklanma Yardımı / Rahatsız Etmeyin ayarlarına uyar.</value></data>
+
+  <data name="Settings.Widget.EnabledLabel" xml:space="preserve"><value>Masaüstü aracını etkinleştir</value></data>
+  <data name="Settings.Widget.EnabledDesc" xml:space="preserve"><value>Ana toplayıcıyla paylaşılan hafif kayan hız izleyicisi (varsayılan olarak kapalı). Ana pencereyi kapatsanız da çalışmaya devam eder.</value></data>
+  <data name="Settings.Widget.ModeLabel" xml:space="preserve"><value>Araç modu</value></data>
+  <data name="Settings.Widget.ModeCompact" xml:space="preserve"><value>Kompakt</value></data>
+  <data name="Settings.Widget.ModeGraph" xml:space="preserve"><value>Grafik</value></data>
+  <data name="Settings.Widget.AlwaysOnTopLabel" xml:space="preserve"><value>Her zaman üstte</value></data>
+  <data name="Settings.Widget.AlwaysOnTopDesc" xml:space="preserve"><value>Kayan aracı diğer masaüstü pencerelerinin üzerinde görünür tutar.</value></data>
+  <data name="Settings.Widget.ResetPosition" xml:space="preserve"><value>Araç konumunu sıfırla</value></data>
+  <data name="Settings.Widget.PositionResetToast" xml:space="preserve"><value>Araç konumu birincil ekrana sıfırlandı.</value></data>
+
+  <data name="Widget.Title" xml:space="preserve"><value>Octelyo Aracı</value></data>
+  <data name="Widget.CollectorStopped" xml:space="preserve"><value>Toplayıcı durduruldu</value></data>
+  <data name="Widget.Unavailable" xml:space="preserve"><value>Kullanılamıyor</value></data>
+  <data name="Widget.OpenMain" xml:space="preserve"><value>Octelyo’yu aç</value></data>
+  <data name="Widget.SwitchToGraph" xml:space="preserve"><value>Grafik modu</value></data>
+  <data name="Widget.SwitchToCompact" xml:space="preserve"><value>Kompakt mod</value></data>
+  <data name="Widget.ToggleTopmost" xml:space="preserve"><value>Üstte sabitle</value></data>
+  <data name="Widget.Close" xml:space="preserve"><value>Aracı kapat</value></data>
+  <data name="Widget.Live" xml:space="preserve"><value>Canlı</value></data>
+  <data name="Widget.Paused" xml:space="preserve"><value>Duraklatıldı</value></data>
+  <data name="Widget.Demo" xml:space="preserve"><value>Demo</value></data>
+
+  <!-- M6: Veri yönetimi, yedeklemeler, geri yükleme, tanılama, yerelleştirme iyileştirmeleri -->
+  <data name="Common.None" xml:space="preserve"><value>Yok</value></data>
+  <data name="Interface.Status.Up" xml:space="preserve"><value>Bağlı</value></data>
+  <data name="Interface.Status.Down" xml:space="preserve"><value>Bağlı değil</value></data>
+  <data name="Applications.Category.Browser" xml:space="preserve"><value>Tarayıcı</value></data>
+  <data name="Applications.Category.Dev" xml:space="preserve"><value>Geliştirme</value></data>
+  <data name="Applications.Category.System" xml:space="preserve"><value>Sistem</value></data>
+  <data name="Applications.Category.Media" xml:space="preserve"><value>Medya</value></data>
+  <data name="Applications.Category.Comms" xml:space="preserve"><value>İletişim</value></data>
+  <data name="Applications.Category.Sync" xml:space="preserve"><value>Eşitleme ve Bulut</value></data>
+  <data name="Applications.Category.Other" xml:space="preserve"><value>Diğer</value></data>
+  <data name="Applications.Detail.DonutLegend" xml:space="preserve"><value>Halka: İndirme / Yükleme dağılımı · Merkez: ilişkilendirilen VPN dışı trafikteki pay</value></data>
+  <data name="Budgets.DeleteConfirmPrompt" xml:space="preserve"><value>“{0}” bütçesi silinsin mi? Yapılandırması kaldırılacak, geçmiş eşik kayıtları korunacaktır.</value></data>
+  <data name="Budgets.DeleteConfirmButton" xml:space="preserve"><value>Silmeyi onayla</value></data>
+  <data name="Budgets.PartialRemainingNote" xml:space="preserve"><value>Gösterge niteliğinde (eksik kapsam)</value></data>
+  <data name="Budgets.LimitReached" xml:space="preserve"><value>Limite ulaşıldı</value></data>
+
+  <data name="Notification.Budget.ExceededTitle" xml:space="preserve"><value>Octelyo — {0} aşıldı</value></data>
+  <data name="Notification.Budget.ReachedTitle" xml:space="preserve"><value>Octelyo — {0} limitine ulaşıldı</value></data>
+  <data name="Notification.Budget.ThresholdTitle" xml:space="preserve"><value>Octelyo — {0} (%{1})</value></data>
+  <data name="Notification.Budget.Body" xml:space="preserve"><value>{0} / {1} (%{2})</value></data>
+  <data name="Notification.Budget.BodyPartial" xml:space="preserve"><value>{0} / {1} (%{2}) — kısmi kapsam</value></data>
+
+  <data name="Settings.Data.DbNotCreated" xml:space="preserve"><value>Henüz oluşturulmadı</value></data>
+  <data name="Settings.Data.DbPresent" xml:space="preserve"><value>Mevcut</value></data>
+  <data name="Settings.Data.DbUnreadable" xml:space="preserve"><value>Okunamıyor</value></data>
+  <data name="Settings.Data.Backup.Title" xml:space="preserve"><value>Tam yerel yedekleme</value></data>
+  <data name="Settings.Data.Backup.Desc" xml:space="preserve"><value>Güvenli SQLite anlık görüntülerini kullanarak tüm Octelyo veritabanlarının ve ayarlarının tutarlı bir ZIP arşivini oluşturur (OctetLedger’a asla dokunmaz).</value></data>
+  <data name="Settings.Data.Backup.NowButton" xml:space="preserve"><value>Şimdi yedekle</value></data>
+  <data name="Settings.Data.Backup.AutoLabel" xml:space="preserve"><value>Otomatik haftalık yedeklemeler</value></data>
+  <data name="Settings.Data.Backup.AutoDesc" xml:space="preserve"><value>Varsayılan olarak devre dışıdır. En son 5 otomatik yedeği saklar; elle alınan yedekler döngüyle asla silinmez.</value></data>
+  <data name="Settings.Data.Backup.DirLabel" xml:space="preserve"><value>Yedekleme klasörü</value></data>
+  <data name="Settings.Data.Backup.DirPlaceholder" xml:space="preserve"><value>Varsayılan yerel yedekleme klasörü</value></data>
+  <data name="Settings.Data.Backup.BrowseButton" xml:space="preserve"><value>Göz at…</value></data>
+  <data name="Settings.Data.Backup.Summary" xml:space="preserve"><value>{0} yedek bulundu · Son otomatik: {1} · Klasör: {2}</value></data>
+  <data name="Settings.Data.Backup.IntegrityNote" xml:space="preserve"><value>SHA-256 sağlama toplamları, kriptografik özgünlüğü değil arşiv içindeki dosya bütünlüğünün bozulmaya karşı doğrulanmasını sağlar.</value></data>
+  <data name="Settings.Data.Backup.CreatedToast" xml:space="preserve"><value>Yedek oluşturuldu: {0}</value></data>
+  <data name="Settings.Data.Backup.FailedToast" xml:space="preserve"><value>Yedekleme başarısız: {0}</value></data>
+
+  <data name="Settings.Data.Restore.Title" xml:space="preserve"><value>Yedekten geri yükle</value></data>
+  <data name="Settings.Data.Restore.Desc" xml:space="preserve"><value>Bir güvenlik yedeği oluşturup dosyaları değiştirmeden önce arşiv biçimini, sağlama toplamlarını, veritabanı kimliğini, şema uyumluluğunu ve SQLite bütünlüğünü doğrular.</value></data>
+  <data name="Settings.Data.Restore.PickButton" xml:space="preserve"><value>Yedek seç…</value></data>
+  <data name="Settings.Data.Restore.ConfirmButton" xml:space="preserve"><value>Şimdi geri yükle</value></data>
+  <data name="Settings.Data.Restore.CancelButton" xml:space="preserve"><value>İptal</value></data>
+  <data name="Settings.Data.Restore.Preview" xml:space="preserve"><value>Geçerli yedek “{0}” ({1}, Octelyo {2}). Dosyalar: {3}. Önce mevcut verilerinizin bir güvenlik yedeği oluşturulacaktır.</value></data>
+  <data name="Settings.Data.Restore.Invalid" xml:space="preserve"><value>Yedek reddedildi: {0}</value></data>
+  <data name="Settings.Data.Restore.SucceededToast" xml:space="preserve"><value>Geri yükleme tamamlandı ({0} dosya geri yüklendi).</value></data>
+  <data name="Settings.Data.Restore.FailedToast" xml:space="preserve"><value>Geri yükleme başarısız (geri alındı): {0}</value></data>
+
+  <data name="Settings.Data.Retention.Title" xml:space="preserve"><value>Veri saklama ilkesi</value></data>
+  <data name="Settings.Data.Retention.GlobalNote" xml:space="preserve"><value>Genel toplanmış günlük geçmiş varsayılan olarak süresiz saklanır. Kaldırılan uygulamaların geçmiş trafik kayıtları korunur.</value></data>
+  <data name="Settings.Data.Retention.AppsRawLabel" xml:space="preserve"><value>Uygulama bazlı dakikalık ayrıntı (gün)</value></data>
+  <data name="Settings.Data.Retention.AppsDailyLabel" xml:space="preserve"><value>Uygulama bazlı günlük geçmiş (gün)</value></data>
+  <data name="Settings.Data.Retention.ApplyButton" xml:space="preserve"><value>Saklama süresini uygula</value></data>
+  <data name="Settings.Data.Retention.ConfirmButton" xml:space="preserve"><value>Azaltmayı onayla</value></data>
+  <data name="Settings.Data.Retention.CancelButton" xml:space="preserve"><value>İptal</value></data>
+  <data name="Settings.Data.Retention.ShrinkWarning" xml:space="preserve"><value>Uygulama bazlı saklama süresini {0} dakikalık güne / {1} günlük güne düşürmek daha eski ayrıntılı satırları kalıcı olarak silecektir. Devam etmek için onaylayın.</value></data>
+  <data name="Settings.Data.Retention.SavedToast" xml:space="preserve"><value>Saklama ilkesi güncellendi.</value></data>
+
+  <data name="Settings.Data.Export.Title" xml:space="preserve"><value>Bütçe dışa aktarımları</value></data>
+  <data name="Settings.Data.Export.Desc" xml:space="preserve"><value>Bütçe tanımlarını ve eşik geçmişini güvenli CSV (UTF-8 BOM) veya JSON biçiminde dışa aktarın. İstatistikler ve uygulamalar kendi sayfalarından dışa aktarılabilir.</value></data>
+  <data name="Settings.Data.Export.BudgetsCsv" xml:space="preserve"><value>Bütçe geçmişini dışa aktar (CSV)</value></data>
+  <data name="Settings.Data.Export.BudgetsJson" xml:space="preserve"><value>Bütçeleri dışa aktar (JSON)</value></data>
+
+  <data name="Settings.Data.Diagnostics.Title" xml:space="preserve"><value>Yerel tanılama</value></data>
+  <data name="Settings.Data.Diagnostics.Desc" xml:space="preserve"><value>Anonimleştirilmiş bir destek raporunu önizleyin ve isteğe bağlı olarak dışa aktarın. Kullanıcı adlarını, kişisel yolları, IP adreslerini, ağ adlarını ve trafik geçmişini hariç tutar. Asla otomatik gönderilmez.</value></data>
+  <data name="Settings.Data.Diagnostics.PreviewButton" xml:space="preserve"><value>Raporu önizle</value></data>
+  <data name="Settings.Data.Diagnostics.ExportButton" xml:space="preserve"><value>JSON olarak dışa aktar</value></data>
+
+  <data name="Settings.Data.Delete.Title" xml:space="preserve"><value>Seçmeli veri silme</value></data>
+  <data name="Settings.Data.Delete.Desc" xml:space="preserve"><value>Belirli Octelyo veri kategorilerini geri döndürülemez biçimde kaldırın. OctetLedger’ı veya diğer kullanıcıları asla etkilemez.</value></data>
+  <data name="Settings.Data.Delete.GlobalButton" xml:space="preserve"><value>Genel geçmişi temizle</value></data>
+  <data name="Settings.Data.Delete.AppsButton" xml:space="preserve"><value>Uygulama geçmişini temizle</value></data>
+  <data name="Settings.Data.Delete.BudgetsButton" xml:space="preserve"><value>Bütçe geçmişini temizle</value></data>
+  <data name="Settings.Data.Delete.AllButton" xml:space="preserve"><value>Tüm Octelyo verilerini sıfırla</value></data>
+  <data name="Settings.Data.Delete.ConfirmGlobal" xml:space="preserve"><value>octelyo.db içindeki tüm genel trafik geçmişi kalıcı olarak silinsin mi?</value></data>
+  <data name="Settings.Data.Delete.ConfirmApps" xml:space="preserve"><value>octelyo-apps.db içindeki tüm uygulama bazlı geçmiş kalıcı olarak silinsin mi?</value></data>
+  <data name="Settings.Data.Delete.ConfirmBudgets" xml:space="preserve"><value>Bütçe uyarı geçmişi ve bildirim günlükleri kalıcı olarak silinsin mi (bütçe tanımları kalır)?</value></data>
+  <data name="Settings.Data.Delete.ConfirmAll" xml:space="preserve"><value>Tüm Octelyo geçmişleri, bütçeleri ve tercihleri kalıcı olarak sıfırlansın mı? Bu işlem geri alınamaz.</value></data>
+  <data name="Settings.Data.Delete.ConfirmButton" xml:space="preserve"><value>Silmeyi onayla</value></data>
+  <data name="Settings.Data.Delete.CancelButton" xml:space="preserve"><value>İptal</value></data>
+  <data name="Settings.Data.Delete.DoneToast" xml:space="preserve"><value>Seçilen Octelyo verileri silindi.</value></data>
+
+  <data name="Settings.About.ArchitectureLabel" xml:space="preserve"><value>Sistem ve işlem mimarisi</value></data>
+  <data name="Settings.About.RepoLabel" xml:space="preserve"><value>Kaynak deposu</value></data>
+  <data name="Settings.About.RepoValue" xml:space="preserve"><value>Özel geliştirme deposu (GPL-3.0). Herkese açık sürüm belgeleri v1.0 ile yayımlanacaktır.</value></data>
+</root>

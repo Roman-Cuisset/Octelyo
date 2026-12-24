@@ -1,0 +1,565 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- 应用与窗口 -->
+  <data name="App.Name" xml:space="preserve"><value>Octelyo</value></data>
+  <data name="App.Wordmark" xml:space="preserve"><value>octelyo</value></data>
+  <data name="App.Tagline" xml:space="preserve"><value>本地网络流量监控工具</value></data>
+  <data name="App.WindowTitle" xml:space="preserve"><value>Octelyo — Alpha 0.6.0</value></data>
+  <data name="App.VersionBadge" xml:space="preserve"><value>v0.6.0-alpha</value></data>
+  <data name="App.LogoTooltip" xml:space="preserve"><value>Octelyo — 注重隐私的本地流量监控工具</value></data>
+  <data name="Win.Minimize" xml:space="preserve"><value>最小化</value></data>
+  <data name="Win.Maximize" xml:space="preserve"><value>最大化</value></data>
+  <data name="Win.Restore" xml:space="preserve"><value>还原</value></data>
+  <data name="Win.Close" xml:space="preserve"><value>关闭</value></data>
+  <data name="Win.Fullscreen" xml:space="preserve"><value>切换全屏 (F11)</value></data>
+
+  <!-- 演示横幅 -->
+  <data name="Demo.Badge" xml:space="preserve"><value>演示</value></data>
+  <data name="Demo.Banner" xml:space="preserve"><value>演示预览已启用 — 当前显示为确定性合成数据，仅用于界面预览，绝不会写入您的 SQLite 数据库或作为真实统计数据导出。</value></data>
+  <data name="Demo.Toggle.On" xml:space="preserve"><value>演示数据：开</value></data>
+  <data name="Demo.Toggle.Off" xml:space="preserve"><value>演示预览</value></data>
+  <data name="Demo.Budget.Daily" xml:space="preserve"><value>每日家庭流量配额</value></data>
+  <data name="Demo.Budget.Weekly" xml:space="preserve"><value>每周移动热点流量</value></data>
+  <data name="Demo.Budget.Monthly" xml:space="preserve"><value>每月宽带流量上限</value></data>
+
+  <!-- 导航 -->
+  <data name="Nav.Home" xml:space="preserve"><value>首页</value></data>
+  <data name="Nav.Statistics" xml:space="preserve"><value>统计</value></data>
+  <data name="Nav.Applications" xml:space="preserve"><value>应用</value></data>
+  <data name="Nav.Budgets" xml:space="preserve"><value>预算</value></data>
+  <data name="Nav.Settings" xml:space="preserve"><value>设置</value></data>
+  <data name="Nav.SidebarLabel" xml:space="preserve"><value>主导航</value></data>
+  <data name="Nav.Collapse" xml:space="preserve"><value>收起侧边栏</value></data>
+  <data name="Nav.Expand" xml:space="preserve"><value>展开侧边栏</value></data>
+  <data name="Nav.ShortcutHint" xml:space="preserve"><value>Ctrl+1–5</value></data>
+
+  <!-- 单位与指标 -->
+  <data name="Unit.B" xml:space="preserve"><value>B</value></data>
+  <data name="Unit.KiB" xml:space="preserve"><value>KiB</value></data>
+  <data name="Unit.MiB" xml:space="preserve"><value>MiB</value></data>
+  <data name="Unit.GiB" xml:space="preserve"><value>GiB</value></data>
+  <data name="Unit.TiB" xml:space="preserve"><value>TiB</value></data>
+  <data name="Unit.KB" xml:space="preserve"><value>KB</value></data>
+  <data name="Unit.MB" xml:space="preserve"><value>MB</value></data>
+  <data name="Unit.GB" xml:space="preserve"><value>GB</value></data>
+  <data name="Unit.TB" xml:space="preserve"><value>TB</value></data>
+  <data name="Unit.Bps" xml:space="preserve"><value>B/s</value></data>
+  <data name="Unit.KiBps" xml:space="preserve"><value>KiB/s</value></data>
+  <data name="Unit.MiBps" xml:space="preserve"><value>MiB/s</value></data>
+  <data name="Unit.GiBps" xml:space="preserve"><value>GiB/s</value></data>
+  <data name="Unit.KBps" xml:space="preserve"><value>KB/s</value></data>
+  <data name="Unit.MBps" xml:space="preserve"><value>MB/s</value></data>
+  <data name="Unit.GBps" xml:space="preserve"><value>GB/s</value></data>
+  <data name="Unit.BitPerSec" xml:space="preserve"><value>bit/s</value></data>
+  <data name="Unit.KbitPerSec" xml:space="preserve"><value>kbit/s</value></data>
+  <data name="Unit.MbitPerSec" xml:space="preserve"><value>Mbit/s</value></data>
+  <data name="Unit.GbitPerSec" xml:space="preserve"><value>Gbit/s</value></data>
+  <data name="Metric.Download" xml:space="preserve"><value>下载</value></data>
+  <data name="Metric.Upload" xml:space="preserve"><value>上传</value></data>
+  <data name="Metric.Total" xml:space="preserve"><value>总计</value></data>
+  <data name="Metric.TotalBoth" xml:space="preserve"><value>双向 + 总计</value></data>
+  <data name="Metric.Share" xml:space="preserve"><value>占比</value></data>
+  <data name="Metric.NotMeasured" xml:space="preserve"><value>暂无数据</value></data>
+  <data name="Chart.MissingData" xml:space="preserve"><value>此时段未采集到数据</value></data>
+  <data name="Common.PlannedBadge.M3" xml:space="preserve"><value>M3 · 0.3.0 Alpha</value></data>
+  <data name="Common.PlannedBadge.M4" xml:space="preserve"><value>M4 · 0.4.0 Alpha</value></data>
+  <data name="Common.PlannedBadge.M5" xml:space="preserve"><value>M5 · 0.6.0 Alpha</value></data>
+  <data name="Common.Refresh" xml:space="preserve"><value>刷新</value></data>
+  <data name="Common.AllInterfaces" xml:space="preserve"><value>自动（仅物理接口）</value></data>
+  <data name="Common.AllDetectedInterfaces" xml:space="preserve"><value>所有已检测到的接口</value></data>
+
+  <!-- 采集器状态 -->
+  <data name="Collector.State.Running" xml:space="preserve"><value>正在持续采集</value></data>
+  <data name="Collector.State.Stopped" xml:space="preserve"><value>已停止</value></data>
+  <data name="Collector.State.ConsentPending" xml:space="preserve"><value>等待采集授权</value></data>
+  <data name="Collector.State.Error" xml:space="preserve"><value>采集器错误</value></data>
+  <data name="Collector.State.Starting" xml:space="preserve"><value>正在启动采集器…</value></data>
+
+  <!-- 首页 -->
+  <data name="Home.Title" xml:space="preserve"><value>概览</value></data>
+  <data name="Home.Subtitle" xml:space="preserve"><value>本地网络连接实时状态与已记录流量概况。</value></data>
+  <data name="Home.Status.Label" xml:space="preserve"><value>采集器</value></data>
+  <data name="Home.Status.Idle" xml:space="preserve"><value>已停止 — 授权采集后开始记录</value></data>
+  <data name="Home.Status.Demo" xml:space="preserve"><value>模拟预览（未记录）</value></data>
+  <data name="Home.Connection.Label" xml:space="preserve"><value>活动连接</value></data>
+  <data name="Home.Connection.None" xml:space="preserve"><value>未检测到活动的物理接口</value></data>
+  <data name="Home.Connection.Count.One" xml:space="preserve"><value>{0} 个活动接口</value></data>
+  <data name="Home.Connection.Count.Other" xml:space="preserve"><value>{0} 个活动接口</value></data>
+  <data name="Home.Kpi.DownloadRate" xml:space="preserve"><value>下载速率</value></data>
+  <data name="Home.Kpi.UploadRate" xml:space="preserve"><value>上传速率</value></data>
+  <data name="Home.Kpi.TodayTotal" xml:space="preserve"><value>今日用量</value></data>
+  <data name="Home.Kpi.MonthTotal" xml:space="preserve"><value>本月用量</value></data>
+  <data name="Home.Kpi.Engine" xml:space="preserve"><value>本地引擎</value></data>
+  <data name="Home.Kpi.RateHint" xml:space="preserve"><value>实时测量（单调递增）</value></data>
+  <data name="Home.Kpi.RateUnavailable" xml:space="preserve"><value>不可用</value></data>
+  <data name="Home.Kpi.TodayHint" xml:space="preserve"><value>物理适配器（含局域网与 VPN 开销）</value></data>
+  <data name="Home.Kpi.MonthHint" xml:space="preserve"><value>本月已记录总计</value></data>
+  <data name="Home.Kpi.DemoHint" xml:space="preserve"><value>合成预览</value></data>
+  <data name="Home.Chart.Title" xml:space="preserve"><value>流量趋势（今日）</value></data>
+  <data name="Home.Chart.Subtitle" xml:space="preserve"><value>滚轮缩放，双击重置视图。缺失时段保持断开，不做连线。</value></data>
+  <data name="Home.Chart.Empty" xml:space="preserve"><value>今日尚无已记录流量。请在“设置”或“首次使用向导”中授权本地采集，以开始测量真实流量。</value></data>
+  <data name="Home.Split.Title" xml:space="preserve"><value>流量分布</value></data>
+  <data name="Home.Split.Empty" xml:space="preserve"><value>正在等待测量样本</value></data>
+  <data name="Home.Period.Title" xml:space="preserve"><value>测量说明</value></data>
+  <data name="Home.Period.Body" xml:space="preserve"><value>物理适配器计数器包含本地局域网流量及 VPN 封装开销，并不等同于运营商计费的精确互联网流量。数据 100% 存储于本地 SQLite，并与 OctetLedger 完全隔离。</value></data>
+  <data name="Home.TopApps.Title" xml:space="preserve"><value>高流量应用</value></data>
+  <data name="Home.TopApps.Empty" xml:space="preserve"><value>按应用监控已禁用。如有需要，请在“设置 → 采集”中启用。</value></data>
+  <data name="Home.Budgets.Title" xml:space="preserve"><value>活动预算</value></data>
+  <data name="Home.Budgets.Empty" xml:space="preserve"><value>未配置活动预算。可在“预算”页面创建。</value></data>
+  <data name="Home.OpenOnboarding" xml:space="preserve"><value>首次使用向导</value></data>
+  <data name="Home.ViewAll" xml:space="preserve"><value>打开</value></data>
+
+  <!-- 统计 -->
+  <data name="Statistics.Title" xml:space="preserve"><value>统计</value></data>
+  <data name="Statistics.Subtitle" xml:space="preserve"><value>按时间段和网络接口分析历史网络流量。</value></data>
+  <data name="Statistics.Period.Label" xml:space="preserve"><value>时间段</value></data>
+  <data name="Statistics.Period.Today" xml:space="preserve"><value>今天</value></data>
+  <data name="Statistics.Period.Yesterday" xml:space="preserve"><value>昨天</value></data>
+  <data name="Statistics.Period.Last7Days" xml:space="preserve"><value>最近 7 天</value></data>
+  <data name="Statistics.Period.Last30Days" xml:space="preserve"><value>最近 30 天</value></data>
+  <data name="Statistics.Period.CurrentMonth" xml:space="preserve"><value>本月</value></data>
+  <data name="Statistics.Period.PreviousMonth" xml:space="preserve"><value>上月</value></data>
+  <data name="Statistics.Period.CurrentYear" xml:space="preserve"><value>今年</value></data>
+  <data name="Statistics.Period.PreviousYear" xml:space="preserve"><value>去年</value></data>
+  <data name="Statistics.Period.AllHistory" xml:space="preserve"><value>全部历史</value></data>
+  <data name="Statistics.Period.Custom" xml:space="preserve"><value>自定义范围</value></data>
+  <data name="Statistics.CustomFrom" xml:space="preserve"><value>开始</value></data>
+  <data name="Statistics.CustomTo" xml:space="preserve"><value>结束</value></data>
+  <data name="Statistics.Granularity.Hour" xml:space="preserve"><value>粒度：按小时</value></data>
+  <data name="Statistics.Granularity.Day" xml:space="preserve"><value>粒度：按天</value></data>
+  <data name="Statistics.Granularity.Month" xml:space="preserve"><value>粒度：按月</value></data>
+  <data name="Statistics.Granularity.Minute" xml:space="preserve"><value>粒度：按分钟</value></data>
+  <data name="Statistics.Comparison.Label" xml:space="preserve"><value>较上一周期：{0}</value></data>
+  <data name="Statistics.Comparison.Unavailable" xml:space="preserve"><value>无上一周期数据可供对比</value></data>
+  <data name="Statistics.MissingDataWarning" xml:space="preserve"><value>此时间段内部分区间存在数据缺失（采集器停止、系统休眠或计数器重置）。缺失区间不会使用估算值填充。</value></data>
+  <data name="Statistics.Interface.Label" xml:space="preserve"><value>网络接口</value></data>
+  <data name="Statistics.Direction.Label" xml:space="preserve"><value>数据系列筛选</value></data>
+  <data name="Statistics.ChartStyle.Label" xml:space="preserve"><value>图表类型</value></data>
+  <data name="Statistics.ChartStyle.Area" xml:space="preserve"><value>面积图</value></data>
+  <data name="Statistics.ChartStyle.Line" xml:space="preserve"><value>折线图</value></data>
+  <data name="Statistics.ChartStyle.Bar" xml:space="preserve"><value>柱状图</value></data>
+  <data name="Statistics.Export.Label" xml:space="preserve"><value>导出</value></data>
+  <data name="Statistics.Export.Csv" xml:space="preserve"><value>导出 CSV</value></data>
+  <data name="Statistics.Export.Json" xml:space="preserve"><value>导出 JSON</value></data>
+  <data name="Statistics.Export.Tooltip" xml:space="preserve"><value>将当前显示的真实统计数据导出为 UTF-8 CSV 或 JSON。</value></data>
+  <data name="Statistics.Export.DemoBlocked" xml:space="preserve"><value>演示预览数据无法作为真实统计数据导出。</value></data>
+  <data name="Statistics.Export.Saved" xml:space="preserve"><value>导出已保存至 {0}</value></data>
+  <data name="Statistics.Export.Failed" xml:space="preserve"><value>导出失败：{0}</value></data>
+  <data name="Statistics.Table.Title" xml:space="preserve"><value>详细明细</value></data>
+  <data name="Statistics.Table.ColPeriod" xml:space="preserve"><value>时间段</value></data>
+  <data name="Statistics.Table.ColDownload" xml:space="preserve"><value>下载</value></data>
+  <data name="Statistics.Table.ColUpload" xml:space="preserve"><value>上传</value></data>
+  <data name="Statistics.Table.ColTotal" xml:space="preserve"><value>总计</value></data>
+  <data name="Statistics.Table.ColPrecision" xml:space="preserve"><value>状态</value></data>
+  <data name="Statistics.Precision.Raw" xml:space="preserve"><value>已测量</value></data>
+  <data name="Statistics.Precision.Archive" xml:space="preserve"><value>每日归档</value></data>
+  <data name="Statistics.Precision.Mixed" xml:space="preserve"><value>混合</value></data>
+  <data name="Statistics.Precision.Gap" xml:space="preserve"><value>缺失</value></data>
+  <data name="Statistics.Precision.Demo" xml:space="preserve"><value>演示</value></data>
+  <data name="Statistics.Precision.NoTraffic" xml:space="preserve"><value>无流量</value></data>
+  <data name="Statistics.Empty" xml:space="preserve"><value>所选时间段和接口筛选条件下暂无已记录流量。</value></data>
+  <data name="Statistics.Summary.Peak" xml:space="preserve"><value>峰值区间</value></data>
+  <data name="Statistics.Summary.Average" xml:space="preserve"><value>区间均值</value></data>
+  <data name="Statistics.CustomHint" xml:space="preserve"><value>在下方选择起止日期。粒度会自动适配（3 天内按小时，120 天内按天，超过则按月）。</value></data>
+
+  <!-- 应用 -->
+  <data name="Applications.Title" xml:space="preserve"><value>应用</value></data>
+  <data name="Applications.Subtitle" xml:space="preserve"><value>利用操作系统原生跟踪统计各应用的网络流量，无需自定义内核驱动。</value></data>
+  <data name="Applications.DisabledBanner" xml:space="preserve"><value>按应用监控默认禁用。请在“设置 → 采集”中启用以开始本地流量归因（需要 Windows 管理员权限或“Performance Log Users”组成员身份）。</value></data>
+  <data name="Applications.SearchPlaceholder" xml:space="preserve"><value>搜索应用…</value></data>
+  <data name="Applications.Sort.Label" xml:space="preserve"><value>排序方式</value></data>
+  <data name="Applications.Sort.Total" xml:space="preserve"><value>总计</value></data>
+  <data name="Applications.Sort.Download" xml:space="preserve"><value>下载</value></data>
+  <data name="Applications.Sort.Upload" xml:space="preserve"><value>上传</value></data>
+  <data name="Applications.Sort.Share" xml:space="preserve"><value>占比</value></data>
+  <data name="Applications.Sort.Name" xml:space="preserve"><value>名称</value></data>
+  <data name="Applications.Col.App" xml:space="preserve"><value>应用程序</value></data>
+  <data name="Applications.Col.Trend" xml:space="preserve"><value>趋势</value></data>
+  <data name="Applications.Detail.Title" xml:space="preserve"><value>应用详情</value></data>
+  <data name="Applications.Detail.Empty" xml:space="preserve"><value>选择一个应用以查看其流量分布、协议及历史记录。</value></data>
+  <data name="Applications.Empty" xml:space="preserve"><value>此时间段内暂无已归因的应用流量。</value></data>
+  <data name="Applications.State.Disabled.Title" xml:space="preserve"><value>按应用监控已禁用</value></data>
+  <data name="Applications.State.Disabled.Body" xml:space="preserve"><value>默认禁用，后台捕获零开销。如有需要，请在“设置 → 采集”中启用。</value></data>
+  <data name="Applications.State.ActiveNoData.Title" xml:space="preserve"><value>监控已启用 — 等待数据</value></data>
+  <data name="Applications.State.ActiveNoData.Body" xml:space="preserve"><value>此时段内尚未有已归因的应用流量写入存储。数据会先在内存中聚合，然后再保存到 SQLite。</value></data>
+  <data name="Applications.State.CollectorStopped.Title" xml:space="preserve"><value>采集器已停止</value></data>
+  <data name="Applications.State.CollectorStopped.Body" xml:space="preserve"><value>独立采集器当前未运行。请在“设置 → 采集”中启动采集以捕获新流量。现有历史记录仍可查看。</value></data>
+  <data name="Applications.State.InsufficientPrivileges.Title" xml:space="preserve"><value>操作系统权限不足</value></data>
+  <data name="Applications.State.InsufficientPrivileges.Body" xml:space="preserve"><value>您的系统需要管理员权限或“Performance Log Users”组成员身份才能按应用监控流量。Octelyo 绝不会自动修改系统用户组或安全策略。</value></data>
+  <data name="Applications.State.Partial.Title" xml:space="preserve"><value>检测到部分测量数据</value></data>
+  <data name="Applications.State.Partial.Body" xml:space="preserve"><value>部分时段存在跟踪事件丢失或未识别的短时进程。总计数值绝不会为掩盖缺失而估算或按比例放大。</value></data>
+  <data name="Applications.State.Unavailable.Title" xml:space="preserve"><value>当前平台暂不支持</value></data>
+  <data name="Applications.State.Unavailable.Body" xml:space="preserve"><value>针对 Linux 和 macOS 的原生按应用监控已规划在后续里程碑中提供。</value></data>
+  <data name="Applications.State.Error.Title" xml:space="preserve"><value>采集错误</value></data>
+  <data name="Applications.State.Error.Body" xml:space="preserve"><value>按应用捕获遇到错误：{0}</value></data>
+  <data name="Applications.Summary.Attributed" xml:space="preserve"><value>已归因（非 VPN）</value></data>
+  <data name="Applications.Summary.GlobalRef" xml:space="preserve"><value>物理接口参考值</value></data>
+  <data name="Applications.Summary.GlobalRefHint" xml:space="preserve"><value>属于不同网络层（包含协议头、局域网及 VPN 封装）。绝不会从应用流量中扣减。</value></data>
+  <data name="Applications.Summary.VpnSeparate" xml:space="preserve"><value>VPN 隧道进程</value></data>
+  <data name="Applications.Summary.VpnSeparateHint" xml:space="preserve"><value>单独统计，避免与各应用流量一起重复计算加密隧道流量。</value></data>
+  <data name="Applications.Summary.Unidentified" xml:space="preserve"><value>未识别进程</value></data>
+  <data name="Applications.Summary.ShareDenom" xml:space="preserve"><value>占比分母：已归因的非 VPN 应用流量。</value></data>
+  <data name="Applications.ShowHidden" xml:space="preserve"><value>显示隐藏项</value></data>
+  <data name="Applications.HideButton" xml:space="preserve"><value>从列表中隐藏</value></data>
+  <data name="Applications.UnhideButton" xml:space="preserve"><value>在列表中显示</value></data>
+  <data name="Applications.Badge.Vpn" xml:space="preserve"><value>VPN</value></data>
+  <data name="Applications.Badge.System" xml:space="preserve"><value>系统</value></data>
+  <data name="Applications.Badge.Partial" xml:space="preserve"><value>部分</value></data>
+  <data name="Applications.Badge.Hidden" xml:space="preserve"><value>已隐藏</value></data>
+  <data name="Applications.Badge.Unidentified" xml:space="preserve"><value>未识别</value></data>
+  <data name="Applications.Detail.Protocols" xml:space="preserve"><value>协议分布</value></data>
+  <data name="Applications.Detail.Tcp" xml:space="preserve"><value>TCP</value></data>
+  <data name="Applications.Detail.Udp" xml:space="preserve"><value>UDP</value></data>
+  <data name="Applications.Detail.LiveRate" xml:space="preserve"><value>实时速率</value></data>
+  <data name="Applications.Detail.History" xml:space="preserve"><value>单个应用历史</value></data>
+  <data name="Applications.Detail.Executable" xml:space="preserve"><value>可执行文件</value></data>
+  <data name="Applications.Detail.Publisher" xml:space="preserve"><value>发布者</value></data>
+  <data name="Applications.Export.DemoBlocked" xml:space="preserve"><value>演示预览数据无法作为真实应用统计数据导出。</value></data>
+  <data name="Applications.Export.Tooltip" xml:space="preserve"><value>导出真实按应用统计数据（UTF-8，字节）</value></data>
+  <data name="Applications.PrivacyNote" xml:space="preserve"><value>隐私声明：仅在本地保留进程标识、方向、协议（TCP/UDP）和字节计数。不记录任何 URL、DNS、远程 IP、负载内容或命令行。</value></data>
+  <data name="Applications.TrendTitle" xml:space="preserve"><value>已归因流量趋势（不含 VPN 外层封装）</value></data>
+  <data name="Applications.OpenSettings" xml:space="preserve"><value>打开设置</value></data>
+  <data name="Common.On" xml:space="preserve"><value>开</value></data>
+  <data name="Common.Off" xml:space="preserve"><value>关</value></data>
+  <data name="Apps.Category.Browser" xml:space="preserve"><value>网页浏览器</value></data>
+  <data name="Apps.Category.Media" xml:space="preserve"><value>媒体与流媒体</value></data>
+  <data name="Apps.Category.Sync" xml:space="preserve"><value>文件同步</value></data>
+  <data name="Apps.Category.Dev" xml:space="preserve"><value>开发工具</value></data>
+  <data name="Apps.Category.Comms" xml:space="preserve"><value>即时通讯</value></data>
+  <data name="Apps.Category.System" xml:space="preserve"><value>操作系统</value></data>
+
+  <!-- 预算 -->
+  <data name="Budgets.Title" xml:space="preserve"><value>预算</value></data>
+  <data name="Budgets.Subtitle" xml:space="preserve"><value>每日、每周与每月流量配额，提供本地预测与阈值提醒。</value></data>
+  <data name="Budgets.CreateButton" xml:space="preserve"><value>创建预算</value></data>
+  <data name="Budgets.CreateTooltip" xml:space="preserve"><value>定义带阈值通知的自定义流量上限。</value></data>
+  <data name="Budgets.Empty.Title" xml:space="preserve"><value>未配置预算</value></data>
+  <data name="Budgets.Empty.Body" xml:space="preserve"><value>Octelyo 不会自动创建任何预算。可添加每日、每周或每月配额，用于跟踪消耗并接收可选的本地提醒。</value></data>
+  <data name="Budgets.Period.Daily" xml:space="preserve"><value>每日</value></data>
+  <data name="Budgets.Period.Weekly" xml:space="preserve"><value>每周</value></data>
+  <data name="Budgets.Period.Monthly" xml:space="preserve"><value>每月</value></data>
+  <data name="Budgets.Used" xml:space="preserve"><value>已使用</value></data>
+  <data name="Budgets.Remaining" xml:space="preserve"><value>剩余</value></data>
+  <data name="Budgets.Threshold" xml:space="preserve"><value>提醒阈值</value></data>
+  <data name="Budgets.Forecast" xml:space="preserve"><value>预测</value></data>
+  <data name="Budgets.Status.Warning" xml:space="preserve"><value>接近阈值</value></data>
+  <data name="Budgets.Status.Ok" xml:space="preserve"><value>进度正常</value></data>
+  <data name="Budgets.NoticeM5" xml:space="preserve"><value>预算跟踪、桌面通知及可选小组件计划于里程碑 5（0.6.0 Alpha）推出。</value></data>
+
+  <!-- 设置 -->
+  <data name="Settings.Title" xml:space="preserve"><value>设置</value></data>
+  <data name="Settings.Subtitle" xml:space="preserve"><value>自定义外观、语言、采集控制以及本地数据诊断。</value></data>
+  <data name="Settings.Cat.Appearance" xml:space="preserve"><value>外观</value></data>
+  <data name="Settings.Cat.General" xml:space="preserve"><value>常规</value></data>
+  <data name="Settings.Cat.Collection" xml:space="preserve"><value>采集</value></data>
+  <data name="Settings.Cat.Data" xml:space="preserve"><value>数据</value></data>
+  <data name="Settings.Cat.About" xml:space="preserve"><value>关于</value></data>
+
+  <data name="Settings.Theme.Label" xml:space="preserve"><value>主题</value></data>
+  <data name="Settings.Theme.System" xml:space="preserve"><value>跟随系统</value></data>
+  <data name="Settings.Theme.Light" xml:space="preserve"><value>浅色</value></data>
+  <data name="Settings.Theme.Dark" xml:space="preserve"><value>深色</value></data>
+  <data name="Settings.Palette.Label" xml:space="preserve"><value>强调色板</value></data>
+  <data name="Settings.Palette.Note" xml:space="preserve"><value>色板颜色独立于浅色/深色模式。官方 Octelyo 徽标始终保留其品牌配色。</value></data>
+  <data name="Settings.Palette.TurquoiseIndigo" xml:space="preserve"><value>青绿与靛蓝（默认）</value></data>
+  <data name="Settings.Palette.Indigo" xml:space="preserve"><value>靛蓝</value></data>
+  <data name="Settings.Palette.Blue" xml:space="preserve"><value>蓝色</value></data>
+  <data name="Settings.Palette.Emerald" xml:space="preserve"><value>翡翠绿</value></data>
+  <data name="Settings.Navigation.Label" xml:space="preserve"><value>侧边栏布局</value></data>
+  <data name="Settings.Navigation.Expanded" xml:space="preserve"><value>展开</value></data>
+  <data name="Settings.Navigation.Compact" xml:space="preserve"><value>紧凑（仅图标）</value></data>
+  <data name="Settings.ReduceAnimations.Label" xml:space="preserve"><value>减少动画</value></data>
+  <data name="Settings.ReduceAnimations.Desc" xml:space="preserve"><value>减少动态过渡效果以提升视觉舒适度并降低资源开销。</value></data>
+
+  <data name="Settings.Language.Label" xml:space="preserve"><value>语言</value></data>
+  <data name="Settings.Language.Note" xml:space="preserve"><value>提供 15 种语言的完整离线翻译。若某个词条缺失，将自动回退为英语。</value></data>
+  <data name="Settings.LocalePreview.Label" xml:space="preserve"><value>区域格式预览</value></data>
+  <data name="Settings.AutoUnits.Label" xml:space="preserve"><value>自动单位</value></data>
+  <data name="Settings.AutoUnits.Desc" xml:space="preserve"><value>根据数值大小自动缩放到合适的单位量级。</value></data>
+  <data name="Settings.UnitSystem.Label" xml:space="preserve"><value>单位制</value></data>
+  <data name="Settings.UnitSystem.Binary" xml:space="preserve"><value>二进制（IEC：KiB、MiB、GiB）</value></data>
+  <data name="Settings.UnitSystem.Decimal" xml:space="preserve"><value>十进制（SI：KB、MB、GB）</value></data>
+  <data name="Settings.UseBits.Label" xml:space="preserve"><value>以比特每秒显示速率</value></data>
+  <data name="Settings.UseBits.Desc" xml:space="preserve"><value>显示为 bit/s、kbit/s、Mbit/s、Gbit/s，而非基于字节的速率（绝不混用 MiB/s 与 Mbit/s）。</value></data>
+  <data name="Settings.AutoStart.Label" xml:space="preserve"><value>登录时启动（计划中）</value></data>
+  <data name="Settings.AutoStart.Desc" xml:space="preserve"><value>此预览版本尚不支持随用户会话自动启动。</value></data>
+  <data name="Settings.Updates.Label" xml:space="preserve"><value>检查更新（计划中）</value></data>
+  <data name="Settings.Updates.Desc" xml:space="preserve"><value>此预览版本不会发起任何网络更新请求。自动安装功能保持禁用。</value></data>
+  <data name="Settings.Widget.Label" xml:space="preserve"><value>桌面小组件</value></data>
+  <data name="Settings.Widget.Desc" xml:space="preserve"><value>可选的紧凑型流量小组件 — 初始默认禁用。</value></data>
+  <data name="Settings.ReopenOnboarding" xml:space="preserve"><value>重新查看首次使用向导</value></data>
+
+  <data name="Settings.Collection.StatusLabel" xml:space="preserve"><value>后台采集器</value></data>
+  <data name="Settings.Collection.StatusBody" xml:space="preserve"><value>只要采集处于启用状态，独立采集器在您关闭主窗口后仍会在后台继续记录。禁用它将停止采集，同时保留全部历史数据。</value></data>
+  <data name="Settings.Collection.EnableLabel" xml:space="preserve"><value>启用连续本地采集</value></data>
+  <data name="Settings.Collection.EnableDesc" xml:space="preserve"><value>每分钟在本地记录一次接口字节计数器。禁用后会保留现有历史记录。</value></data>
+  <data name="Settings.Collection.SampleNow" xml:space="preserve"><value>立即采集</value></data>
+  <data name="Settings.Collection.PerAppLabel" xml:space="preserve"><value>按应用监控</value></data>
+  <data name="Settings.Collection.PerAppDesc" xml:space="preserve"><value>默认禁用。在本地按应用测量流量，无需自定义驱动，也不记录 URL、IP 地址或 DNS 查询。需要管理员权限或“Performance Log Users”用户组身份。</value></data>
+  <data name="Settings.Collection.PerAppToggledOn" xml:space="preserve"><value>已在设置中启用按应用监控。</value></data>
+  <data name="Settings.Collection.PerAppToggledOff" xml:space="preserve"><value>按应用监控已禁用。历史数据已保留。</value></data>
+  <data name="Settings.Collection.AuthorizedLabel" xml:space="preserve"><value>采集已授权</value></data>
+  <data name="Settings.Collection.ActiveCollectorLabel" xml:space="preserve"><value>活动采集器</value></data>
+  <data name="Settings.Collection.ConsentLabel" xml:space="preserve"><value>授权状态</value></data>
+  <data name="Settings.Collection.ConsentPending" xml:space="preserve"><value>未授权 — 未经您的确认，Octelyo 绝不会启动连续采集。</value></data>
+  <data name="Settings.Collection.ConsentGranted" xml:space="preserve"><value>已授权 — 独立采集器在本地运行，关闭窗口后仍会继续。</value></data>
+  <data name="Settings.Collection.Diagnostics" xml:space="preserve"><value>采集器诊断</value></data>
+  <data name="Settings.Collection.InterfacesTitle" xml:space="preserve"><value>网络接口与防重复计数</value></data>
+  <data name="Settings.Collection.InterfacesNote" xml:space="preserve"><value>默认情况下，Octelyo 仅统计物理适配器（以太网、Wi-Fi），避免 VPN 隧道和虚拟交换机被重复计算。物理计数器仍包含局域网流量和 VPN 开销。</value></data>
+  <data name="Settings.Collection.ManualMode" xml:space="preserve"><value>手动选择接口（高级）</value></data>
+  <data name="Settings.Collection.Included" xml:space="preserve"><value>已包含</value></data>
+  <data name="Settings.Collection.Excluded" xml:space="preserve"><value>已排除</value></data>
+  <data name="Interface.Reason.included_physical" xml:space="preserve"><value>物理适配器 — 自动包含以避免重复计数</value></data>
+  <data name="Interface.Reason.included_manual" xml:space="preserve"><value>通过手动选择包含</value></data>
+  <data name="Interface.Reason.excluded_loopback" xml:space="preserve"><value>已排除 — 本地回环流量（仅限本机内部）</value></data>
+  <data name="Interface.Reason.excluded_vpn" xml:space="preserve"><value>已排除 — VPN/隧道流量已在物理适配器上统计</value></data>
+  <data name="Interface.Reason.excluded_hypervisor" xml:space="preserve"><value>已排除 — 虚拟交换机（Hyper-V / WSL / VM）</value></data>
+  <data name="Interface.Reason.excluded_virtual" xml:space="preserve"><value>已排除 — 虚拟或非物理接口</value></data>
+  <data name="Interface.Reason.excluded_manual" xml:space="preserve"><value>通过手动选择排除</value></data>
+  <data name="Interface.Reason.excluded_other" xml:space="preserve"><value>已排除 — 未被选作主物理接口</value></data>
+  <data name="Interface.Class.Physical" xml:space="preserve"><value>物理</value></data>
+  <data name="Interface.Class.VirtualVpn" xml:space="preserve"><value>VPN</value></data>
+  <data name="Interface.Class.VirtualHypervisor" xml:space="preserve"><value>虚拟交换机</value></data>
+  <data name="Interface.Class.Loopback" xml:space="preserve"><value>回环</value></data>
+  <data name="Interface.Class.VirtualOther" xml:space="preserve"><value>虚拟</value></data>
+
+  <data name="Settings.DataDir.Label" xml:space="preserve"><value>数据目录</value></data>
+  <data name="Settings.Data.DbPath" xml:space="preserve"><value>数据库文件</value></data>
+  <data name="Settings.Data.DbStats" xml:space="preserve"><value>数据库摘要</value></data>
+  <data name="Settings.Data.DbStatsValue" xml:space="preserve"><value>{0} · {1} 个接口 · {2} 条分钟记录</value></data>
+  <data name="Settings.Data.CheckIntegrity" xml:space="preserve"><value>检查完整性</value></data>
+  <data name="Settings.Data.IntegrityOk" xml:space="preserve"><value>数据库完整性检查已通过 (ok)。</value></data>
+  <data name="Settings.Data.IntegrityFailed" xml:space="preserve"><value>完整性检查发现问题：{0}</value></data>
+  <data name="Settings.Data.Retention" xml:space="preserve"><value>历史保留策略</value></data>
+  <data name="Settings.Data.RetentionValue" xml:space="preserve"><value>分钟明细保留 {0} 天（涵盖 48 小时分钟视图与 90 天小时汇总）；每日归档永久保留。</value></data>
+  <data name="Settings.Data.BackupNote" xml:space="preserve"><value>Octelyo 将其数据库与 OctetLedger 分开存储。损坏的数据库绝不会被自动删除。请使用下方的完整 ZIP 备份功能进行安全归档和恢复。</value></data>
+  <data name="Settings.Data.DemoNote" xml:space="preserve"><value>演示预览仅在内存中使用确定性数据，绝不会写入您的 SQLite 数据库。</value></data>
+  <data name="Settings.Data.ImportTitle" xml:space="preserve"><value>导入 OctetLedger 历史记录（副本或测试数据）</value></data>
+  <data name="Settings.Data.ImportNote" xml:space="preserve"><value>以只读方式打开所选文件，检测精确重复项与模糊重叠项，先创建 octelyo.db 的备份，然后以原子方式导入且不会重复计数。</value></data>
+  <data name="Settings.Data.ImportPickButton" xml:space="preserve"><value>选择数据库副本…</value></data>
+  <data name="Settings.Data.ImportConfirmButton" xml:space="preserve"><value>确认原子导入</value></data>
+  <data name="Settings.Data.ImportCancelButton" xml:space="preserve"><value>取消</value></data>
+  <data name="Settings.Data.ImportSuccess" xml:space="preserve"><value>导入完成：已导入 {0} 条分钟记录、{1} 条天记录；已跳过 {2} 条重复项和 {3} 条模糊行。</value></data>
+  <data name="Settings.Data.ImportFailed" xml:space="preserve"><value>导入失败（数据库已完整保留）：{0}</value></data>
+
+  <data name="Settings.About.Desc" xml:space="preserve"><value>免费、开源、跨平台的本地网络流量监控工具，专为清晰度与隐私保护而设计。</value></data>
+  <data name="Settings.Engine.Label" xml:space="preserve"><value>共享引擎</value></data>
+  <data name="Settings.About.LicenseLabel" xml:space="preserve"><value>许可证</value></data>
+  <data name="Settings.About.LicenseValue" xml:space="preserve"><value>GNU 通用公共许可证 v3.0 (GPL-3.0)</value></data>
+  <data name="Settings.About.PrivacyLabel" xml:space="preserve"><value>隐私承诺</value></data>
+  <data name="Settings.About.PrivacyValue" xml:space="preserve"><value>100% 本地处理 · 零遥测 · 零广告 · 零账号 · 零云服务</value></data>
+  <data name="Settings.About.ThirdPartyLabel" xml:space="preserve"><value>第三方组件</value></data>
+  <data name="Settings.About.ThirdPartyValue" xml:space="preserve"><value>OctetLedger.Core (MIT), Avalonia UI (MIT), CommunityToolkit.Mvvm (MIT), Microsoft.Data.Sqlite (MIT), SQLitePCLRaw (Apache-2.0)。完整声明见 THIRD_PARTY_NOTICES.md。</value></data>
+
+  <!-- 首次使用向导 -->
+  <data name="Onboarding.Title" xml:space="preserve"><value>欢迎使用 Octelyo</value></data>
+  <data name="Onboarding.Subtitle" xml:space="preserve"><value>隐私优先的本地网络监控 — 无遥测、无账号、无云服务。请在下方确认您的初始偏好设置。</value></data>
+  <data name="Onboarding.Opt.Language" xml:space="preserve"><value>检测到的语言</value></data>
+  <data name="Onboarding.Opt.Theme" xml:space="preserve"><value>主题（默认跟随系统）</value></data>
+  <data name="Onboarding.Opt.Collection" xml:space="preserve"><value>授权本地网络流量采集（仅统计每个接口的字节数 — 不记录 URL、不采集数据包内容、100% 本地运行）</value></data>
+  <data name="Onboarding.Opt.CollectionExplain" xml:space="preserve"><value>在您确认之前不会启动任何采集。若已授权，关闭窗口后独立采集器仍会保持运行；日后禁用也会保留您的历史数据。</value></data>
+  <data name="Onboarding.Opt.AutoStart" xml:space="preserve"><value>登录时启动（计划中 — 未启用）</value></data>
+  <data name="Onboarding.Opt.Updates" xml:space="preserve"><value>检查更新（计划中 — 未启用）</value></data>
+  <data name="Onboarding.DefaultsNote" xml:space="preserve"><value>默认禁用项：按应用监控、桌面小组件、预设预算（无）、自动启动、自动更新以及遥测（完全不存在）。</value></data>
+  <data name="Onboarding.Action.Skip" xml:space="preserve"><value>稍后决定</value></data>
+  <data name="Onboarding.Action.Save" xml:space="preserve"><value>确认偏好设置</value></data>
+  <data name="Onboarding.SavedNotice" xml:space="preserve"><value>偏好设置已保存在本地。采集授权已更新。</value></data>
+  <data name="Onboarding.SavedWithStart" xml:space="preserve"><value>偏好设置已保存，本地采集器已启动。</value></data>
+  <data name="Onboarding.SavedWithoutStart" xml:space="preserve"><value>偏好设置已保存。本地采集仍处于停止状态。</value></data>
+  <data name="Settings.Collection.ToggledOn" xml:space="preserve"><value>本地采集器已启动。</value></data>
+  <data name="Settings.Collection.ToggledOff" xml:space="preserve"><value>本地采集已停止。现有历史数据已保留。</value></data>
+  <data name="Settings.Collection.StartFailed" xml:space="preserve"><value>无法启动独立采集器可执行文件。</value></data>
+
+  <!-- M5：预算、预测、通知与桌面小组件 -->
+  <data name="Budgets.EditButton" xml:space="preserve"><value>编辑</value></data>
+  <data name="Budgets.DeleteButton" xml:space="preserve"><value>删除</value></data>
+  <data name="Budgets.EnableLabel" xml:space="preserve"><value>恢复</value></data>
+  <data name="Budgets.DisableLabel" xml:space="preserve"><value>暂停</value></data>
+  <data name="Budgets.SaveButton" xml:space="preserve"><value>保存预算</value></data>
+  <data name="Budgets.CancelButton" xml:space="preserve"><value>取消</value></data>
+  <data name="Budgets.Form.CreateTitle" xml:space="preserve"><value>创建预算</value></data>
+  <data name="Budgets.Form.EditTitle" xml:space="preserve"><value>编辑预算</value></data>
+  <data name="Budgets.Form.Name" xml:space="preserve"><value>预算名称</value></data>
+  <data name="Budgets.Form.NamePlaceholder" xml:space="preserve"><value>例如：每月家庭流量上限</value></data>
+  <data name="Budgets.Form.Limit" xml:space="preserve"><value>限额</value></data>
+  <data name="Budgets.Form.Unit" xml:space="preserve"><value>单位</value></data>
+  <data name="Budgets.Form.Period" xml:space="preserve"><value>周期</value></data>
+  <data name="Budgets.Form.ResetDayMonthly" xml:space="preserve"><value>每月重置日 (1–31)</value></data>
+  <data name="Budgets.Form.ResetDayWeekly" xml:space="preserve"><value>每周起始日</value></data>
+  <data name="Budgets.Form.Direction" xml:space="preserve"><value>流量方向</value></data>
+  <data name="Budgets.Form.Scope" xml:space="preserve"><value>网络范围</value></data>
+  <data name="Budgets.Form.ScopeAuto" xml:space="preserve"><value>所有已包含的物理接口</value></data>
+  <data name="Budgets.Form.ScopeSpecific" xml:space="preserve"><value>指定接口</value></data>
+  <data name="Budgets.Form.Interface" xml:space="preserve"><value>接口</value></data>
+  <data name="Budgets.Form.Thresholds" xml:space="preserve"><value>提醒阈值 (%)</value></data>
+  <data name="Budgets.Form.ThresholdsHint" xml:space="preserve"><value>以逗号分隔的百分比，例如：50, 80, 100</value></data>
+  <data name="Budgets.Form.NotificationsEnabled" xml:space="preserve"><value>为此预算发送通知</value></data>
+  <data name="Budgets.Form.Enabled" xml:space="preserve"><value>启用预算</value></data>
+  <data name="Budgets.Form.ValidationName" xml:space="preserve"><value>请输入预算名称。</value></data>
+  <data name="Budgets.Form.ValidationLimit" xml:space="preserve"><value>请输入有效的正数限额。</value></data>
+  <data name="Budgets.Form.ValidationThresholds" xml:space="preserve"><value>请输入一个或多个介于 1 到 1000 之间的阈值。</value></data>
+  <data name="Budgets.Form.ValidationInterface" xml:space="preserve"><value>请选择一个网络接口。</value></data>
+  <data name="Budgets.Direction.Total" xml:space="preserve"><value>总计 (↓ + ↑)</value></data>
+  <data name="Budgets.Direction.Download" xml:space="preserve"><value>下载 (↓)</value></data>
+  <data name="Budgets.Direction.Upload" xml:space="preserve"><value>上传 (↑)</value></data>
+  <data name="Budgets.Weekday.1" xml:space="preserve"><value>星期一</value></data>
+  <data name="Budgets.Weekday.2" xml:space="preserve"><value>星期二</value></data>
+  <data name="Budgets.Weekday.3" xml:space="preserve"><value>星期三</value></data>
+  <data name="Budgets.Weekday.4" xml:space="preserve"><value>星期四</value></data>
+  <data name="Budgets.Weekday.5" xml:space="preserve"><value>星期五</value></data>
+  <data name="Budgets.Weekday.6" xml:space="preserve"><value>星期六</value></data>
+  <data name="Budgets.Weekday.7" xml:space="preserve"><value>星期日</value></data>
+  <data name="Budgets.Status.Normal" xml:space="preserve"><value>进度正常</value></data>
+  <data name="Budgets.Status.NearThreshold" xml:space="preserve"><value>接近限额</value></data>
+  <data name="Budgets.Status.Exceeded" xml:space="preserve"><value>已超出</value></data>
+  <data name="Budgets.Status.Disabled" xml:space="preserve"><value>已暂停</value></data>
+  <data name="Budgets.LimitLabel" xml:space="preserve"><value>限额</value></data>
+  <data name="Budgets.ExceededLabel" xml:space="preserve"><value>已超出</value></data>
+  <data name="Budgets.ResetDateLabel" xml:space="preserve"><value>将于 {0} 重置</value></data>
+  <data name="Budgets.ThresholdsLabel" xml:space="preserve"><value>阈值：{0}</value></data>
+  <data name="Budgets.ForecastEstimate" xml:space="preserve"><value>≈ {0}（估算）</value></data>
+  <data name="Budgets.ForecastInsufficient" xml:space="preserve"><value>数据不足</value></data>
+  <data name="Budgets.ForecastNote" xml:space="preserve"><value>仅基于已测覆盖时段进行的本地确定性估算 — 绝不会将采集缺口视为零流量。</value></data>
+  <data name="Budgets.PartialDataNote" xml:space="preserve"><value>部分数据：此周期内部分时段未进行采集。</value></data>
+  <data name="Budgets.PerAppDeferredNote" xml:space="preserve"><value>按应用预算将在高权限应用监控完全验证后提供；接口预算无需管理员权限即可使用精确的系统计数器。</value></data>
+  <data name="Budgets.PassiveNotice" xml:space="preserve"><value>预算仅作信息提示 — Octelyo 绝不会拦截、限速或修改您的网络连接。</value></data>
+  <data name="Budgets.HistoryTitle" xml:space="preserve"><value>近期阈值与重置历史</value></data>
+  <data name="Budgets.HistoryEmpty" xml:space="preserve"><value>尚无阈值提醒或周期重置记录。</value></data>
+  <data name="Budgets.History.threshold_reached" xml:space="preserve"><value>已达到 {0}% 阈值</value></data>
+  <data name="Budgets.History.exceeded" xml:space="preserve"><value>预算已超出 ({0}%)</value></data>
+  <data name="Budgets.History.period_reset" xml:space="preserve"><value>周期已重置</value></data>
+  <data name="Budgets.SavedToast" xml:space="preserve"><value>预算已保存在本地。</value></data>
+  <data name="Budgets.DeletedToast" xml:space="preserve"><value>预算已删除。</value></data>
+  <data name="Budgets.EmptyHint" xml:space="preserve"><value>不会自动创建任何预算。点击“创建预算”以设置您的第一个流量上限。</value></data>
+
+  <data name="Settings.Notifications.Title" xml:space="preserve"><value>预算通知</value></data>
+  <data name="Settings.Notifications.Desc" xml:space="preserve"><value>当达到预算阈值时显示原生系统通知，即使主窗口已关闭且采集器在后台运行也能生效。</value></data>
+  <data name="Settings.Notifications.BackendLabel" xml:space="preserve"><value>通知后端：{0}</value></data>
+  <data name="Settings.Notifications.TestButton" xml:space="preserve"><value>发送测试通知</value></data>
+  <data name="Settings.Notifications.TestSent" xml:space="preserve"><value>已发送测试通知 ({0})。</value></data>
+  <data name="Settings.Notifications.TestUnavailable" xml:space="preserve"><value>原生通知不可用 ({0})。请检查系统通知设置。</value></data>
+  <data name="Settings.Notifications.TestTitle" xml:space="preserve"><value>Octelyo — 通知测试</value></data>
+  <data name="Settings.Notifications.TestBody" xml:space="preserve"><value>预算提醒已启用，并将遵守系统的专注助手 / 请勿打扰设置。</value></data>
+
+  <data name="Settings.Widget.EnabledLabel" xml:space="preserve"><value>启用桌面小组件</value></data>
+  <data name="Settings.Widget.EnabledDesc" xml:space="preserve"><value>与主采集器共享的轻量级悬浮速率监视器（默认关闭）。关闭主窗口后仍可继续运行。</value></data>
+  <data name="Settings.Widget.ModeLabel" xml:space="preserve"><value>小组件模式</value></data>
+  <data name="Settings.Widget.ModeCompact" xml:space="preserve"><value>紧凑</value></data>
+  <data name="Settings.Widget.ModeGraph" xml:space="preserve"><value>图表</value></data>
+  <data name="Settings.Widget.AlwaysOnTopLabel" xml:space="preserve"><value>总在最前</value></data>
+  <data name="Settings.Widget.AlwaysOnTopDesc" xml:space="preserve"><value>使悬浮小组件始终显示在其他桌面窗口之上。</value></data>
+  <data name="Settings.Widget.ResetPosition" xml:space="preserve"><value>重置小组件位置</value></data>
+  <data name="Settings.Widget.PositionResetToast" xml:space="preserve"><value>小组件位置已重置到主屏幕。</value></data>
+
+  <data name="Widget.Title" xml:space="preserve"><value>Octelyo 小组件</value></data>
+  <data name="Widget.CollectorStopped" xml:space="preserve"><value>采集器已停止</value></data>
+  <data name="Widget.Unavailable" xml:space="preserve"><value>不可用</value></data>
+  <data name="Widget.OpenMain" xml:space="preserve"><value>打开 Octelyo</value></data>
+  <data name="Widget.SwitchToGraph" xml:space="preserve"><value>图表模式</value></data>
+  <data name="Widget.SwitchToCompact" xml:space="preserve"><value>紧凑模式</value></data>
+  <data name="Widget.ToggleTopmost" xml:space="preserve"><value>置顶固定</value></data>
+  <data name="Widget.Close" xml:space="preserve"><value>关闭小组件</value></data>
+  <data name="Widget.Live" xml:space="preserve"><value>实时</value></data>
+  <data name="Widget.Paused" xml:space="preserve"><value>已暂停</value></data>
+  <data name="Widget.Demo" xml:space="preserve"><value>演示</value></data>
+
+  <!-- M6：数据管理、备份、恢复、诊断与本地化完善 -->
+  <data name="Common.None" xml:space="preserve"><value>无</value></data>
+  <data name="Interface.Status.Up" xml:space="preserve"><value>已连接</value></data>
+  <data name="Interface.Status.Down" xml:space="preserve"><value>已断开</value></data>
+  <data name="Applications.Category.Browser" xml:space="preserve"><value>浏览器</value></data>
+  <data name="Applications.Category.Dev" xml:space="preserve"><value>开发工具</value></data>
+  <data name="Applications.Category.System" xml:space="preserve"><value>系统</value></data>
+  <data name="Applications.Category.Media" xml:space="preserve"><value>媒体</value></data>
+  <data name="Applications.Category.Comms" xml:space="preserve"><value>通讯</value></data>
+  <data name="Applications.Category.Sync" xml:space="preserve"><value>同步与云盘</value></data>
+  <data name="Applications.Category.Other" xml:space="preserve"><value>其他</value></data>
+  <data name="Applications.Detail.DonutLegend" xml:space="preserve"><value>外环：下载 / 上传比例 · 中心：占已归因非 VPN 流量的比例</value></data>
+  <data name="Budgets.DeleteConfirmPrompt" xml:space="preserve"><value>删除预算“{0}”？其配置将被移除，但过去的阈值历史记录仍会保留。</value></data>
+  <data name="Budgets.DeleteConfirmButton" xml:space="preserve"><value>确认删除</value></data>
+  <data name="Budgets.PartialRemainingNote" xml:space="preserve"><value>仅供参考（覆盖不完整）</value></data>
+  <data name="Budgets.LimitReached" xml:space="preserve"><value>已达上限</value></data>
+
+  <data name="Notification.Budget.ExceededTitle" xml:space="preserve"><value>Octelyo — {0} 已超出</value></data>
+  <data name="Notification.Budget.ReachedTitle" xml:space="preserve"><value>Octelyo — {0} 已达上限</value></data>
+  <data name="Notification.Budget.ThresholdTitle" xml:space="preserve"><value>Octelyo — {0} ({1}%)</value></data>
+  <data name="Notification.Budget.Body" xml:space="preserve"><value>{0} / {1} ({2}%)</value></data>
+  <data name="Notification.Budget.BodyPartial" xml:space="preserve"><value>{0} / {1} ({2}%) — 部分覆盖</value></data>
+
+  <data name="Settings.Data.DbNotCreated" xml:space="preserve"><value>尚未创建</value></data>
+  <data name="Settings.Data.DbPresent" xml:space="preserve"><value>存在</value></data>
+  <data name="Settings.Data.DbUnreadable" xml:space="preserve"><value>无法读取</value></data>
+  <data name="Settings.Data.Backup.Title" xml:space="preserve"><value>完整本地备份</value></data>
+  <data name="Settings.Data.Backup.Desc" xml:space="preserve"><value>使用安全的 SQLite 快照创建包含所有 Octelyo 数据库和设置的完整 ZIP 归档（绝不触碰 OctetLedger）。</value></data>
+  <data name="Settings.Data.Backup.NowButton" xml:space="preserve"><value>立即备份</value></data>
+  <data name="Settings.Data.Backup.AutoLabel" xml:space="preserve"><value>每周自动备份</value></data>
+  <data name="Settings.Data.Backup.AutoDesc" xml:space="preserve"><value>默认禁用。保留最近 5 份自动备份；手动备份绝不会被轮换清理删除。</value></data>
+  <data name="Settings.Data.Backup.DirLabel" xml:space="preserve"><value>备份文件夹</value></data>
+  <data name="Settings.Data.Backup.DirPlaceholder" xml:space="preserve"><value>默认本地备份文件夹</value></data>
+  <data name="Settings.Data.Backup.BrowseButton" xml:space="preserve"><value>浏览…</value></data>
+  <data name="Settings.Data.Backup.Summary" xml:space="preserve"><value>已找到 {0} 份备份 · 上次自动备份：{1} · 文件夹：{2}</value></data>
+  <data name="Settings.Data.Backup.IntegrityNote" xml:space="preserve"><value>SHA-256 校验和用于验证归档内部文件是否损坏，不代表加密身份真实性。</value></data>
+  <data name="Settings.Data.Backup.CreatedToast" xml:space="preserve"><value>备份已创建：{0}</value></data>
+  <data name="Settings.Data.Backup.FailedToast" xml:space="preserve"><value>备份失败：{0}</value></data>
+
+  <data name="Settings.Data.Restore.Title" xml:space="preserve"><value>从备份恢复</value></data>
+  <data name="Settings.Data.Restore.Desc" xml:space="preserve"><value>在创建安全备份并替换文件之前，验证归档格式、校验和、数据库标识、架构兼容性及 SQLite 完整性。</value></data>
+  <data name="Settings.Data.Restore.PickButton" xml:space="preserve"><value>选择备份…</value></data>
+  <data name="Settings.Data.Restore.ConfirmButton" xml:space="preserve"><value>立即恢复</value></data>
+  <data name="Settings.Data.Restore.CancelButton" xml:space="preserve"><value>取消</value></data>
+  <data name="Settings.Data.Restore.Preview" xml:space="preserve"><value>有效备份“{0}”（{1}，Octelyo {2}）。文件数：{3}。将先为您的当前数据创建一份安全备份。</value></data>
+  <data name="Settings.Data.Restore.Invalid" xml:space="preserve"><value>备份被拒绝：{0}</value></data>
+  <data name="Settings.Data.Restore.SucceededToast" xml:space="preserve"><value>恢复完成（已恢复 {0} 个文件）。</value></data>
+  <data name="Settings.Data.Restore.FailedToast" xml:space="preserve"><value>恢复失败（已回滚）：{0}</value></data>
+
+  <data name="Settings.Data.Retention.Title" xml:space="preserve"><value>数据保留策略</value></data>
+  <data name="Settings.Data.Retention.GlobalNote" xml:space="preserve"><value>全局聚合的每日历史记录默认永久保留。已卸载的应用仍会保留其过往流量历史。</value></data>
+  <data name="Settings.Data.Retention.AppsRawLabel" xml:space="preserve"><value>按应用分钟明细（天）</value></data>
+  <data name="Settings.Data.Retention.AppsDailyLabel" xml:space="preserve"><value>按应用每日历史（天）</value></data>
+  <data name="Settings.Data.Retention.ApplyButton" xml:space="preserve"><value>应用保留策略</value></data>
+  <data name="Settings.Data.Retention.ConfirmButton" xml:space="preserve"><value>确认缩短</value></data>
+  <data name="Settings.Data.Retention.CancelButton" xml:space="preserve"><value>取消</value></data>
+  <data name="Settings.Data.Retention.ShrinkWarning" xml:space="preserve"><value>将按应用保留期缩短至 {0} 天分钟明细 / {1} 天每日历史，将会永久删除更早的详细记录。请确认以继续。</value></data>
+  <data name="Settings.Data.Retention.SavedToast" xml:space="preserve"><value>保留策略已更新。</value></data>
+
+  <data name="Settings.Data.Export.Title" xml:space="preserve"><value>预算导出</value></data>
+  <data name="Settings.Data.Export.Desc" xml:space="preserve"><value>将预算定义与阈值历史导出为安全的 CSV（带 UTF-8 BOM）或 JSON。统计与应用数据可从各自页面导出。</value></data>
+  <data name="Settings.Data.Export.BudgetsCsv" xml:space="preserve"><value>导出预算历史 (CSV)</value></data>
+  <data name="Settings.Data.Export.BudgetsJson" xml:space="preserve"><value>导出预算 (JSON)</value></data>
+
+  <data name="Settings.Data.Diagnostics.Title" xml:space="preserve"><value>本地诊断</value></data>
+  <data name="Settings.Data.Diagnostics.Desc" xml:space="preserve"><value>预览并可选导出匿名化的支持报告。不包含用户名、个人路径、IP 地址、网络名称和流量历史。绝不会自动发送。</value></data>
+  <data name="Settings.Data.Diagnostics.PreviewButton" xml:space="preserve"><value>预览报告</value></data>
+  <data name="Settings.Data.Diagnostics.ExportButton" xml:space="preserve"><value>导出 JSON</value></data>
+
+  <data name="Settings.Data.Delete.Title" xml:space="preserve"><value>选择性删除数据</value></data>
+  <data name="Settings.Data.Delete.Desc" xml:space="preserve"><value>不可逆地清除指定的 Octelyo 数据类别。绝不影响 OctetLedger 或其他用户。</value></data>
+  <data name="Settings.Data.Delete.GlobalButton" xml:space="preserve"><value>清除全局历史</value></data>
+  <data name="Settings.Data.Delete.AppsButton" xml:space="preserve"><value>清除应用历史</value></data>
+  <data name="Settings.Data.Delete.BudgetsButton" xml:space="preserve"><value>清除预算历史</value></data>
+  <data name="Settings.Data.Delete.AllButton" xml:space="preserve"><value>重置所有 Octelyo 数据</value></data>
+  <data name="Settings.Data.Delete.ConfirmGlobal" xml:space="preserve"><value>永久清除 octelyo.db 中的所有全局流量历史记录？</value></data>
+  <data name="Settings.Data.Delete.ConfirmApps" xml:space="preserve"><value>永久清除 octelyo-apps.db 中的所有按应用历史记录？</value></data>
+  <data name="Settings.Data.Delete.ConfirmBudgets" xml:space="preserve"><value>永久清除预算提醒历史与通知日志（预算定义将保留）？</value></data>
+  <data name="Settings.Data.Delete.ConfirmAll" xml:space="preserve"><value>永久重置所有 Octelyo 历史记录、预算和偏好设置？此操作无法撤销。</value></data>
+  <data name="Settings.Data.Delete.ConfirmButton" xml:space="preserve"><value>确认删除</value></data>
+  <data name="Settings.Data.Delete.CancelButton" xml:space="preserve"><value>取消</value></data>
+  <data name="Settings.Data.Delete.DoneToast" xml:space="preserve"><value>所选 Octelyo 数据已删除。</value></data>
+
+  <data name="Settings.About.ArchitectureLabel" xml:space="preserve"><value>系统与进程架构</value></data>
+  <data name="Settings.About.RepoLabel" xml:space="preserve"><value>源代码仓库</value></data>
+  <data name="Settings.About.RepoValue" xml:space="preserve"><value>私有开发仓库 (GPL-3.0)。公开发布文档将在 v1.0 时公布。</value></data>
+</root>

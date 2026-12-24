@@ -1,12 +1,16 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Octelyo.Localization;
 
 namespace Octelyo.Engine.Tests;
 
-public sealed class LocalizationTests
+public sealed partial class LocalizationTests
 {
+    [GeneratedRegex(@"\{(\d+)(?:[^}]*)\}")]
+    private static partial Regex PlaceholderRegex();
+
     [Fact]
-    public void RegistersAll15MonetaAlignedLanguages()
+    public void RegistersAll15MonetaAlignedLanguagesAndMarksAllComplete()
     {
         string[] expected =
         [
@@ -16,30 +20,67 @@ public sealed class LocalizationTests
 
         Assert.Equal(15, L.SupportedLanguages.Count);
         Assert.Equal(expected, L.SupportedLanguages.Select(l => l.Code).ToArray());
+        Assert.All(L.SupportedLanguages, l => Assert.True(l.IsCompleteInAlpha, $"{l.Code} should be complete in M6."));
     }
 
     [Fact]
-    public void FrenchAndEnglishCataloguesAreCompleteAndNfcNormalized()
+    public void All15LanguageCataloguesHaveCompleteParityNfcAndValidPlaceholders()
     {
-        var keys = L.GetAllReferenceKeys();
-        Assert.NotEmpty(keys);
+        var refKeys = L.GetAllReferenceKeys();
+        Assert.NotEmpty(refKeys);
 
-        var frenchErrors = L.ValidateSatelliteCatalogue("fr-FR");
-        Assert.Empty(frenchErrors);
+        var refPlaceholders = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        var enCulture = CultureInfo.GetCultureInfo("en-US");
+        foreach (var k in refKeys)
+        {
+            var enVal = L.Get(k, enCulture);
+            refPlaceholders[k] = PlaceholderRegex().Matches(enVal).Select(m => m.Groups[1].Value).Distinct().OrderBy(x => x).ToArray();
+        }
+
+        foreach (var lang in L.SupportedLanguages)
+        {
+            if (lang.Code == "en-US") continue;
+
+            var errors = L.ValidateSatelliteCatalogue(lang.Code);
+            Assert.True(errors.Count == 0, $"[{lang.Code}] failed validation:\n" + string.Join("\n", errors.Take(15)));
+
+            // Verify placeholder parity so string.Format never throws FormatException at runtime.
+            var culture = CultureInfo.GetCultureInfo(lang.Code);
+            foreach (var key in refKeys)
+            {
+                var localized = L.Get(key, culture);
+                var actualPh = PlaceholderRegex().Matches(localized).Select(m => m.Groups[1].Value).Distinct().OrderBy(x => x).ToArray();
+                Assert.True(refPlaceholders[key].SequenceEqual(actualPh),
+                    $"[{lang.Code}] placeholder mismatch on '{key}': expected [{string.Join(",", refPlaceholders[key])}], actual [{string.Join(",", actualPh)}].");
+            }
+        }
     }
 
     [Fact]
-    public void UnfinishedLanguagesFallBackCleanlyToEnglish()
+    public void SwitchingAcrossLatinCyrillicAndAsianLanguagesReturnsNativeText()
     {
-        L.SetLanguage("ja", raiseEvent: false);
-        Assert.Equal("Home", L.Get("Nav.Home"));
-        Assert.Equal("Settings", L.Get("Nav.Settings"));
+        try
+        {
+            L.SetLanguage("fr-FR", raiseEvent: false);
+            Assert.Equal("Accueil", L.Get("Nav.Home"));
+            Assert.Equal("Paramètres", L.Get("Nav.Settings"));
 
-        L.SetLanguage("fr-FR", raiseEvent: false);
-        Assert.Equal("Accueil", L.Get("Nav.Home"));
-        Assert.Equal("Paramètres", L.Get("Nav.Settings"));
+            L.SetLanguage("de", raiseEvent: false);
+            Assert.NotEqual("Home", L.Get("Nav.Home"));
 
-        L.SetLanguage("en-US", raiseEvent: false);
+            L.SetLanguage("ru", raiseEvent: false);
+            Assert.NotEqual("Settings", L.Get("Nav.Settings"));
+
+            L.SetLanguage("zh-Hans", raiseEvent: false);
+            Assert.NotEqual("Settings", L.Get("Nav.Settings"));
+
+            L.SetLanguage("ja", raiseEvent: false);
+            Assert.NotEqual("Settings", L.Get("Nav.Settings"));
+        }
+        finally
+        {
+            L.SetLanguage("en-US", raiseEvent: false);
+        }
     }
 
     [Theory]
