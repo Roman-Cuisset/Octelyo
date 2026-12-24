@@ -67,6 +67,8 @@ public sealed class OctelyoBackupService
     public const long MaxArchiveEntryBytes = 512L * 1024 * 1024; // 512 MiB per file cap
     public const long MaxTotalUncompressedBytes = 1024L * 1024 * 1024; // 1 GiB total cap
     public const int MaxAllowedEntries = 16;
+    public const long MaxManifestBytes = 64L * 1024; // 64 KiB cap for manifest.json
+    public const long MaxSettingsBytes = 1024L * 1024; // 1 MiB cap for settings.json
     public const int OctetLedgerCoreAppId = 0x4F4C4447; // 'OLDG'
     public static readonly TimeSpan AutomaticBackupInterval = TimeSpan.FromDays(7);
 
@@ -86,6 +88,11 @@ public sealed class OctelyoBackupService
     {
         WriteIndented = true,
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        Converters = { new JsonStringEnumConverter() }
+    };
+
+    private static readonly JsonSerializerOptions SettingsJsonOptions = new()
+    {
         Converters = { new JsonStringEnumConverter() }
     };
 
@@ -196,8 +203,19 @@ public sealed class OctelyoBackupService
                 return new BackupCreateResult(false, null, 0, null, $"Backup verification failed: {verify.Error}");
             }
 
-            // 5. Finalize atomically.
-            File.Move(tempZipPath, targetPath, overwrite: true);
+            // 5. Finalize atomically without silently overwriting an existing file.
+            if (File.Exists(targetPath))
+            {
+                if (!string.IsNullOrWhiteSpace(destinationArchivePath))
+                {
+                    return new BackupCreateResult(false, null, 0, null, $"Destination backup file already exists and will not be overwritten: '{targetPath}'.");
+                }
+                // Rare same-millisecond collision for auto-generated names: disambiguate cleanly.
+                var dir = Path.GetDirectoryName(targetPath)!;
+                var stem = Path.GetFileNameWithoutExtension(targetPath);
+                targetPath = Path.Combine(dir, $"{stem}-{Guid.NewGuid().ToString("N")[..8]}.zip");
+            }
+            File.Move(tempZipPath, targetPath, overwrite: false);
             var archiveBytes = new FileInfo(targetPath).Length;
 
             if (isAutomatic)
@@ -229,21 +247,45 @@ public sealed class OctelyoBackupService
         if (string.IsNullOrWhiteSpace(directory) || !Directory.Exists(directory)) return;
         try
         {
-            // Strictly match automatic backup prefix; manual backups are NEVER deleted by rotation.
-            var autoFiles = Directory.EnumerateFiles(directory, "octelyo-auto-backup-*.zip", SearchOption.TopDirectoryOnly)
+            // Verify backup manifest before deleting: never rely on filename prefix alone.
+            // Manual backups are NEVER deleted by rotation, even if renamed to match the auto prefix.
+            var candidates = Directory.EnumerateFiles(directory, "*.zip", SearchOption.TopDirectoryOnly)
                 .Select(p => new FileInfo(p))
+                .Where(IsVerifiedAutomaticBackupArchive)
                 .OrderByDescending(f => f.LastWriteTimeUtc)
                 .ThenByDescending(f => f.Name, StringComparer.OrdinalIgnoreCase)
                 .ToArray();
 
-            for (var i = Math.Max(1, maxKeep); i < autoFiles.Length; i++)
+            for (var i = Math.Max(1, maxKeep); i < candidates.Length; i++)
             {
-                TryDeleteFile(autoFiles[i].FullName);
+                TryDeleteFile(candidates[i].FullName);
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             // Rotation must never destroy existing valid backups.
+        }
+    }
+
+    private static bool IsVerifiedAutomaticBackupArchive(FileInfo file)
+    {
+        if (!file.Exists || IsReparsePoint(file.FullName)) return false;
+        try
+        {
+            using var archive = ZipFile.OpenRead(file.FullName);
+            var manifestEntry = archive.GetEntry(ManifestFileName);
+            if (manifestEntry is null) return false;
+            var manifestBytes = ReadEntryBytesBounded(manifestEntry, MaxManifestBytes);
+            var manifest = JsonSerializer.Deserialize<BackupManifest>(manifestBytes, JsonOptions);
+            return manifest is not null
+                   && string.Equals(manifest.Product, OctelyoPlatformPaths.DefaultProductName, StringComparison.Ordinal)
+                   && manifest.FormatVersion is > 0 and <= CurrentFormatVersion
+                   && manifest.IsAutomatic;
+        }
+        catch
+        {
+            // Unknown, manual, or unreadable archive: never delete during automatic rotation.
+            return false;
         }
     }
 
@@ -339,9 +381,11 @@ public sealed class OctelyoBackupService
             }
 
             BackupManifest? manifest;
-            using (var ms = manifestEntry.Open())
+            long totalActualUncompressed = 0;
             {
-                manifest = JsonSerializer.Deserialize<BackupManifest>(ms, JsonOptions);
+                var manifestBytes = ReadEntryBytesBounded(manifestEntry, MaxManifestBytes);
+                totalActualUncompressed += manifestBytes.Length;
+                manifest = JsonSerializer.Deserialize<BackupManifest>(manifestBytes, JsonOptions);
             }
 
             if (manifest is null)
@@ -359,6 +403,11 @@ public sealed class OctelyoBackupService
                 return new BackupValidationResult(false, null, 0, warnings, $"Backup format version v{manifest.FormatVersion} is not compatible with v{CurrentFormatVersion}.");
             }
 
+            if (manifest.Files is null || manifest.Files.Count == 0)
+            {
+                return new BackupValidationResult(false, manifest, 0, warnings, "Backup manifest lists no files.");
+            }
+
             var manifestNames = new HashSet<string>(StringComparer.Ordinal);
             foreach (var f in manifest.Files)
             {
@@ -367,16 +416,29 @@ public sealed class OctelyoBackupService
                     return new BackupValidationResult(false, manifest, 0, warnings, $"Invalid or duplicate manifest entry '{f.Name}'.");
                 }
 
+                if (f.SizeBytes < 0)
+                {
+                    return new BackupValidationResult(false, manifest, 0, warnings, $"Invalid negative size for '{f.Name}'.");
+                }
+
                 var zipEntry = archive.GetEntry(f.Name);
                 if (zipEntry is null)
                 {
                     return new BackupValidationResult(false, manifest, 0, warnings, $"File listed in manifest is missing from archive: '{f.Name}'.");
                 }
 
-                var destPath = Path.Combine(tempExtract, f.Name);
-                ExtractEntryBounded(zipEntry, destPath, MaxArchiveEntryBytes);
+                var perFileCap = string.Equals(f.Name, OctelyoPlatformPaths.SettingsFileName, StringComparison.Ordinal)
+                    ? MaxSettingsBytes
+                    : MaxArchiveEntryBytes;
+                var remainingBudget = MaxTotalUncompressedBytes - totalActualUncompressed;
+                if (remainingBudget < 0)
+                {
+                    return new BackupValidationResult(false, manifest, 0, warnings, "Backup archive exceeds maximum actual uncompressed size limit.");
+                }
 
-                var actualLen = new FileInfo(destPath).Length;
+                var destPath = Path.Combine(tempExtract, f.Name);
+                var actualLen = ExtractEntryBounded(zipEntry, destPath, Math.Min(perFileCap, remainingBudget));
+                totalActualUncompressed += actualLen;
                 if (actualLen != f.SizeBytes)
                 {
                     return new BackupValidationResult(false, manifest, 0, warnings, $"Size mismatch for '{f.Name}' (expected {f.SizeBytes}, actual {actualLen}).");
@@ -388,9 +450,17 @@ public sealed class OctelyoBackupService
                     return new BackupValidationResult(false, manifest, 0, warnings, $"SHA-256 mismatch for '{f.Name}'.");
                 }
 
-                if (runSqliteIntegrityChecks && f.Name.EndsWith(".db", StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(f.Name, OctelyoPlatformPaths.SettingsFileName, StringComparison.Ordinal))
                 {
-                    var dbError = ValidateDatabaseIdentityAndIntegrity(destPath, f.Name);
+                    var settingsError = ValidateSettingsJson(destPath);
+                    if (settingsError is not null)
+                    {
+                        return new BackupValidationResult(false, manifest, 0, warnings, settingsError);
+                    }
+                }
+                else if (runSqliteIntegrityChecks && f.Name.EndsWith(".db", StringComparison.OrdinalIgnoreCase))
+                {
+                    var dbError = ValidateDatabaseIdentityAndIntegrity(destPath, f.Name, f.ApplicationId, f.SchemaVersion);
                     if (dbError is not null)
                     {
                         return new BackupValidationResult(false, manifest, 0, warnings, dbError);
@@ -407,7 +477,7 @@ public sealed class OctelyoBackupService
                 }
             }
 
-            return new BackupValidationResult(true, manifest, totalUncompressed, warnings);
+            return new BackupValidationResult(true, manifest, totalActualUncompressed, warnings);
         }
         catch (Exception ex) when (ex is InvalidDataException or IOException or JsonException or SqliteException or UnauthorizedAccessException)
         {
@@ -425,7 +495,47 @@ public sealed class OctelyoBackupService
         DateTimeOffset? nowUtc = null)
     {
         var now = (nowUtc ?? DateTimeOffset.UtcNow).ToUniversalTime();
-        var validation = ValidateArchive(archivePath, runSqliteIntegrityChecks: true);
+        if (string.IsNullOrWhiteSpace(archivePath) || !File.Exists(archivePath))
+        {
+            return new BackupRestoreResult(false, null, 0, RolledBack: false, "Backup archive file does not exist.");
+        }
+        if (IsReparsePoint(archivePath))
+        {
+            return new BackupRestoreResult(false, null, 0, RolledBack: false, "Backup archive path is a symbolic link or reparse point and was refused.");
+        }
+
+        // Eliminate TOCTOU between validation and extraction: copy the archive once into a private
+        // temporary file and perform BOTH validation and extraction exclusively from that private copy.
+        var privateCopyDir = Path.Combine(Path.GetTempPath(), $"octelyo-rst-copy-{Guid.NewGuid():N}");
+        var privateArchivePath = Path.Combine(privateCopyDir, "archive.zip");
+        try
+        {
+            Directory.CreateDirectory(privateCopyDir);
+            File.Copy(archivePath, privateArchivePath, overwrite: false);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            TryDeleteDirectory(privateCopyDir);
+            return new BackupRestoreResult(false, null, 0, RolledBack: false, $"Could not stage private copy of backup archive: {ex.Message}");
+        }
+
+        try
+        {
+            return RestoreFromPrivateCopy(privateArchivePath, Path.GetFullPath(archivePath), preserveCurrentConsent, now);
+        }
+        finally
+        {
+            TryDeleteDirectory(privateCopyDir);
+        }
+    }
+
+    private BackupRestoreResult RestoreFromPrivateCopy(
+        string privateArchivePath,
+        string originalSourcePath,
+        bool preserveCurrentConsent,
+        DateTimeOffset now)
+    {
+        var validation = ValidateArchive(privateArchivePath, runSqliteIntegrityChecks: true);
         if (!validation.IsValid || validation.Manifest is null)
         {
             return new BackupRestoreResult(false, null, 0, RolledBack: false, validation.Error ?? "Invalid backup archive.");
@@ -449,13 +559,10 @@ public sealed class OctelyoBackupService
         }
         catch (IOException) { }
 
-        // Save current consent setting if requested.
-        bool? priorConsent = null;
-        if (preserveCurrentConsent)
-        {
-            try { priorConsent = settingsStore.Load().CollectionConsentGranted; }
-            catch { }
-        }
+        // Save current consent and sensitive feature toggles so restore cannot silently re-enable them.
+        AppSettings? priorSettings = null;
+        try { priorSettings = settingsStore.Load(); }
+        catch { }
 
         // Step 1: Mandatory safety backup of current live state.
         string? safetyBackupPath = null;
@@ -463,7 +570,7 @@ public sealed class OctelyoBackupService
         if (hasExistingData)
         {
             var safety = CreateBackup(
-                destinationArchivePath: Path.Combine(paths.BackupsDirectory, $"octelyo-pre-restore-{now:yyyyMMdd-HHmmss-fff}.zip"),
+                destinationArchivePath: Path.Combine(paths.BackupsDirectory, $"octelyo-pre-restore-{now:yyyyMMdd-HHmmss-fff}-{Guid.NewGuid().ToString("N")[..8]}.zip"),
                 isAutomatic: false,
                 nowUtc: now);
             if (!safety.Succeeded)
@@ -486,13 +593,21 @@ public sealed class OctelyoBackupService
             Directory.CreateDirectory(stagingDir);
             Directory.CreateDirectory(rollbackDir);
 
-            using (var zip = ZipFile.OpenRead(archivePath))
+            using (var zip = ZipFile.OpenRead(privateArchivePath))
             {
                 foreach (var entry in validation.Manifest.Files)
                 {
                     var z = zip.GetEntry(entry.Name) ?? throw new InvalidDataException($"Missing entry '{entry.Name}'.");
                     var stagedPath = Path.Combine(stagingDir, entry.Name);
-                    ExtractEntryBounded(z, stagedPath, MaxArchiveEntryBytes);
+                    var perFileCap = string.Equals(entry.Name, OctelyoPlatformPaths.SettingsFileName, StringComparison.Ordinal)
+                        ? MaxSettingsBytes
+                        : MaxArchiveEntryBytes;
+                    var extractedLen = ExtractEntryBounded(z, stagedPath, perFileCap);
+                    var actualHash = ComputeSha256Hex(stagedPath);
+                    if (extractedLen != entry.SizeBytes || !string.Equals(actualHash, entry.Sha256, StringComparison.OrdinalIgnoreCase))
+                    {
+                        throw new InvalidDataException($"Integrity check failed during extraction for '{entry.Name}'.");
+                    }
 
                     var livePath = Path.Combine(paths.DataDirectory, entry.Name);
                     existedBefore[entry.Name] = File.Exists(livePath);
@@ -504,7 +619,7 @@ public sealed class OctelyoBackupService
                 "in_progress",
                 now.ToString("O", CultureInfo.InvariantCulture),
                 safetyBackupPath,
-                Path.GetFullPath(archivePath),
+                originalSourcePath,
                 targetFiles,
                 existedBefore));
 
@@ -525,12 +640,30 @@ public sealed class OctelyoBackupService
                 replaced.Add(name);
             }
 
-            // Step 5: Post-restore hygiene (prevent double-counting & stale notifications).
+            WriteRestoreJournal(new RestoreJournal(
+                "post_restore",
+                now.ToString("O", CultureInfo.InvariantCulture),
+                safetyBackupPath,
+                originalSourcePath,
+                targetFiles,
+                existedBefore));
+
+            // Step 5: Post-restore hygiene (prevent double-counting, stale notifications, and silent re-enabling).
             ResetGlobalAdapterBaselinesAfterRestore(paths.DatabasePath);
             SuppressStaleBudgetNotificationsAfterRestore(paths.BudgetsDatabasePath, now);
-            if (priorConsent.HasValue && File.Exists(paths.SettingsPath))
+            if (priorSettings is not null && File.Exists(paths.SettingsPath))
             {
-                try { settingsStore.Update(s => s with { CollectionConsentGranted = priorConsent.Value }); }
+                try
+                {
+                    settingsStore.Update(s => s with
+                    {
+                        CollectionConsentGranted = preserveCurrentConsent ? priorSettings.CollectionConsentGranted : s.CollectionConsentGranted,
+                        PerAppMonitoringEnabled = s.PerAppMonitoringEnabled && priorSettings.PerAppMonitoringEnabled,
+                        AutomaticBackups = s.AutomaticBackups && priorSettings.AutomaticBackups,
+                        UpdateCheckEnabled = s.UpdateCheckEnabled && priorSettings.UpdateCheckEnabled,
+                        AutomaticUpdateInstall = false
+                    });
+                }
                 catch { }
             }
 
@@ -656,7 +789,7 @@ public sealed class OctelyoBackupService
             userVersion));
     }
 
-    private static string? ValidateDatabaseIdentityAndIntegrity(string dbPath, string logicalName)
+    private static string? ValidateDatabaseIdentityAndIntegrity(string dbPath, string logicalName, int? manifestAppId = null, int? manifestSchemaVersion = null)
     {
         using var conn = new SqliteConnection(new SqliteConnectionStringBuilder
         {
@@ -689,9 +822,17 @@ public sealed class OctelyoBackupService
         {
             return $"Database '{logicalName}' failed identity verification (application_id=0x{appId:X8}, expected 0x{expectedAppId:X8}).";
         }
+        if (manifestAppId.HasValue && manifestAppId.Value != appId)
+        {
+            return $"Database '{logicalName}' manifest application_id mismatch (0x{manifestAppId.Value:X8} vs actual 0x{appId:X8}).";
+        }
         if (maxSchema > 0 && userVersion > maxSchema)
         {
             return $"Database '{logicalName}' schema v{userVersion} is newer than supported v{maxSchema}.";
+        }
+        if (manifestSchemaVersion.HasValue && manifestSchemaVersion.Value != userVersion)
+        {
+            return $"Database '{logicalName}' manifest schemaVersion mismatch ({manifestSchemaVersion.Value} vs actual {userVersion}).";
         }
 
         using (var ic = conn.CreateCommand())
@@ -785,7 +926,48 @@ public sealed class OctelyoBackupService
         }
     }
 
-    private static void ExtractEntryBounded(ZipArchiveEntry entry, string destPath, long maxBytes)
+    private static string? ValidateSettingsJson(string settingsPath)
+    {
+        try
+        {
+            var json = File.ReadAllText(settingsPath);
+            var settings = JsonSerializer.Deserialize<AppSettings>(json, SettingsJsonOptions);
+            if (settings is null)
+            {
+                return "Backup settings.json is null or empty.";
+            }
+            if (settings.CollectorIntervalSeconds is < 5 or > 3600)
+            {
+                return $"Backup settings.json has out-of-range collector interval ({settings.CollectorIntervalSeconds}s).";
+            }
+            return null;
+        }
+        catch (Exception ex) when (ex is JsonException or IOException)
+        {
+            return $"Backup settings.json is invalid: {ex.Message}";
+        }
+    }
+
+    private static byte[] ReadEntryBytesBounded(ZipArchiveEntry entry, long maxBytes)
+    {
+        using var src = entry.Open();
+        using var ms = new MemoryStream();
+        var buf = new byte[8192];
+        long total = 0;
+        int read;
+        while ((read = src.Read(buf, 0, buf.Length)) > 0)
+        {
+            total += read;
+            if (total > maxBytes)
+            {
+                throw new InvalidDataException($"Entry '{entry.FullName}' expanded beyond maximum allowed size ({maxBytes} bytes).");
+            }
+            ms.Write(buf, 0, read);
+        }
+        return ms.ToArray();
+    }
+
+    private static long ExtractEntryBounded(ZipArchiveEntry entry, string destPath, long maxBytes)
     {
         using var src = entry.Open();
         using var dst = File.Create(destPath);
@@ -801,6 +983,7 @@ public sealed class OctelyoBackupService
             }
             dst.Write(buf, 0, read);
         }
+        return total;
     }
 
     private static string ComputeSha256Hex(string filePath)

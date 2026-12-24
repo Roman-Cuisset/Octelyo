@@ -66,7 +66,12 @@ public sealed class WindowsShellNotificationService : INotificationService, IDis
     private const uint NiifInfo = 0x00000001;
     private const uint NiifWarning = 0x00000002;
     private const uint NiifError = 0x00000003;
+    private const uint NiifUser = 0x00000004;
+    private const uint NiifLargeIcon = 0x00000020;
     private const uint NiifRespectQuietTime = 0x00000080;
+    private const uint ImageIcon = 1;
+    private const uint LrLoadFromFile = 0x0010;
+    private const uint LrDefaultSize = 0x0040;
     private const uint WmUser = 0x0400;
     private const uint WmDestroy = 0x0002;
     private const uint NotifyMessage = WmUser + 0x42;
@@ -91,6 +96,7 @@ public sealed class WindowsShellNotificationService : INotificationService, IDis
     private static IntPtr RegisteredInstance;
 
     private readonly Lock sendSync = new();
+    private readonly SemaphoreSlim activeStaGate = new(1, 1);
     private readonly Channel<QueuedNotification> queue;
     private readonly CancellationTokenSource disposeCts = new();
     private readonly Task workerTask;
@@ -110,6 +116,26 @@ public sealed class WindowsShellNotificationService : INotificationService, IDis
     /// <summary>Exposes verified Win32 struct sizes for automated x64/ARM64 ABI tests.</summary>
     public static (int WndClassExWSize, int NotifyIconDataWSize) GetNativeStructSizes() =>
         (Marshal.SizeOf<WndClassExW>(), Marshal.SizeOf<NotifyIconDataW>());
+
+    /// <summary>Exposes exact field offsets of <c>NOTIFYICONDATAW</c> for x64/ARM64 ABI verification.</summary>
+    public static IReadOnlyDictionary<string, int> GetNotifyIconDataFieldOffsets() => new Dictionary<string, int>(StringComparer.Ordinal)
+    {
+        ["cbSize"] = Marshal.OffsetOf<NotifyIconDataW>(nameof(NotifyIconDataW.cbSize)).ToInt32(),
+        ["hWnd"] = Marshal.OffsetOf<NotifyIconDataW>(nameof(NotifyIconDataW.hWnd)).ToInt32(),
+        ["uID"] = Marshal.OffsetOf<NotifyIconDataW>(nameof(NotifyIconDataW.uID)).ToInt32(),
+        ["uFlags"] = Marshal.OffsetOf<NotifyIconDataW>(nameof(NotifyIconDataW.uFlags)).ToInt32(),
+        ["uCallbackMessage"] = Marshal.OffsetOf<NotifyIconDataW>(nameof(NotifyIconDataW.uCallbackMessage)).ToInt32(),
+        ["hIcon"] = Marshal.OffsetOf<NotifyIconDataW>(nameof(NotifyIconDataW.hIcon)).ToInt32(),
+        ["szTip"] = Marshal.OffsetOf<NotifyIconDataW>(nameof(NotifyIconDataW.szTip)).ToInt32(),
+        ["dwState"] = Marshal.OffsetOf<NotifyIconDataW>(nameof(NotifyIconDataW.dwState)).ToInt32(),
+        ["dwStateMask"] = Marshal.OffsetOf<NotifyIconDataW>(nameof(NotifyIconDataW.dwStateMask)).ToInt32(),
+        ["szInfo"] = Marshal.OffsetOf<NotifyIconDataW>(nameof(NotifyIconDataW.szInfo)).ToInt32(),
+        ["uTimeoutOrVersion"] = Marshal.OffsetOf<NotifyIconDataW>(nameof(NotifyIconDataW.uTimeoutOrVersion)).ToInt32(),
+        ["szInfoTitle"] = Marshal.OffsetOf<NotifyIconDataW>(nameof(NotifyIconDataW.szInfoTitle)).ToInt32(),
+        ["dwInfoFlags"] = Marshal.OffsetOf<NotifyIconDataW>(nameof(NotifyIconDataW.dwInfoFlags)).ToInt32(),
+        ["guidItem"] = Marshal.OffsetOf<NotifyIconDataW>(nameof(NotifyIconDataW.guidItem)).ToInt32(),
+        ["hBalloonIcon"] = Marshal.OffsetOf<NotifyIconDataW>(nameof(NotifyIconDataW.hBalloonIcon)).ToInt32()
+    };
 
     /// <summary>Deterministic FNV-1a 32-bit notification ID in [1, 60000], immune to int.MinValue overflow.</summary>
     public static uint ComputeNotificationId(string tag)
@@ -160,7 +186,7 @@ public sealed class WindowsShellNotificationService : INotificationService, IDis
         if (Volatile.Read(ref disposed) != 0) return false;
         if (message.ExpiresAtUtc.HasValue && message.ExpiresAtUtc.Value <= DateTimeOffset.UtcNow)
         {
-            onCompleted?.Invoke(new NotificationDeliveryResult(NotificationDeliveryStatus.Expired, BackendName, "expired_before_enqueue"));
+            SafeInvokeCallback(onCompleted, new NotificationDeliveryResult(NotificationDeliveryStatus.Expired, BackendName, "expired_before_enqueue"));
             return false;
         }
         return queue.Writer.TryWrite(new QueuedNotification(message, onCompleted));
@@ -196,6 +222,13 @@ public sealed class WindowsShellNotificationService : INotificationService, IDis
         using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, disposeCts.Token);
         var token = linkedCts.Token;
 
+        // Bound active STA notification threads to at most 1 so a hung Explorer can never spawn unbounded threads.
+        if (!activeStaGate.Wait(TimeSpan.FromMilliseconds(250), token))
+        {
+            return new NotificationDeliveryResult(NotificationDeliveryStatus.TemporaryFailure, BackendName, "notification_worker_busy");
+        }
+
+        var dispatchState = new DispatchProgress();
         try
         {
             var tcs = new TaskCompletionSource<NotificationDeliveryResult>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -203,12 +236,20 @@ public sealed class WindowsShellNotificationService : INotificationService, IDis
             {
                 try
                 {
-                    var result = SendOnStaThread(message, token);
+                    var result = SendOnStaThread(message, dispatchState, token);
                     tcs.TrySetResult(result);
                 }
                 catch (Exception ex)
                 {
-                    tcs.TrySetResult(new NotificationDeliveryResult(NotificationDeliveryStatus.Failed, BackendName, ex.Message));
+                    tcs.TrySetResult(new NotificationDeliveryResult(
+                        dispatchState.HandedOffToShell ? NotificationDeliveryStatus.Unknown : NotificationDeliveryStatus.Failed,
+                        BackendName,
+                        ex.Message));
+                }
+                finally
+                {
+                    try { activeStaGate.Release(); }
+                    catch (ObjectDisposedException) { }
                 }
             })
             {
@@ -226,14 +267,26 @@ public sealed class WindowsShellNotificationService : INotificationService, IDis
             }
             catch (OperationCanceledException)
             {
+                // Critical duplicate-prevention invariant: once Shell_NotifyIconW(NIM_MODIFY) has been called,
+                // Windows may already display the notification. Returning Unknown prevents automatic retries.
+                if (dispatchState.HandedOffToShell)
+                {
+                    return new NotificationDeliveryResult(
+                        NotificationDeliveryStatus.Unknown,
+                        BackendName,
+                        timeoutCts.IsCancellationRequested ? "indeterminate_timeout_after_handoff" : "indeterminate_cancelled_after_handoff");
+                }
                 return timeoutCts.IsCancellationRequested
-                    ? new NotificationDeliveryResult(NotificationDeliveryStatus.TemporaryFailure, BackendName, "notification_timeout")
-                    : new NotificationDeliveryResult(NotificationDeliveryStatus.Unknown, BackendName, "cancelled_during_dispatch");
+                    ? new NotificationDeliveryResult(NotificationDeliveryStatus.TemporaryFailure, BackendName, "notification_timeout_before_handoff")
+                    : new NotificationDeliveryResult(NotificationDeliveryStatus.Unknown, BackendName, "cancelled_before_handoff");
             }
         }
         catch (Exception ex)
         {
-            return new NotificationDeliveryResult(NotificationDeliveryStatus.TemporaryFailure, BackendName, ex.Message);
+            return new NotificationDeliveryResult(
+                dispatchState.HandedOffToShell ? NotificationDeliveryStatus.Unknown : NotificationDeliveryStatus.TemporaryFailure,
+                BackendName,
+                ex.Message);
         }
     }
 
@@ -243,14 +296,21 @@ public sealed class WindowsShellNotificationService : INotificationService, IDis
         {
             await foreach (var item in queue.Reader.ReadAllAsync(disposeCts.Token).ConfigureAwait(false))
             {
-                if (item.Message.ExpiresAtUtc.HasValue && item.Message.ExpiresAtUtc.Value <= DateTimeOffset.UtcNow)
+                try
                 {
-                    item.OnCompleted?.Invoke(new NotificationDeliveryResult(NotificationDeliveryStatus.Expired, BackendName, "expired_in_queue"));
-                    continue;
-                }
+                    if (item.Message.ExpiresAtUtc.HasValue && item.Message.ExpiresAtUtc.Value <= DateTimeOffset.UtcNow)
+                    {
+                        SafeInvokeCallback(item.OnCompleted, new NotificationDeliveryResult(NotificationDeliveryStatus.Expired, BackendName, "expired_in_queue"));
+                        continue;
+                    }
 
-                var result = Send(item.Message, disposeCts.Token);
-                item.OnCompleted?.Invoke(result);
+                    var result = Send(item.Message, disposeCts.Token);
+                    SafeInvokeCallback(item.OnCompleted, result);
+                }
+                catch
+                {
+                    // Isolate per-item errors so the queue worker continues processing subsequent notifications.
+                }
             }
         }
         catch (OperationCanceledException)
@@ -259,7 +319,14 @@ public sealed class WindowsShellNotificationService : INotificationService, IDis
         }
     }
 
-    private NotificationDeliveryResult SendOnStaThread(NotificationMessage message, CancellationToken cancellationToken)
+    private static void SafeInvokeCallback(Action<NotificationDeliveryResult>? callback, NotificationDeliveryResult result)
+    {
+        if (callback is null) return;
+        try { callback(result); }
+        catch { /* Isolate callback exceptions. */ }
+    }
+
+    private NotificationDeliveryResult SendOnStaThread(NotificationMessage message, DispatchProgress dispatchState, CancellationToken cancellationToken)
     {
         lock (sendSync)
         {
@@ -273,6 +340,20 @@ public sealed class WindowsShellNotificationService : INotificationService, IDis
                 return new NotificationDeliveryResult(NotificationDeliveryStatus.Failed, BackendName, $"register_class_failed_{classErr}");
             }
 
+            var customIcon = TryLoadAppIcon();
+            var sharedSystemIcon = customIcon == IntPtr.Zero ? LoadIconW(IntPtr.Zero, IdiApplication) : IntPtr.Zero;
+            var iconHandle = customIcon != IntPtr.Zero ? customIcon : sharedSystemIcon;
+
+            var severityFlag = message.Severity switch
+            {
+                NotificationSeverity.Critical => NiifError,
+                NotificationSeverity.Warning => NiifWarning,
+                _ => customIcon != IntPtr.Zero ? (NiifUser | NiifLargeIcon) : NiifInfo
+            };
+
+            var cbState = new CallbackState();
+            var iconAdded = false;
+
             IntPtr hwnd = IntPtr.Zero;
             var nid = new NotifyIconDataW
             {
@@ -281,21 +362,14 @@ public sealed class WindowsShellNotificationService : INotificationService, IDis
                 uFlags = NifMessage | NifIcon | NifTip,
                 uCallbackMessage = NotifyMessage,
                 // Shared system icon from LoadIconW must NOT be passed to DestroyIcon per Win32 docs.
-                hIcon = LoadIconW(IntPtr.Zero, IdiApplication),
+                hIcon = iconHandle,
+                hBalloonIcon = customIcon,
                 szTip = "Octelyo",
                 szInfoTitle = TruncateUnicodeSafe(message.Title, 63),
                 szInfo = TruncateUnicodeSafe(message.Body, 255),
-                dwInfoFlags = NiifRespectQuietTime | message.Severity switch
-                {
-                    NotificationSeverity.Critical => NiifError,
-                    NotificationSeverity.Warning => NiifWarning,
-                    _ => NiifInfo
-                },
+                dwInfoFlags = NiifRespectQuietTime | severityFlag,
                 uTimeoutOrVersion = 4000
             };
-
-            var cbState = new CallbackState();
-            var iconAdded = false;
 
             try
             {
@@ -318,10 +392,13 @@ public sealed class WindowsShellNotificationService : INotificationService, IDis
                 iconAdded = true;
 
                 nid.uFlags = NifInfo;
+                // Mark handoff BEFORE calling NIM_MODIFY so any subsequent timeout/cancellation returns Unknown
+                // instead of TemporaryFailure (preventing automatic duplicate notifications).
+                dispatchState.HandedOffToShell = true;
                 if (!Shell_NotifyIconW(NimModify, ref nid))
                 {
                     var modErr = Marshal.GetLastWin32Error();
-                    return new NotificationDeliveryResult(NotificationDeliveryStatus.TemporaryFailure, BackendName, $"shell_notify_mod_failed_{modErr}");
+                    return new NotificationDeliveryResult(NotificationDeliveryStatus.Unknown, BackendName, $"shell_notify_mod_failed_{modErr}");
                 }
 
                 // Pump window messages so Explorer can emit NIN_BALLOON* callbacks and complete Action Center handoff.
@@ -368,9 +445,35 @@ public sealed class WindowsShellNotificationService : INotificationService, IDis
                     ActiveWindows.TryRemove(hwnd, out _);
                     DestroyWindow(hwnd);
                 }
+                if (customIcon != IntPtr.Zero)
+                {
+                    DestroyIcon(customIcon);
+                }
                 ReleaseWindowClass();
             }
         }
+    }
+
+    private static IntPtr TryLoadAppIcon()
+    {
+        try
+        {
+            var candidates = new[]
+            {
+                Path.Combine(AppContext.BaseDirectory, "octelyo.ico"),
+                Path.Combine(AppContext.BaseDirectory, "Assets", "octelyo.ico")
+            };
+            foreach (var path in candidates)
+            {
+                if (File.Exists(path))
+                {
+                    var handle = LoadImageW(IntPtr.Zero, path, ImageIcon, 0, 0, LrLoadFromFile | LrDefaultSize);
+                    if (handle != IntPtr.Zero) return handle;
+                }
+            }
+        }
+        catch { }
+        return IntPtr.Zero;
     }
 
     private static bool AcquireWindowClass(out IntPtr hInstance, out int win32Error)
@@ -433,29 +536,36 @@ public sealed class WindowsShellNotificationService : INotificationService, IDis
 
     private static IntPtr StaticWndProc(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam)
     {
-        if (msg == NotifyMessage && ActiveWindows.TryGetValue(hWnd, out var state))
+        try
         {
-            var code = unchecked((int)(lParam.ToInt64() & 0xFFFF));
-            switch (code)
+            if (msg == NotifyMessage && ActiveWindows.TryGetValue(hWnd, out var state))
             {
-                case NinBalloonShow:
-                    state.Shown = true;
-                    break;
-                case NinBalloonUserClick:
-                    state.Shown = true;
-                    state.Clicked = true;
-                    state.Closed = true;
-                    break;
-                case NinBalloonTimeout:
-                    if (!state.Shown) state.HiddenWithoutShow = true;
-                    state.Closed = true;
-                    break;
-                case NinBalloonHide:
-                    if (!state.Shown) state.HiddenWithoutShow = true;
-                    state.Closed = true;
-                    break;
+                var code = unchecked((int)(lParam.ToInt64() & 0xFFFF));
+                switch (code)
+                {
+                    case NinBalloonShow:
+                        state.Shown = true;
+                        break;
+                    case NinBalloonUserClick:
+                        state.Shown = true;
+                        state.Clicked = true;
+                        state.Closed = true;
+                        break;
+                    case NinBalloonTimeout:
+                        if (!state.Shown) state.HiddenWithoutShow = true;
+                        state.Closed = true;
+                        break;
+                    case NinBalloonHide:
+                        if (!state.Shown) state.HiddenWithoutShow = true;
+                        state.Closed = true;
+                        break;
+                }
+                return IntPtr.Zero;
             }
-            return IntPtr.Zero;
+        }
+        catch
+        {
+            // Never let a managed exception cross the native Win32 WndProc boundary.
         }
 
         return DefWindowProcW(hWnd, msg, wParam, lParam);
@@ -468,6 +578,15 @@ public sealed class WindowsShellNotificationService : INotificationService, IDis
         try { disposeCts.Cancel(); } catch (ObjectDisposedException) { }
         try { workerTask.Wait(TimeSpan.FromSeconds(2)); } catch { }
         disposeCts.Dispose();
+        if (activeStaGate.CurrentCount > 0)
+        {
+            activeStaGate.Dispose();
+        }
+    }
+
+    private sealed class DispatchProgress
+    {
+        public volatile bool HandedOffToShell;
     }
 
     private sealed class CallbackState
@@ -566,6 +685,12 @@ public sealed class WindowsShellNotificationService : INotificationService, IDis
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode, CallingConvention = CallingConvention.Winapi)]
     private static extern IntPtr DispatchMessageW(ref NativeMsg lpMsg);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true, CallingConvention = CallingConvention.Winapi)]
+    private static extern IntPtr LoadImageW(IntPtr hInst, string name, uint type, int cx, int cy, uint fuLoad);
+
+    [DllImport("user32.dll", SetLastError = true, CallingConvention = CallingConvention.Winapi)]
+    private static extern bool DestroyIcon(IntPtr hIcon);
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, CallingConvention = CallingConvention.Winapi)]
     private static extern IntPtr GetModuleHandleW(string? lpModuleName);

@@ -2,7 +2,7 @@
 
 ## Décision retenue (M1 — 0.1.0-alpha)
 
-**Sous-module Git verrouillé sur un commit exact** dans `deps/octet-ledger`, pointant vers `https://github.com/Roman-Cuisset/octet-ledger.git` au tag `v0.12.0` (commit `a103e571b1196e56289b796b7c23a95ff6041cd2`).
+**Sous-module Git verrouillé sur un commit exact** dans `deps/octet-ledger`, pointant vers `https://github.com/Roman-Cuisset/octet-ledger.git` au tag `v0.13.0` (commit `0670772ed9b70cbbe076fef65366a7efd21f3bc3`).
 
 `Octelyo.Engine` référence directement le projet bibliothèque :
 
@@ -16,7 +16,7 @@
 |---|---|---|---|---|
 | Zéro modification d'OctetLedger `v0.12.0` | Oui | Non (nécessite pack + publish) | Oui | Non |
 | Aucune publication de paquet/release | Oui | Non (interdit en M1) | Oui | Non |
-| Reproductibilité (commit immuable) | Oui (`a103e57`) | Oui (version SemVer) | Fragile | Oui |
+| Reproductibilité (commit immuable) | Oui (`0670772`) | Oui (version SemVer) | Fragile | Oui |
 | Zéro divergence de code | Oui | Oui | Non (rejeté) | Oui |
 | Zéro chemin absolu local | Oui | Oui | Oui | Oui |
 | Autonomie d'installation | Oui (`OctetLedger.Core.dll` embarquée) | Oui | Oui | Oui |

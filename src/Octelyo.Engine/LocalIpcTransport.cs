@@ -29,6 +29,7 @@ public static class IpcProtocol
     public const string CmdGetAppStatus = "get_app_status";
     public const string CmdGetAppRates = "get_app_rates";
     public const string CmdReloadBudgets = "reload_budgets";
+    public const string CmdGetWidgetState = "get_widget_state";
 
     public static readonly IReadOnlySet<string> AllowedCommands = new HashSet<string>(StringComparer.Ordinal)
     {
@@ -43,7 +44,8 @@ public static class IpcProtocol
         CmdReloadSettings,
         CmdGetAppStatus,
         CmdGetAppRates,
-        CmdReloadBudgets
+        CmdReloadBudgets,
+        CmdGetWidgetState
     };
 
     public static readonly JsonSerializerOptions JsonOptions = new()

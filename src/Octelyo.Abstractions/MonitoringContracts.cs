@@ -71,6 +71,13 @@ public sealed record CollectorIpcSnapshot(
     double UploadBytesPerSecond,
     bool RatesAvailable);
 
+public sealed record WidgetIpcSnapshot(
+    bool IsRunning,
+    bool IsPaused,
+    double DownloadBytesPerSecond,
+    double UploadBytesPerSecond,
+    bool RatesAvailable);
+
 public sealed record StatsQueryRequest(
     StatsPeriod Period,
     DateTimeOffset NowUtc,

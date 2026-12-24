@@ -16,7 +16,7 @@ Ce document décrit le format des sauvegardes complètes, les garanties d'intég
 ### Manifeste (`manifest.json`)
 - `formatVersion` : version du format de sauvegarde (`1`)
 - `product` : `"Octelyo"`
-- `productVersion` : version applicative (ex. `0.6.0-alpha.1`)
+- `productVersion` : version applicative (ex. `0.9.0-beta.1`)
 - `createdUtc` : horodatage UTC ISO-8601
 - `isAutomatic` : `true` pour les sauvegardes hebdomadaires automatiques
 - `integrityNote` : précise explicitement que **SHA-256 vérifie l'intégrité des fichiers face à la corruption, mais ne constitue pas une preuve d'authenticité cryptographique**

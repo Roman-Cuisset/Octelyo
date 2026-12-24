@@ -5,14 +5,14 @@ using OctetLedger.Core;
 namespace Octelyo.Engine;
 
 /// <summary>
-/// Thin adapter over the shared <c>OctetLedger.Core</c> engine (pinned commit v0.12.0).
+/// Thin adapter over the shared <c>OctetLedger.Core</c> engine (pinned commit v0.13.0).
 /// Avoids duplicating counter reading, physical/virtual filtering, rate math, and SQLite storage.
 /// </summary>
 public sealed class OctetLedgerEngineInfo
 {
     public const string SourceRepository = "https://github.com/Roman-Cuisset/octet-ledger";
-    public const string PinnedTag = "v0.12.0";
-    public const string PinnedCommit = "a103e571b1196e56289b796b7c23a95ff6041cd2";
+    public const string PinnedTag = "v0.13.0";
+    public const string PinnedCommit = "0670772ed9b70cbbe076fef65366a7efd21f3bc3";
     public const int SchemaVersion = TrafficStore.CurrentSchemaVersion;
 
     public static string ProductVersion { get; } = ResolveProductVersion();
@@ -21,7 +21,7 @@ public sealed class OctetLedgerEngineInfo
     {
         var attr = typeof(OctetLedgerEngineInfo).Assembly
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
-        if (string.IsNullOrWhiteSpace(attr)) return "0.6.0-alpha";
+        if (string.IsNullOrWhiteSpace(attr)) return "0.9.0-beta.1";
         var plus = attr.IndexOf('+');
         return plus > 0 ? attr[..plus] : attr;
     }
@@ -29,14 +29,14 @@ public sealed class OctetLedgerEngineInfo
 
 public sealed class OctetLedgerNetworkMonitor : INetworkMonitor
 {
-    private static readonly string[] VpnMarkers =
+    // Additive vendor VPN markers supplementing OctetLedger.Core.NetworkInterfaceClassifier v0.13.0.
+    private static readonly string[] ExtraVpnMarkers =
     [
-        "Tailscale", "WireGuard", "Wintun", "OpenVPN", "TAP", "VPN", "Tunnel",
         "NordLynx", "ProtonVPN", "Mullvad", "Cloudflare WARP", "ZeroTier", "SoftEther",
         "AnyConnect", "Fortinet", "PANGP", "GlobalProtect"
     ];
 
-    private static readonly string[] HypervisorMarkers =
+    private static readonly string[] ExtraHypervisorMarkers =
     [
         "Hyper-V", "vEthernet", "vSwitch", "WSL", "VirtualBox", "VMware", "Docker"
     ];
@@ -80,21 +80,23 @@ public sealed class OctetLedgerNetworkMonitor : INetworkMonitor
 
     public static InterfaceClassification Classify(string name, string description, string type)
     {
-        if (string.Equals(type, "Loopback", StringComparison.OrdinalIgnoreCase))
+        var core = NetworkInterfaceClassifier.Classify(name, description, type);
+        if (core.Category == NetworkInterfaceCategory.Loopback)
             return InterfaceClassification.Loopback;
 
         var identity = string.IsNullOrWhiteSpace(description) ? name : description;
 
-        if (ContainsAnyDelimitedMarker(identity, HypervisorMarkers))
+        if (core.Category is NetworkInterfaceCategory.HypervisorVirtual or NetworkInterfaceCategory.ContainerVirtual ||
+            ContainsAnyDelimitedMarker(identity, ExtraHypervisorMarkers))
             return InterfaceClassification.VirtualHypervisor;
 
-        if (string.Equals(type, "Tunnel", StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(type, "53", StringComparison.OrdinalIgnoreCase) ||
+        if (core.Category is NetworkInterfaceCategory.VpnTunnel or NetworkInterfaceCategory.VirtualTunTap ||
             string.Equals(type, "PropVirtual", StringComparison.OrdinalIgnoreCase) ||
-            ContainsAnyDelimitedMarker(identity, VpnMarkers))
+            ContainsAnyDelimitedMarker(identity, ExtraVpnMarkers) ||
+            ContainsAnyDelimitedMarker(name, ExtraVpnMarkers))
             return InterfaceClassification.VirtualVpn;
 
-        if (NetworkInterfaceSelector.IsLikelyPhysical(name, description, type))
+        if (core.IsLikelyPhysical)
             return InterfaceClassification.Physical;
 
         return InterfaceClassification.VirtualOther;

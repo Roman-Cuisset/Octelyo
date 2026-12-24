@@ -2,11 +2,11 @@
 
 ## Vue d'ensemble
 
-Octelyo et OctetLedger sont **deux produits autonomes** partageant un moteur commun versionné (`OctetLedger.Core`), hébergé dans `Roman-Cuisset/octet-ledger` et référencé en lecture seule par sous-module Git verrouillé sur un commit exact (`v0.12.0` / `a103e571b1196e56289b796b7c23a95ff6041cd2`).
+Octelyo et OctetLedger sont **deux produits autonomes** partageant un moteur commun versionné (`OctetLedger.Core`), hébergé dans `Roman-Cuisset/octet-ledger` et référencé en lecture seule par sous-module Git verrouillé sur un commit exact (`v0.13.0` / `0670772ed9b70cbbe076fef65366a7efd21f3bc3`).
 
 ```mermaid
 flowchart TD
-    Core["deps/octet-ledger: OctetLedger.Core (MIT, v0.12.0)"]
+    Core["deps/octet-ledger: OctetLedger.Core (MIT, v0.13.0)"]
     Abs["Octelyo.Abstractions"]
     Eng["Octelyo.Engine"]
     Loc["Octelyo.Localization (15 langues, repli en-US)"]

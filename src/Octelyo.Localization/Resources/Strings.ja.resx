@@ -12,554 +12,1580 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-
   <!-- アプリとウィンドウ -->
-  <data name="App.Name" xml:space="preserve"><value>Octelyo</value></data>
-  <data name="App.Wordmark" xml:space="preserve"><value>octelyo</value></data>
-  <data name="App.Tagline" xml:space="preserve"><value>ローカル ネットワーク トラフィック モニター</value></data>
-  <data name="App.WindowTitle" xml:space="preserve"><value>Octelyo — Alpha 0.6.0</value></data>
-  <data name="App.VersionBadge" xml:space="preserve"><value>v0.6.0-alpha</value></data>
-  <data name="App.LogoTooltip" xml:space="preserve"><value>Octelyo — プライベートなローカル トラフィック モニター</value></data>
-  <data name="Win.Minimize" xml:space="preserve"><value>最小化</value></data>
-  <data name="Win.Maximize" xml:space="preserve"><value>最大化</value></data>
-  <data name="Win.Restore" xml:space="preserve"><value>元に戻す</value></data>
-  <data name="Win.Close" xml:space="preserve"><value>閉じる</value></data>
-  <data name="Win.Fullscreen" xml:space="preserve"><value>全画面表示の切り替え (F11)</value></data>
-
+  <data name="App.Name" xml:space="preserve">
+    <value>Octelyo</value>
+  </data>
+  <data name="App.Wordmark" xml:space="preserve">
+    <value>octelyo</value>
+  </data>
+  <data name="App.Tagline" xml:space="preserve">
+    <value>ローカル ネットワーク トラフィック モニター</value>
+  </data>
+  <data name="App.WindowTitle" xml:space="preserve">
+    <value>Octelyo — Alpha 0.6.0</value>
+  </data>
+  <data name="App.VersionBadge" xml:space="preserve">
+    <value>v0.9.0-beta.1</value>
+  </data>
+  <data name="App.LogoTooltip" xml:space="preserve">
+    <value>Octelyo — プライベートなローカル トラフィック モニター</value>
+  </data>
+  <data name="Win.Minimize" xml:space="preserve">
+    <value>最小化</value>
+  </data>
+  <data name="Win.Maximize" xml:space="preserve">
+    <value>最大化</value>
+  </data>
+  <data name="Win.Restore" xml:space="preserve">
+    <value>元に戻す</value>
+  </data>
+  <data name="Win.Close" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="Win.Fullscreen" xml:space="preserve">
+    <value>全画面表示の切り替え (F11)</value>
+  </data>
   <!-- デモバナー -->
-  <data name="Demo.Badge" xml:space="preserve"><value>デモ</value></data>
-  <data name="Demo.Banner" xml:space="preserve"><value>デモプレビューが有効です — 画面確認用の決定論的な合成データが表示されており、SQLite データベースに書き込まれたり実際の統計としてエクスポートされたりすることはありません。</value></data>
-  <data name="Demo.Toggle.On" xml:space="preserve"><value>デモデータ: オン</value></data>
-  <data name="Demo.Toggle.Off" xml:space="preserve"><value>デモプレビュー</value></data>
-  <data name="Demo.Budget.Daily" xml:space="preserve"><value>1日の自宅通信量枠</value></data>
-  <data name="Demo.Budget.Weekly" xml:space="preserve"><value>週間モバイルテザリング</value></data>
-  <data name="Demo.Budget.Monthly" xml:space="preserve"><value>月間プロバイダー上限</value></data>
-
+  <data name="Demo.Badge" xml:space="preserve">
+    <value>デモ</value>
+  </data>
+  <data name="Demo.Banner" xml:space="preserve">
+    <value>デモプレビューが有効です — 画面確認用の決定論的な合成データが表示されており、SQLite データベースに書き込まれたり実際の統計としてエクスポートされたりすることはありません。</value>
+  </data>
+  <data name="Demo.Toggle.On" xml:space="preserve">
+    <value>デモデータ: オン</value>
+  </data>
+  <data name="Demo.Toggle.Off" xml:space="preserve">
+    <value>デモプレビュー</value>
+  </data>
+  <data name="Demo.Budget.Daily" xml:space="preserve">
+    <value>1日の自宅通信量枠</value>
+  </data>
+  <data name="Demo.Budget.Weekly" xml:space="preserve">
+    <value>週間モバイルテザリング</value>
+  </data>
+  <data name="Demo.Budget.Monthly" xml:space="preserve">
+    <value>月間プロバイダー上限</value>
+  </data>
   <!-- ナビゲーション -->
-  <data name="Nav.Home" xml:space="preserve"><value>ホーム</value></data>
-  <data name="Nav.Statistics" xml:space="preserve"><value>統計</value></data>
-  <data name="Nav.Applications" xml:space="preserve"><value>アプリケーション</value></data>
-  <data name="Nav.Budgets" xml:space="preserve"><value>予算</value></data>
-  <data name="Nav.Settings" xml:space="preserve"><value>設定</value></data>
-  <data name="Nav.SidebarLabel" xml:space="preserve"><value>メインナビゲーション</value></data>
-  <data name="Nav.Collapse" xml:space="preserve"><value>サイドバーを折りたたむ</value></data>
-  <data name="Nav.Expand" xml:space="preserve"><value>サイドバーを展開する</value></data>
-  <data name="Nav.ShortcutHint" xml:space="preserve"><value>Ctrl+1–5</value></data>
-
+  <data name="Nav.Home" xml:space="preserve">
+    <value>ホーム</value>
+  </data>
+  <data name="Nav.Statistics" xml:space="preserve">
+    <value>統計</value>
+  </data>
+  <data name="Nav.Applications" xml:space="preserve">
+    <value>アプリケーション</value>
+  </data>
+  <data name="Nav.Budgets" xml:space="preserve">
+    <value>予算</value>
+  </data>
+  <data name="Nav.Settings" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="Nav.SidebarLabel" xml:space="preserve">
+    <value>メインナビゲーション</value>
+  </data>
+  <data name="Nav.Collapse" xml:space="preserve">
+    <value>サイドバーを折りたたむ</value>
+  </data>
+  <data name="Nav.Expand" xml:space="preserve">
+    <value>サイドバーを展開する</value>
+  </data>
+  <data name="Nav.ShortcutHint" xml:space="preserve">
+    <value>Ctrl+1–5</value>
+  </data>
   <!-- 単位と指標 -->
-  <data name="Unit.B" xml:space="preserve"><value>B</value></data>
-  <data name="Unit.KiB" xml:space="preserve"><value>KiB</value></data>
-  <data name="Unit.MiB" xml:space="preserve"><value>MiB</value></data>
-  <data name="Unit.GiB" xml:space="preserve"><value>GiB</value></data>
-  <data name="Unit.TiB" xml:space="preserve"><value>TiB</value></data>
-  <data name="Unit.KB" xml:space="preserve"><value>KB</value></data>
-  <data name="Unit.MB" xml:space="preserve"><value>MB</value></data>
-  <data name="Unit.GB" xml:space="preserve"><value>GB</value></data>
-  <data name="Unit.TB" xml:space="preserve"><value>TB</value></data>
-  <data name="Unit.Bps" xml:space="preserve"><value>B/s</value></data>
-  <data name="Unit.KiBps" xml:space="preserve"><value>KiB/s</value></data>
-  <data name="Unit.MiBps" xml:space="preserve"><value>MiB/s</value></data>
-  <data name="Unit.GiBps" xml:space="preserve"><value>GiB/s</value></data>
-  <data name="Unit.KBps" xml:space="preserve"><value>KB/s</value></data>
-  <data name="Unit.MBps" xml:space="preserve"><value>MB/s</value></data>
-  <data name="Unit.GBps" xml:space="preserve"><value>GB/s</value></data>
-  <data name="Unit.BitPerSec" xml:space="preserve"><value>bit/s</value></data>
-  <data name="Unit.KbitPerSec" xml:space="preserve"><value>kbit/s</value></data>
-  <data name="Unit.MbitPerSec" xml:space="preserve"><value>Mbit/s</value></data>
-  <data name="Unit.GbitPerSec" xml:space="preserve"><value>Gbit/s</value></data>
-  <data name="Metric.Download" xml:space="preserve"><value>ダウンロード</value></data>
-  <data name="Metric.Upload" xml:space="preserve"><value>アップロード</value></data>
-  <data name="Metric.Total" xml:space="preserve"><value>合計</value></data>
-  <data name="Metric.TotalBoth" xml:space="preserve"><value>双方向 + 合計</value></data>
-  <data name="Metric.Share" xml:space="preserve"><value>割合</value></data>
-  <data name="Metric.NotMeasured" xml:space="preserve"><value>データなし</value></data>
-  <data name="Chart.MissingData" xml:space="preserve"><value>この区間の収集データはありません</value></data>
-  <data name="Common.PlannedBadge.M3" xml:space="preserve"><value>M3 · 0.3.0 Alpha</value></data>
-  <data name="Common.PlannedBadge.M4" xml:space="preserve"><value>M4 · 0.4.0 Alpha</value></data>
-  <data name="Common.PlannedBadge.M5" xml:space="preserve"><value>M5 · 0.6.0 Alpha</value></data>
-  <data name="Common.Refresh" xml:space="preserve"><value>更新</value></data>
-  <data name="Common.AllInterfaces" xml:space="preserve"><value>自動（物理インターフェースのみ）</value></data>
-  <data name="Common.AllDetectedInterfaces" xml:space="preserve"><value>検出されたすべてのインターフェース</value></data>
-
+  <data name="Unit.B" xml:space="preserve">
+    <value>B</value>
+  </data>
+  <data name="Unit.KiB" xml:space="preserve">
+    <value>KiB</value>
+  </data>
+  <data name="Unit.MiB" xml:space="preserve">
+    <value>MiB</value>
+  </data>
+  <data name="Unit.GiB" xml:space="preserve">
+    <value>GiB</value>
+  </data>
+  <data name="Unit.TiB" xml:space="preserve">
+    <value>TiB</value>
+  </data>
+  <data name="Unit.KB" xml:space="preserve">
+    <value>KB</value>
+  </data>
+  <data name="Unit.MB" xml:space="preserve">
+    <value>MB</value>
+  </data>
+  <data name="Unit.GB" xml:space="preserve">
+    <value>GB</value>
+  </data>
+  <data name="Unit.TB" xml:space="preserve">
+    <value>TB</value>
+  </data>
+  <data name="Unit.Bps" xml:space="preserve">
+    <value>B/s</value>
+  </data>
+  <data name="Unit.KiBps" xml:space="preserve">
+    <value>KiB/s</value>
+  </data>
+  <data name="Unit.MiBps" xml:space="preserve">
+    <value>MiB/s</value>
+  </data>
+  <data name="Unit.GiBps" xml:space="preserve">
+    <value>GiB/s</value>
+  </data>
+  <data name="Unit.KBps" xml:space="preserve">
+    <value>KB/s</value>
+  </data>
+  <data name="Unit.MBps" xml:space="preserve">
+    <value>MB/s</value>
+  </data>
+  <data name="Unit.GBps" xml:space="preserve">
+    <value>GB/s</value>
+  </data>
+  <data name="Unit.BitPerSec" xml:space="preserve">
+    <value>bit/s</value>
+  </data>
+  <data name="Unit.KbitPerSec" xml:space="preserve">
+    <value>kbit/s</value>
+  </data>
+  <data name="Unit.MbitPerSec" xml:space="preserve">
+    <value>Mbit/s</value>
+  </data>
+  <data name="Unit.GbitPerSec" xml:space="preserve">
+    <value>Gbit/s</value>
+  </data>
+  <data name="Metric.Download" xml:space="preserve">
+    <value>ダウンロード</value>
+  </data>
+  <data name="Metric.Upload" xml:space="preserve">
+    <value>アップロード</value>
+  </data>
+  <data name="Metric.Total" xml:space="preserve">
+    <value>合計</value>
+  </data>
+  <data name="Metric.TotalBoth" xml:space="preserve">
+    <value>双方向 + 合計</value>
+  </data>
+  <data name="Metric.Share" xml:space="preserve">
+    <value>割合</value>
+  </data>
+  <data name="Metric.NotMeasured" xml:space="preserve">
+    <value>データなし</value>
+  </data>
+  <data name="Chart.MissingData" xml:space="preserve">
+    <value>この区間の収集データはありません</value>
+  </data>
+  <data name="Common.PlannedBadge.M3" xml:space="preserve">
+    <value>M3 · 0.3.0 Alpha</value>
+  </data>
+  <data name="Common.PlannedBadge.M4" xml:space="preserve">
+    <value>M4 · 0.4.0 Alpha</value>
+  </data>
+  <data name="Common.PlannedBadge.M5" xml:space="preserve">
+    <value>M5 · 0.6.0 Alpha</value>
+  </data>
+  <data name="Common.Refresh" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="Common.AllInterfaces" xml:space="preserve">
+    <value>自動（物理インターフェースのみ）</value>
+  </data>
+  <data name="Common.AllDetectedInterfaces" xml:space="preserve">
+    <value>検出されたすべてのインターフェース</value>
+  </data>
   <!-- コレクターの状態 -->
-  <data name="Collector.State.Running" xml:space="preserve"><value>継続収集を実行中</value></data>
-  <data name="Collector.State.Stopped" xml:space="preserve"><value>停止中</value></data>
-  <data name="Collector.State.ConsentPending" xml:space="preserve"><value>収集の許可待ち</value></data>
-  <data name="Collector.State.Error" xml:space="preserve"><value>コレクターエラー</value></data>
-  <data name="Collector.State.Starting" xml:space="preserve"><value>コレクターを起動しています…</value></data>
-
+  <data name="Collector.State.Running" xml:space="preserve">
+    <value>継続収集を実行中</value>
+  </data>
+  <data name="Collector.State.Stopped" xml:space="preserve">
+    <value>停止中</value>
+  </data>
+  <data name="Collector.State.ConsentPending" xml:space="preserve">
+    <value>収集の許可待ち</value>
+  </data>
+  <data name="Collector.State.Error" xml:space="preserve">
+    <value>コレクターエラー</value>
+  </data>
+  <data name="Collector.State.Starting" xml:space="preserve">
+    <value>コレクターを起動しています…</value>
+  </data>
   <!-- ホーム -->
-  <data name="Home.Title" xml:space="preserve"><value>概要</value></data>
-  <data name="Home.Subtitle" xml:space="preserve"><value>ローカル ネットワーク接続のリアルタイム状態と記録された使用量。</value></data>
-  <data name="Home.Status.Label" xml:space="preserve"><value>コレクター</value></data>
-  <data name="Home.Status.Idle" xml:space="preserve"><value>停止中 — 記録を開始するには収集を許可してください</value></data>
-  <data name="Home.Status.Demo" xml:space="preserve"><value>シミュレーションプレビュー（記録されません）</value></data>
-  <data name="Home.Connection.Label" xml:space="preserve"><value>アクティブな接続</value></data>
-  <data name="Home.Connection.None" xml:space="preserve"><value>アクティブな物理インターフェースが検出されません</value></data>
-  <data name="Home.Connection.Count.One" xml:space="preserve"><value>{0} 個のアクティブなインターフェース</value></data>
-  <data name="Home.Connection.Count.Other" xml:space="preserve"><value>{0} 個のアクティブなインターフェース</value></data>
-  <data name="Home.Kpi.DownloadRate" xml:space="preserve"><value>ダウンロード速度</value></data>
-  <data name="Home.Kpi.UploadRate" xml:space="preserve"><value>アップロード速度</value></data>
-  <data name="Home.Kpi.TodayTotal" xml:space="preserve"><value>本日の使用量</value></data>
-  <data name="Home.Kpi.MonthTotal" xml:space="preserve"><value>今月</value></data>
-  <data name="Home.Kpi.Engine" xml:space="preserve"><value>ローカルエンジン</value></data>
-  <data name="Home.Kpi.RateHint" xml:space="preserve"><value>リアルタイム計測（単調増加）</value></data>
-  <data name="Home.Kpi.RateUnavailable" xml:space="preserve"><value>利用不可</value></data>
-  <data name="Home.Kpi.TodayHint" xml:space="preserve"><value>物理アダプター（LAN + VPN オーバーヘッド含む）</value></data>
-  <data name="Home.Kpi.MonthHint" xml:space="preserve"><value>記録された今月の合計</value></data>
-  <data name="Home.Kpi.DemoHint" xml:space="preserve"><value>合成プレビュー</value></data>
-  <data name="Home.Chart.Title" xml:space="preserve"><value>トラフィック推移（本日）</value></data>
-  <data name="Home.Chart.Subtitle" xml:space="preserve"><value>スクロールで拡大・縮小、ダブルクリックで表示をリセットします。欠損区間は結ばれません。</value></data>
-  <data name="Home.Chart.Empty" xml:space="preserve"><value>本日記録されたトラフィックはありません。実際のトラフィックを計測するには、「設定」または「初回ガイド」でローカル収集を許可してください。</value></data>
-  <data name="Home.Split.Title" xml:space="preserve"><value>トラフィック内訳</value></data>
-  <data name="Home.Split.Empty" xml:space="preserve"><value>計測サンプルを待機しています</value></data>
-  <data name="Home.Period.Title" xml:space="preserve"><value>計測に関する注記</value></data>
-  <data name="Home.Period.Body" xml:space="preserve"><value>物理アダプターのカウンターにはローカル LAN トラフィックと VPN カプセル化のオーバーヘッドが含まれるため、プロバイダーの正確な請求対象インターネット通信量とは一致しません。データは 100% ローカルの SQLite に保存され、OctetLedger とは完全に分離されています。</value></data>
-  <data name="Home.TopApps.Title" xml:space="preserve"><value>上位アプリケーション</value></data>
-  <data name="Home.TopApps.Empty" xml:space="preserve"><value>アプリ別監視は無効です。必要な場合は「設定 → 収集」から有効にしてください。</value></data>
-  <data name="Home.Budgets.Title" xml:space="preserve"><value>有効な予算</value></data>
-  <data name="Home.Budgets.Empty" xml:space="preserve"><value>有効な予算が設定されていません。「予算」ページから作成できます。</value></data>
-  <data name="Home.OpenOnboarding" xml:space="preserve"><value>初回ガイド</value></data>
-  <data name="Home.ViewAll" xml:space="preserve"><value>開く</value></data>
-
+  <data name="Home.Title" xml:space="preserve">
+    <value>概要</value>
+  </data>
+  <data name="Home.Subtitle" xml:space="preserve">
+    <value>ローカル ネットワーク接続のリアルタイム状態と記録された使用量。</value>
+  </data>
+  <data name="Home.Status.Label" xml:space="preserve">
+    <value>コレクター</value>
+  </data>
+  <data name="Home.Status.Idle" xml:space="preserve">
+    <value>停止中 — 記録を開始するには収集を許可してください</value>
+  </data>
+  <data name="Home.Status.Demo" xml:space="preserve">
+    <value>シミュレーションプレビュー（記録されません）</value>
+  </data>
+  <data name="Home.Connection.Label" xml:space="preserve">
+    <value>アクティブな接続</value>
+  </data>
+  <data name="Home.Connection.None" xml:space="preserve">
+    <value>アクティブな物理インターフェースが検出されません</value>
+  </data>
+  <data name="Home.Connection.Count.One" xml:space="preserve">
+    <value>{0} 個のアクティブなインターフェース</value>
+  </data>
+  <data name="Home.Connection.Count.Other" xml:space="preserve">
+    <value>{0} 個のアクティブなインターフェース</value>
+  </data>
+  <data name="Home.Kpi.DownloadRate" xml:space="preserve">
+    <value>ダウンロード速度</value>
+  </data>
+  <data name="Home.Kpi.UploadRate" xml:space="preserve">
+    <value>アップロード速度</value>
+  </data>
+  <data name="Home.Kpi.TodayTotal" xml:space="preserve">
+    <value>本日の使用量</value>
+  </data>
+  <data name="Home.Kpi.MonthTotal" xml:space="preserve">
+    <value>今月</value>
+  </data>
+  <data name="Home.Kpi.Engine" xml:space="preserve">
+    <value>ローカルエンジン</value>
+  </data>
+  <data name="Home.Kpi.RateHint" xml:space="preserve">
+    <value>リアルタイム計測（単調増加）</value>
+  </data>
+  <data name="Home.Kpi.RateUnavailable" xml:space="preserve">
+    <value>利用不可</value>
+  </data>
+  <data name="Home.Kpi.TodayHint" xml:space="preserve">
+    <value>物理アダプター（LAN + VPN オーバーヘッド含む）</value>
+  </data>
+  <data name="Home.Kpi.MonthHint" xml:space="preserve">
+    <value>記録された今月の合計</value>
+  </data>
+  <data name="Home.Kpi.DemoHint" xml:space="preserve">
+    <value>合成プレビュー</value>
+  </data>
+  <data name="Home.Chart.Title" xml:space="preserve">
+    <value>トラフィック推移（本日）</value>
+  </data>
+  <data name="Home.Chart.Subtitle" xml:space="preserve">
+    <value>スクロールで拡大・縮小、ダブルクリックで表示をリセットします。欠損区間は結ばれません。</value>
+  </data>
+  <data name="Home.Chart.Empty" xml:space="preserve">
+    <value>本日記録されたトラフィックはありません。実際のトラフィックを計測するには、「設定」または「初回ガイド」でローカル収集を許可してください。</value>
+  </data>
+  <data name="Home.Split.Title" xml:space="preserve">
+    <value>トラフィック内訳</value>
+  </data>
+  <data name="Home.Split.Empty" xml:space="preserve">
+    <value>計測サンプルを待機しています</value>
+  </data>
+  <data name="Home.Period.Title" xml:space="preserve">
+    <value>計測に関する注記</value>
+  </data>
+  <data name="Home.Period.Body" xml:space="preserve">
+    <value>物理アダプターのカウンターにはローカル LAN トラフィックと VPN カプセル化のオーバーヘッドが含まれるため、プロバイダーの正確な請求対象インターネット通信量とは一致しません。データは 100% ローカルの SQLite に保存され、OctetLedger とは完全に分離されています。</value>
+  </data>
+  <data name="Home.TopApps.Title" xml:space="preserve">
+    <value>上位アプリケーション</value>
+  </data>
+  <data name="Home.TopApps.Empty" xml:space="preserve">
+    <value>アプリ別監視は無効です。必要な場合は「設定 → 収集」から有効にしてください。</value>
+  </data>
+  <data name="Home.Budgets.Title" xml:space="preserve">
+    <value>有効な予算</value>
+  </data>
+  <data name="Home.Budgets.Empty" xml:space="preserve">
+    <value>有効な予算が設定されていません。「予算」ページから作成できます。</value>
+  </data>
+  <data name="Home.OpenOnboarding" xml:space="preserve">
+    <value>初回ガイド</value>
+  </data>
+  <data name="Home.ViewAll" xml:space="preserve">
+    <value>開く</value>
+  </data>
   <!-- 統計 -->
-  <data name="Statistics.Title" xml:space="preserve"><value>統計</value></data>
-  <data name="Statistics.Subtitle" xml:space="preserve"><value>期間やネットワーク インターフェース別に過去のネットワーク トラフィックを分析します。</value></data>
-  <data name="Statistics.Period.Label" xml:space="preserve"><value>期間</value></data>
-  <data name="Statistics.Period.Today" xml:space="preserve"><value>今日</value></data>
-  <data name="Statistics.Period.Yesterday" xml:space="preserve"><value>昨日</value></data>
-  <data name="Statistics.Period.Last7Days" xml:space="preserve"><value>過去 7 日間</value></data>
-  <data name="Statistics.Period.Last30Days" xml:space="preserve"><value>過去 30 日間</value></data>
-  <data name="Statistics.Period.CurrentMonth" xml:space="preserve"><value>今月</value></data>
-  <data name="Statistics.Period.PreviousMonth" xml:space="preserve"><value>先月</value></data>
-  <data name="Statistics.Period.CurrentYear" xml:space="preserve"><value>今年</value></data>
-  <data name="Statistics.Period.PreviousYear" xml:space="preserve"><value>昨年</value></data>
-  <data name="Statistics.Period.AllHistory" xml:space="preserve"><value>全履歴</value></data>
-  <data name="Statistics.Period.Custom" xml:space="preserve"><value>カスタム範囲</value></data>
-  <data name="Statistics.CustomFrom" xml:space="preserve"><value>開始</value></data>
-  <data name="Statistics.CustomTo" xml:space="preserve"><value>終了</value></data>
-  <data name="Statistics.Granularity.Hour" xml:space="preserve"><value>粒度: 時間別</value></data>
-  <data name="Statistics.Granularity.Day" xml:space="preserve"><value>粒度: 日別</value></data>
-  <data name="Statistics.Granularity.Month" xml:space="preserve"><value>粒度: 月別</value></data>
-  <data name="Statistics.Granularity.Minute" xml:space="preserve"><value>粒度: 分別</value></data>
-  <data name="Statistics.Comparison.Label" xml:space="preserve"><value>前期間比: {0}</value></data>
-  <data name="Statistics.Comparison.Unavailable" xml:space="preserve"><value>比較可能な前期間のデータがありません</value></data>
-  <data name="Statistics.MissingDataWarning" xml:space="preserve"><value>この期間内の一部の区間に欠損データがあります（コレクター停止、スリープ、またはカウンターのリセット）。欠損区間が推測値で補完されることはありません。</value></data>
-  <data name="Statistics.Interface.Label" xml:space="preserve"><value>ネットワーク インターフェース</value></data>
-  <data name="Statistics.Direction.Label" xml:space="preserve"><value>系列フィルター</value></data>
-  <data name="Statistics.ChartStyle.Label" xml:space="preserve"><value>グラフの種類</value></data>
-  <data name="Statistics.ChartStyle.Area" xml:space="preserve"><value>面グラフ</value></data>
-  <data name="Statistics.ChartStyle.Line" xml:space="preserve"><value>折れ線グラフ</value></data>
-  <data name="Statistics.ChartStyle.Bar" xml:space="preserve"><value>棒グラフ</value></data>
-  <data name="Statistics.Export.Label" xml:space="preserve"><value>エクスポート</value></data>
-  <data name="Statistics.Export.Csv" xml:space="preserve"><value>CSV をエクスポート</value></data>
-  <data name="Statistics.Export.Json" xml:space="preserve"><value>JSON をエクスポート</value></data>
-  <data name="Statistics.Export.Tooltip" xml:space="preserve"><value>現在表示されている実際の統計データを UTF-8 の CSV または JSON にエクスポートします。</value></data>
-  <data name="Statistics.Export.DemoBlocked" xml:space="preserve"><value>デモプレビューのデータは実際の統計としてエクスポートできません。</value></data>
-  <data name="Statistics.Export.Saved" xml:space="preserve"><value>{0} にエクスポートを保存しました</value></data>
-  <data name="Statistics.Export.Failed" xml:space="preserve"><value>エクスポートに失敗しました: {0}</value></data>
-  <data name="Statistics.Table.Title" xml:space="preserve"><value>詳細な内訳</value></data>
-  <data name="Statistics.Table.ColPeriod" xml:space="preserve"><value>時間帯</value></data>
-  <data name="Statistics.Table.ColDownload" xml:space="preserve"><value>ダウンロード</value></data>
-  <data name="Statistics.Table.ColUpload" xml:space="preserve"><value>アップロード</value></data>
-  <data name="Statistics.Table.ColTotal" xml:space="preserve"><value>合計</value></data>
-  <data name="Statistics.Table.ColPrecision" xml:space="preserve"><value>状態</value></data>
-  <data name="Statistics.Precision.Raw" xml:space="preserve"><value>実測</value></data>
-  <data name="Statistics.Precision.Archive" xml:space="preserve"><value>日次アーカイブ</value></data>
-  <data name="Statistics.Precision.Mixed" xml:space="preserve"><value>混在</value></data>
-  <data name="Statistics.Precision.Gap" xml:space="preserve"><value>欠損</value></data>
-  <data name="Statistics.Precision.Demo" xml:space="preserve"><value>デモ</value></data>
-  <data name="Statistics.Precision.NoTraffic" xml:space="preserve"><value>通信なし</value></data>
-  <data name="Statistics.Empty" xml:space="preserve"><value>選択した期間とインターフェースの条件に一致する記録されたトラフィックはありません。</value></data>
-  <data name="Statistics.Summary.Peak" xml:space="preserve"><value>ピーク区間</value></data>
-  <data name="Statistics.Summary.Average" xml:space="preserve"><value>区間平均</value></data>
-  <data name="Statistics.CustomHint" xml:space="preserve"><value>下で開始日と終了日を選択してください。粒度は自動的に調整されます（3 日までは時間別、120 日までは日別、それ以上は月別）。</value></data>
-
+  <data name="Statistics.Title" xml:space="preserve">
+    <value>統計</value>
+  </data>
+  <data name="Statistics.Subtitle" xml:space="preserve">
+    <value>期間やネットワーク インターフェース別に過去のネットワーク トラフィックを分析します。</value>
+  </data>
+  <data name="Statistics.Period.Label" xml:space="preserve">
+    <value>期間</value>
+  </data>
+  <data name="Statistics.Period.Today" xml:space="preserve">
+    <value>今日</value>
+  </data>
+  <data name="Statistics.Period.Yesterday" xml:space="preserve">
+    <value>昨日</value>
+  </data>
+  <data name="Statistics.Period.Last7Days" xml:space="preserve">
+    <value>過去 7 日間</value>
+  </data>
+  <data name="Statistics.Period.Last30Days" xml:space="preserve">
+    <value>過去 30 日間</value>
+  </data>
+  <data name="Statistics.Period.CurrentMonth" xml:space="preserve">
+    <value>今月</value>
+  </data>
+  <data name="Statistics.Period.PreviousMonth" xml:space="preserve">
+    <value>先月</value>
+  </data>
+  <data name="Statistics.Period.CurrentYear" xml:space="preserve">
+    <value>今年</value>
+  </data>
+  <data name="Statistics.Period.PreviousYear" xml:space="preserve">
+    <value>昨年</value>
+  </data>
+  <data name="Statistics.Period.AllHistory" xml:space="preserve">
+    <value>全履歴</value>
+  </data>
+  <data name="Statistics.Period.Custom" xml:space="preserve">
+    <value>カスタム範囲</value>
+  </data>
+  <data name="Statistics.CustomFrom" xml:space="preserve">
+    <value>開始</value>
+  </data>
+  <data name="Statistics.CustomTo" xml:space="preserve">
+    <value>終了</value>
+  </data>
+  <data name="Statistics.Granularity.Hour" xml:space="preserve">
+    <value>粒度: 時間別</value>
+  </data>
+  <data name="Statistics.Granularity.Day" xml:space="preserve">
+    <value>粒度: 日別</value>
+  </data>
+  <data name="Statistics.Granularity.Month" xml:space="preserve">
+    <value>粒度: 月別</value>
+  </data>
+  <data name="Statistics.Granularity.Minute" xml:space="preserve">
+    <value>粒度: 分別</value>
+  </data>
+  <data name="Statistics.Comparison.Label" xml:space="preserve">
+    <value>前期間比: {0}</value>
+  </data>
+  <data name="Statistics.Comparison.Unavailable" xml:space="preserve">
+    <value>比較可能な前期間のデータがありません</value>
+  </data>
+  <data name="Statistics.MissingDataWarning" xml:space="preserve">
+    <value>この期間内の一部の区間に欠損データがあります（コレクター停止、スリープ、またはカウンターのリセット）。欠損区間が推測値で補完されることはありません。</value>
+  </data>
+  <data name="Statistics.Interface.Label" xml:space="preserve">
+    <value>ネットワーク インターフェース</value>
+  </data>
+  <data name="Statistics.Direction.Label" xml:space="preserve">
+    <value>系列フィルター</value>
+  </data>
+  <data name="Statistics.ChartStyle.Label" xml:space="preserve">
+    <value>グラフの種類</value>
+  </data>
+  <data name="Statistics.ChartStyle.Area" xml:space="preserve">
+    <value>面グラフ</value>
+  </data>
+  <data name="Statistics.ChartStyle.Line" xml:space="preserve">
+    <value>折れ線グラフ</value>
+  </data>
+  <data name="Statistics.ChartStyle.Bar" xml:space="preserve">
+    <value>棒グラフ</value>
+  </data>
+  <data name="Statistics.Export.Label" xml:space="preserve">
+    <value>エクスポート</value>
+  </data>
+  <data name="Statistics.Export.Csv" xml:space="preserve">
+    <value>CSV をエクスポート</value>
+  </data>
+  <data name="Statistics.Export.Json" xml:space="preserve">
+    <value>JSON をエクスポート</value>
+  </data>
+  <data name="Statistics.Export.Tooltip" xml:space="preserve">
+    <value>現在表示されている実際の統計データを UTF-8 の CSV または JSON にエクスポートします。</value>
+  </data>
+  <data name="Statistics.Export.DemoBlocked" xml:space="preserve">
+    <value>デモプレビューのデータは実際の統計としてエクスポートできません。</value>
+  </data>
+  <data name="Statistics.Export.Saved" xml:space="preserve">
+    <value>{0} にエクスポートを保存しました</value>
+  </data>
+  <data name="Statistics.Export.Failed" xml:space="preserve">
+    <value>エクスポートに失敗しました: {0}</value>
+  </data>
+  <data name="Statistics.Table.Title" xml:space="preserve">
+    <value>詳細な内訳</value>
+  </data>
+  <data name="Statistics.Table.ColPeriod" xml:space="preserve">
+    <value>時間帯</value>
+  </data>
+  <data name="Statistics.Table.ColDownload" xml:space="preserve">
+    <value>ダウンロード</value>
+  </data>
+  <data name="Statistics.Table.ColUpload" xml:space="preserve">
+    <value>アップロード</value>
+  </data>
+  <data name="Statistics.Table.ColTotal" xml:space="preserve">
+    <value>合計</value>
+  </data>
+  <data name="Statistics.Table.ColPrecision" xml:space="preserve">
+    <value>状態</value>
+  </data>
+  <data name="Statistics.Precision.Raw" xml:space="preserve">
+    <value>実測</value>
+  </data>
+  <data name="Statistics.Precision.Archive" xml:space="preserve">
+    <value>日次アーカイブ</value>
+  </data>
+  <data name="Statistics.Precision.Mixed" xml:space="preserve">
+    <value>混在</value>
+  </data>
+  <data name="Statistics.Precision.Gap" xml:space="preserve">
+    <value>欠損</value>
+  </data>
+  <data name="Statistics.Precision.Demo" xml:space="preserve">
+    <value>デモ</value>
+  </data>
+  <data name="Statistics.Precision.NoTraffic" xml:space="preserve">
+    <value>通信なし</value>
+  </data>
+  <data name="Statistics.Empty" xml:space="preserve">
+    <value>選択した期間とインターフェースの条件に一致する記録されたトラフィックはありません。</value>
+  </data>
+  <data name="Statistics.Summary.Peak" xml:space="preserve">
+    <value>ピーク区間</value>
+  </data>
+  <data name="Statistics.Summary.Average" xml:space="preserve">
+    <value>区間平均</value>
+  </data>
+  <data name="Statistics.CustomHint" xml:space="preserve">
+    <value>下で開始日と終了日を選択してください。粒度は自動的に調整されます（3 日までは時間別、120 日までは日別、それ以上は月別）。</value>
+  </data>
   <!-- アプリケーション -->
-  <data name="Applications.Title" xml:space="preserve"><value>アプリケーション</value></data>
-  <data name="Applications.Subtitle" xml:space="preserve"><value>カスタム カーネル ドライバーを使用せず、OS ネイティブのトレースでアプリ別のネットワーク消費量を計測します。</value></data>
-  <data name="Applications.DisabledBanner" xml:space="preserve"><value>アプリ別監視は既定で無効です。ローカルでの帰属計測を開始するには「設定 → 収集」で有効にしてください（Windows の管理者権限または「Performance Log Users」グループへの所属が必要です）。</value></data>
-  <data name="Applications.SearchPlaceholder" xml:space="preserve"><value>アプリケーションを検索…</value></data>
-  <data name="Applications.Sort.Label" xml:space="preserve"><value>並び替え</value></data>
-  <data name="Applications.Sort.Total" xml:space="preserve"><value>合計</value></data>
-  <data name="Applications.Sort.Download" xml:space="preserve"><value>ダウンロード</value></data>
-  <data name="Applications.Sort.Upload" xml:space="preserve"><value>アップロード</value></data>
-  <data name="Applications.Sort.Share" xml:space="preserve"><value>割合</value></data>
-  <data name="Applications.Sort.Name" xml:space="preserve"><value>名前</value></data>
-  <data name="Applications.Col.App" xml:space="preserve"><value>アプリケーション</value></data>
-  <data name="Applications.Col.Trend" xml:space="preserve"><value>推移</value></data>
-  <data name="Applications.Detail.Title" xml:space="preserve"><value>アプリケーション詳細</value></data>
-  <data name="Applications.Detail.Empty" xml:space="preserve"><value>アプリケーションを選択すると、トラフィック分布、プロトコル、履歴を確認できます。</value></data>
-  <data name="Applications.Empty" xml:space="preserve"><value>この期間に帰属されたアプリ別トラフィックはありません。</value></data>
-  <data name="Applications.State.Disabled.Title" xml:space="preserve"><value>アプリ別監視は無効です</value></data>
-  <data name="Applications.State.Disabled.Body" xml:space="preserve"><value>既定では無効であり、バックグラウンドのキャプチャ負荷はゼロです。必要な場合は「設定 → 収集」で有効にしてください。</value></data>
-  <data name="Applications.State.ActiveNoData.Title" xml:space="preserve"><value>監視中 — データ待機中</value></data>
-  <data name="Applications.State.ActiveNoData.Body" xml:space="preserve"><value>この期間に書き出されたアプリ別トラフィックはまだありません。データは SQLite に保存される前にメモリ上で集計されます。</value></data>
-  <data name="Applications.State.CollectorStopped.Title" xml:space="preserve"><value>コレクター停止中</value></data>
-  <data name="Applications.State.CollectorStopped.Body" xml:space="preserve"><value>独立コレクターは実行されていません。新しいトラフィックを取得するには「設定 → 収集」から収集を開始してください。既存の履歴は引き続き表示されます。</value></data>
-  <data name="Applications.State.InsufficientPrivileges.Title" xml:space="preserve"><value>OS の権限が不足しています</value></data>
-  <data name="Applications.State.InsufficientPrivileges.Body" xml:space="preserve"><value>アプリ別にトラフィックを監視するには、管理者権限または「Performance Log Users」グループへの所属が必要です。Octelyo がシステム グループやセキュリティ ポリシーを自動的に変更することはありません。</value></data>
-  <data name="Applications.State.Partial.Title" xml:space="preserve"><value>一部のみの計測データを検出</value></data>
-  <data name="Applications.State.Partial.Body" xml:space="preserve"><value>一部の区間には、欠落したトレース イベントや未特定の短時間プロセスが含まれています。欠損を隠すために合計値を推定したり補正したりすることはありません。</value></data>
-  <data name="Applications.State.Unavailable.Title" xml:space="preserve"><value>このプラットフォームではまだ利用できません</value></data>
-  <data name="Applications.State.Unavailable.Body" xml:space="preserve"><value>Linux および macOS 向けのネイティブ アプリ別監視は、今後のマイルストーンで実装予定です。</value></data>
-  <data name="Applications.State.Error.Title" xml:space="preserve"><value>収集エラー</value></data>
-  <data name="Applications.State.Error.Body" xml:space="preserve"><value>アプリ別キャプチャでエラーが発生しました: {0}</value></data>
-  <data name="Applications.Summary.Attributed" xml:space="preserve"><value>帰属済み（非 VPN）</value></data>
-  <data name="Applications.Summary.GlobalRef" xml:space="preserve"><value>物理インターフェース参照値</value></data>
-  <data name="Applications.Summary.GlobalRefHint" xml:space="preserve"><value>異なるネットワーク層（ヘッダー、LAN、VPN カプセル化を含む）です。アプリのトラフィックから差し引かれることはありません。</value></data>
-  <data name="Applications.Summary.VpnSeparate" xml:space="preserve"><value>VPN トンネル プロセス</value></data>
-  <data name="Applications.Summary.VpnSeparateHint" xml:space="preserve"><value>各アプリケーションと暗号化トンネルのトラフィックを二重計測しないよう、個別に追跡されます。</value></data>
-  <data name="Applications.Summary.Unidentified" xml:space="preserve"><value>未特定のプロセス</value></data>
-  <data name="Applications.Summary.ShareDenom" xml:space="preserve"><value>割合の分母: 帰属済みの非 VPN アプリケーション トラフィック。</value></data>
-  <data name="Applications.ShowHidden" xml:space="preserve"><value>非表示を表示</value></data>
-  <data name="Applications.HideButton" xml:space="preserve"><value>リストから隠す</value></data>
-  <data name="Applications.UnhideButton" xml:space="preserve"><value>リストに表示</value></data>
-  <data name="Applications.Badge.Vpn" xml:space="preserve"><value>VPN</value></data>
-  <data name="Applications.Badge.System" xml:space="preserve"><value>システム</value></data>
-  <data name="Applications.Badge.Partial" xml:space="preserve"><value>一部</value></data>
-  <data name="Applications.Badge.Hidden" xml:space="preserve"><value>非表示</value></data>
-  <data name="Applications.Badge.Unidentified" xml:space="preserve"><value>未特定</value></data>
-  <data name="Applications.Detail.Protocols" xml:space="preserve"><value>プロトコル内訳</value></data>
-  <data name="Applications.Detail.Tcp" xml:space="preserve"><value>TCP</value></data>
-  <data name="Applications.Detail.Udp" xml:space="preserve"><value>UDP</value></data>
-  <data name="Applications.Detail.LiveRate" xml:space="preserve"><value>リアルタイム速度</value></data>
-  <data name="Applications.Detail.History" xml:space="preserve"><value>個別の履歴</value></data>
-  <data name="Applications.Detail.Executable" xml:space="preserve"><value>実行ファイル</value></data>
-  <data name="Applications.Detail.Publisher" xml:space="preserve"><value>発行元</value></data>
-  <data name="Applications.Export.DemoBlocked" xml:space="preserve"><value>デモプレビューのデータは実際のアプリ統計としてエクスポートできません。</value></data>
-  <data name="Applications.Export.Tooltip" xml:space="preserve"><value>実際のアプリ別統計をエクスポート（UTF-8、バイト単位）</value></data>
-  <data name="Applications.PrivacyNote" xml:space="preserve"><value>プライバシー: プロセス識別子、方向、プロトコル（TCP/UDP）、バイト数のみがローカルに保持されます。URL、DNS、リモート IP、ペイロード、コマンドラインは一切記録されません。</value></data>
-  <data name="Applications.TrendTitle" xml:space="preserve"><value>帰属済みトラフィック推移（VPN ラッパーを除く）</value></data>
-  <data name="Applications.OpenSettings" xml:space="preserve"><value>設定を開く</value></data>
-  <data name="Common.On" xml:space="preserve"><value>オン</value></data>
-  <data name="Common.Off" xml:space="preserve"><value>オフ</value></data>
-  <data name="Apps.Category.Browser" xml:space="preserve"><value>Web ブラウザー</value></data>
-  <data name="Apps.Category.Media" xml:space="preserve"><value>メディア &amp; ストリーミング</value></data>
-  <data name="Apps.Category.Sync" xml:space="preserve"><value>ファイル同期</value></data>
-  <data name="Apps.Category.Dev" xml:space="preserve"><value>開発ツール</value></data>
-  <data name="Apps.Category.Comms" xml:space="preserve"><value>コミュニケーション</value></data>
-  <data name="Apps.Category.System" xml:space="preserve"><value>オペレーティング システム</value></data>
-
+  <data name="Applications.Title" xml:space="preserve">
+    <value>アプリケーション</value>
+  </data>
+  <data name="Applications.Subtitle" xml:space="preserve">
+    <value>カスタム カーネル ドライバーを使用せず、OS ネイティブのトレースでアプリ別のネットワーク消費量を計測します。</value>
+  </data>
+  <data name="Applications.DisabledBanner" xml:space="preserve">
+    <value>アプリ別監視は既定で無効です。ローカルでの帰属計測を開始するには「設定 → 収集」で有効にしてください（Windows の管理者権限または「Performance Log Users」グループへの所属が必要です）。</value>
+  </data>
+  <data name="Applications.SearchPlaceholder" xml:space="preserve">
+    <value>アプリケーションを検索…</value>
+  </data>
+  <data name="Applications.Sort.Label" xml:space="preserve">
+    <value>並び替え</value>
+  </data>
+  <data name="Applications.Sort.Total" xml:space="preserve">
+    <value>合計</value>
+  </data>
+  <data name="Applications.Sort.Download" xml:space="preserve">
+    <value>ダウンロード</value>
+  </data>
+  <data name="Applications.Sort.Upload" xml:space="preserve">
+    <value>アップロード</value>
+  </data>
+  <data name="Applications.Sort.Share" xml:space="preserve">
+    <value>割合</value>
+  </data>
+  <data name="Applications.Sort.Name" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="Applications.Col.App" xml:space="preserve">
+    <value>アプリケーション</value>
+  </data>
+  <data name="Applications.Col.Trend" xml:space="preserve">
+    <value>推移</value>
+  </data>
+  <data name="Applications.Detail.Title" xml:space="preserve">
+    <value>アプリケーション詳細</value>
+  </data>
+  <data name="Applications.Detail.Empty" xml:space="preserve">
+    <value>アプリケーションを選択すると、トラフィック分布、プロトコル、履歴を確認できます。</value>
+  </data>
+  <data name="Applications.Empty" xml:space="preserve">
+    <value>この期間に帰属されたアプリ別トラフィックはありません。</value>
+  </data>
+  <data name="Applications.State.Disabled.Title" xml:space="preserve">
+    <value>アプリ別監視は無効です</value>
+  </data>
+  <data name="Applications.State.Disabled.Body" xml:space="preserve">
+    <value>既定では無効であり、バックグラウンドのキャプチャ負荷はゼロです。必要な場合は「設定 → 収集」で有効にしてください。</value>
+  </data>
+  <data name="Applications.State.ActiveNoData.Title" xml:space="preserve">
+    <value>監視中 — データ待機中</value>
+  </data>
+  <data name="Applications.State.ActiveNoData.Body" xml:space="preserve">
+    <value>この期間に書き出されたアプリ別トラフィックはまだありません。データは SQLite に保存される前にメモリ上で集計されます。</value>
+  </data>
+  <data name="Applications.State.CollectorStopped.Title" xml:space="preserve">
+    <value>コレクター停止中</value>
+  </data>
+  <data name="Applications.State.CollectorStopped.Body" xml:space="preserve">
+    <value>独立コレクターは実行されていません。新しいトラフィックを取得するには「設定 → 収集」から収集を開始してください。既存の履歴は引き続き表示されます。</value>
+  </data>
+  <data name="Applications.State.InsufficientPrivileges.Title" xml:space="preserve">
+    <value>OS の権限が不足しています</value>
+  </data>
+  <data name="Applications.State.InsufficientPrivileges.Body" xml:space="preserve">
+    <value>アプリ別にトラフィックを監視するには、管理者権限または「Performance Log Users」グループへの所属が必要です。Octelyo がシステム グループやセキュリティ ポリシーを自動的に変更することはありません。</value>
+  </data>
+  <data name="Applications.State.Partial.Title" xml:space="preserve">
+    <value>一部のみの計測データを検出</value>
+  </data>
+  <data name="Applications.State.Partial.Body" xml:space="preserve">
+    <value>一部の区間には、欠落したトレース イベントや未特定の短時間プロセスが含まれています。欠損を隠すために合計値を推定したり補正したりすることはありません。</value>
+  </data>
+  <data name="Applications.State.Unavailable.Title" xml:space="preserve">
+    <value>このプラットフォームではまだ利用できません</value>
+  </data>
+  <data name="Applications.State.Unavailable.Body" xml:space="preserve">
+    <value>Linux および macOS 向けのネイティブ アプリ別監視は、今後のマイルストーンで実装予定です。</value>
+  </data>
+  <data name="Applications.State.Error.Title" xml:space="preserve">
+    <value>収集エラー</value>
+  </data>
+  <data name="Applications.State.Error.Body" xml:space="preserve">
+    <value>アプリ別キャプチャでエラーが発生しました: {0}</value>
+  </data>
+  <data name="Applications.Summary.Attributed" xml:space="preserve">
+    <value>帰属済み（非 VPN）</value>
+  </data>
+  <data name="Applications.Summary.GlobalRef" xml:space="preserve">
+    <value>物理インターフェース参照値</value>
+  </data>
+  <data name="Applications.Summary.GlobalRefHint" xml:space="preserve">
+    <value>異なるネットワーク層（ヘッダー、LAN、VPN カプセル化を含む）です。アプリのトラフィックから差し引かれることはありません。</value>
+  </data>
+  <data name="Applications.Summary.VpnSeparate" xml:space="preserve">
+    <value>VPN トンネル プロセス</value>
+  </data>
+  <data name="Applications.Summary.VpnSeparateHint" xml:space="preserve">
+    <value>各アプリケーションと暗号化トンネルのトラフィックを二重計測しないよう、個別に追跡されます。</value>
+  </data>
+  <data name="Applications.Summary.Unidentified" xml:space="preserve">
+    <value>未特定のプロセス</value>
+  </data>
+  <data name="Applications.Summary.ShareDenom" xml:space="preserve">
+    <value>割合の分母: 帰属済みの非 VPN アプリケーション トラフィック。</value>
+  </data>
+  <data name="Applications.ShowHidden" xml:space="preserve">
+    <value>非表示を表示</value>
+  </data>
+  <data name="Applications.HideButton" xml:space="preserve">
+    <value>リストから隠す</value>
+  </data>
+  <data name="Applications.UnhideButton" xml:space="preserve">
+    <value>リストに表示</value>
+  </data>
+  <data name="Applications.Badge.Vpn" xml:space="preserve">
+    <value>VPN</value>
+  </data>
+  <data name="Applications.Badge.System" xml:space="preserve">
+    <value>システム</value>
+  </data>
+  <data name="Applications.Badge.Partial" xml:space="preserve">
+    <value>一部</value>
+  </data>
+  <data name="Applications.Badge.Hidden" xml:space="preserve">
+    <value>非表示</value>
+  </data>
+  <data name="Applications.Badge.Unidentified" xml:space="preserve">
+    <value>未特定</value>
+  </data>
+  <data name="Applications.Detail.Protocols" xml:space="preserve">
+    <value>プロトコル内訳</value>
+  </data>
+  <data name="Applications.Detail.Tcp" xml:space="preserve">
+    <value>TCP</value>
+  </data>
+  <data name="Applications.Detail.Udp" xml:space="preserve">
+    <value>UDP</value>
+  </data>
+  <data name="Applications.Detail.LiveRate" xml:space="preserve">
+    <value>リアルタイム速度</value>
+  </data>
+  <data name="Applications.Detail.History" xml:space="preserve">
+    <value>個別の履歴</value>
+  </data>
+  <data name="Applications.Detail.Executable" xml:space="preserve">
+    <value>実行ファイル</value>
+  </data>
+  <data name="Applications.Detail.Publisher" xml:space="preserve">
+    <value>発行元</value>
+  </data>
+  <data name="Applications.Export.DemoBlocked" xml:space="preserve">
+    <value>デモプレビューのデータは実際のアプリ統計としてエクスポートできません。</value>
+  </data>
+  <data name="Applications.Export.Tooltip" xml:space="preserve">
+    <value>実際のアプリ別統計をエクスポート（UTF-8、バイト単位）</value>
+  </data>
+  <data name="Applications.PrivacyNote" xml:space="preserve">
+    <value>プライバシー: プロセス識別子、方向、プロトコル（TCP/UDP）、バイト数のみがローカルに保持されます。URL、DNS、リモート IP、ペイロード、コマンドラインは一切記録されません。</value>
+  </data>
+  <data name="Applications.TrendTitle" xml:space="preserve">
+    <value>帰属済みトラフィック推移（VPN ラッパーを除く）</value>
+  </data>
+  <data name="Applications.OpenSettings" xml:space="preserve">
+    <value>設定を開く</value>
+  </data>
+  <data name="Common.On" xml:space="preserve">
+    <value>オン</value>
+  </data>
+  <data name="Common.Off" xml:space="preserve">
+    <value>オフ</value>
+  </data>
+  <data name="Apps.Category.Browser" xml:space="preserve">
+    <value>Web ブラウザー</value>
+  </data>
+  <data name="Apps.Category.Media" xml:space="preserve">
+    <value>メディア &amp; ストリーミング</value>
+  </data>
+  <data name="Apps.Category.Sync" xml:space="preserve">
+    <value>ファイル同期</value>
+  </data>
+  <data name="Apps.Category.Dev" xml:space="preserve">
+    <value>開発ツール</value>
+  </data>
+  <data name="Apps.Category.Comms" xml:space="preserve">
+    <value>コミュニケーション</value>
+  </data>
+  <data name="Apps.Category.System" xml:space="preserve">
+    <value>オペレーティング システム</value>
+  </data>
   <!-- 予算 -->
-  <data name="Budgets.Title" xml:space="preserve"><value>予算</value></data>
-  <data name="Budgets.Subtitle" xml:space="preserve"><value>ローカル予測としきい値アラートを備えた日次・週次・月次のデータ通信量枠。</value></data>
-  <data name="Budgets.CreateButton" xml:space="preserve"><value>予算を作成</value></data>
-  <data name="Budgets.CreateTooltip" xml:space="preserve"><value>しきい値通知付きのカスタムデータ上限を設定します。</value></data>
-  <data name="Budgets.Empty.Title" xml:space="preserve"><value>予算が設定されていません</value></data>
-  <data name="Budgets.Empty.Body" xml:space="preserve"><value>Octelyo が自動的に予算を作成することはありません。日次、週次、または月次の通信量枠を追加して消費量を追跡し、任意のローカル通知を受け取れます。</value></data>
-  <data name="Budgets.Period.Daily" xml:space="preserve"><value>日次</value></data>
-  <data name="Budgets.Period.Weekly" xml:space="preserve"><value>週次</value></data>
-  <data name="Budgets.Period.Monthly" xml:space="preserve"><value>月次</value></data>
-  <data name="Budgets.Used" xml:space="preserve"><value>使用済み</value></data>
-  <data name="Budgets.Remaining" xml:space="preserve"><value>残り</value></data>
-  <data name="Budgets.Threshold" xml:space="preserve"><value>通知しきい値</value></data>
-  <data name="Budgets.Forecast" xml:space="preserve"><value>予測</value></data>
-  <data name="Budgets.Status.Warning" xml:space="preserve"><value>しきい値付近</value></data>
-  <data name="Budgets.Status.Ok" xml:space="preserve"><value>順調</value></data>
-  <data name="Budgets.NoticeM5" xml:space="preserve"><value>予算追跡、デスクトップ通知、およびオプションのウィジェットは、ミッション 5（0.6.0 Alpha）で予定されています。</value></data>
-
+  <data name="Budgets.Title" xml:space="preserve">
+    <value>予算</value>
+  </data>
+  <data name="Budgets.Subtitle" xml:space="preserve">
+    <value>ローカル予測としきい値アラートを備えた日次・週次・月次のデータ通信量枠。</value>
+  </data>
+  <data name="Budgets.CreateButton" xml:space="preserve">
+    <value>予算を作成</value>
+  </data>
+  <data name="Budgets.CreateTooltip" xml:space="preserve">
+    <value>しきい値通知付きのカスタムデータ上限を設定します。</value>
+  </data>
+  <data name="Budgets.Empty.Title" xml:space="preserve">
+    <value>予算が設定されていません</value>
+  </data>
+  <data name="Budgets.Empty.Body" xml:space="preserve">
+    <value>Octelyo が自動的に予算を作成することはありません。日次、週次、または月次の通信量枠を追加して消費量を追跡し、任意のローカル通知を受け取れます。</value>
+  </data>
+  <data name="Budgets.Period.Daily" xml:space="preserve">
+    <value>日次</value>
+  </data>
+  <data name="Budgets.Period.Weekly" xml:space="preserve">
+    <value>週次</value>
+  </data>
+  <data name="Budgets.Period.Monthly" xml:space="preserve">
+    <value>月次</value>
+  </data>
+  <data name="Budgets.Used" xml:space="preserve">
+    <value>使用済み</value>
+  </data>
+  <data name="Budgets.Remaining" xml:space="preserve">
+    <value>残り</value>
+  </data>
+  <data name="Budgets.Threshold" xml:space="preserve">
+    <value>通知しきい値</value>
+  </data>
+  <data name="Budgets.Forecast" xml:space="preserve">
+    <value>予測</value>
+  </data>
+  <data name="Budgets.Status.Warning" xml:space="preserve">
+    <value>しきい値付近</value>
+  </data>
+  <data name="Budgets.Status.Ok" xml:space="preserve">
+    <value>順調</value>
+  </data>
+  <data name="Budgets.NoticeM5" xml:space="preserve">
+    <value>予算追跡、デスクトップ通知、およびオプションのウィジェットは、ミッション 5（0.6.0 Alpha）で予定されています。</value>
+  </data>
   <!-- 設定 -->
-  <data name="Settings.Title" xml:space="preserve"><value>設定</value></data>
-  <data name="Settings.Subtitle" xml:space="preserve"><value>外観、言語、収集制御、およびローカルデータの診断をカスタマイズします。</value></data>
-  <data name="Settings.Cat.Appearance" xml:space="preserve"><value>外観</value></data>
-  <data name="Settings.Cat.General" xml:space="preserve"><value>全般</value></data>
-  <data name="Settings.Cat.Collection" xml:space="preserve"><value>収集</value></data>
-  <data name="Settings.Cat.Data" xml:space="preserve"><value>データ</value></data>
-  <data name="Settings.Cat.About" xml:space="preserve"><value>情報</value></data>
-
-  <data name="Settings.Theme.Label" xml:space="preserve"><value>テーマ</value></data>
-  <data name="Settings.Theme.System" xml:space="preserve"><value>システム</value></data>
-  <data name="Settings.Theme.Light" xml:space="preserve"><value>ライト</value></data>
-  <data name="Settings.Theme.Dark" xml:space="preserve"><value>ダーク</value></data>
-  <data name="Settings.Palette.Label" xml:space="preserve"><value>アクセント パレット</value></data>
-  <data name="Settings.Palette.Note" xml:space="preserve"><value>パレットの色はライト/ダーク モードから独立しています。公式の Octelyo ロゴは常にブランドカラーを保持します。</value></data>
-  <data name="Settings.Palette.TurquoiseIndigo" xml:space="preserve"><value>ターコイズ &amp; インディゴ（既定）</value></data>
-  <data name="Settings.Palette.Indigo" xml:space="preserve"><value>インディゴ</value></data>
-  <data name="Settings.Palette.Blue" xml:space="preserve"><value>ブルー</value></data>
-  <data name="Settings.Palette.Emerald" xml:space="preserve"><value>エメラルド</value></data>
-  <data name="Settings.Navigation.Label" xml:space="preserve"><value>サイドバーのレイアウト</value></data>
-  <data name="Settings.Navigation.Expanded" xml:space="preserve"><value>展開</value></data>
-  <data name="Settings.Navigation.Compact" xml:space="preserve"><value>コンパクト（アイコン）</value></data>
-  <data name="Settings.ReduceAnimations.Label" xml:space="preserve"><value>アニメーションを減らす</value></data>
-  <data name="Settings.ReduceAnimations.Desc" xml:space="preserve"><value>目の負担軽減と負荷低減のため、画面切り替えの動きを最小限にします。</value></data>
-
-  <data name="Settings.Language.Label" xml:space="preserve"><value>言語</value></data>
-  <data name="Settings.Language.Note" xml:space="preserve"><value>完全オフライン翻訳による 15 言語が利用可能です。万一未翻訳の文言がある場合は自動的に英語へフォールバックします。</value></data>
-  <data name="Settings.LocalePreview.Label" xml:space="preserve"><value>地域形式プレビュー</value></data>
-  <data name="Settings.AutoUnits.Label" xml:space="preserve"><value>単位の自動調整</value></data>
-  <data name="Settings.AutoUnits.Desc" xml:space="preserve"><value>数値の大きさに応じて適切な単位スケールに自動調整します。</value></data>
-  <data name="Settings.UnitSystem.Label" xml:space="preserve"><value>単位系</value></data>
-  <data name="Settings.UnitSystem.Binary" xml:space="preserve"><value>2 進接頭辞 (IEC: KiB, MiB, GiB)</value></data>
-  <data name="Settings.UnitSystem.Decimal" xml:space="preserve"><value>10 進接頭辞 (SI: KB, MB, GB)</value></data>
-  <data name="Settings.UseBits.Label" xml:space="preserve"><value>速度をビット毎秒で表示</value></data>
-  <data name="Settings.UseBits.Desc" xml:space="preserve"><value>バイト単位ではなく bit/s、kbit/s、Mbit/s、Gbit/s で表示します（MiB/s と Mbit/s が混在することはありません）。</value></data>
-  <data name="Settings.AutoStart.Label" xml:space="preserve"><value>サインイン時に起動（予定）</value></data>
-  <data name="Settings.AutoStart.Desc" xml:space="preserve"><value>このプレビュー版では、セッション開始時の自動起動はまだ利用できません。</value></data>
-  <data name="Settings.Updates.Label" xml:space="preserve"><value>更新プログラムの確認（予定）</value></data>
-  <data name="Settings.Updates.Desc" xml:space="preserve"><value>このプレビュー版ではネットワーク経由の更新確認は一切行われません。自動インストールは無効のままです。</value></data>
-  <data name="Settings.Widget.Label" xml:space="preserve"><value>デスクトップ ウィジェット</value></data>
-  <data name="Settings.Widget.Desc" xml:space="preserve"><value>オプションのコンパクトなトラフィック ウィジェット — 初期状態では無効です。</value></data>
-  <data name="Settings.ReopenOnboarding" xml:space="preserve"><value>初回ガイドをもう一度見る</value></data>
-
-  <data name="Settings.Collection.StatusLabel" xml:space="preserve"><value>バックグラウンド コレクター</value></data>
-  <data name="Settings.Collection.StatusBody" xml:space="preserve"><value>収集が有効な間は、メインウィンドウを閉じても独立コレクターがバックグラウンドで記録を継続します。無効にすると収集は停止しますが、過去の履歴データはすべて保持されます。</value></data>
-  <data name="Settings.Collection.EnableLabel" xml:space="preserve"><value>継続的なローカル収集を有効にする</value></data>
-  <data name="Settings.Collection.EnableDesc" xml:space="preserve"><value>インターフェースのバイトカウンターを毎分ローカルに記録します。無効にしても既存の履歴は保持されます。</value></data>
-  <data name="Settings.Collection.SampleNow" xml:space="preserve"><value>今すぐ収集</value></data>
-  <data name="Settings.Collection.PerAppLabel" xml:space="preserve"><value>アプリ別監視</value></data>
-  <data name="Settings.Collection.PerAppDesc" xml:space="preserve"><value>既定では無効です。カスタム ドライバーなしでアプリごとのトラフィックをローカル計測し、URL・IP アドレス・DNS クエリは一切記録しません。管理者権限または「Performance Log Users」グループへの所属が必要です。</value></data>
-  <data name="Settings.Collection.PerAppToggledOn" xml:space="preserve"><value>設定でアプリ別監視を有効にしました。</value></data>
-  <data name="Settings.Collection.PerAppToggledOff" xml:space="preserve"><value>アプリ別監視を無効にしました。履歴データは保持されています。</value></data>
-  <data name="Settings.Collection.AuthorizedLabel" xml:space="preserve"><value>収集許可済み</value></data>
-  <data name="Settings.Collection.ActiveCollectorLabel" xml:space="preserve"><value>稼働中コレクター</value></data>
-  <data name="Settings.Collection.ConsentLabel" xml:space="preserve"><value>同意ステータス</value></data>
-  <data name="Settings.Collection.ConsentPending" xml:space="preserve"><value>未許可 — ご確認いただくまで Octelyo が継続収集を開始することはありません。</value></data>
-  <data name="Settings.Collection.ConsentGranted" xml:space="preserve"><value>許可済み — 独立コレクターがローカルで動作し、ウィンドウを閉じても継続します。</value></data>
-  <data name="Settings.Collection.Diagnostics" xml:space="preserve"><value>コレクター診断</value></data>
-  <data name="Settings.Collection.InterfacesTitle" xml:space="preserve"><value>ネットワーク インターフェースと二重計測防止</value></data>
-  <data name="Settings.Collection.InterfacesNote" xml:space="preserve"><value>既定では、Octelyo は VPN トンネルや仮想スイッチが二重計測されないよう物理アダプター（イーサネット、Wi-Fi）のみを計上します。なお物理カウンターには LAN トラフィックと VPN オーバーヘッドが含まれます。</value></data>
-  <data name="Settings.Collection.ManualMode" xml:space="preserve"><value>手動インターフェース選択（詳細）</value></data>
-  <data name="Settings.Collection.Included" xml:space="preserve"><value>対象</value></data>
-  <data name="Settings.Collection.Excluded" xml:space="preserve"><value>除外</value></data>
-  <data name="Interface.Reason.included_physical" xml:space="preserve"><value>物理アダプター — 二重計測を避けるため自動対象</value></data>
-  <data name="Interface.Reason.included_manual" xml:space="preserve"><value>手動選択により対象</value></data>
-  <data name="Interface.Reason.excluded_loopback" xml:space="preserve"><value>除外 — ローカル ループバック トラフィック（この PC 内部のみ）</value></data>
-  <data name="Interface.Reason.excluded_vpn" xml:space="preserve"><value>除外 — VPN/トンネルのトラフィックは物理アダプター側で既に計測済み</value></data>
-  <data name="Interface.Reason.excluded_hypervisor" xml:space="preserve"><value>除外 — 仮想スイッチ (Hyper-V / WSL / VM)</value></data>
-  <data name="Interface.Reason.excluded_virtual" xml:space="preserve"><value>除外 — 仮想または非物理インターフェース</value></data>
-  <data name="Interface.Reason.excluded_manual" xml:space="preserve"><value>手動選択により除外</value></data>
-  <data name="Interface.Reason.excluded_other" xml:space="preserve"><value>除外 — 主要な物理インターフェースとして未選択</value></data>
-  <data name="Interface.Class.Physical" xml:space="preserve"><value>物理</value></data>
-  <data name="Interface.Class.VirtualVpn" xml:space="preserve"><value>VPN</value></data>
-  <data name="Interface.Class.VirtualHypervisor" xml:space="preserve"><value>仮想スイッチ</value></data>
-  <data name="Interface.Class.Loopback" xml:space="preserve"><value>ループバック</value></data>
-  <data name="Interface.Class.VirtualOther" xml:space="preserve"><value>仮想</value></data>
-
-  <data name="Settings.DataDir.Label" xml:space="preserve"><value>データ ディレクトリ</value></data>
-  <data name="Settings.Data.DbPath" xml:space="preserve"><value>データベース ファイル</value></data>
-  <data name="Settings.Data.DbStats" xml:space="preserve"><value>データベース概要</value></data>
-  <data name="Settings.Data.DbStatsValue" xml:space="preserve"><value>{0} · {1} インターフェース · {2} 件の分次レコード</value></data>
-  <data name="Settings.Data.CheckIntegrity" xml:space="preserve"><value>整合性をチェック</value></data>
-  <data name="Settings.Data.IntegrityOk" xml:space="preserve"><value>データベースの整合性チェックに合格しました (ok)。</value></data>
-  <data name="Settings.Data.IntegrityFailed" xml:space="preserve"><value>整合性チェックで問題が検出されました: {0}</value></data>
-  <data name="Settings.Data.Retention" xml:space="preserve"><value>履歴保持ポリシー</value></data>
-  <data name="Settings.Data.RetentionValue" xml:space="preserve"><value>分単位の詳細は {0} 日間保持され（48 時間分次ビューおよび 90 日時間別集計をカバー）、日次アーカイブは無期限で保持されます。</value></data>
-  <data name="Settings.Data.BackupNote" xml:space="preserve"><value>Octelyo は OctetLedger とは別のデータベースに保存します。破損したデータベースが自動削除されることはありません。安全なアーカイブと復元には下の完全 ZIP バックアップをご使用ください。</value></data>
-  <data name="Settings.Data.DemoNote" xml:space="preserve"><value>デモプレビューはメモリ上の決定論的データのみを使用し、SQLite データベースに書き込むことはありません。</value></data>
-  <data name="Settings.Data.ImportTitle" xml:space="preserve"><value>OctetLedger 履歴のインポート（コピーまたはフィクスチャ）</value></data>
-  <data name="Settings.Data.ImportNote" xml:space="preserve"><value>選択したファイルを読み取り専用で開き、完全一致の重複や曖昧な重複区間を検出したうえで、octelyo.db のバックアップを作成し、二重計上なしでアトミックにインポートします。</value></data>
-  <data name="Settings.Data.ImportPickButton" xml:space="preserve"><value>データベースのコピーを選択…</value></data>
-  <data name="Settings.Data.ImportConfirmButton" xml:space="preserve"><value>アトミック インポートを確定</value></data>
-  <data name="Settings.Data.ImportCancelButton" xml:space="preserve"><value>キャンセル</value></data>
-  <data name="Settings.Data.ImportSuccess" xml:space="preserve"><value>インポート完了: {0} 分、{1} 日をインポートし、{2} 件の重複と {3} 件の曖昧な行をスキップしました。</value></data>
-  <data name="Settings.Data.ImportFailed" xml:space="preserve"><value>インポートに失敗しました（データベースは保持されています）: {0}</value></data>
-
-  <data name="Settings.About.Desc" xml:space="preserve"><value>明快さとプライバシーを重視して設計された、無料・オープンソース・クロスプラットフォームのローカル ネットワーク トラフィック モニター。</value></data>
-  <data name="Settings.Engine.Label" xml:space="preserve"><value>共有エンジン</value></data>
-  <data name="Settings.About.LicenseLabel" xml:space="preserve"><value>ライセンス</value></data>
-  <data name="Settings.About.LicenseValue" xml:space="preserve"><value>GNU 一般公衆利用許諾書 v3.0 (GPL-3.0)</value></data>
-  <data name="Settings.About.PrivacyLabel" xml:space="preserve"><value>プライバシー保証</value></data>
-  <data name="Settings.About.PrivacyValue" xml:space="preserve"><value>100% ローカル処理 · テレメトリーなし · 広告なし · アカウント不要 · クラウドサービスなし</value></data>
-  <data name="Settings.About.ThirdPartyLabel" xml:space="preserve"><value>サードパーティ コンポーネント</value></data>
-  <data name="Settings.About.ThirdPartyValue" xml:space="preserve"><value>OctetLedger.Core (MIT), Avalonia UI (MIT), CommunityToolkit.Mvvm (MIT), Microsoft.Data.Sqlite (MIT), SQLitePCLRaw (Apache-2.0)。全文は THIRD_PARTY_NOTICES.md をご覧ください。</value></data>
-
+  <data name="Settings.Title" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="Settings.Subtitle" xml:space="preserve">
+    <value>外観、言語、収集制御、およびローカルデータの診断をカスタマイズします。</value>
+  </data>
+  <data name="Settings.Cat.Appearance" xml:space="preserve">
+    <value>外観</value>
+  </data>
+  <data name="Settings.Cat.General" xml:space="preserve">
+    <value>全般</value>
+  </data>
+  <data name="Settings.Cat.Collection" xml:space="preserve">
+    <value>収集</value>
+  </data>
+  <data name="Settings.Cat.Data" xml:space="preserve">
+    <value>データ</value>
+  </data>
+  <data name="Settings.Cat.About" xml:space="preserve">
+    <value>情報</value>
+  </data>
+  <data name="Settings.Theme.Label" xml:space="preserve">
+    <value>テーマ</value>
+  </data>
+  <data name="Settings.Theme.System" xml:space="preserve">
+    <value>システム</value>
+  </data>
+  <data name="Settings.Theme.Light" xml:space="preserve">
+    <value>ライト</value>
+  </data>
+  <data name="Settings.Theme.Dark" xml:space="preserve">
+    <value>ダーク</value>
+  </data>
+  <data name="Settings.Palette.Label" xml:space="preserve">
+    <value>アクセント パレット</value>
+  </data>
+  <data name="Settings.Palette.Note" xml:space="preserve">
+    <value>パレットの色はライト/ダーク モードから独立しています。公式の Octelyo ロゴは常にブランドカラーを保持します。</value>
+  </data>
+  <data name="Settings.Palette.TurquoiseIndigo" xml:space="preserve">
+    <value>ターコイズ &amp; インディゴ（既定）</value>
+  </data>
+  <data name="Settings.Palette.Indigo" xml:space="preserve">
+    <value>インディゴ</value>
+  </data>
+  <data name="Settings.Palette.Blue" xml:space="preserve">
+    <value>ブルー</value>
+  </data>
+  <data name="Settings.Palette.Emerald" xml:space="preserve">
+    <value>エメラルド</value>
+  </data>
+  <data name="Settings.Navigation.Label" xml:space="preserve">
+    <value>サイドバーのレイアウト</value>
+  </data>
+  <data name="Settings.Navigation.Expanded" xml:space="preserve">
+    <value>展開</value>
+  </data>
+  <data name="Settings.Navigation.Compact" xml:space="preserve">
+    <value>コンパクト（アイコン）</value>
+  </data>
+  <data name="Settings.ReduceAnimations.Label" xml:space="preserve">
+    <value>アニメーションを減らす</value>
+  </data>
+  <data name="Settings.ReduceAnimations.Desc" xml:space="preserve">
+    <value>目の負担軽減と負荷低減のため、画面切り替えの動きを最小限にします。</value>
+  </data>
+  <data name="Settings.Language.Label" xml:space="preserve">
+    <value>言語</value>
+  </data>
+  <data name="Settings.Language.Note" xml:space="preserve">
+    <value>完全オフライン翻訳による 15 言語が利用可能です。万一未翻訳の文言がある場合は自動的に英語へフォールバックします。</value>
+  </data>
+  <data name="Settings.LocalePreview.Label" xml:space="preserve">
+    <value>地域形式プレビュー</value>
+  </data>
+  <data name="Settings.AutoUnits.Label" xml:space="preserve">
+    <value>単位の自動調整</value>
+  </data>
+  <data name="Settings.AutoUnits.Desc" xml:space="preserve">
+    <value>数値の大きさに応じて適切な単位スケールに自動調整します。</value>
+  </data>
+  <data name="Settings.UnitSystem.Label" xml:space="preserve">
+    <value>単位系</value>
+  </data>
+  <data name="Settings.UnitSystem.Binary" xml:space="preserve">
+    <value>2 進接頭辞 (IEC: KiB, MiB, GiB)</value>
+  </data>
+  <data name="Settings.UnitSystem.Decimal" xml:space="preserve">
+    <value>10 進接頭辞 (SI: KB, MB, GB)</value>
+  </data>
+  <data name="Settings.UseBits.Label" xml:space="preserve">
+    <value>速度をビット毎秒で表示</value>
+  </data>
+  <data name="Settings.UseBits.Desc" xml:space="preserve">
+    <value>バイト単位ではなく bit/s、kbit/s、Mbit/s、Gbit/s で表示します（MiB/s と Mbit/s が混在することはありません）。</value>
+  </data>
+  <data name="Settings.AutoStart.Label" xml:space="preserve">
+    <value>サインイン時にコレクターを起動</value>
+  </data>
+  <data name="Settings.AutoStart.Desc" xml:space="preserve">
+    <value>現在のユーザー向けにバックグラウンドのコレクターのみを起動します（ウィンドウ非表示、管理者権限不要）。</value>
+  </data>
+  <data name="Settings.Updates.Label" xml:space="preserve">
+    <value>更新プログラムの確認（予定）</value>
+  </data>
+  <data name="Settings.Updates.Desc" xml:space="preserve">
+    <value>このプレビュー版ではネットワーク経由の更新確認は一切行われません。自動インストールは無効のままです。</value>
+  </data>
+  <data name="Settings.Widget.Label" xml:space="preserve">
+    <value>デスクトップ ウィジェット</value>
+  </data>
+  <data name="Settings.Widget.Desc" xml:space="preserve">
+    <value>オプションのコンパクトなトラフィック ウィジェット — 初期状態では無効です。</value>
+  </data>
+  <data name="Settings.ReopenOnboarding" xml:space="preserve">
+    <value>初回ガイドをもう一度見る</value>
+  </data>
+  <data name="Settings.Collection.StatusLabel" xml:space="preserve">
+    <value>バックグラウンド コレクター</value>
+  </data>
+  <data name="Settings.Collection.StatusBody" xml:space="preserve">
+    <value>収集が有効な間は、メインウィンドウを閉じても独立コレクターがバックグラウンドで記録を継続します。無効にすると収集は停止しますが、過去の履歴データはすべて保持されます。</value>
+  </data>
+  <data name="Settings.Collection.EnableLabel" xml:space="preserve">
+    <value>継続的なローカル収集を有効にする</value>
+  </data>
+  <data name="Settings.Collection.EnableDesc" xml:space="preserve">
+    <value>インターフェースのバイトカウンターを毎分ローカルに記録します。無効にしても既存の履歴は保持されます。</value>
+  </data>
+  <data name="Settings.Collection.SampleNow" xml:space="preserve">
+    <value>今すぐ収集</value>
+  </data>
+  <data name="Settings.Collection.PerAppLabel" xml:space="preserve">
+    <value>アプリ別監視</value>
+  </data>
+  <data name="Settings.Collection.PerAppDesc" xml:space="preserve">
+    <value>既定では無効です。カスタム ドライバーなしでアプリごとのトラフィックをローカル計測し、URL・IP アドレス・DNS クエリは一切記録しません。管理者権限または「Performance Log Users」グループへの所属が必要です。</value>
+  </data>
+  <data name="Settings.Collection.PerAppToggledOn" xml:space="preserve">
+    <value>設定でアプリ別監視を有効にしました。</value>
+  </data>
+  <data name="Settings.Collection.PerAppToggledOff" xml:space="preserve">
+    <value>アプリ別監視を無効にしました。履歴データは保持されています。</value>
+  </data>
+  <data name="Settings.Collection.AuthorizedLabel" xml:space="preserve">
+    <value>収集許可済み</value>
+  </data>
+  <data name="Settings.Collection.ActiveCollectorLabel" xml:space="preserve">
+    <value>稼働中コレクター</value>
+  </data>
+  <data name="Settings.Collection.ConsentLabel" xml:space="preserve">
+    <value>同意ステータス</value>
+  </data>
+  <data name="Settings.Collection.ConsentPending" xml:space="preserve">
+    <value>未許可 — ご確認いただくまで Octelyo が継続収集を開始することはありません。</value>
+  </data>
+  <data name="Settings.Collection.ConsentGranted" xml:space="preserve">
+    <value>許可済み — 独立コレクターがローカルで動作し、ウィンドウを閉じても継続します。</value>
+  </data>
+  <data name="Settings.Collection.Diagnostics" xml:space="preserve">
+    <value>コレクター診断</value>
+  </data>
+  <data name="Settings.Collection.InterfacesTitle" xml:space="preserve">
+    <value>ネットワーク インターフェースと二重計測防止</value>
+  </data>
+  <data name="Settings.Collection.InterfacesNote" xml:space="preserve">
+    <value>既定では、Octelyo は VPN トンネルや仮想スイッチが二重計測されないよう物理アダプター（イーサネット、Wi-Fi）のみを計上します。なお物理カウンターには LAN トラフィックと VPN オーバーヘッドが含まれます。</value>
+  </data>
+  <data name="Settings.Collection.ManualMode" xml:space="preserve">
+    <value>手動インターフェース選択（詳細）</value>
+  </data>
+  <data name="Settings.Collection.Included" xml:space="preserve">
+    <value>対象</value>
+  </data>
+  <data name="Settings.Collection.Excluded" xml:space="preserve">
+    <value>除外</value>
+  </data>
+  <data name="Interface.Reason.included_physical" xml:space="preserve">
+    <value>物理アダプター — 二重計測を避けるため自動対象</value>
+  </data>
+  <data name="Interface.Reason.included_manual" xml:space="preserve">
+    <value>手動選択により対象</value>
+  </data>
+  <data name="Interface.Reason.excluded_loopback" xml:space="preserve">
+    <value>除外 — ローカル ループバック トラフィック（この PC 内部のみ）</value>
+  </data>
+  <data name="Interface.Reason.excluded_vpn" xml:space="preserve">
+    <value>除外 — VPN/トンネルのトラフィックは物理アダプター側で既に計測済み</value>
+  </data>
+  <data name="Interface.Reason.excluded_hypervisor" xml:space="preserve">
+    <value>除外 — 仮想スイッチ (Hyper-V / WSL / VM)</value>
+  </data>
+  <data name="Interface.Reason.excluded_virtual" xml:space="preserve">
+    <value>除外 — 仮想または非物理インターフェース</value>
+  </data>
+  <data name="Interface.Reason.excluded_manual" xml:space="preserve">
+    <value>手動選択により除外</value>
+  </data>
+  <data name="Interface.Reason.excluded_other" xml:space="preserve">
+    <value>除外 — 主要な物理インターフェースとして未選択</value>
+  </data>
+  <data name="Interface.Class.Physical" xml:space="preserve">
+    <value>物理</value>
+  </data>
+  <data name="Interface.Class.VirtualVpn" xml:space="preserve">
+    <value>VPN</value>
+  </data>
+  <data name="Interface.Class.VirtualHypervisor" xml:space="preserve">
+    <value>仮想スイッチ</value>
+  </data>
+  <data name="Interface.Class.Loopback" xml:space="preserve">
+    <value>ループバック</value>
+  </data>
+  <data name="Interface.Class.VirtualOther" xml:space="preserve">
+    <value>仮想</value>
+  </data>
+  <data name="Settings.DataDir.Label" xml:space="preserve">
+    <value>データ ディレクトリ</value>
+  </data>
+  <data name="Settings.Data.DbPath" xml:space="preserve">
+    <value>データベース ファイル</value>
+  </data>
+  <data name="Settings.Data.DbStats" xml:space="preserve">
+    <value>データベース概要</value>
+  </data>
+  <data name="Settings.Data.DbStatsValue" xml:space="preserve">
+    <value>{0} · {1} インターフェース · {2} 件の分次レコード</value>
+  </data>
+  <data name="Settings.Data.CheckIntegrity" xml:space="preserve">
+    <value>整合性をチェック</value>
+  </data>
+  <data name="Settings.Data.IntegrityOk" xml:space="preserve">
+    <value>データベースの整合性チェックに合格しました (ok)。</value>
+  </data>
+  <data name="Settings.Data.IntegrityFailed" xml:space="preserve">
+    <value>整合性チェックで問題が検出されました: {0}</value>
+  </data>
+  <data name="Settings.Data.Retention" xml:space="preserve">
+    <value>履歴保持ポリシー</value>
+  </data>
+  <data name="Settings.Data.RetentionValue" xml:space="preserve">
+    <value>分単位の詳細は {0} 日間保持され（48 時間分次ビューおよび 90 日時間別集計をカバー）、日次アーカイブは無期限で保持されます。</value>
+  </data>
+  <data name="Settings.Data.BackupNote" xml:space="preserve">
+    <value>Octelyo は OctetLedger とは別のデータベースに保存します。破損したデータベースが自動削除されることはありません。安全なアーカイブと復元には下の完全 ZIP バックアップをご使用ください。</value>
+  </data>
+  <data name="Settings.Data.DemoNote" xml:space="preserve">
+    <value>デモプレビューはメモリ上の決定論的データのみを使用し、SQLite データベースに書き込むことはありません。</value>
+  </data>
+  <data name="Settings.Data.ImportTitle" xml:space="preserve">
+    <value>OctetLedger 履歴のインポート（コピーまたはフィクスチャ）</value>
+  </data>
+  <data name="Settings.Data.ImportNote" xml:space="preserve">
+    <value>選択したファイルを読み取り専用で開き、完全一致の重複や曖昧な重複区間を検出したうえで、octelyo.db のバックアップを作成し、二重計上なしでアトミックにインポートします。</value>
+  </data>
+  <data name="Settings.Data.ImportPickButton" xml:space="preserve">
+    <value>データベースのコピーを選択…</value>
+  </data>
+  <data name="Settings.Data.ImportConfirmButton" xml:space="preserve">
+    <value>アトミック インポートを確定</value>
+  </data>
+  <data name="Settings.Data.ImportCancelButton" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="Settings.Data.ImportSuccess" xml:space="preserve">
+    <value>インポート完了: {0} 分、{1} 日をインポートし、{2} 件の重複と {3} 件の曖昧な行をスキップしました。</value>
+  </data>
+  <data name="Settings.Data.ImportFailed" xml:space="preserve">
+    <value>インポートに失敗しました（データベースは保持されています）: {0}</value>
+  </data>
+  <data name="Settings.About.Desc" xml:space="preserve">
+    <value>明快さとプライバシーを重視して設計された、無料・オープンソース・クロスプラットフォームのローカル ネットワーク トラフィック モニター。</value>
+  </data>
+  <data name="Settings.Engine.Label" xml:space="preserve">
+    <value>共有エンジン</value>
+  </data>
+  <data name="Settings.About.LicenseLabel" xml:space="preserve">
+    <value>ライセンス</value>
+  </data>
+  <data name="Settings.About.LicenseValue" xml:space="preserve">
+    <value>GNU 一般公衆利用許諾書 v3.0 (GPL-3.0)</value>
+  </data>
+  <data name="Settings.About.PrivacyLabel" xml:space="preserve">
+    <value>プライバシー保証</value>
+  </data>
+  <data name="Settings.About.PrivacyValue" xml:space="preserve">
+    <value>100% ローカル処理 · テレメトリーなし · 広告なし · アカウント不要 · クラウドサービスなし</value>
+  </data>
+  <data name="Settings.About.ThirdPartyLabel" xml:space="preserve">
+    <value>サードパーティ コンポーネント</value>
+  </data>
+  <data name="Settings.About.ThirdPartyValue" xml:space="preserve">
+    <value>OctetLedger.Core (MIT), Avalonia UI (MIT), CommunityToolkit.Mvvm (MIT), Microsoft.Data.Sqlite (MIT), SQLitePCLRaw (Apache-2.0)。全文は THIRD_PARTY_NOTICES.md をご覧ください。</value>
+  </data>
   <!-- 初回オンボーディング -->
-  <data name="Onboarding.Title" xml:space="preserve"><value>Octelyo へようこそ</value></data>
-  <data name="Onboarding.Subtitle" xml:space="preserve"><value>プライベートなローカル ネットワーク監視 — テレメトリー、アカウント、クラウドは一切ありません。以下で初期設定をご確認ください。</value></data>
-  <data name="Onboarding.Opt.Language" xml:space="preserve"><value>検出された言語</value></data>
-  <data name="Onboarding.Opt.Theme" xml:space="preserve"><value>テーマ（既定はシステム）</value></data>
-  <data name="Onboarding.Opt.Collection" xml:space="preserve"><value>ローカル ネットワーク トラフィックの収集を許可する（インターフェース別のバイト数のみ — URL なし、パケット内容なし、100% ローカル）</value></data>
-  <data name="Onboarding.Opt.CollectionExplain" xml:space="preserve"><value>お客様が確認するまで何も開始されません。許可した場合、ウィンドウを閉じても独立コレクターは稼働し続けます。後から無効にしても履歴は保持されます。</value></data>
-  <data name="Onboarding.Opt.AutoStart" xml:space="preserve"><value>サインイン時に起動（予定 — 無効）</value></data>
-  <data name="Onboarding.Opt.Updates" xml:space="preserve"><value>更新プログラムの確認（予定 — 無効）</value></data>
-  <data name="Onboarding.DefaultsNote" xml:space="preserve"><value>既定で無効な項目: アプリ別監視、デスクトップ ウィジェット、プリセット予算（なし）、自動起動、自動更新、テレメトリー（機能自体が存在しません）。</value></data>
-  <data name="Onboarding.Action.Skip" xml:space="preserve"><value>後で決める</value></data>
-  <data name="Onboarding.Action.Save" xml:space="preserve"><value>設定を確定</value></data>
-  <data name="Onboarding.SavedNotice" xml:space="preserve"><value>設定をローカルに保存しました。収集の同意状態が更新されました。</value></data>
-  <data name="Onboarding.SavedWithStart" xml:space="preserve"><value>設定を保存し、ローカル コレクターを起動しました。</value></data>
-  <data name="Onboarding.SavedWithoutStart" xml:space="preserve"><value>設定を保存しました。ローカル収集は停止したままです。</value></data>
-  <data name="Settings.Collection.ToggledOn" xml:space="preserve"><value>ローカル コレクターを起動しました。</value></data>
-  <data name="Settings.Collection.ToggledOff" xml:space="preserve"><value>ローカル収集を停止しました。既存の履歴は保持されています。</value></data>
-  <data name="Settings.Collection.StartFailed" xml:space="preserve"><value>独立コレクターの実行ファイルを起動できませんでした。</value></data>
-
+  <data name="Onboarding.Title" xml:space="preserve">
+    <value>Octelyo へようこそ</value>
+  </data>
+  <data name="Onboarding.Subtitle" xml:space="preserve">
+    <value>プライベートなローカル ネットワーク監視 — テレメトリー、アカウント、クラウドは一切ありません。以下で初期設定をご確認ください。</value>
+  </data>
+  <data name="Onboarding.Opt.Language" xml:space="preserve">
+    <value>検出された言語</value>
+  </data>
+  <data name="Onboarding.Opt.Theme" xml:space="preserve">
+    <value>テーマ（既定はシステム）</value>
+  </data>
+  <data name="Onboarding.Opt.Collection" xml:space="preserve">
+    <value>ローカル ネットワーク トラフィックの収集を許可する（インターフェース別のバイト数のみ — URL なし、パケット内容なし、100% ローカル）</value>
+  </data>
+  <data name="Onboarding.Opt.CollectionExplain" xml:space="preserve">
+    <value>お客様が確認するまで何も開始されません。許可した場合、ウィンドウを閉じても独立コレクターは稼働し続けます。後から無効にしても履歴は保持されます。</value>
+  </data>
+  <data name="Onboarding.Opt.AutoStart" xml:space="preserve">
+    <value>サインイン時にバックグラウンドのコレクターを自動起動</value>
+  </data>
+  <data name="Onboarding.Opt.Updates" xml:space="preserve">
+    <value>更新プログラムの確認（予定 — 無効）</value>
+  </data>
+  <data name="Onboarding.DefaultsNote" xml:space="preserve">
+    <value>既定で無効な項目: アプリ別監視、デスクトップ ウィジェット、プリセット予算（なし）、自動起動、自動更新、テレメトリー（機能自体が存在しません）。</value>
+  </data>
+  <data name="Onboarding.Action.Skip" xml:space="preserve">
+    <value>後で決める</value>
+  </data>
+  <data name="Onboarding.Action.Save" xml:space="preserve">
+    <value>設定を確定</value>
+  </data>
+  <data name="Onboarding.SavedNotice" xml:space="preserve">
+    <value>設定をローカルに保存しました。収集の同意状態が更新されました。</value>
+  </data>
+  <data name="Onboarding.SavedWithStart" xml:space="preserve">
+    <value>設定を保存し、ローカル コレクターを起動しました。</value>
+  </data>
+  <data name="Onboarding.SavedWithoutStart" xml:space="preserve">
+    <value>設定を保存しました。ローカル収集は停止したままです。</value>
+  </data>
+  <data name="Settings.Collection.ToggledOn" xml:space="preserve">
+    <value>ローカル コレクターを起動しました。</value>
+  </data>
+  <data name="Settings.Collection.ToggledOff" xml:space="preserve">
+    <value>ローカル収集を停止しました。既存の履歴は保持されています。</value>
+  </data>
+  <data name="Settings.Collection.StartFailed" xml:space="preserve">
+    <value>独立コレクターの実行ファイルを起動できませんでした。</value>
+  </data>
   <!-- M5: 予算、予測、通知およびデスクトップ ウィジェット -->
-  <data name="Budgets.EditButton" xml:space="preserve"><value>編集</value></data>
-  <data name="Budgets.DeleteButton" xml:space="preserve"><value>削除</value></data>
-  <data name="Budgets.EnableLabel" xml:space="preserve"><value>再開</value></data>
-  <data name="Budgets.DisableLabel" xml:space="preserve"><value>一時停止</value></data>
-  <data name="Budgets.SaveButton" xml:space="preserve"><value>予算を保存</value></data>
-  <data name="Budgets.CancelButton" xml:space="preserve"><value>キャンセル</value></data>
-  <data name="Budgets.Form.CreateTitle" xml:space="preserve"><value>予算を作成</value></data>
-  <data name="Budgets.Form.EditTitle" xml:space="preserve"><value>予算を編集</value></data>
-  <data name="Budgets.Form.Name" xml:space="preserve"><value>予算名</value></data>
-  <data name="Budgets.Form.NamePlaceholder" xml:space="preserve"><value>例: 月間自宅通信上限</value></data>
-  <data name="Budgets.Form.Limit" xml:space="preserve"><value>上限</value></data>
-  <data name="Budgets.Form.Unit" xml:space="preserve"><value>単位</value></data>
-  <data name="Budgets.Form.Period" xml:space="preserve"><value>期間</value></data>
-  <data name="Budgets.Form.ResetDayMonthly" xml:space="preserve"><value>毎月の更新日 (1–31)</value></data>
-  <data name="Budgets.Form.ResetDayWeekly" xml:space="preserve"><value>週の開始曜日</value></data>
-  <data name="Budgets.Form.Direction" xml:space="preserve"><value>トラフィック方向</value></data>
-  <data name="Budgets.Form.Scope" xml:space="preserve"><value>ネットワーク範囲</value></data>
-  <data name="Budgets.Form.ScopeAuto" xml:space="preserve"><value>対象となるすべての物理インターフェース</value></data>
-  <data name="Budgets.Form.ScopeSpecific" xml:space="preserve"><value>特定のインターフェース</value></data>
-  <data name="Budgets.Form.Interface" xml:space="preserve"><value>インターフェース</value></data>
-  <data name="Budgets.Form.Thresholds" xml:space="preserve"><value>通知しきい値 (%)</value></data>
-  <data name="Budgets.Form.ThresholdsHint" xml:space="preserve"><value>カンマ区切りのパーセンテージ（例: 50, 80, 100）</value></data>
-  <data name="Budgets.Form.NotificationsEnabled" xml:space="preserve"><value>この予算の通知を送信する</value></data>
-  <data name="Budgets.Form.Enabled" xml:space="preserve"><value>予算を有効にする</value></data>
-  <data name="Budgets.Form.ValidationName" xml:space="preserve"><value>予算名を入力してください。</value></data>
-  <data name="Budgets.Form.ValidationLimit" xml:space="preserve"><value>有効な正の上限値を入力してください。</value></data>
-  <data name="Budgets.Form.ValidationThresholds" xml:space="preserve"><value>1 から 1000 までのしきい値を 1 つ以上入力してください。</value></data>
-  <data name="Budgets.Form.ValidationInterface" xml:space="preserve"><value>ネットワーク インターフェースを選択してください。</value></data>
-  <data name="Budgets.Direction.Total" xml:space="preserve"><value>合計 (↓ + ↑)</value></data>
-  <data name="Budgets.Direction.Download" xml:space="preserve"><value>ダウンロード (↓)</value></data>
-  <data name="Budgets.Direction.Upload" xml:space="preserve"><value>アップロード (↑)</value></data>
-  <data name="Budgets.Weekday.1" xml:space="preserve"><value>月曜日</value></data>
-  <data name="Budgets.Weekday.2" xml:space="preserve"><value>火曜日</value></data>
-  <data name="Budgets.Weekday.3" xml:space="preserve"><value>水曜日</value></data>
-  <data name="Budgets.Weekday.4" xml:space="preserve"><value>木曜日</value></data>
-  <data name="Budgets.Weekday.5" xml:space="preserve"><value>金曜日</value></data>
-  <data name="Budgets.Weekday.6" xml:space="preserve"><value>土曜日</value></data>
-  <data name="Budgets.Weekday.7" xml:space="preserve"><value>日曜日</value></data>
-  <data name="Budgets.Status.Normal" xml:space="preserve"><value>順調</value></data>
-  <data name="Budgets.Status.NearThreshold" xml:space="preserve"><value>上限付近</value></data>
-  <data name="Budgets.Status.Exceeded" xml:space="preserve"><value>超過</value></data>
-  <data name="Budgets.Status.Disabled" xml:space="preserve"><value>一時停止中</value></data>
-  <data name="Budgets.LimitLabel" xml:space="preserve"><value>上限</value></data>
-  <data name="Budgets.ExceededLabel" xml:space="preserve"><value>超過量</value></data>
-  <data name="Budgets.ResetDateLabel" xml:space="preserve"><value>{0} に更新</value></data>
-  <data name="Budgets.ThresholdsLabel" xml:space="preserve"><value>しきい値: {0}</value></data>
-  <data name="Budgets.ForecastEstimate" xml:space="preserve"><value>≈ {0}（推定）</value></data>
-  <data name="Budgets.ForecastInsufficient" xml:space="preserve"><value>データ不足</value></data>
-  <data name="Budgets.ForecastNote" xml:space="preserve"><value>実測された期間のみに基づくローカルの決定論的推定です — 収集停止期間をゼロ使用量として扱うことはありません。</value></data>
-  <data name="Budgets.PartialDataNote" xml:space="preserve"><value>一部データ: この期間中、一部の区間で収集が行われませんでした。</value></data>
-  <data name="Budgets.PerAppDeferredNote" xml:space="preserve"><value>アプリ別予算は、特権アプリ監視の完全検証が完了するまで延期されています。インターフェース予算は管理者権限不要の正確なシステム カウンターを使用します。</value></data>
-  <data name="Budgets.PassiveNotice" xml:space="preserve"><value>予算は情報提供のみを目的としています — Octelyo がネットワーク接続を遮断・帯域制限・変更することは一切ありません。</value></data>
-  <data name="Budgets.HistoryTitle" xml:space="preserve"><value>最近のしきい値と更新の履歴</value></data>
-  <data name="Budgets.HistoryEmpty" xml:space="preserve"><value>しきい値アラートや期間更新の記録はまだありません。</value></data>
-  <data name="Budgets.History.threshold_reached" xml:space="preserve"><value>しきい値 {0}% に到達</value></data>
-  <data name="Budgets.History.exceeded" xml:space="preserve"><value>予算を超過 ({0}%)</value></data>
-  <data name="Budgets.History.period_reset" xml:space="preserve"><value>期間が更新されました</value></data>
-  <data name="Budgets.SavedToast" xml:space="preserve"><value>予算をローカルに保存しました。</value></data>
-  <data name="Budgets.DeletedToast" xml:space="preserve"><value>予算を削除しました。</value></data>
-  <data name="Budgets.EmptyHint" xml:space="preserve"><value>予算は自動作成されません。「予算を作成」をクリックして最初の上限を設定してください。</value></data>
-
-  <data name="Settings.Notifications.Title" xml:space="preserve"><value>予算通知</value></data>
-  <data name="Settings.Notifications.Desc" xml:space="preserve"><value>メインウィンドウが閉じられていてもコレクターが稼働中であれば、予算しきい値を超えた際に OS ネイティブ通知を表示します。</value></data>
-  <data name="Settings.Notifications.BackendLabel" xml:space="preserve"><value>通知バックエンド: {0}</value></data>
-  <data name="Settings.Notifications.TestButton" xml:space="preserve"><value>テスト通知を送信</value></data>
-  <data name="Settings.Notifications.TestSent" xml:space="preserve"><value>テスト通知を送信しました ({0})。</value></data>
-  <data name="Settings.Notifications.TestUnavailable" xml:space="preserve"><value>ネイティブ通知を利用できません ({0})。OS の通知設定をご確認ください。</value></data>
-  <data name="Settings.Notifications.TestTitle" xml:space="preserve"><value>Octelyo — 通知テスト</value></data>
-  <data name="Settings.Notifications.TestBody" xml:space="preserve"><value>予算アラートは有効であり、システムの集中モード / 応答不可設定に従います。</value></data>
-
-  <data name="Settings.Widget.EnabledLabel" xml:space="preserve"><value>デスクトップ ウィジェットを有効にする</value></data>
-  <data name="Settings.Widget.EnabledDesc" xml:space="preserve"><value>メイン コレクターと共有される軽量なフローティング速度モニターです（既定ではオフ）。メインウィンドウを閉じても動作を継続します。</value></data>
-  <data name="Settings.Widget.ModeLabel" xml:space="preserve"><value>ウィジェット モード</value></data>
-  <data name="Settings.Widget.ModeCompact" xml:space="preserve"><value>コンパクト</value></data>
-  <data name="Settings.Widget.ModeGraph" xml:space="preserve"><value>グラフ</value></data>
-  <data name="Settings.Widget.AlwaysOnTopLabel" xml:space="preserve"><value>常に手前に表示</value></data>
-  <data name="Settings.Widget.AlwaysOnTopDesc" xml:space="preserve"><value>フローティング ウィジェットを他のデスクトップ ウィンドウより手前に表示し続けます。</value></data>
-  <data name="Settings.Widget.ResetPosition" xml:space="preserve"><value>ウィジェットの位置をリセット</value></data>
-  <data name="Settings.Widget.PositionResetToast" xml:space="preserve"><value>ウィジェットの位置をプライマリ画面にリセットしました。</value></data>
-
-  <data name="Widget.Title" xml:space="preserve"><value>Octelyo ウィジェット</value></data>
-  <data name="Widget.CollectorStopped" xml:space="preserve"><value>コレクター停止中</value></data>
-  <data name="Widget.Unavailable" xml:space="preserve"><value>利用不可</value></data>
-  <data name="Widget.OpenMain" xml:space="preserve"><value>Octelyo を開く</value></data>
-  <data name="Widget.SwitchToGraph" xml:space="preserve"><value>グラフ モード</value></data>
-  <data name="Widget.SwitchToCompact" xml:space="preserve"><value>コンパクト モード</value></data>
-  <data name="Widget.ToggleTopmost" xml:space="preserve"><value>最前面に固定</value></data>
-  <data name="Widget.Close" xml:space="preserve"><value>ウィジェットを閉じる</value></data>
-  <data name="Widget.Live" xml:space="preserve"><value>ライブ</value></data>
-  <data name="Widget.Paused" xml:space="preserve"><value>一時停止</value></data>
-  <data name="Widget.Demo" xml:space="preserve"><value>デモ</value></data>
-
+  <data name="Budgets.EditButton" xml:space="preserve">
+    <value>編集</value>
+  </data>
+  <data name="Budgets.DeleteButton" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="Budgets.EnableLabel" xml:space="preserve">
+    <value>再開</value>
+  </data>
+  <data name="Budgets.DisableLabel" xml:space="preserve">
+    <value>一時停止</value>
+  </data>
+  <data name="Budgets.SaveButton" xml:space="preserve">
+    <value>予算を保存</value>
+  </data>
+  <data name="Budgets.CancelButton" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="Budgets.Form.CreateTitle" xml:space="preserve">
+    <value>予算を作成</value>
+  </data>
+  <data name="Budgets.Form.EditTitle" xml:space="preserve">
+    <value>予算を編集</value>
+  </data>
+  <data name="Budgets.Form.Name" xml:space="preserve">
+    <value>予算名</value>
+  </data>
+  <data name="Budgets.Form.NamePlaceholder" xml:space="preserve">
+    <value>例: 月間自宅通信上限</value>
+  </data>
+  <data name="Budgets.Form.Limit" xml:space="preserve">
+    <value>上限</value>
+  </data>
+  <data name="Budgets.Form.Unit" xml:space="preserve">
+    <value>単位</value>
+  </data>
+  <data name="Budgets.Form.Period" xml:space="preserve">
+    <value>期間</value>
+  </data>
+  <data name="Budgets.Form.ResetDayMonthly" xml:space="preserve">
+    <value>毎月の更新日 (1–31)</value>
+  </data>
+  <data name="Budgets.Form.ResetDayWeekly" xml:space="preserve">
+    <value>週の開始曜日</value>
+  </data>
+  <data name="Budgets.Form.Direction" xml:space="preserve">
+    <value>トラフィック方向</value>
+  </data>
+  <data name="Budgets.Form.Scope" xml:space="preserve">
+    <value>ネットワーク範囲</value>
+  </data>
+  <data name="Budgets.Form.ScopeAuto" xml:space="preserve">
+    <value>対象となるすべての物理インターフェース</value>
+  </data>
+  <data name="Budgets.Form.ScopeSpecific" xml:space="preserve">
+    <value>特定のインターフェース</value>
+  </data>
+  <data name="Budgets.Form.Interface" xml:space="preserve">
+    <value>インターフェース</value>
+  </data>
+  <data name="Budgets.Form.Thresholds" xml:space="preserve">
+    <value>通知しきい値 (%)</value>
+  </data>
+  <data name="Budgets.Form.ThresholdsHint" xml:space="preserve">
+    <value>カンマ区切りのパーセンテージ（例: 50, 80, 100）</value>
+  </data>
+  <data name="Budgets.Form.NotificationsEnabled" xml:space="preserve">
+    <value>この予算の通知を送信する</value>
+  </data>
+  <data name="Budgets.Form.Enabled" xml:space="preserve">
+    <value>予算を有効にする</value>
+  </data>
+  <data name="Budgets.Form.ValidationName" xml:space="preserve">
+    <value>予算名を入力してください。</value>
+  </data>
+  <data name="Budgets.Form.ValidationLimit" xml:space="preserve">
+    <value>有効な正の上限値を入力してください。</value>
+  </data>
+  <data name="Budgets.Form.ValidationThresholds" xml:space="preserve">
+    <value>1 から 1000 までのしきい値を 1 つ以上入力してください。</value>
+  </data>
+  <data name="Budgets.Form.ValidationInterface" xml:space="preserve">
+    <value>ネットワーク インターフェースを選択してください。</value>
+  </data>
+  <data name="Budgets.Direction.Total" xml:space="preserve">
+    <value>合計 (↓ + ↑)</value>
+  </data>
+  <data name="Budgets.Direction.Download" xml:space="preserve">
+    <value>ダウンロード (↓)</value>
+  </data>
+  <data name="Budgets.Direction.Upload" xml:space="preserve">
+    <value>アップロード (↑)</value>
+  </data>
+  <data name="Budgets.Weekday.1" xml:space="preserve">
+    <value>月曜日</value>
+  </data>
+  <data name="Budgets.Weekday.2" xml:space="preserve">
+    <value>火曜日</value>
+  </data>
+  <data name="Budgets.Weekday.3" xml:space="preserve">
+    <value>水曜日</value>
+  </data>
+  <data name="Budgets.Weekday.4" xml:space="preserve">
+    <value>木曜日</value>
+  </data>
+  <data name="Budgets.Weekday.5" xml:space="preserve">
+    <value>金曜日</value>
+  </data>
+  <data name="Budgets.Weekday.6" xml:space="preserve">
+    <value>土曜日</value>
+  </data>
+  <data name="Budgets.Weekday.7" xml:space="preserve">
+    <value>日曜日</value>
+  </data>
+  <data name="Budgets.Status.Normal" xml:space="preserve">
+    <value>順調</value>
+  </data>
+  <data name="Budgets.Status.NearThreshold" xml:space="preserve">
+    <value>上限付近</value>
+  </data>
+  <data name="Budgets.Status.Exceeded" xml:space="preserve">
+    <value>超過</value>
+  </data>
+  <data name="Budgets.Status.Disabled" xml:space="preserve">
+    <value>一時停止中</value>
+  </data>
+  <data name="Budgets.LimitLabel" xml:space="preserve">
+    <value>上限</value>
+  </data>
+  <data name="Budgets.ExceededLabel" xml:space="preserve">
+    <value>超過量</value>
+  </data>
+  <data name="Budgets.ResetDateLabel" xml:space="preserve">
+    <value>{0} に更新</value>
+  </data>
+  <data name="Budgets.ThresholdsLabel" xml:space="preserve">
+    <value>しきい値: {0}</value>
+  </data>
+  <data name="Budgets.ForecastEstimate" xml:space="preserve">
+    <value>≈ {0}（推定）</value>
+  </data>
+  <data name="Budgets.ForecastInsufficient" xml:space="preserve">
+    <value>データ不足</value>
+  </data>
+  <data name="Budgets.ForecastNote" xml:space="preserve">
+    <value>実測された期間のみに基づくローカルの決定論的推定です — 収集停止期間をゼロ使用量として扱うことはありません。</value>
+  </data>
+  <data name="Budgets.PartialDataNote" xml:space="preserve">
+    <value>一部データ: この期間中、一部の区間で収集が行われませんでした。</value>
+  </data>
+  <data name="Budgets.PerAppDeferredNote" xml:space="preserve">
+    <value>アプリ別予算は、特権アプリ監視の完全検証が完了するまで延期されています。インターフェース予算は管理者権限不要の正確なシステム カウンターを使用します。</value>
+  </data>
+  <data name="Budgets.PassiveNotice" xml:space="preserve">
+    <value>予算は情報提供のみを目的としています — Octelyo がネットワーク接続を遮断・帯域制限・変更することは一切ありません。</value>
+  </data>
+  <data name="Budgets.HistoryTitle" xml:space="preserve">
+    <value>最近のしきい値と更新の履歴</value>
+  </data>
+  <data name="Budgets.HistoryEmpty" xml:space="preserve">
+    <value>しきい値アラートや期間更新の記録はまだありません。</value>
+  </data>
+  <data name="Budgets.History.threshold_reached" xml:space="preserve">
+    <value>しきい値 {0}% に到達</value>
+  </data>
+  <data name="Budgets.History.exceeded" xml:space="preserve">
+    <value>予算を超過 ({0}%)</value>
+  </data>
+  <data name="Budgets.History.period_reset" xml:space="preserve">
+    <value>期間が更新されました</value>
+  </data>
+  <data name="Budgets.SavedToast" xml:space="preserve">
+    <value>予算をローカルに保存しました。</value>
+  </data>
+  <data name="Budgets.DeletedToast" xml:space="preserve">
+    <value>予算を削除しました。</value>
+  </data>
+  <data name="Budgets.EmptyHint" xml:space="preserve">
+    <value>予算は自動作成されません。「予算を作成」をクリックして最初の上限を設定してください。</value>
+  </data>
+  <data name="Settings.Notifications.Title" xml:space="preserve">
+    <value>予算通知</value>
+  </data>
+  <data name="Settings.Notifications.Desc" xml:space="preserve">
+    <value>メインウィンドウが閉じられていてもコレクターが稼働中であれば、予算しきい値を超えた際に OS ネイティブ通知を表示します。</value>
+  </data>
+  <data name="Settings.Notifications.BackendLabel" xml:space="preserve">
+    <value>通知バックエンド: {0}</value>
+  </data>
+  <data name="Settings.Notifications.TestButton" xml:space="preserve">
+    <value>テスト通知を送信</value>
+  </data>
+  <data name="Settings.Notifications.TestSent" xml:space="preserve">
+    <value>テスト通知を送信しました ({0})。</value>
+  </data>
+  <data name="Settings.Notifications.TestUnavailable" xml:space="preserve">
+    <value>ネイティブ通知を利用できません ({0})。OS の通知設定をご確認ください。</value>
+  </data>
+  <data name="Settings.Notifications.TestTitle" xml:space="preserve">
+    <value>Octelyo — 通知テスト</value>
+  </data>
+  <data name="Settings.Notifications.TestBody" xml:space="preserve">
+    <value>予算アラートは有効であり、システムの集中モード / 応答不可設定に従います。</value>
+  </data>
+  <data name="Settings.Widget.EnabledLabel" xml:space="preserve">
+    <value>デスクトップ ウィジェットを有効にする</value>
+  </data>
+  <data name="Settings.Widget.EnabledDesc" xml:space="preserve">
+    <value>メイン コレクターと共有される軽量なフローティング速度モニターです（既定ではオフ）。メインウィンドウを閉じても動作を継続します。</value>
+  </data>
+  <data name="Settings.Widget.ModeLabel" xml:space="preserve">
+    <value>ウィジェット モード</value>
+  </data>
+  <data name="Settings.Widget.ModeCompact" xml:space="preserve">
+    <value>コンパクト</value>
+  </data>
+  <data name="Settings.Widget.ModeGraph" xml:space="preserve">
+    <value>グラフ</value>
+  </data>
+  <data name="Settings.Widget.AlwaysOnTopLabel" xml:space="preserve">
+    <value>常に手前に表示</value>
+  </data>
+  <data name="Settings.Widget.AlwaysOnTopDesc" xml:space="preserve">
+    <value>フローティング ウィジェットを他のデスクトップ ウィンドウより手前に表示し続けます。</value>
+  </data>
+  <data name="Settings.Widget.ResetPosition" xml:space="preserve">
+    <value>ウィジェットの位置をリセット</value>
+  </data>
+  <data name="Settings.Widget.PositionResetToast" xml:space="preserve">
+    <value>ウィジェットの位置をプライマリ画面にリセットしました。</value>
+  </data>
+  <data name="Widget.Title" xml:space="preserve">
+    <value>Octelyo ウィジェット</value>
+  </data>
+  <data name="Widget.CollectorStopped" xml:space="preserve">
+    <value>コレクター停止中</value>
+  </data>
+  <data name="Widget.Unavailable" xml:space="preserve">
+    <value>利用不可</value>
+  </data>
+  <data name="Widget.OpenMain" xml:space="preserve">
+    <value>Octelyo を開く</value>
+  </data>
+  <data name="Widget.SwitchToGraph" xml:space="preserve">
+    <value>グラフ モード</value>
+  </data>
+  <data name="Widget.SwitchToCompact" xml:space="preserve">
+    <value>コンパクト モード</value>
+  </data>
+  <data name="Widget.ToggleTopmost" xml:space="preserve">
+    <value>最前面に固定</value>
+  </data>
+  <data name="Widget.Close" xml:space="preserve">
+    <value>ウィジェットを閉じる</value>
+  </data>
+  <data name="Widget.Live" xml:space="preserve">
+    <value>ライブ</value>
+  </data>
+  <data name="Widget.Paused" xml:space="preserve">
+    <value>一時停止</value>
+  </data>
+  <data name="Widget.Demo" xml:space="preserve">
+    <value>デモ</value>
+  </data>
   <!-- M6: データ管理、バックアップ、復元、診断、ローカライズ仕上げ -->
-  <data name="Common.None" xml:space="preserve"><value>なし</value></data>
-  <data name="Interface.Status.Up" xml:space="preserve"><value>接続済み</value></data>
-  <data name="Interface.Status.Down" xml:space="preserve"><value>切断</value></data>
-  <data name="Applications.Category.Browser" xml:space="preserve"><value>ブラウザー</value></data>
-  <data name="Applications.Category.Dev" xml:space="preserve"><value>開発</value></data>
-  <data name="Applications.Category.System" xml:space="preserve"><value>システム</value></data>
-  <data name="Applications.Category.Media" xml:space="preserve"><value>メディア</value></data>
-  <data name="Applications.Category.Comms" xml:space="preserve"><value>コミュニケーション</value></data>
-  <data name="Applications.Category.Sync" xml:space="preserve"><value>同期 &amp; クラウド</value></data>
-  <data name="Applications.Category.Other" xml:space="preserve"><value>その他</value></data>
-  <data name="Applications.Detail.DonutLegend" xml:space="preserve"><value>リング: ダウンロード / アップロード比 · 中央: 帰属済み非 VPN トラフィックに占める割合</value></data>
-  <data name="Budgets.DeleteConfirmPrompt" xml:space="preserve"><value>予算「{0}」を削除しますか？設定は削除されますが、過去のしきい値履歴は保持されます。</value></data>
-  <data name="Budgets.DeleteConfirmButton" xml:space="preserve"><value>削除を確定</value></data>
-  <data name="Budgets.PartialRemainingNote" xml:space="preserve"><value>参考値（カバレッジ不完全）</value></data>
-  <data name="Budgets.LimitReached" xml:space="preserve"><value>上限に到達</value></data>
-
-  <data name="Notification.Budget.ExceededTitle" xml:space="preserve"><value>Octelyo — {0} を超過</value></data>
-  <data name="Notification.Budget.ReachedTitle" xml:space="preserve"><value>Octelyo — {0} の上限に到達</value></data>
-  <data name="Notification.Budget.ThresholdTitle" xml:space="preserve"><value>Octelyo — {0} ({1}%)</value></data>
-  <data name="Notification.Budget.Body" xml:space="preserve"><value>{0} / {1} ({2}%)</value></data>
-  <data name="Notification.Budget.BodyPartial" xml:space="preserve"><value>{0} / {1} ({2}%) — 一部カバレッジ</value></data>
-
-  <data name="Settings.Data.DbNotCreated" xml:space="preserve"><value>未作成</value></data>
-  <data name="Settings.Data.DbPresent" xml:space="preserve"><value>あり</value></data>
-  <data name="Settings.Data.DbUnreadable" xml:space="preserve"><value>読み取り不可</value></data>
-  <data name="Settings.Data.Backup.Title" xml:space="preserve"><value>完全ローカル バックアップ</value></data>
-  <data name="Settings.Data.Backup.Desc" xml:space="preserve"><value>安全な SQLite スナップショットを使用して、すべての Octelyo データベースと設定の整合性ある ZIP アーカイブを作成します（OctetLedger には一切触れません）。</value></data>
-  <data name="Settings.Data.Backup.NowButton" xml:space="preserve"><value>今すぐバックアップ</value></data>
-  <data name="Settings.Data.Backup.AutoLabel" xml:space="preserve"><value>毎週の自動バックアップ</value></data>
-  <data name="Settings.Data.Backup.AutoDesc" xml:space="preserve"><value>既定では無効です。最新の自動バックアップを 5 件まで保持します。手動バックアップがローテーションで削除されることはありません。</value></data>
-  <data name="Settings.Data.Backup.DirLabel" xml:space="preserve"><value>バックアップ フォルダー</value></data>
-  <data name="Settings.Data.Backup.DirPlaceholder" xml:space="preserve"><value>既定のローカル バックアップ フォルダー</value></data>
-  <data name="Settings.Data.Backup.BrowseButton" xml:space="preserve"><value>参照…</value></data>
-  <data name="Settings.Data.Backup.Summary" xml:space="preserve"><value>{0} 件のバックアップが見つかりました · 前回の自動バックアップ: {1} · フォルダー: {2}</value></data>
-  <data name="Settings.Data.Backup.IntegrityNote" xml:space="preserve"><value>SHA-256 チェックサムはアーカイブ内のファイル破損に対する整合性を検証するものであり、暗号学的な真正性を保証するものではありません。</value></data>
-  <data name="Settings.Data.Backup.CreatedToast" xml:space="preserve"><value>バックアップを作成しました: {0}</value></data>
-  <data name="Settings.Data.Backup.FailedToast" xml:space="preserve"><value>バックアップに失敗しました: {0}</value></data>
-
-  <data name="Settings.Data.Restore.Title" xml:space="preserve"><value>バックアップから復元</value></data>
-  <data name="Settings.Data.Restore.Desc" xml:space="preserve"><value>安全バックアップの作成とファイル置換を行う前に、アーカイブ形式、チェックサム、データベース ID、スキーマ互換性、および SQLite 整合性を検証します。</value></data>
-  <data name="Settings.Data.Restore.PickButton" xml:space="preserve"><value>バックアップを選択…</value></data>
-  <data name="Settings.Data.Restore.ConfirmButton" xml:space="preserve"><value>今すぐ復元</value></data>
-  <data name="Settings.Data.Restore.CancelButton" xml:space="preserve"><value>キャンセル</value></data>
-  <data name="Settings.Data.Restore.Preview" xml:space="preserve"><value>有効なバックアップ「{0}」（{1}、Octelyo {2}）。ファイル数: {3}。先に現在のデータの安全バックアップが作成されます。</value></data>
-  <data name="Settings.Data.Restore.Invalid" xml:space="preserve"><value>バックアップが拒否されました: {0}</value></data>
-  <data name="Settings.Data.Restore.SucceededToast" xml:space="preserve"><value>復元が完了しました（{0} ファイルを復元）。</value></data>
-  <data name="Settings.Data.Restore.FailedToast" xml:space="preserve"><value>復元に失敗しました（ロールバック済み）: {0}</value></data>
-
-  <data name="Settings.Data.Retention.Title" xml:space="preserve"><value>データ保持ポリシー</value></data>
-  <data name="Settings.Data.Retention.GlobalNote" xml:space="preserve"><value>全体の集計済み日次履歴は既定で無期限に保持されます。アンインストールされたアプリケーションの過去のトラフィック履歴も保持されます。</value></data>
-  <data name="Settings.Data.Retention.AppsRawLabel" xml:space="preserve"><value>アプリ別の分単位詳細（日数）</value></data>
-  <data name="Settings.Data.Retention.AppsDailyLabel" xml:space="preserve"><value>アプリ別の日次履歴（日数）</value></data>
-  <data name="Settings.Data.Retention.ApplyButton" xml:space="preserve"><value>保持設定を適用</value></data>
-  <data name="Settings.Data.Retention.ConfirmButton" xml:space="preserve"><value>短縮を確定</value></data>
-  <data name="Settings.Data.Retention.CancelButton" xml:space="preserve"><value>キャンセル</value></data>
-  <data name="Settings.Data.Retention.ShrinkWarning" xml:space="preserve"><value>アプリ別の保持期間を分単位 {0} 日 / 日次 {1} 日に短縮すると、それより古い詳細レコードが完全に削除されます。続行するには確定してください。</value></data>
-  <data name="Settings.Data.Retention.SavedToast" xml:space="preserve"><value>保持ポリシーを更新しました。</value></data>
-
-  <data name="Settings.Data.Export.Title" xml:space="preserve"><value>予算のエクスポート</value></data>
-  <data name="Settings.Data.Export.Desc" xml:space="preserve"><value>予算定義としきい値履歴を安全な CSV（UTF-8 BOM 付き）または JSON にエクスポートします。統計とアプリケーションはそれぞれのページからエクスポートできます。</value></data>
-  <data name="Settings.Data.Export.BudgetsCsv" xml:space="preserve"><value>予算履歴をエクスポート (CSV)</value></data>
-  <data name="Settings.Data.Export.BudgetsJson" xml:space="preserve"><value>予算をエクスポート (JSON)</value></data>
-
-  <data name="Settings.Data.Diagnostics.Title" xml:space="preserve"><value>ローカル診断</value></data>
-  <data name="Settings.Data.Diagnostics.Desc" xml:space="preserve"><value>匿名化されたサポート レポートをプレビューし、必要に応じてエクスポートします。ユーザー名、個人パス、IP アドレス、ネットワーク名、トラフィック履歴は除外されます。自動送信は行われません。</value></data>
-  <data name="Settings.Data.Diagnostics.PreviewButton" xml:space="preserve"><value>レポートをプレビュー</value></data>
-  <data name="Settings.Data.Diagnostics.ExportButton" xml:space="preserve"><value>JSON をエクスポート</value></data>
-
-  <data name="Settings.Data.Delete.Title" xml:space="preserve"><value>選択的なデータ削除</value></data>
-  <data name="Settings.Data.Delete.Desc" xml:space="preserve"><value>特定の Octelyo データ カテゴリを元に戻せない形で削除します。OctetLedger や他のユーザーに影響を与えることはありません。</value></data>
-  <data name="Settings.Data.Delete.GlobalButton" xml:space="preserve"><value>全体履歴を消去</value></data>
-  <data name="Settings.Data.Delete.AppsButton" xml:space="preserve"><value>アプリ履歴を消去</value></data>
-  <data name="Settings.Data.Delete.BudgetsButton" xml:space="preserve"><value>予算履歴を消去</value></data>
-  <data name="Settings.Data.Delete.AllButton" xml:space="preserve"><value>すべての Octelyo データをリセット</value></data>
-  <data name="Settings.Data.Delete.ConfirmGlobal" xml:space="preserve"><value>octelyo.db 内のすべての全体トラフィック履歴を完全に消去しますか？</value></data>
-  <data name="Settings.Data.Delete.ConfirmApps" xml:space="preserve"><value>octelyo-apps.db 内のすべてのアプリ別履歴を完全に消去しますか？</value></data>
-  <data name="Settings.Data.Delete.ConfirmBudgets" xml:space="preserve"><value>予算アラート履歴と通知ログを完全に消去しますか（予算定義は残ります）？</value></data>
-  <data name="Settings.Data.Delete.ConfirmAll" xml:space="preserve"><value>すべての Octelyo の履歴、予算、設定を完全にリセットしますか？この操作は元に戻せません。</value></data>
-  <data name="Settings.Data.Delete.ConfirmButton" xml:space="preserve"><value>削除を確定</value></data>
-  <data name="Settings.Data.Delete.CancelButton" xml:space="preserve"><value>キャンセル</value></data>
-  <data name="Settings.Data.Delete.DoneToast" xml:space="preserve"><value>選択した Octelyo データを削除しました。</value></data>
-
-  <data name="Settings.About.ArchitectureLabel" xml:space="preserve"><value>システムおよびプロセス アーキテクチャ</value></data>
-  <data name="Settings.About.RepoLabel" xml:space="preserve"><value>ソース リポジトリ</value></data>
-  <data name="Settings.About.RepoValue" xml:space="preserve"><value>プライベート開発リポジトリ (GPL-3.0)。公開リリース用ドキュメントは v1.0 で公開予定です。</value></data>
+  <data name="Common.None" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="Interface.Status.Up" xml:space="preserve">
+    <value>接続済み</value>
+  </data>
+  <data name="Interface.Status.Down" xml:space="preserve">
+    <value>切断</value>
+  </data>
+  <data name="Applications.Category.Browser" xml:space="preserve">
+    <value>ブラウザー</value>
+  </data>
+  <data name="Applications.Category.Dev" xml:space="preserve">
+    <value>開発</value>
+  </data>
+  <data name="Applications.Category.System" xml:space="preserve">
+    <value>システム</value>
+  </data>
+  <data name="Applications.Category.Media" xml:space="preserve">
+    <value>メディア</value>
+  </data>
+  <data name="Applications.Category.Comms" xml:space="preserve">
+    <value>コミュニケーション</value>
+  </data>
+  <data name="Applications.Category.Sync" xml:space="preserve">
+    <value>同期 &amp; クラウド</value>
+  </data>
+  <data name="Applications.Category.Other" xml:space="preserve">
+    <value>その他</value>
+  </data>
+  <data name="Applications.Detail.DonutLegend" xml:space="preserve">
+    <value>リング: ダウンロード / アップロード比 · 中央: 帰属済み非 VPN トラフィックに占める割合</value>
+  </data>
+  <data name="Budgets.DeleteConfirmPrompt" xml:space="preserve">
+    <value>予算「{0}」を削除しますか？設定は削除されますが、過去のしきい値履歴は保持されます。</value>
+  </data>
+  <data name="Budgets.DeleteConfirmButton" xml:space="preserve">
+    <value>削除を確定</value>
+  </data>
+  <data name="Budgets.PartialRemainingNote" xml:space="preserve">
+    <value>参考値（カバレッジ不完全）</value>
+  </data>
+  <data name="Budgets.LimitReached" xml:space="preserve">
+    <value>上限に到達</value>
+  </data>
+  <data name="Notification.Budget.ExceededTitle" xml:space="preserve">
+    <value>Octelyo — {0} を超過</value>
+  </data>
+  <data name="Notification.Budget.ReachedTitle" xml:space="preserve">
+    <value>Octelyo — {0} の上限に到達</value>
+  </data>
+  <data name="Notification.Budget.ThresholdTitle" xml:space="preserve">
+    <value>Octelyo — {0} ({1}%)</value>
+  </data>
+  <data name="Notification.Budget.Body" xml:space="preserve">
+    <value>{0} / {1} ({2}%)</value>
+  </data>
+  <data name="Notification.Budget.BodyPartial" xml:space="preserve">
+    <value>{0} / {1} ({2}%) — 一部カバレッジ</value>
+  </data>
+  <data name="Settings.Data.DbNotCreated" xml:space="preserve">
+    <value>未作成</value>
+  </data>
+  <data name="Settings.Data.DbPresent" xml:space="preserve">
+    <value>あり</value>
+  </data>
+  <data name="Settings.Data.DbUnreadable" xml:space="preserve">
+    <value>読み取り不可</value>
+  </data>
+  <data name="Settings.Data.Backup.Title" xml:space="preserve">
+    <value>完全ローカル バックアップ</value>
+  </data>
+  <data name="Settings.Data.Backup.Desc" xml:space="preserve">
+    <value>安全な SQLite スナップショットを使用して、すべての Octelyo データベースと設定の整合性ある ZIP アーカイブを作成します（OctetLedger には一切触れません）。</value>
+  </data>
+  <data name="Settings.Data.Backup.NowButton" xml:space="preserve">
+    <value>今すぐバックアップ</value>
+  </data>
+  <data name="Settings.Data.Backup.AutoLabel" xml:space="preserve">
+    <value>毎週の自動バックアップ</value>
+  </data>
+  <data name="Settings.Data.Backup.AutoDesc" xml:space="preserve">
+    <value>既定では無効です。最新の自動バックアップを 5 件まで保持します。手動バックアップがローテーションで削除されることはありません。</value>
+  </data>
+  <data name="Settings.Data.Backup.DirLabel" xml:space="preserve">
+    <value>バックアップ フォルダー</value>
+  </data>
+  <data name="Settings.Data.Backup.DirPlaceholder" xml:space="preserve">
+    <value>既定のローカル バックアップ フォルダー</value>
+  </data>
+  <data name="Settings.Data.Backup.BrowseButton" xml:space="preserve">
+    <value>参照…</value>
+  </data>
+  <data name="Settings.Data.Backup.Summary" xml:space="preserve">
+    <value>{0} · 前回の自動：{1} · フォルダー：{2}</value>
+  </data>
+  <data name="Settings.Data.Backup.IntegrityNote" xml:space="preserve">
+    <value>SHA-256 チェックサムはアーカイブ内のファイル破損に対する整合性を検証するものであり、暗号学的な真正性を保証するものではありません。</value>
+  </data>
+  <data name="Settings.Data.Backup.CreatedToast" xml:space="preserve">
+    <value>バックアップを作成しました: {0}</value>
+  </data>
+  <data name="Settings.Data.Backup.FailedToast" xml:space="preserve">
+    <value>バックアップに失敗しました: {0}</value>
+  </data>
+  <data name="Settings.Data.Restore.Title" xml:space="preserve">
+    <value>バックアップから復元</value>
+  </data>
+  <data name="Settings.Data.Restore.Desc" xml:space="preserve">
+    <value>安全バックアップの作成とファイル置換を行う前に、アーカイブ形式、チェックサム、データベース ID、スキーマ互換性、および SQLite 整合性を検証します。</value>
+  </data>
+  <data name="Settings.Data.Restore.PickButton" xml:space="preserve">
+    <value>バックアップを選択…</value>
+  </data>
+  <data name="Settings.Data.Restore.ConfirmButton" xml:space="preserve">
+    <value>今すぐ復元</value>
+  </data>
+  <data name="Settings.Data.Restore.CancelButton" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="Settings.Data.Restore.Preview" xml:space="preserve">
+    <value>有効なバックアップ「{0}」（{1}、Octelyo {2}）。ファイル数: {3}。先に現在のデータの安全バックアップが作成されます。</value>
+  </data>
+  <data name="Settings.Data.Restore.Invalid" xml:space="preserve">
+    <value>バックアップが拒否されました: {0}</value>
+  </data>
+  <data name="Settings.Data.Restore.SucceededToast" xml:space="preserve">
+    <value>復元が完了しました（{0}）。</value>
+  </data>
+  <data name="Settings.Data.Restore.FailedToast" xml:space="preserve">
+    <value>復元に失敗しました（ロールバック済み）: {0}</value>
+  </data>
+  <data name="Settings.Data.Retention.Title" xml:space="preserve">
+    <value>データ保持ポリシー</value>
+  </data>
+  <data name="Settings.Data.Retention.GlobalNote" xml:space="preserve">
+    <value>全体の集計済み日次履歴は既定で無期限に保持されます。アンインストールされたアプリケーションの過去のトラフィック履歴も保持されます。</value>
+  </data>
+  <data name="Settings.Data.Retention.AppsRawLabel" xml:space="preserve">
+    <value>アプリ別の分単位詳細（日数）</value>
+  </data>
+  <data name="Settings.Data.Retention.AppsDailyLabel" xml:space="preserve">
+    <value>アプリ別の日次履歴（日数）</value>
+  </data>
+  <data name="Settings.Data.Retention.ApplyButton" xml:space="preserve">
+    <value>保持設定を適用</value>
+  </data>
+  <data name="Settings.Data.Retention.ConfirmButton" xml:space="preserve">
+    <value>短縮を確定</value>
+  </data>
+  <data name="Settings.Data.Retention.CancelButton" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="Settings.Data.Retention.ShrinkWarning" xml:space="preserve">
+    <value>アプリ別の保持期間を分単位 {0} 日 / 日次 {1} 日に短縮すると、それより古い詳細レコードが完全に削除されます。続行するには確定してください。</value>
+  </data>
+  <data name="Settings.Data.Retention.SavedToast" xml:space="preserve">
+    <value>保持ポリシーを更新しました。</value>
+  </data>
+  <data name="Settings.Data.Export.Title" xml:space="preserve">
+    <value>予算のエクスポート</value>
+  </data>
+  <data name="Settings.Data.Export.Desc" xml:space="preserve">
+    <value>予算定義としきい値履歴を安全な CSV（UTF-8 BOM 付き）または JSON にエクスポートします。統計とアプリケーションはそれぞれのページからエクスポートできます。</value>
+  </data>
+  <data name="Settings.Data.Export.BudgetsCsv" xml:space="preserve">
+    <value>予算履歴をエクスポート (CSV)</value>
+  </data>
+  <data name="Settings.Data.Export.BudgetsJson" xml:space="preserve">
+    <value>予算をエクスポート (JSON)</value>
+  </data>
+  <data name="Settings.Data.Diagnostics.Title" xml:space="preserve">
+    <value>ローカル診断</value>
+  </data>
+  <data name="Settings.Data.Diagnostics.Desc" xml:space="preserve">
+    <value>匿名化されたサポート レポートをプレビューし、必要に応じてエクスポートします。ユーザー名、個人パス、IP アドレス、ネットワーク名、トラフィック履歴は除外されます。自動送信は行われません。</value>
+  </data>
+  <data name="Settings.Data.Diagnostics.PreviewButton" xml:space="preserve">
+    <value>レポートをプレビュー</value>
+  </data>
+  <data name="Settings.Data.Diagnostics.ExportButton" xml:space="preserve">
+    <value>JSON をエクスポート</value>
+  </data>
+  <data name="Settings.Data.Delete.Title" xml:space="preserve">
+    <value>選択的なデータ削除</value>
+  </data>
+  <data name="Settings.Data.Delete.Desc" xml:space="preserve">
+    <value>特定の Octelyo データ カテゴリを元に戻せない形で削除します。OctetLedger や他のユーザーに影響を与えることはありません。</value>
+  </data>
+  <data name="Settings.Data.Delete.GlobalButton" xml:space="preserve">
+    <value>全体履歴を消去</value>
+  </data>
+  <data name="Settings.Data.Delete.AppsButton" xml:space="preserve">
+    <value>アプリ履歴を消去</value>
+  </data>
+  <data name="Settings.Data.Delete.BudgetsButton" xml:space="preserve">
+    <value>予算履歴を消去</value>
+  </data>
+  <data name="Settings.Data.Delete.AllButton" xml:space="preserve">
+    <value>すべての Octelyo データをリセット</value>
+  </data>
+  <data name="Settings.Data.Delete.ConfirmGlobal" xml:space="preserve">
+    <value>octelyo.db 内のすべての全体トラフィック履歴を完全に消去しますか？</value>
+  </data>
+  <data name="Settings.Data.Delete.ConfirmApps" xml:space="preserve">
+    <value>octelyo-apps.db 内のすべてのアプリ別履歴を完全に消去しますか？</value>
+  </data>
+  <data name="Settings.Data.Delete.ConfirmBudgets" xml:space="preserve">
+    <value>予算アラート履歴と通知ログを完全に消去しますか（予算定義は残ります）？</value>
+  </data>
+  <data name="Settings.Data.Delete.ConfirmAll" xml:space="preserve">
+    <value>すべての Octelyo の履歴、予算、設定を完全にリセットしますか？この操作は元に戻せません。</value>
+  </data>
+  <data name="Settings.Data.Delete.ConfirmButton" xml:space="preserve">
+    <value>削除を確定</value>
+  </data>
+  <data name="Settings.Data.Delete.CancelButton" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="Settings.Data.Delete.DoneToast" xml:space="preserve">
+    <value>選択した Octelyo データを削除しました。</value>
+  </data>
+  <data name="Settings.About.ArchitectureLabel" xml:space="preserve">
+    <value>システムおよびプロセス アーキテクチャ</value>
+  </data>
+  <data name="Settings.About.RepoLabel" xml:space="preserve">
+    <value>ソース リポジトリ</value>
+  </data>
+  <data name="Settings.About.RepoValue" xml:space="preserve">
+    <value>プライベート開発リポジトリ (GPL-3.0)。公開リリース用ドキュメントは v1.0 で公開予定です。</value>
+  </data>
+  <data name="Settings.Data.Restore.Files.One" xml:space="preserve">
+    <value>{0} ファイルを復元</value>
+  </data>
+  <data name="Settings.Data.Backup.Count.Few" xml:space="preserve">
+    <value>{0} 件のバックアップ</value>
+  </data>
+  <data name="Applications.Summary.GlobalShort" xml:space="preserve">
+    <value>物理アダプターのカウンター</value>
+  </data>
+  <data name="Settings.AutoStart.ConsentRequired" xml:space="preserve">
+    <value>自動起動を有効にする前にローカル収集に同意してください。</value>
+  </data>
+  <data name="Settings.Data.Restore.Files.Many" xml:space="preserve">
+    <value>{0} ファイルを復元</value>
+  </data>
+  <data name="Settings.Data.Restore.Files.Few" xml:space="preserve">
+    <value>{0} ファイルを復元</value>
+  </data>
+  <data name="Applications.Summary.AttributedShort" xml:space="preserve">
+    <value>割合 % の基準（VPN 除外）</value>
+  </data>
+  <data name="Settings.Data.Restore.Files.Other" xml:space="preserve">
+    <value>{0} ファイルを復元</value>
+  </data>
+  <data name="Settings.Data.Backup.Count.Other" xml:space="preserve">
+    <value>{0} 件のバックアップ</value>
+  </data>
+  <data name="Applications.Summary.VpnShort" xml:space="preserve">
+    <value>別枠で表示</value>
+  </data>
+  <data name="Settings.Data.Backup.Count.One" xml:space="preserve">
+    <value>{0} 件のバックアップ</value>
+  </data>
+  <data name="Settings.Data.Backup.Count.Many" xml:space="preserve">
+    <value>{0} 件のバックアップ</value>
+  </data>
+  <data name="Applications.Summary.UnidentifiedShort" xml:space="preserve">
+    <value>ローカルのみ · URL/IP 非保存</value>
+  </data>
 </root>

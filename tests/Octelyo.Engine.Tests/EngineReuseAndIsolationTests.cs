@@ -30,10 +30,10 @@ public sealed class EngineReuseAndIsolationTests : IDisposable
     }
 
     [Fact]
-    public void SharedEngineMetadataMatchesPinnedV0120Release()
+    public void SharedEngineMetadataMatchesPinnedV0130Release()
     {
-        Assert.Equal("v0.12.0", OctetLedgerEngineInfo.PinnedTag);
-        Assert.Equal("a103e571b1196e56289b796b7c23a95ff6041cd2", OctetLedgerEngineInfo.PinnedCommit);
+        Assert.Equal("v0.13.0", OctetLedgerEngineInfo.PinnedTag);
+        Assert.Equal("0670772ed9b70cbbe076fef65366a7efd21f3bc3", OctetLedgerEngineInfo.PinnedCommit);
         Assert.Equal(TrafficStore.CurrentSchemaVersion, OctetLedgerEngineInfo.SchemaVersion);
         Assert.Equal(6, TrafficStore.CurrentSchemaVersion);
     }

@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.9.0.schema.json
+# DRAFT ONLY — NOT SUBMITTED TO microsoft/winget-pkgs (repository is still private until M8).
+PackageIdentifier: RomanCuisset.Octelyo
+PackageVersion: 0.9.0-beta.1
+PackageLocale: en-US
+Publisher: Roman Cuisset
+PublisherUrl: https://github.com/Roman-Cuisset
+PackageName: Octelyo
+PackageUrl: https://github.com/Roman-Cuisset/Octelyo
+License: GPL-3.0-only
+LicenseUrl: https://github.com/Roman-Cuisset/Octelyo/blob/main/LICENSE
+Copyright: Copyright (c) 2026 Roman Cuisset
+ShortDescription: Free, open-source, local-only network traffic monitor with budgets and desktop widget.
+Description: >-
+  Octelyo is an independent, privacy-first network traffic monitor for Windows.
+  It runs entirely locally with zero telemetry, zero ads, no account, and no cloud dependency,
+  sharing the OctetLedger.Core (MIT) measurement engine via a pinned Git submodule.
+Moniker: octelyo
+Tags:
+  - network
+  - bandwidth
+  - traffic
+  - monitor
+  - privacy
+  - local
+  - open-source
+ManifestType: defaultLocale
+ManifestVersion: 1.9.0

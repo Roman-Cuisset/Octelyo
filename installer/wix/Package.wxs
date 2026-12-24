@@ -1,0 +1,108 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Octelyo"
+           Manufacturer="Roman Cuisset"
+           Version="$(var.MsiVersion)"
+           UpgradeCode="7A91E43C-8D2B-4E1A-9C5D-2F6B3A8E1D04"
+           Scope="perUser"
+           InstallerVersion="500"
+           Compressed="yes">
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Octelyo is already installed."
+                  AllowSameVersionUpgrades="yes" />
+
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="OctelyoIcon" SourceFile="$(var.IconPath)" />
+    <Property Id="ARPPRODUCTICON" Value="OctelyoIcon" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/Roman-Cuisset/Octelyo" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/Roman-Cuisset/Octelyo" />
+    <Property Id="INSTALLDESKTOPSHORTCUT" Value="0" />
+    <Property Id="LAUNCHAPPONEXIT" Value="0" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="Octelyo" />
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="Octelyo" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="DesktopFolder" />
+
+    <Feature Id="ProductFeature" Title="Octelyo" Level="1">
+      <ComponentGroupRef Id="ProductFiles" />
+      <ComponentRef Id="StartMenuShortcut" />
+      <ComponentRef Id="DesktopShortcut" />
+      <ComponentRef Id="UninstallAutoStartCleanup" />
+    </Feature>
+
+    <ComponentGroup Id="ProductFiles" Directory="INSTALLFOLDER">
+      <Files Include="$(var.PublishDir)\**" />
+    </ComponentGroup>
+
+    <Component Id="StartMenuShortcut" Directory="ApplicationProgramsFolder" Guid="B8C2E41A-1F73-4D62-A2B9-9E5C1D4F0A11">
+      <Shortcut Id="OctelyoStartMenuShortcut"
+                Name="Octelyo"
+                Description="Local network traffic monitor"
+                Target="[INSTALLFOLDER]Octelyo.exe"
+                WorkingDirectory="INSTALLFOLDER"
+                Icon="OctelyoIcon" />
+      <RemoveFolder Id="CleanStartMenuFolder" Directory="ApplicationProgramsFolder" On="uninstall" />
+      <RegistryValue Root="HKCU"
+                     Key="Software\Octelyo\Installer"
+                     Name="StartMenuShortcut"
+                     Type="integer"
+                     Value="1"
+                     KeyPath="yes" />
+    </Component>
+
+    <Component Id="DesktopShortcut" Directory="DesktopFolder" Condition="INSTALLDESKTOPSHORTCUT = 1" Guid="C4D7F82B-3A91-4C5E-8B12-7E4A9D6F2C22">
+      <Shortcut Id="OctelyoDesktopShortcut"
+                Name="Octelyo"
+                Description="Local network traffic monitor"
+                Target="[INSTALLFOLDER]Octelyo.exe"
+                WorkingDirectory="INSTALLFOLDER"
+                Icon="OctelyoIcon" />
+      <RegistryValue Root="HKCU"
+                     Key="Software\Octelyo\Installer"
+                     Name="DesktopShortcut"
+                     Type="integer"
+                     Value="1"
+                     KeyPath="yes" />
+    </Component>
+
+    <!-- Track installed version; HKCU Run auto-start entry is cleaned on full uninstall via CustomAction below.
+         User data in %LOCALAPPDATA%\Octelyo is ALWAYS preserved by default. -->
+    <Component Id="UninstallAutoStartCleanup" Directory="INSTALLFOLDER" Guid="E1F3A94D-6C28-4B7A-9D05-3B8E2C1F5A33">
+      <RegistryValue Root="HKCU"
+                     Key="Software\Octelyo\Installer"
+                     Name="InstalledVersion"
+                     Type="string"
+                     Value="$(var.ProductVersion)"
+                     KeyPath="yes" />
+    </Component>
+
+    <!-- Gracefully stop running Octelyo processes during upgrade/uninstall before file replacement. -->
+    <CustomAction Id="StopCollectorBeforeModify"
+                  Directory="INSTALLFOLDER"
+                  ExeCommand="[SystemFolder]taskkill.exe /F /IM octelyo-collector.exe /IM Octelyo.exe"
+                  Execute="deferred"
+                  Impersonate="yes"
+                  Return="ignore" />
+
+    <!-- Remove per-user collector Run entry ONLY on full uninstall (never on upgrade). -->
+    <CustomAction Id="RemoveAutoStartOnUninstall"
+                  Directory="INSTALLFOLDER"
+                  ExeCommand="[SystemFolder]reg.exe delete &quot;HKCU\Software\Microsoft\Windows\CurrentVersion\Run&quot; /v OctelyoCollector /f"
+                  Execute="deferred"
+                  Impersonate="yes"
+                  Return="ignore" />
+
+    <InstallExecuteSequence>
+      <Custom Action="StopCollectorBeforeModify" Before="RemoveFiles" Condition="Installed OR WIX_UPGRADE_DETECTED" />
+      <Custom Action="RemoveAutoStartOnUninstall" Before="RemoveFiles" Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+    </InstallExecuteSequence>
+  </Package>
+</Wix>

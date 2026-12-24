@@ -23,4 +23,4 @@ Le dépôt étant actuellement privé, signalez toute vulnérabilité directemen
 
 ## Versions prises en charge
 
-Seule la branche de développement `main` (`0.4.0-alpha`) est active.
+Seule la branche de développement `main` (`0.9.0-beta.1`) est active. Le dépôt reste privé : aucune clé privée, aucun jeton GitHub ni secret n'est embarqué dans les binaires ou le code. Le mécanisme de mise à jour (`UpdateService`) reste explicitement inactif dans les builds privés jusqu'à M8.

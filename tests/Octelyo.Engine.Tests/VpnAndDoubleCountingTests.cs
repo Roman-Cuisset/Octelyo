@@ -34,14 +34,17 @@ public sealed class VpnAndDoubleCountingTests : IDisposable
     }
 
     [Fact]
-    public void DocumentsUnixAlphanumericBoundaryGapInSharedEngineV0120()
+    public void ClassifiesUnixAlphanumericVpnAndVirtualPrefixesViaV0130()
     {
-        // Audit finding documented transparently:
-        // OctetLedger.Core v0.12.0 ContainsMarker requires non-alphanumeric delimiters around markers.
-        // If a Unix driver reports type "Ethernet" with description == name == "tailscale0" or "openvpn0",
-        // the v0.12.0 heuristic treats it as physical. On Windows Tailscale reports type 53 (Tunnel),
-        // so it is safely excluded today.
-        Assert.True(OctetLedgerNetworkMonitor.IsPhysicalByEngine("tailscale0", "tailscale0", "Ethernet"));
+        // OctetLedger.Core v0.13.0 NetworkInterfaceClassifier resolves Unix alphanumeric names
+        // (tailscale0, wg0, utun3, openvpn0, docker0, veth*, br-*) even when type == "Ethernet".
+        Assert.False(OctetLedgerNetworkMonitor.IsPhysicalByEngine("tailscale0", "tailscale0", "Ethernet"));
+        Assert.Equal(InterfaceClassification.VirtualVpn, OctetLedgerNetworkMonitor.Classify("tailscale0", "tailscale0", "Ethernet"));
+        Assert.False(OctetLedgerNetworkMonitor.IsPhysicalByEngine("wg0", "wg0", "Ethernet"));
+        Assert.False(OctetLedgerNetworkMonitor.IsPhysicalByEngine("utun3", "utun3", "Ethernet"));
+        Assert.False(OctetLedgerNetworkMonitor.IsPhysicalByEngine("openvpn0", "openvpn0", "Ethernet"));
+        Assert.False(OctetLedgerNetworkMonitor.IsPhysicalByEngine("docker0", "docker0", "Ethernet"));
+        Assert.Equal(InterfaceClassification.VirtualHypervisor, OctetLedgerNetworkMonitor.Classify("docker0", "docker0", "Ethernet"));
         Assert.False(OctetLedgerNetworkMonitor.IsPhysicalByEngine("tailscale0", "tailscale0", "53"));
         Assert.False(OctetLedgerNetworkMonitor.IsPhysicalByEngine("Tailscale", "Tailscale Tunnel", "53"));
     }

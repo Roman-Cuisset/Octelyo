@@ -15,6 +15,7 @@
 - Aucun compte ni inscription.
 - Aucun abonnement.
 - Aucune dépendance à un service cloud.
+- **Vérification facultative des mises à jour** : lorsqu'elle sera activée dans les builds publics (M8), elle constituera une connexion réseau HTTPS distincte et désactivable, sans transmission de l'historique utilisateur. Dans les builds privés `0.9.0-beta.1`, elle demeure explicitement inactive.
 
 ## Emplacement des données
 

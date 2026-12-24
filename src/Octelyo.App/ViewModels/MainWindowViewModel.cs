@@ -223,6 +223,13 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     private bool onboardingAutoStartChecked;
 
     [ObservableProperty]
+    private bool isAutoStartEnabled;
+
+#pragma warning disable CA1822
+    public bool IsAutoStartSupported => AutoStartService.IsSupported;
+#pragma warning restore CA1822
+
+    [ObservableProperty]
     private bool onboardingUpdateCheckChecked;
 
     [ObservableProperty]
@@ -396,6 +403,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         // Pre-check consent on a fresh first-run dialog ONLY (persisted CollectionConsentGranted stays false until confirmed).
         onboardingConsentChecked = !initialSettings.OnboardingCompleted || initialSettings.CollectionConsentGranted;
         onboardingAutoStartChecked = false;
+        isAutoStartEnabled = initialSettings.AutoStartEnabled && initialSettings.CollectionConsentGranted;
         onboardingUpdateCheckChecked = false;
         isOnboardingOpen = allowAutoOnboarding && !initialSettings.OnboardingCompleted;
 
@@ -650,11 +658,15 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     public string ApplicationsPrivacyNote => L.Get("Applications.PrivacyNote");
     public string ApplicationsShareDenom => L.Get("Applications.Summary.ShareDenom");
     public string ApplicationsSummaryAttributedLabel => L.Get("Applications.Summary.Attributed");
+    public string ApplicationsSummaryAttributedHint => L.Get("Applications.Summary.AttributedShort");
     public string ApplicationsSummaryGlobalRefLabel => L.Get("Applications.Summary.GlobalRef");
+    public string ApplicationsSummaryGlobalShort => L.Get("Applications.Summary.GlobalShort");
     public string ApplicationsSummaryGlobalRefHint => L.Get("Applications.Summary.GlobalRefHint");
     public string ApplicationsSummaryVpnLabel => L.Get("Applications.Summary.VpnSeparate");
+    public string ApplicationsSummaryVpnShort => L.Get("Applications.Summary.VpnShort");
     public string ApplicationsSummaryVpnHint => L.Get("Applications.Summary.VpnSeparateHint");
     public string ApplicationsSummaryUnidentifiedLabel => L.Get("Applications.Summary.Unidentified");
+    public string ApplicationsSummaryUnidentifiedShort => L.Get("Applications.Summary.UnidentifiedShort");
     public string ApplicationsDetailProtocolsLabel => L.Get("Applications.Detail.Protocols");
     public string ApplicationsDetailTcpLabel => L.Get("Applications.Detail.Tcp");
     public string ApplicationsDetailUdpLabel => L.Get("Applications.Detail.Udp");
@@ -1194,25 +1206,81 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(CollectionStatusText));
     }
 
+    private bool suppressAutoStartToggleHandler;
+
+    partial void OnIsAutoStartEnabledChanged(bool value)
+    {
+        if (suppressAutoStartToggleHandler) return;
+        if (!AutoStartService.IsSupported)
+        {
+            suppressAutoStartToggleHandler = true;
+            IsAutoStartEnabled = false;
+            suppressAutoStartToggleHandler = false;
+            return;
+        }
+        if (value && !settings.CollectionConsentGranted)
+        {
+            suppressAutoStartToggleHandler = true;
+            IsAutoStartEnabled = false;
+            suppressAutoStartToggleHandler = false;
+            ShowToast(L.Get("Settings.AutoStart.ConsentRequired"));
+            return;
+        }
+
+        var result = AutoStartService.SetEnabled(
+            value,
+            settings.CollectionConsentGranted,
+            dataDirectory: paths.DataDirectory,
+            intervalSeconds: settings.CollectorIntervalSeconds);
+        if (result.IsEnabled == value && result.Error is null)
+        {
+            settings = settingsStore.Update(s => s with { AutoStartEnabled = value });
+        }
+        else
+        {
+            suppressAutoStartToggleHandler = true;
+            IsAutoStartEnabled = result.IsEnabled;
+            suppressAutoStartToggleHandler = false;
+            if (!string.IsNullOrWhiteSpace(result.Error))
+            {
+                ShowToast(result.Error);
+            }
+        }
+    }
+
     [RelayCommand]
     public async Task SaveOnboardingAsync()
     {
         IsOnboardingOpen = false;
         var granted = OnboardingConsentChecked;
+        var wantAutoStart = granted && OnboardingAutoStartChecked && AutoStartService.IsSupported;
+        if (wantAutoStart)
+        {
+            var autoRes = AutoStartService.SetEnabled(true, granted, dataDirectory: paths.DataDirectory, intervalSeconds: settings.CollectorIntervalSeconds);
+            wantAutoStart = autoRes.IsEnabled;
+        }
+        else if (AutoStartService.IsSupported)
+        {
+            AutoStartService.SetEnabled(false, collectionConsentGranted: false);
+        }
+
         settings = settingsStore.Update(s => s with
         {
             OnboardingCompleted = true,
             CollectionConsentGranted = granted,
-            AutoStartEnabled = false,       // Deferred to M7
-            UpdateCheckEnabled = false,     // Deferred to M7
-            PerAppMonitoringEnabled = false, // Deferred to M4
-            DesktopWidgetEnabled = false,   // Deferred to M5
+            AutoStartEnabled = wantAutoStart,
+            UpdateCheckEnabled = false,     // Inactive in private beta builds until M8
+            PerAppMonitoringEnabled = false, // Opt-in only (ETW privileges)
+            DesktopWidgetEnabled = false,    // Disabled by default
             AutomaticUpdateInstall = false
         });
 
         suppressCollectionToggleHandler = true;
         IsCollectionEnabled = granted;
         suppressCollectionToggleHandler = false;
+        suppressAutoStartToggleHandler = true;
+        IsAutoStartEnabled = wantAutoStart;
+        suppressAutoStartToggleHandler = false;
 
         OnPropertyChanged(nameof(SettingsCollectionConsentText));
         OnPropertyChanged(nameof(CollectionStatusText));

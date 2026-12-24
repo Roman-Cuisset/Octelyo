@@ -73,6 +73,22 @@ public sealed class CollectorProcessManager : IAsyncDisposable
         }
     }
 
+    public async Task<WidgetIpcSnapshot?> GetWidgetStateAsync(CancellationToken ct = default)
+    {
+        var response = await ipcClient.SendAsync(new IpcRequest(IpcProtocol.CmdGetWidgetState), ct).ConfigureAwait(false);
+        if (!response.Ok || string.IsNullOrWhiteSpace(response.PayloadJson))
+            return null;
+
+        try
+        {
+            return JsonSerializer.Deserialize<WidgetIpcSnapshot>(response.PayloadJson, IpcProtocol.JsonOptions);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
     public async Task<bool> EnsureStartedAsync(int intervalSeconds = 60, CancellationToken ct = default)
     {
         // Always reconnect to an already-running collector instead of starting a second instance.

@@ -6,7 +6,7 @@ namespace Octelyo.Engine;
 
 /// <summary>
 /// Dedicated SQLite store (<c>octelyo-apps.db</c>) for per-application traffic history.
-/// Kept intentionally separate from <c>octelyo.db</c> because <c>OctetLedger.Core</c> v0.12.0
+/// Kept intentionally separate from <c>octelyo.db</c> because <c>OctetLedger.Core</c> v0.13.0
 /// strictly rejects unknown tables inside <c>octelyo.db</c>.
 /// Supports transactional migrations with automatic pre-migration backup, memory-batched upserts,
 /// retention rollup (minute -> daily), hidden-app display flags without altering historical totals,

@@ -57,7 +57,7 @@ public sealed partial class WidgetViewModel : ObservableObject, IDisposable
         RefreshLocalizedText();
         if (enableLivePolling)
         {
-            pollTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1200) };
+            pollTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1500) };
             pollTimer.Tick += async (_, _) => await PollOnceAsync();
             pollTimer.Start();
             _ = PollOnceAsync();
@@ -234,31 +234,22 @@ public sealed partial class WidgetViewModel : ObservableObject, IDisposable
                 return;
             }
 
-            var status = await collectorManager.GetStatusAsync().ConfigureAwait(false);
-            if (status is null)
+            // Single lightweight IPC call returns collector state + pre-aggregated rates
+            // without loading System.Net.NetworkInformation or OctetLedger.Core into the widget process.
+            var snap = await collectorManager.GetWidgetStateAsync().ConfigureAwait(false);
+            if (snap is null || !snap.IsRunning)
             {
                 Dispatcher.UIThread.Post(() => ApplySample(0, 0, available: false, collectorRunning: false));
                 return;
             }
 
-            if (!status.IsCollecting || status.State == CollectorState.Stopped)
+            if (snap.IsPaused)
             {
                 Dispatcher.UIThread.Post(() => ApplySample(0, 0, available: false, collectorRunning: true, isPaused: true));
                 return;
             }
 
-            var rates = await collectorManager.GetLiveRatesAsync().ConfigureAwait(false);
-            if (rates is null || rates.Count == 0)
-            {
-                Dispatcher.UIThread.Post(() => ApplySample(0, 0, available: false, collectorRunning: true));
-                return;
-            }
-
-            var ifaces = networkMonitor.ReadInterfaces(includeFilterDuplicates: false);
-            var (dl, ul, avail) = LiveTrafficRateService.AggregateSelected(
-                rates, ifaces, settings.ManualInterfaceSelection, settings.SelectedInterfaceIds, settings.PreferredInterfaceId);
-
-            Dispatcher.UIThread.Post(() => ApplySample(dl, ul, avail, collectorRunning: true));
+            Dispatcher.UIThread.Post(() => ApplySample(snap.DownloadBytesPerSecond, snap.UploadBytesPerSecond, snap.RatesAvailable, collectorRunning: true));
         }
         catch
         {

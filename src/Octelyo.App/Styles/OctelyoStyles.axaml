@@ -57,6 +57,14 @@
     <Setter Property="Padding" Value="12,10" />
   </Style>
 
+  <Style Selector="Border.bannerDanger">
+    <Setter Property="Background" Value="{DynamicResource OctelyoDangerTintBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource OctelyoDangerBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="12,10" />
+  </Style>
+
   <!-- Badges -->
   <Style Selector="Border.badge">
     <Setter Property="Background" Value="{DynamicResource OctelyoAccentTintBrush}" />
@@ -159,6 +167,24 @@
     <Setter Property="Cursor" Value="Hand" />
   </Style>
   <Style Selector="Button.primaryBtn:disabled">
+    <Setter Property="Opacity" Value="0.48" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+
+  <Style Selector="Button.dangerBtn">
+    <Setter Property="Background" Value="{DynamicResource OctelyoDangerBrush}" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="14,8" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.dangerBtn:pointerover /template/ ContentPresenter">
+    <Setter Property="Opacity" Value="0.9" />
+  </Style>
+  <Style Selector="Button.dangerBtn:disabled">
     <Setter Property="Opacity" Value="0.48" />
     <Setter Property="Cursor" Value="Arrow" />
   </Style>
@@ -304,5 +330,40 @@
     <Setter Property="Width" Value="16" />
     <Setter Property="Height" Value="16" />
     <Setter Property="Fill" Value="Transparent" />
+  </Style>
+
+  <!-- Palette-harmonized Fluent controls (no generic blue accents) -->
+  <Style Selector="ToggleSwitch:checked /template/ Border#SwitchKnobBounds">
+    <Setter Property="Background" Value="{DynamicResource OctelyoAccentPrimaryBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource OctelyoAccentPrimaryBrush}" />
+  </Style>
+  <Style Selector="ToggleSwitch:checked /template/ Ellipse#SwitchKnobOn">
+    <Setter Property="Fill" Value="{DynamicResource OctelyoAccentFgBrush}" />
+  </Style>
+  <Style Selector="CheckBox:checked /template/ Border#NormalRectangle">
+    <Setter Property="Background" Value="{DynamicResource OctelyoAccentPrimaryBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource OctelyoAccentPrimaryBrush}" />
+  </Style>
+  <Style Selector="CheckBox:checked /template/ Path#CheckGlyph">
+    <Setter Property="Fill" Value="{DynamicResource OctelyoAccentFgBrush}" />
+  </Style>
+  <Style Selector="TextBox">
+    <Setter Property="Background" Value="{DynamicResource OctelyoSurfaceElevatedBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource OctelyoBorderBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource OctelyoTextPrimaryBrush}" />
+    <Setter Property="CornerRadius" Value="8" />
+  </Style>
+  <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+    <Setter Property="BorderBrush" Value="{DynamicResource OctelyoAccentPrimaryBrush}" />
+    <Setter Property="BorderThickness" Value="1.5" />
+  </Style>
+  <Style Selector="ComboBox">
+    <Setter Property="Background" Value="{DynamicResource OctelyoSurfaceElevatedBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource OctelyoBorderBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource OctelyoTextPrimaryBrush}" />
+    <Setter Property="CornerRadius" Value="8" />
+  </Style>
+  <Style Selector="ComboBox:focus-visible /template/ Border#Background">
+    <Setter Property="BorderBrush" Value="{DynamicResource OctelyoAccentPrimaryBrush}" />
   </Style>
 </Styles>

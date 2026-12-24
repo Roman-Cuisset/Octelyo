@@ -110,6 +110,28 @@ public static class ThemeService
         app.Resources["OctelyoDownloadBrush"] = new SolidColorBrush(colors.Primary);
         app.Resources["OctelyoUploadBrush"] = new SolidColorBrush(colors.Secondary);
         app.Resources["OctelyoFocusBorderBrush"] = new SolidColorBrush(isDark ? colors.PrimaryTextDark : colors.PrimaryTextLight);
+
+        // Harmonize built-in FluentTheme system accent keys so ToggleSwitch, CheckBox, RadioButton,
+        // Slider, ComboBox, and TextBox always follow the selected Octelyo palette instead of generic blue.
+        var primaryBrush = new SolidColorBrush(colors.Primary);
+        var tintBrush = new SolidColorBrush(colors.Tint);
+        app.Resources["SystemAccentColor"] = colors.Primary;
+        app.Resources["SystemAccentColorLight1"] = colors.PrimaryTextDark;
+        app.Resources["SystemAccentColorLight2"] = colors.PrimaryTextDark;
+        app.Resources["SystemAccentColorDark1"] = colors.PrimaryTextLight;
+        app.Resources["ToggleSwitchFillOn"] = primaryBrush;
+        app.Resources["ToggleSwitchFillOnPointerOver"] = primaryBrush;
+        app.Resources["ToggleSwitchStrokeOn"] = primaryBrush;
+        app.Resources["CheckBoxCheckBackgroundFillChecked"] = primaryBrush;
+        app.Resources["CheckBoxCheckBackgroundFillCheckedPointerOver"] = primaryBrush;
+        app.Resources["CheckBoxCheckBackgroundStrokeChecked"] = primaryBrush;
+        app.Resources["TextControlBorderBrushFocused"] = primaryBrush;
+        app.Resources["ComboBoxBorderBrushPressed"] = primaryBrush;
+        app.Resources["ComboBoxItemBackgroundSelected"] = tintBrush;
+        app.Resources["SliderTrackValueFill"] = primaryBrush;
+        app.Resources["SliderThumbBackground"] = primaryBrush;
+        app.Resources["RadioButtonOuterEllipseCheckedStroke"] = primaryBrush;
+        app.Resources["RadioButtonCheckGlyphFill"] = primaryBrush;
     }
 
     /// <summary>

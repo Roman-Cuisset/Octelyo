@@ -150,12 +150,16 @@ public static class BudgetEvaluationService
         var usagePct = budget.LimitBytes <= 0
             ? 0.0
             : (double)consumedSum / budget.LimitBytes * 100.0;
-        var remaining = Math.Max(0L, budget.LimitBytes - consumed);
-        var exceeded = Math.Max(0L, consumed - budget.LimitBytes);
-        var isExactLimit = budget.LimitBytes > 0 && consumed == budget.LimitBytes;
+        var remainingInt128 = budget.LimitBytes > consumedSum ? (Int128)budget.LimitBytes - consumedSum : Int128.Zero;
+        var exceededInt128 = consumedSum > budget.LimitBytes ? consumedSum - (Int128)budget.LimitBytes : Int128.Zero;
+        var remaining = ClampToLong(remainingInt128);
+        var exceeded = ClampToLong(exceededInt128);
+        var isExactLimit = budget.LimitBytes > 0 && consumedSum == budget.LimitBytes;
 
         var thresholds = BudgetUnitHelper.NormalizeThresholds(budget.ThresholdsPercent);
-        var crossed = thresholds.Where(t => usagePct >= t).ToArray();
+        // Exact integer comparison via Int128 cross-multiplication prevents floating-point rounding
+        // errors at very large byte volumes (e.g. near petabytes / long.MaxValue).
+        var crossed = thresholds.Where(t => HasCrossedThresholdExact(consumedSum, budget.LimitBytes, t)).ToArray();
         int? highestCrossed = crossed.Length > 0 ? crossed[^1] : null;
 
         BudgetStatusKind status;
@@ -163,7 +167,7 @@ public static class BudgetEvaluationService
         {
             status = BudgetStatusKind.Disabled;
         }
-        else if (consumed >= budget.LimitBytes)
+        else if (consumedSum >= budget.LimitBytes)
         {
             // Both exact limit reached and exceeded are real measured threshold states (never from forecast alone).
             status = BudgetStatusKind.Exceeded;
@@ -174,7 +178,9 @@ public static class BudgetEvaluationService
             if (warningThresholds.Length > 0)
             {
                 var warningThreshold = warningThresholds[^1];
-                status = usagePct >= warningThreshold ? BudgetStatusKind.NearThreshold : BudgetStatusKind.Normal;
+                status = HasCrossedThresholdExact(consumedSum, budget.LimitBytes, warningThreshold)
+                    ? BudgetStatusKind.NearThreshold
+                    : BudgetStatusKind.Normal;
             }
             else
             {
@@ -183,8 +189,9 @@ public static class BudgetEvaluationService
         }
 
         var scopedHistory = ScopeHistoryForBudget(history, budget);
-        var (forecast, isPartial) = ComputeForecast(budget.PeriodKind, period, filteredBuckets, scopedHistory, consumed, nowUtc);
-        var isIndicativeRemaining = isPartial && budget.IsEnabled && consumed < budget.LimitBytes;
+        var overlappingArchive = HasDailyArchiveOverlappingPeriodBoundary(allBuckets, budget, period, effectiveNow, settings);
+        var (forecast, isPartial) = ComputeForecast(budget.PeriodKind, period, filteredBuckets, scopedHistory, consumed, nowUtc, overlappingArchive);
+        var isIndicativeRemaining = isPartial && budget.IsEnabled && consumedSum < budget.LimitBytes;
 
         return new BudgetEvaluation(
             budget,
@@ -207,13 +214,20 @@ public static class BudgetEvaluationService
             IsIndicativeRemaining: isIndicativeRemaining);
     }
 
+    public static bool HasCrossedThresholdExact(Int128 consumedBytes, long limitBytes, int thresholdPercent)
+    {
+        if (limitBytes <= 0 || thresholdPercent <= 0) return false;
+        return consumedBytes * 100 >= (Int128)limitBytes * thresholdPercent;
+    }
+
     public static (BudgetForecast Forecast, bool IsPartial) ComputeForecast(
         BudgetPeriodKind periodKind,
         BudgetPeriodBounds period,
         IReadOnlyList<TrafficBucketInfo> bucketsInPeriod,
         CollectionHistoryInfo? history,
         long consumedBytes,
-        DateTimeOffset nowUtc)
+        DateTimeOffset nowUtc,
+        bool hasOverlappingBoundaryArchive = false)
     {
         var effectiveNow = nowUtc < period.StartUtc
             ? period.StartUtc
@@ -227,7 +241,7 @@ public static class BudgetEvaluationService
         var eligibleBuckets = bucketsInPeriod
             .Where(b => b.MinuteUtc >= period.StartUtc && b.MinuteUtc < effectiveNow)
             .ToArray();
-        var hasDailyArchive = eligibleBuckets.Any(b => b.IsDailyArchive);
+        var hasDailyArchive = hasOverlappingBoundaryArchive || eligibleBuckets.Any(b => b.IsDailyArchive);
 
         // Exact covered seconds via merged collection intervals minus merged collection gaps.
         var coveredSeconds = ComputeCoveredSeconds(eligibleBuckets, history, period.StartUtc, effectiveNow, elapsedSeconds);
@@ -239,9 +253,9 @@ public static class BudgetEvaluationService
                 g.StartUtc < effectiveNow && (g.EndUtc is null || g.EndUtc.Value > period.StartUtc)) ||
             (history.TrackingStartedUtc.HasValue && history.TrackingStartedUtc.Value > period.StartUtc.AddMinutes(5)));
 
-        // If a daily archive overlaps a still-running partial day, sub-day precision cannot be verified.
-        var hasPartialDailyArchive = hasDailyArchive && eligibleBuckets.Any(b =>
-            b.IsDailyArchive && b.MinuteUtc.AddSeconds(Math.Min(Math.Max(0.0, b.IntervalSeconds), 86400.0)) > effectiveNow);
+        // If a daily archive overlaps a still-running partial day OR straddles period.StartUtc, sub-day precision cannot be verified.
+        var hasPartialDailyArchive = hasOverlappingBoundaryArchive || (hasDailyArchive && eligibleBuckets.Any(b =>
+            b.IsDailyArchive && b.MinuteUtc.AddSeconds(Math.Min(Math.Max(0.0, b.IntervalSeconds), 86400.0)) > effectiveNow));
 
         var isPartial = hasUnknownGap || hasPartialDailyArchive || (elapsedSeconds >= 300 && coverageRatio < 0.90);
 
@@ -582,6 +596,42 @@ public static class BudgetEvaluationService
         return inPeriod
             .Where(b => OctetLedgerNetworkMonitor.IsPhysicalByEngine(b.InterfaceName, b.InterfaceDescription, b.InterfaceType))
             .ToArray();
+    }
+
+    private static bool HasDailyArchiveOverlappingPeriodBoundary(
+        IReadOnlyList<TrafficBucketInfo> allBuckets,
+        BudgetDefinition budget,
+        BudgetPeriodBounds period,
+        DateTimeOffset effectiveNowUtc,
+        AppSettings? settings)
+    {
+        if (allBuckets.Count == 0) return false;
+        HashSet<string>? selectedIds = settings is { ManualInterfaceSelection: true, SelectedInterfaceIds.Count: > 0 }
+            ? new HashSet<string>(settings.SelectedInterfaceIds, StringComparer.OrdinalIgnoreCase)
+            : null;
+
+        foreach (var b in allBuckets)
+        {
+            if (!b.IsDailyArchive) continue;
+            if (budget.ScopeKind == BudgetScopeKind.SpecificInterface && !string.IsNullOrWhiteSpace(budget.InterfaceId))
+            {
+                if (!string.Equals(b.InterfaceId, budget.InterfaceId, StringComparison.OrdinalIgnoreCase)) continue;
+            }
+            else if (selectedIds is not null)
+            {
+                if (!selectedIds.Contains(b.InterfaceId)) continue;
+            }
+            else if (!OctetLedgerNetworkMonitor.IsPhysicalByEngine(b.InterfaceName, b.InterfaceDescription, b.InterfaceType))
+            {
+                continue;
+            }
+
+            var dur = Math.Clamp(b.IntervalSeconds, 0.0, 86400.0);
+            var end = b.MinuteUtc.AddSeconds(dur > 0 ? dur : 86400.0);
+            if (b.MinuteUtc < period.StartUtc && end > period.StartUtc) return true;
+            if (b.MinuteUtc < effectiveNowUtc && end > effectiveNowUtc) return true;
+        }
+        return false;
     }
 
     private static CollectionHistoryInfo? ScopeHistoryForBudget(CollectionHistoryInfo? history, BudgetDefinition budget)

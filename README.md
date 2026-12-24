@@ -2,13 +2,13 @@
 
 **Surveillance et analyse locale du trafic réseau pour Windows, Linux et macOS.**
 
-> **Statut actuel :** `0.4.0-alpha` (Mission 4 — Consolidation M3 et surveillance réseau par application).
+> **Statut actuel :** `0.9.0-beta.1` (Mission 7 — Consolidation, OctetLedger v0.13.0, optimisation et distribution Windows).
 > Ce dépôt est actuellement **privé**. Aucune release ni aucun paquet public n'est publié.
 
 ## Principes
 
 - **100 % local et privé** : aucune télémétrie, aucune publicité, aucun compte, aucune dépendance cloud.
-- **Autonome** : partage le moteur `OctetLedger.Core` (v0.12.0, commit verrouillé `a103e571b1196e56289b796b7c23a95ff6041cd2`) via un sous-module Git, sans nécessiter l'installation d'OctetLedger ni invoquer sa CLI.
+- **Autonome** : partage le moteur `OctetLedger.Core` (v0.13.0, commit verrouillé `0670772ed9b70cbbe076fef65366a7efd21f3bc3`) via un sous-module Git, sans nécessiter l'installation d'OctetLedger ni invoquer sa CLI.
 - **Stockage isolé** : base SQLite dédiée (`octelyo.db`) dans le profil utilisateur d'Octelyo, sans partage actif avec OctetLedger.
 - **Multiplateforme dès la conception** : .NET 10 LTS, Avalonia UI (MIT), SQLite ; priorité Windows x64 / ARM64, puis Linux (M9–M10) et macOS (M11–M12).
 - **Moindre privilège** : aucun pilote noyau personnalisé, aucun certificat payant obligatoire.

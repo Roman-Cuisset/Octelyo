@@ -10,8 +10,8 @@
 | **M4** | Surveillance par application (consolidation ABI, PID, agrégation, persistance) | `0.4.0 Alpha` | Consolidé (qualification ETW élevée à exécuter) |
 | **M5** | Budgets, notifications et widget | `0.5.0 Alpha` | Validé (consolidé en M6) |
 | **M6** | Paramètres, données, sauvegardes et internationalisation (15 langues) | `0.6.0 Alpha` | Implémenté et qualifié x64 (CI ARM64 à confirmer) |
-| **M7** | Installation et optimisation | `0.9.0 Beta` | Planifié |
-| **M8** | Qualification finale Windows | `1.0.0` | Planifié |
+| **M7** | Consolidation, intégration OctetLedger v0.13.0, optimisation et distribution Windows | `0.9.0-beta.1` | Implémenté et qualifié x64 (bêta privée, non publiée) |
+| **M8** | Qualification finale Windows (72 h, ARM64 natif, publication) | `1.0.0` | Planifié |
 | **M9** | Collecteur Linux et intégration système | Prévisionnel | Planifié |
 | **M10** | Qualification Linux et distribution | Prévisionnel | Planifié |
 | **M11** | Collecteur macOS et intégration système | Prévisionnel | Planifié |

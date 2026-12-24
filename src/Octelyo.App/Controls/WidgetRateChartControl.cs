@@ -43,6 +43,15 @@ public sealed class WidgetRateChartControl : Control
         set => SetValue(RevisionProperty, value);
     }
 
+    private Color cachedGridColor;
+    private Pen? cachedGridPen;
+    private Color cachedDlColor;
+    private SolidColorBrush? cachedDlFill;
+    private Pen? cachedDlPen;
+    private Color cachedUlColor;
+    private SolidColorBrush? cachedUlFill;
+    private Pen? cachedUlPen;
+
     public override void Render(DrawingContext context)
     {
         base.Render(context);
@@ -54,10 +63,27 @@ public sealed class WidgetRateChartControl : Control
         var ulColor = ResolveColor("OctelyoAccentSecondaryColor", Color.Parse("#818CF8"));
         var gridColor = ResolveBrushColor("OctelyoGridLineBrush", Color.Parse("#202F49"));
 
+        if (cachedGridPen is null || cachedGridColor != gridColor)
+        {
+            cachedGridColor = gridColor;
+            cachedGridPen = new Pen(new SolidColorBrush(gridColor), 1);
+        }
+        if (cachedDlPen is null || cachedDlFill is null || cachedDlColor != dlColor)
+        {
+            cachedDlColor = dlColor;
+            cachedDlFill = new SolidColorBrush(Color.FromArgb(44, dlColor.R, dlColor.G, dlColor.B));
+            cachedDlPen = new Pen(new SolidColorBrush(dlColor), 1.6, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+        }
+        if (cachedUlPen is null || cachedUlFill is null || cachedUlColor != ulColor)
+        {
+            cachedUlColor = ulColor;
+            cachedUlFill = new SolidColorBrush(Color.FromArgb(28, ulColor.R, ulColor.G, ulColor.B));
+            cachedUlPen = new Pen(new SolidColorBrush(ulColor), 1.6, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+        }
+
         // Subtle baseline & midline grid rules.
-        var gridPen = new Pen(new SolidColorBrush(gridColor), 1);
-        context.DrawLine(gridPen, new Point(0, h * 0.5), new Point(w, h * 0.5));
-        context.DrawLine(gridPen, new Point(0, h - 1), new Point(w, h - 1));
+        context.DrawLine(cachedGridPen, new Point(0, h * 0.5), new Point(w, h * 0.5));
+        context.DrawLine(cachedGridPen, new Point(0, h - 1), new Point(w, h - 1));
 
         var dl = DownloadSamples;
         var ul = UploadSamples;
@@ -74,8 +100,8 @@ public sealed class WidgetRateChartControl : Control
         }
         maxVal *= 1.15;
 
-        DrawSeries(context, dl, maxVal, w, h, dlColor, fillAlpha: 44);
-        DrawSeries(context, ul, maxVal, w, h, ulColor, fillAlpha: 28);
+        DrawSeries(context, dl, maxVal, w, h, cachedDlFill, cachedDlPen);
+        DrawSeries(context, ul, maxVal, w, h, cachedUlFill, cachedUlPen);
     }
 
     private static void DrawSeries(
@@ -84,8 +110,8 @@ public sealed class WidgetRateChartControl : Control
         double maxVal,
         double w,
         double h,
-        Color color,
-        byte fillAlpha)
+        IBrush fillBrush,
+        IPen linePen)
     {
         if (samples is null || samples.Count < 2) return;
 
@@ -118,8 +144,8 @@ public sealed class WidgetRateChartControl : Control
             fctx.EndFigure(true);
         }
 
-        context.DrawGeometry(new SolidColorBrush(Color.FromArgb(fillAlpha, color.R, color.G, color.B)), null, fillGeo);
-        context.DrawGeometry(null, new Pen(new SolidColorBrush(color), 1.6, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), lineGeo);
+        context.DrawGeometry(fillBrush, null, fillGeo);
+        context.DrawGeometry(null, linePen, lineGeo);
     }
 
     private Color ResolveColor(string key, Color fallback)

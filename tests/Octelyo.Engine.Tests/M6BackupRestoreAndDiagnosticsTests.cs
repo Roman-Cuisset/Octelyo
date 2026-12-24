@@ -216,18 +216,20 @@ public sealed class M6BackupRestoreAndDiagnosticsTests : IDisposable
     {
         var backupDir = Path.Combine(tempDir, "rot-backups");
         Directory.CreateDirectory(backupDir);
+        SeedAllThreeDatabases();
+        var svc = new OctelyoBackupService(paths, settingsStore);
 
         // Create 2 manual backups.
         var m1 = Path.Combine(backupDir, "octelyo-backup-manual-1.zip");
         var m2 = Path.Combine(backupDir, "octelyo-backup-manual-2.zip");
-        File.WriteAllText(m1, "m1");
-        File.WriteAllText(m2, "m2");
+        Assert.True(svc.CreateBackup(m1, isAutomatic: false).Succeeded);
+        Assert.True(svc.CreateBackup(m2, isAutomatic: false).Succeeded);
 
-        // Create 7 automatic backups with staggered timestamps.
+        // Create 7 real automatic backups with staggered timestamps (verified via manifest.json).
         for (var i = 0; i < 7; i++)
         {
             var f = Path.Combine(backupDir, $"octelyo-auto-backup-2026120{i + 1}-000000-000.zip");
-            File.WriteAllText(f, $"auto-{i}");
+            Assert.True(svc.CreateBackup(f, isAutomatic: true, nowUtc: new DateTimeOffset(2026, 12, i + 1, 0, 0, 0, TimeSpan.Zero)).Succeeded);
             File.SetLastWriteTimeUtc(f, DateTime.UtcNow.AddDays(-10 + i));
         }
 

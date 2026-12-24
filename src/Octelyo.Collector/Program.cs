@@ -223,6 +223,13 @@ internal sealed class CollectorRuntime : IDisposable
                     {
                         isPaused = true;
                         StopAppMonitoringLocked(flushRemaining: true);
+                        // Release SQLite handles cleanly so backup/restore can swap databases safely.
+                        try { store?.Dispose(); } catch { }
+                        store = null;
+                        try { appsStore?.Dispose(); } catch { }
+                        appsStore = null;
+                        try { budgetStore?.Dispose(); } catch { }
+                        budgetStore = null;
                     }
                     logger.Write("paused via IPC");
                     return Task.FromResult(new IpcResponse(true, JsonSerializer.Serialize(BuildStatusSnapshot(), IpcProtocol.JsonOptions), ProtocolVersion: IpcProtocol.CurrentVersion));
@@ -295,6 +302,10 @@ internal sealed class CollectorRuntime : IDisposable
                 case IpcProtocol.CmdGetRates:
                     var liveRates = ComputeOnDemandRates();
                     return Task.FromResult(new IpcResponse(true, JsonSerializer.Serialize(liveRates, IpcProtocol.JsonOptions), ProtocolVersion: IpcProtocol.CurrentVersion));
+
+                case IpcProtocol.CmdGetWidgetState:
+                    var widgetSnap = BuildWidgetStateSnapshot();
+                    return Task.FromResult(new IpcResponse(true, JsonSerializer.Serialize(widgetSnap, IpcProtocol.JsonOptions), ProtocolVersion: IpcProtocol.CurrentVersion));
 
                 case IpcProtocol.CmdShutdown:
                     logger.Write("shutdown requested via IPC");
@@ -478,6 +489,41 @@ internal sealed class CollectorRuntime : IDisposable
             logger.Write($"per-app flush error (batch retained for retry): {ex.Message}");
             try { appsStore?.Dispose(); } catch { }
             appsStore = null;
+        }
+    }
+
+    private WidgetIpcSnapshot BuildWidgetStateSnapshot()
+    {
+        bool collecting;
+        AppSettings cfg;
+        lock (sync)
+        {
+            collecting = !isPaused;
+            cfg = cachedSettings;
+        }
+
+        if (!collecting || !cfg.CollectionConsentGranted)
+        {
+            return new WidgetIpcSnapshot(IsRunning: true, IsPaused: true, DownloadBytesPerSecond: 0, UploadBytesPerSecond: 0, RatesAvailable: false);
+        }
+
+        var rates = ComputeOnDemandRates();
+        if (rates.Count == 0)
+        {
+            return new WidgetIpcSnapshot(IsRunning: true, IsPaused: false, DownloadBytesPerSecond: 0, UploadBytesPerSecond: 0, RatesAvailable: false);
+        }
+
+        try
+        {
+            var ifaces = monitor.ReadInterfaces(includeFilterDuplicates: false);
+            var (dl, ul, avail) = LiveTrafficRateService.AggregateSelected(
+                rates, ifaces, cfg.ManualInterfaceSelection, cfg.SelectedInterfaceIds, cfg.PreferredInterfaceId);
+            return new WidgetIpcSnapshot(IsRunning: true, IsPaused: false, dl, ul, avail);
+        }
+        catch (Exception ex)
+        {
+            logger.Write($"widget rate aggregation error: {ex.Message}");
+            return new WidgetIpcSnapshot(IsRunning: true, IsPaused: false, 0, 0, false);
         }
     }
 

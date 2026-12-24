@@ -14,11 +14,17 @@ public sealed partial class DesktopWidgetWindow : Window
     public const double GraphWidth = 296;
     public const double GraphHeight = 160;
 
+    private readonly Avalonia.Threading.DispatcherTimer savePositionTimer;
+    private bool hasPendingPositionSave;
+    private int pendingSaveX;
+    private int pendingSaveY;
     private bool allowClose;
 
     public DesktopWidgetWindow()
     {
         InitializeComponent();
+        savePositionTimer = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
+        savePositionTimer.Tick += (_, _) => FlushPendingPositionSave();
 
         Opened += (_, _) =>
         {
@@ -33,17 +39,22 @@ public sealed partial class DesktopWidgetWindow : Window
 
         PositionChanged += (_, _) =>
         {
-            if (DataContext is WidgetViewModel vm && IsVisible)
+            if (DataContext is WidgetViewModel && IsVisible)
             {
-                vm.SavePosition(Position.X, Position.Y);
+                pendingSaveX = Position.X;
+                pendingSaveY = Position.Y;
+                hasPendingPositionSave = true;
+                savePositionTimer.Stop();
+                savePositionTimer.Start();
             }
         };
 
         Closing += (_, e) =>
         {
+            savePositionTimer.Stop();
+            FlushPendingPositionSave();
             if (DataContext is WidgetViewModel vm)
             {
-                vm.SavePosition(Position.X, Position.Y);
                 if (!allowClose)
                 {
                     vm.ModeChanged -= OnModeChanged;
@@ -52,6 +63,17 @@ public sealed partial class DesktopWidgetWindow : Window
             }
             _ = e;
         };
+    }
+
+    private void FlushPendingPositionSave()
+    {
+        savePositionTimer.Stop();
+        if (!hasPendingPositionSave) return;
+        hasPendingPositionSave = false;
+        if (DataContext is WidgetViewModel vm)
+        {
+            vm.SavePosition(pendingSaveX, pendingSaveY);
+        }
     }
 
     public void PrepareForClose() => allowClose = true;

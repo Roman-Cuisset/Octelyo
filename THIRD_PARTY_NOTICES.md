@@ -7,7 +7,7 @@ Toutes les bibliothèques tierces utilisées en M1/M2 (`0.2.0-alpha`) utilisent 
 
 | Composant | Version | Licence | Compatibilité GPL-3.0 | Usage |
 |---|---|---|---|---|
-| **OctetLedger.Core** (`Roman-Cuisset/octet-ledger`) | `v0.12.0` (`a103e57`) | MIT | Compatible | Moteur partagé de collecte et stockage SQLite (via sous-module Git) |
+| **OctetLedger.Core** (`Roman-Cuisset/octet-ledger`) | `v0.13.0` (`0670772`) | MIT | Compatible | Moteur partagé de collecte, classification (`NetworkInterfaceClassifier`) et stockage SQLite (via sous-module Git) |
 | **Avalonia** / `Desktop` / `Themes.Fluent` / `Fonts.Inter` / `Headless.XUnit` | `12.2.2` | MIT | Compatible | Framework graphique multiplateforme (open source) |
 | **CommunityToolkit.Mvvm** | `8.4.2` | MIT | Compatible | Infrastructure MVVM |
 | **Microsoft.Data.Sqlite** (+ `Core`) | `10.0.16` | MIT | Compatible | Accès SQLite (via `OctetLedger.Core`) |
@@ -15,6 +15,7 @@ Toutes les bibliothèques tierces utilisées en M1/M2 (`0.2.0-alpha`) utilisent 
 | **SQLite** (moteur natif `e_sqlite3`) | Intégré via SQLitePCLRaw | Domaine public | Compatible | Base de données locale |
 | **Microsoft.NET.Test.Sdk** | `18.10.0` | MIT | Tests uniquement | Exécution des tests .NET |
 | **xUnit** / **xUnit v3** / `xunit.runner.visualstudio` | `2.9.3` / `3.2.2` / `4.0.0` | Apache-2.0 | Tests uniquement | Framework de tests automatisés |
+| **WiX Toolset** (`wix` CLI) | `6.0.2` | MS-RL / Apache-2.0 | Build installateur uniquement | Génération des installateurs MSI Windows x64/ARM64 (non redistribué dans l'application) |
 
 ## Avis MIT — OctetLedger.Core
 

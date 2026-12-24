@@ -174,7 +174,8 @@ public sealed partial class MainWindowViewModel
             var last = settings.AutoBackupLastUtc.HasValue
                 ? L.FormatDate(settings.AutoBackupLastUtc.Value.ToLocalTime(), "g")
                 : L.Get("Common.None");
-            BackupSummaryText = L.Format("Settings.Data.Backup.Summary", list.Count, last, svc.ResolveBackupsDirectory(settings.AutoBackupDirectory));
+            var countText = L.FormatPlural("Settings.Data.Backup.Count", list.Count);
+            BackupSummaryText = L.Format("Settings.Data.Backup.Summary", countText, last, svc.ResolveBackupsDirectory(settings.AutoBackupDirectory));
         }
         catch (Exception ex)
         {
@@ -279,7 +280,8 @@ public sealed partial class MainWindowViewModel
                     await collectorManager.ReloadSettingsAsync();
                     await collectorManager.ResumeAsync();
                 }
-                ShowToast(L.Format("Settings.Data.Restore.SucceededToast", res.FilesRestored));
+                var filesText = L.FormatPlural("Settings.Data.Restore.Files", res.FilesRestored);
+                ShowToast(L.Format("Settings.Data.Restore.SucceededToast", filesText));
             }
             else
             {

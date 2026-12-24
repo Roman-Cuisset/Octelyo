@@ -46,6 +46,11 @@ public sealed partial class App : Application, IDisposable
             ActualThemeVariantChanged += (_, _) => coordinator?.OnSystemThemeChanged();
             desktop.Exit += (_, _) => coordinator?.Dispose();
             coordinator.Start(settings, widgetOnly);
+            if (widgetOnly)
+            {
+                // Reclaim transient startup allocations promptly in lightweight widget-only mode.
+                GC.Collect(GC.MaxGeneration, GCCollectionMode.Optimized, blocking: false);
+            }
         }
 
         base.OnFrameworkInitializationCompleted();

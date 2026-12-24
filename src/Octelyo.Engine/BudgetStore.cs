@@ -8,7 +8,7 @@ namespace Octelyo.Engine;
 /// <summary>
 /// Dedicated SQLite store for Octelyo budgets, transactional notification outbox/deduplication,
 /// period rollover state, and historical exceedance/renewal events (<c>octelyo-budgets.db</c>).
-/// Kept separate from <c>octelyo.db</c> because <c>OctetLedger.Core</c> v0.12.0 rejects unknown tables
+/// Kept separate from <c>octelyo.db</c> because <c>OctetLedger.Core</c> v0.13.0 rejects unknown tables
 /// during schema validation. Never shares data with OctetLedger.
 /// </summary>
 public sealed class BudgetStore : IDisposable

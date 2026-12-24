@@ -5,7 +5,7 @@ Ce document décrit l'architecture, les garanties d'exactitude, le comportement 
 ## 1. Stockage isolé (`octelyo-budgets.db`)
 
 - Base SQLite dédiée : `%LOCALAPPDATA%\Octelyo\octelyo-budgets.db` (`application_id = 0x4F435442`, `user_version = 2`).
-- **Pourquoi séparée d'`octelyo.db` ?** `TrafficDatabaseSchema.Validate` dans `OctetLedger.Core` v0.12.0 rejette strictement toute table inconnue. Conserver une base sœur évite toute modification ou duplication du sous-module.
+- **Pourquoi séparée d'`octelyo.db` ?** `TrafficDatabaseSchema.Validate` dans `OctetLedger.Core` v0.13.0 rejette strictement toute table inconnue. Conserver une base sœur évite toute modification ou duplication du sous-module.
 - Vérification d'identité stricte avant toute modification : refuse toute base étrangère non vide même lorsque `application_id = 0`.
 - Validation stricte des valeurs et énumérations persistées (les données corrompues lèvent une erreur explicite sans repli silencieux).
 - Sauvegarde pré-migration automatique avec contrôle `PRAGMA integrity_check` avant migration transactionnelle v1 → v2 (`PRAGMA journal_mode = WAL`, `PRAGMA synchronous = FULL`, `PRAGMA foreign_keys = ON`).

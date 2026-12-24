@@ -54,7 +54,7 @@ Quatre notions distinctes ne sont **jamais** mélangées ni soustraites artifici
 ## 5. Stockage isolé et politique de rétention
 
 - Base dédiée : `%LOCALAPPDATA%\Octelyo\octelyo-apps.db` (`application_id = 0x4F435441`, `user_version = 1`).
-- **Pourquoi séparée de `octelyo.db` ?** `TrafficDatabaseSchema.Validate` dans `OctetLedger.Core` v0.12.0 rejette strictement toute table inconnue dans `octelyo.db`. Conserver une base sœur évite toute duplication ou modification du sous-module.
+- **Pourquoi séparée de `octelyo.db` ?** `TrafficDatabaseSchema.Validate` dans `OctetLedger.Core` v0.13.0 rejette strictement toute table inconnue dans `octelyo.db`. Conserver une base sœur évite toute duplication ou modification du sous-module.
 - Agrégation en mémoire (`AppTrafficAggregator`) avant écriture par lots toutes les minutes (jamais d'écriture SQLite par événement réseau).
 - Politique de rétention par défaut :
   - Détail à la minute (`app_traffic_minute`) : **30 jours** (archivé en transaction vers `app_traffic_day`).

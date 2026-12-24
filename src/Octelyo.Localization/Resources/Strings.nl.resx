@@ -12,554 +12,1580 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-
   <!-- App & titelbalk -->
-  <data name="App.Name" xml:space="preserve"><value>Octelyo</value></data>
-  <data name="App.Wordmark" xml:space="preserve"><value>octelyo</value></data>
-  <data name="App.Tagline" xml:space="preserve"><value>Lokale netwerkverkeermonitor</value></data>
-  <data name="App.WindowTitle" xml:space="preserve"><value>Octelyo — Alpha 0.6.0</value></data>
-  <data name="App.VersionBadge" xml:space="preserve"><value>v0.6.0-alpha</value></data>
-  <data name="App.LogoTooltip" xml:space="preserve"><value>Octelyo — lokale privémonitor voor netwerkverkeer</value></data>
-  <data name="Win.Minimize" xml:space="preserve"><value>Minimaliseren</value></data>
-  <data name="Win.Maximize" xml:space="preserve"><value>Maximaliseren</value></data>
-  <data name="Win.Restore" xml:space="preserve"><value>Herstellen</value></data>
-  <data name="Win.Close" xml:space="preserve"><value>Sluiten</value></data>
-  <data name="Win.Fullscreen" xml:space="preserve"><value>Volledig scherm wisselen (F11)</value></data>
-
+  <data name="App.Name" xml:space="preserve">
+    <value>Octelyo</value>
+  </data>
+  <data name="App.Wordmark" xml:space="preserve">
+    <value>octelyo</value>
+  </data>
+  <data name="App.Tagline" xml:space="preserve">
+    <value>Lokale netwerkverkeermonitor</value>
+  </data>
+  <data name="App.WindowTitle" xml:space="preserve">
+    <value>Octelyo — Alpha 0.6.0</value>
+  </data>
+  <data name="App.VersionBadge" xml:space="preserve">
+    <value>v0.9.0-beta.1</value>
+  </data>
+  <data name="App.LogoTooltip" xml:space="preserve">
+    <value>Octelyo — lokale privémonitor voor netwerkverkeer</value>
+  </data>
+  <data name="Win.Minimize" xml:space="preserve">
+    <value>Minimaliseren</value>
+  </data>
+  <data name="Win.Maximize" xml:space="preserve">
+    <value>Maximaliseren</value>
+  </data>
+  <data name="Win.Restore" xml:space="preserve">
+    <value>Herstellen</value>
+  </data>
+  <data name="Win.Close" xml:space="preserve">
+    <value>Sluiten</value>
+  </data>
+  <data name="Win.Fullscreen" xml:space="preserve">
+    <value>Volledig scherm wisselen (F11)</value>
+  </data>
   <!-- Demobanner -->
-  <data name="Demo.Badge" xml:space="preserve"><value>DEMO</value></data>
-  <data name="Demo.Banner" xml:space="preserve"><value>Demovoorbeeld actief — er worden synthetische deterministische gegevens getoond ter beoordeling van de interface; deze worden nooit naar uw SQLite-database geschreven of als echte statistieken geëxporteerd.</value></data>
-  <data name="Demo.Toggle.On" xml:space="preserve"><value>Demogegevens: Aan</value></data>
-  <data name="Demo.Toggle.Off" xml:space="preserve"><value>Demovoorbeeld</value></data>
-  <data name="Demo.Budget.Daily" xml:space="preserve"><value>Dagelijks thuisverbruik</value></data>
-  <data name="Demo.Budget.Weekly" xml:space="preserve"><value>Wekelijkse mobiele hotspot</value></data>
-  <data name="Demo.Budget.Monthly" xml:space="preserve"><value>Maandelijkse providerlimiet</value></data>
-
+  <data name="Demo.Badge" xml:space="preserve">
+    <value>DEMO</value>
+  </data>
+  <data name="Demo.Banner" xml:space="preserve">
+    <value>Demovoorbeeld actief — er worden synthetische deterministische gegevens getoond ter beoordeling van de interface; deze worden nooit naar uw SQLite-database geschreven of als echte statistieken geëxporteerd.</value>
+  </data>
+  <data name="Demo.Toggle.On" xml:space="preserve">
+    <value>Demogegevens: Aan</value>
+  </data>
+  <data name="Demo.Toggle.Off" xml:space="preserve">
+    <value>Demovoorbeeld</value>
+  </data>
+  <data name="Demo.Budget.Daily" xml:space="preserve">
+    <value>Dagelijks thuisverbruik</value>
+  </data>
+  <data name="Demo.Budget.Weekly" xml:space="preserve">
+    <value>Wekelijkse mobiele hotspot</value>
+  </data>
+  <data name="Demo.Budget.Monthly" xml:space="preserve">
+    <value>Maandelijkse providerlimiet</value>
+  </data>
   <!-- Navigatie -->
-  <data name="Nav.Home" xml:space="preserve"><value>Overzicht</value></data>
-  <data name="Nav.Statistics" xml:space="preserve"><value>Statistieken</value></data>
-  <data name="Nav.Applications" xml:space="preserve"><value>Applicaties</value></data>
-  <data name="Nav.Budgets" xml:space="preserve"><value>Budgetten</value></data>
-  <data name="Nav.Settings" xml:space="preserve"><value>Instellingen</value></data>
-  <data name="Nav.SidebarLabel" xml:space="preserve"><value>Hoofdnavigatie</value></data>
-  <data name="Nav.Collapse" xml:space="preserve"><value>Zijbalk samenvouwen</value></data>
-  <data name="Nav.Expand" xml:space="preserve"><value>Zijbalk uitvouwen</value></data>
-  <data name="Nav.ShortcutHint" xml:space="preserve"><value>Ctrl+1–5</value></data>
-
+  <data name="Nav.Home" xml:space="preserve">
+    <value>Overzicht</value>
+  </data>
+  <data name="Nav.Statistics" xml:space="preserve">
+    <value>Statistieken</value>
+  </data>
+  <data name="Nav.Applications" xml:space="preserve">
+    <value>Applicaties</value>
+  </data>
+  <data name="Nav.Budgets" xml:space="preserve">
+    <value>Budgetten</value>
+  </data>
+  <data name="Nav.Settings" xml:space="preserve">
+    <value>Instellingen</value>
+  </data>
+  <data name="Nav.SidebarLabel" xml:space="preserve">
+    <value>Hoofdnavigatie</value>
+  </data>
+  <data name="Nav.Collapse" xml:space="preserve">
+    <value>Zijbalk samenvouwen</value>
+  </data>
+  <data name="Nav.Expand" xml:space="preserve">
+    <value>Zijbalk uitvouwen</value>
+  </data>
+  <data name="Nav.ShortcutHint" xml:space="preserve">
+    <value>Ctrl+1–5</value>
+  </data>
   <!-- Eenheden & metingen -->
-  <data name="Unit.B" xml:space="preserve"><value>B</value></data>
-  <data name="Unit.KiB" xml:space="preserve"><value>KiB</value></data>
-  <data name="Unit.MiB" xml:space="preserve"><value>MiB</value></data>
-  <data name="Unit.GiB" xml:space="preserve"><value>GiB</value></data>
-  <data name="Unit.TiB" xml:space="preserve"><value>TiB</value></data>
-  <data name="Unit.KB" xml:space="preserve"><value>KB</value></data>
-  <data name="Unit.MB" xml:space="preserve"><value>MB</value></data>
-  <data name="Unit.GB" xml:space="preserve"><value>GB</value></data>
-  <data name="Unit.TB" xml:space="preserve"><value>TB</value></data>
-  <data name="Unit.Bps" xml:space="preserve"><value>B/s</value></data>
-  <data name="Unit.KiBps" xml:space="preserve"><value>KiB/s</value></data>
-  <data name="Unit.MiBps" xml:space="preserve"><value>MiB/s</value></data>
-  <data name="Unit.GiBps" xml:space="preserve"><value>GiB/s</value></data>
-  <data name="Unit.KBps" xml:space="preserve"><value>KB/s</value></data>
-  <data name="Unit.MBps" xml:space="preserve"><value>MB/s</value></data>
-  <data name="Unit.GBps" xml:space="preserve"><value>GB/s</value></data>
-  <data name="Unit.BitPerSec" xml:space="preserve"><value>bit/s</value></data>
-  <data name="Unit.KbitPerSec" xml:space="preserve"><value>kbit/s</value></data>
-  <data name="Unit.MbitPerSec" xml:space="preserve"><value>Mbit/s</value></data>
-  <data name="Unit.GbitPerSec" xml:space="preserve"><value>Gbit/s</value></data>
-  <data name="Metric.Download" xml:space="preserve"><value>Download</value></data>
-  <data name="Metric.Upload" xml:space="preserve"><value>Upload</value></data>
-  <data name="Metric.Total" xml:space="preserve"><value>Totaal</value></data>
-  <data name="Metric.TotalBoth" xml:space="preserve"><value>Beide + Totaal</value></data>
-  <data name="Metric.Share" xml:space="preserve"><value>Aandeel</value></data>
-  <data name="Metric.NotMeasured" xml:space="preserve"><value>Nog geen gegevens</value></data>
-  <data name="Chart.MissingData" xml:space="preserve"><value>Geen gegevens verzameld voor dit interval</value></data>
-  <data name="Common.PlannedBadge.M3" xml:space="preserve"><value>M3 · 0.3.0 Alpha</value></data>
-  <data name="Common.PlannedBadge.M4" xml:space="preserve"><value>M4 · 0.4.0 Alpha</value></data>
-  <data name="Common.PlannedBadge.M5" xml:space="preserve"><value>M5 · 0.6.0 Alpha</value></data>
-  <data name="Common.Refresh" xml:space="preserve"><value>Vernieuwen</value></data>
-  <data name="Common.AllInterfaces" xml:space="preserve"><value>Automatisch (alleen fysieke)</value></data>
-  <data name="Common.AllDetectedInterfaces" xml:space="preserve"><value>Alle gedetecteerde interfaces</value></data>
-
+  <data name="Unit.B" xml:space="preserve">
+    <value>B</value>
+  </data>
+  <data name="Unit.KiB" xml:space="preserve">
+    <value>KiB</value>
+  </data>
+  <data name="Unit.MiB" xml:space="preserve">
+    <value>MiB</value>
+  </data>
+  <data name="Unit.GiB" xml:space="preserve">
+    <value>GiB</value>
+  </data>
+  <data name="Unit.TiB" xml:space="preserve">
+    <value>TiB</value>
+  </data>
+  <data name="Unit.KB" xml:space="preserve">
+    <value>KB</value>
+  </data>
+  <data name="Unit.MB" xml:space="preserve">
+    <value>MB</value>
+  </data>
+  <data name="Unit.GB" xml:space="preserve">
+    <value>GB</value>
+  </data>
+  <data name="Unit.TB" xml:space="preserve">
+    <value>TB</value>
+  </data>
+  <data name="Unit.Bps" xml:space="preserve">
+    <value>B/s</value>
+  </data>
+  <data name="Unit.KiBps" xml:space="preserve">
+    <value>KiB/s</value>
+  </data>
+  <data name="Unit.MiBps" xml:space="preserve">
+    <value>MiB/s</value>
+  </data>
+  <data name="Unit.GiBps" xml:space="preserve">
+    <value>GiB/s</value>
+  </data>
+  <data name="Unit.KBps" xml:space="preserve">
+    <value>KB/s</value>
+  </data>
+  <data name="Unit.MBps" xml:space="preserve">
+    <value>MB/s</value>
+  </data>
+  <data name="Unit.GBps" xml:space="preserve">
+    <value>GB/s</value>
+  </data>
+  <data name="Unit.BitPerSec" xml:space="preserve">
+    <value>bit/s</value>
+  </data>
+  <data name="Unit.KbitPerSec" xml:space="preserve">
+    <value>kbit/s</value>
+  </data>
+  <data name="Unit.MbitPerSec" xml:space="preserve">
+    <value>Mbit/s</value>
+  </data>
+  <data name="Unit.GbitPerSec" xml:space="preserve">
+    <value>Gbit/s</value>
+  </data>
+  <data name="Metric.Download" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="Metric.Upload" xml:space="preserve">
+    <value>Upload</value>
+  </data>
+  <data name="Metric.Total" xml:space="preserve">
+    <value>Totaal</value>
+  </data>
+  <data name="Metric.TotalBoth" xml:space="preserve">
+    <value>Beide + Totaal</value>
+  </data>
+  <data name="Metric.Share" xml:space="preserve">
+    <value>Aandeel</value>
+  </data>
+  <data name="Metric.NotMeasured" xml:space="preserve">
+    <value>Nog geen gegevens</value>
+  </data>
+  <data name="Chart.MissingData" xml:space="preserve">
+    <value>Geen gegevens verzameld voor dit interval</value>
+  </data>
+  <data name="Common.PlannedBadge.M3" xml:space="preserve">
+    <value>M3 · 0.3.0 Alpha</value>
+  </data>
+  <data name="Common.PlannedBadge.M4" xml:space="preserve">
+    <value>M4 · 0.4.0 Alpha</value>
+  </data>
+  <data name="Common.PlannedBadge.M5" xml:space="preserve">
+    <value>M5 · 0.6.0 Alpha</value>
+  </data>
+  <data name="Common.Refresh" xml:space="preserve">
+    <value>Vernieuwen</value>
+  </data>
+  <data name="Common.AllInterfaces" xml:space="preserve">
+    <value>Automatisch (alleen fysieke)</value>
+  </data>
+  <data name="Common.AllDetectedInterfaces" xml:space="preserve">
+    <value>Alle gedetecteerde interfaces</value>
+  </data>
   <!-- Collectorstatus -->
-  <data name="Collector.State.Running" xml:space="preserve"><value>Continu verzamelen actief</value></data>
-  <data name="Collector.State.Stopped" xml:space="preserve"><value>Gestopt</value></data>
-  <data name="Collector.State.ConsentPending" xml:space="preserve"><value>Wacht op toestemming voor verzameling</value></data>
-  <data name="Collector.State.Error" xml:space="preserve"><value>Collector-fout</value></data>
-  <data name="Collector.State.Starting" xml:space="preserve"><value>Collector wordt gestart…</value></data>
-
+  <data name="Collector.State.Running" xml:space="preserve">
+    <value>Continu verzamelen actief</value>
+  </data>
+  <data name="Collector.State.Stopped" xml:space="preserve">
+    <value>Gestopt</value>
+  </data>
+  <data name="Collector.State.ConsentPending" xml:space="preserve">
+    <value>Wacht op toestemming voor verzameling</value>
+  </data>
+  <data name="Collector.State.Error" xml:space="preserve">
+    <value>Collector-fout</value>
+  </data>
+  <data name="Collector.State.Starting" xml:space="preserve">
+    <value>Collector wordt gestart…</value>
+  </data>
   <!-- Overzicht -->
-  <data name="Home.Title" xml:space="preserve"><value>Overzicht</value></data>
-  <data name="Home.Subtitle" xml:space="preserve"><value>Realtime-status van uw lokale netwerkverbinding en vastgelegd verbruik.</value></data>
-  <data name="Home.Status.Label" xml:space="preserve"><value>Collector</value></data>
-  <data name="Home.Status.Idle" xml:space="preserve"><value>Gestopt — sta verzameling toe om met opnemen te beginnen</value></data>
-  <data name="Home.Status.Demo" xml:space="preserve"><value>Gesimuleerd voorbeeld (niet opgeslagen)</value></data>
-  <data name="Home.Connection.Label" xml:space="preserve"><value>Actieve verbinding</value></data>
-  <data name="Home.Connection.None" xml:space="preserve"><value>Geen actieve fysieke interface gedetecteerd</value></data>
-  <data name="Home.Connection.Count.One" xml:space="preserve"><value>{0} actieve interface</value></data>
-  <data name="Home.Connection.Count.Other" xml:space="preserve"><value>{0} actieve interfaces</value></data>
-  <data name="Home.Kpi.DownloadRate" xml:space="preserve"><value>Downloadsnelheid</value></data>
-  <data name="Home.Kpi.UploadRate" xml:space="preserve"><value>Uploadsnelheid</value></data>
-  <data name="Home.Kpi.TodayTotal" xml:space="preserve"><value>Verbruik vandaag</value></data>
-  <data name="Home.Kpi.MonthTotal" xml:space="preserve"><value>Deze maand</value></data>
-  <data name="Home.Kpi.Engine" xml:space="preserve"><value>Lokale engine</value></data>
-  <data name="Home.Kpi.RateHint" xml:space="preserve"><value>Live gemeten (monotoon)</value></data>
-  <data name="Home.Kpi.RateUnavailable" xml:space="preserve"><value>Niet beschikbaar</value></data>
-  <data name="Home.Kpi.TodayHint" xml:space="preserve"><value>Fysieke adapters (LAN + VPN-overhead)</value></data>
-  <data name="Home.Kpi.MonthHint" xml:space="preserve"><value>Opgenomen maandtotaal</value></data>
-  <data name="Home.Kpi.DemoHint" xml:space="preserve"><value>Synthetisch voorbeeld</value></data>
-  <data name="Home.Chart.Title" xml:space="preserve"><value>Verkeersverloop (vandaag)</value></data>
-  <data name="Home.Chart.Subtitle" xml:space="preserve"><value>Scrollen om te zoomen, dubbelklikken om weergave te resetten. Hiaten blijven losgekoppeld.</value></data>
-  <data name="Home.Chart.Empty" xml:space="preserve"><value>Vandaag nog geen verkeer vastgelegd. Autoriseer lokale verzameling in Instellingen of de Eerste-stappengids om echt verkeer te meten.</value></data>
-  <data name="Home.Split.Title" xml:space="preserve"><value>Verkeersverdeling</value></data>
-  <data name="Home.Split.Empty" xml:space="preserve"><value>Wachten op gemeten steekproeven</value></data>
-  <data name="Home.Period.Title" xml:space="preserve"><value>Meetopmerking</value></data>
-  <data name="Home.Period.Body" xml:space="preserve"><value>Tellers van fysieke adapters omvatten lokaal LAN-verkeer en VPN-inkapselingsoverhead. Ze geven niet exact het door uw internetprovider gefactureerde internetverbruik weer. 100% lokale SQLite-opslag, gescheiden van OctetLedger.</value></data>
-  <data name="Home.TopApps.Title" xml:space="preserve"><value>Topapplicaties</value></data>
-  <data name="Home.TopApps.Empty" xml:space="preserve"><value>Monitoring per applicatie is uitgeschakeld. Schakel deze indien nodig in via Instellingen → Verzameling.</value></data>
-  <data name="Home.Budgets.Title" xml:space="preserve"><value>Actieve budgetten</value></data>
-  <data name="Home.Budgets.Empty" xml:space="preserve"><value>Geen actief budget geconfigureerd. Maak er een aan op de pagina Budgetten.</value></data>
-  <data name="Home.OpenOnboarding" xml:space="preserve"><value>Eerste-stappengids</value></data>
-  <data name="Home.ViewAll" xml:space="preserve"><value>Openen</value></data>
-
+  <data name="Home.Title" xml:space="preserve">
+    <value>Overzicht</value>
+  </data>
+  <data name="Home.Subtitle" xml:space="preserve">
+    <value>Realtime-status van uw lokale netwerkverbinding en vastgelegd verbruik.</value>
+  </data>
+  <data name="Home.Status.Label" xml:space="preserve">
+    <value>Collector</value>
+  </data>
+  <data name="Home.Status.Idle" xml:space="preserve">
+    <value>Gestopt — sta verzameling toe om met opnemen te beginnen</value>
+  </data>
+  <data name="Home.Status.Demo" xml:space="preserve">
+    <value>Gesimuleerd voorbeeld (niet opgeslagen)</value>
+  </data>
+  <data name="Home.Connection.Label" xml:space="preserve">
+    <value>Actieve verbinding</value>
+  </data>
+  <data name="Home.Connection.None" xml:space="preserve">
+    <value>Geen actieve fysieke interface gedetecteerd</value>
+  </data>
+  <data name="Home.Connection.Count.One" xml:space="preserve">
+    <value>{0} actieve interface</value>
+  </data>
+  <data name="Home.Connection.Count.Other" xml:space="preserve">
+    <value>{0} actieve interfaces</value>
+  </data>
+  <data name="Home.Kpi.DownloadRate" xml:space="preserve">
+    <value>Downloadsnelheid</value>
+  </data>
+  <data name="Home.Kpi.UploadRate" xml:space="preserve">
+    <value>Uploadsnelheid</value>
+  </data>
+  <data name="Home.Kpi.TodayTotal" xml:space="preserve">
+    <value>Verbruik vandaag</value>
+  </data>
+  <data name="Home.Kpi.MonthTotal" xml:space="preserve">
+    <value>Deze maand</value>
+  </data>
+  <data name="Home.Kpi.Engine" xml:space="preserve">
+    <value>Lokale engine</value>
+  </data>
+  <data name="Home.Kpi.RateHint" xml:space="preserve">
+    <value>Live gemeten (monotoon)</value>
+  </data>
+  <data name="Home.Kpi.RateUnavailable" xml:space="preserve">
+    <value>Niet beschikbaar</value>
+  </data>
+  <data name="Home.Kpi.TodayHint" xml:space="preserve">
+    <value>Fysieke adapters (LAN + VPN-overhead)</value>
+  </data>
+  <data name="Home.Kpi.MonthHint" xml:space="preserve">
+    <value>Opgenomen maandtotaal</value>
+  </data>
+  <data name="Home.Kpi.DemoHint" xml:space="preserve">
+    <value>Synthetisch voorbeeld</value>
+  </data>
+  <data name="Home.Chart.Title" xml:space="preserve">
+    <value>Verkeersverloop (vandaag)</value>
+  </data>
+  <data name="Home.Chart.Subtitle" xml:space="preserve">
+    <value>Scrollen om te zoomen, dubbelklikken om weergave te resetten. Hiaten blijven losgekoppeld.</value>
+  </data>
+  <data name="Home.Chart.Empty" xml:space="preserve">
+    <value>Vandaag nog geen verkeer vastgelegd. Autoriseer lokale verzameling in Instellingen of de Eerste-stappengids om echt verkeer te meten.</value>
+  </data>
+  <data name="Home.Split.Title" xml:space="preserve">
+    <value>Verkeersverdeling</value>
+  </data>
+  <data name="Home.Split.Empty" xml:space="preserve">
+    <value>Wachten op gemeten steekproeven</value>
+  </data>
+  <data name="Home.Period.Title" xml:space="preserve">
+    <value>Meetopmerking</value>
+  </data>
+  <data name="Home.Period.Body" xml:space="preserve">
+    <value>Tellers van fysieke adapters omvatten lokaal LAN-verkeer en VPN-inkapselingsoverhead. Ze geven niet exact het door uw internetprovider gefactureerde internetverbruik weer. 100% lokale SQLite-opslag, gescheiden van OctetLedger.</value>
+  </data>
+  <data name="Home.TopApps.Title" xml:space="preserve">
+    <value>Topapplicaties</value>
+  </data>
+  <data name="Home.TopApps.Empty" xml:space="preserve">
+    <value>Monitoring per applicatie is uitgeschakeld. Schakel deze indien nodig in via Instellingen → Verzameling.</value>
+  </data>
+  <data name="Home.Budgets.Title" xml:space="preserve">
+    <value>Actieve budgetten</value>
+  </data>
+  <data name="Home.Budgets.Empty" xml:space="preserve">
+    <value>Geen actief budget geconfigureerd. Maak er een aan op de pagina Budgetten.</value>
+  </data>
+  <data name="Home.OpenOnboarding" xml:space="preserve">
+    <value>Eerste-stappengids</value>
+  </data>
+  <data name="Home.ViewAll" xml:space="preserve">
+    <value>Openen</value>
+  </data>
   <!-- Statistieken -->
-  <data name="Statistics.Title" xml:space="preserve"><value>Statistieken</value></data>
-  <data name="Statistics.Subtitle" xml:space="preserve"><value>Analyseer historisch netwerkverkeer over perioden en netwerkinterfaces.</value></data>
-  <data name="Statistics.Period.Label" xml:space="preserve"><value>Periode</value></data>
-  <data name="Statistics.Period.Today" xml:space="preserve"><value>Vandaag</value></data>
-  <data name="Statistics.Period.Yesterday" xml:space="preserve"><value>Gisteren</value></data>
-  <data name="Statistics.Period.Last7Days" xml:space="preserve"><value>Laatste 7 dagen</value></data>
-  <data name="Statistics.Period.Last30Days" xml:space="preserve"><value>Laatste 30 dagen</value></data>
-  <data name="Statistics.Period.CurrentMonth" xml:space="preserve"><value>Deze maand</value></data>
-  <data name="Statistics.Period.PreviousMonth" xml:space="preserve"><value>Vorige maand</value></data>
-  <data name="Statistics.Period.CurrentYear" xml:space="preserve"><value>Dit jaar</value></data>
-  <data name="Statistics.Period.PreviousYear" xml:space="preserve"><value>Vorig jaar</value></data>
-  <data name="Statistics.Period.AllHistory" xml:space="preserve"><value>Volledige geschiedenis</value></data>
-  <data name="Statistics.Period.Custom" xml:space="preserve"><value>Aangepast bereik</value></data>
-  <data name="Statistics.CustomFrom" xml:space="preserve"><value>Van</value></data>
-  <data name="Statistics.CustomTo" xml:space="preserve"><value>Tot</value></data>
-  <data name="Statistics.Granularity.Hour" xml:space="preserve"><value>Granulariteit: Per uur</value></data>
-  <data name="Statistics.Granularity.Day" xml:space="preserve"><value>Granulariteit: Per dag</value></data>
-  <data name="Statistics.Granularity.Month" xml:space="preserve"><value>Granulariteit: Per maand</value></data>
-  <data name="Statistics.Granularity.Minute" xml:space="preserve"><value>Granulariteit: Per minuut</value></data>
-  <data name="Statistics.Comparison.Label" xml:space="preserve"><value>t.o.v. vorige periode: {0}</value></data>
-  <data name="Statistics.Comparison.Unavailable" xml:space="preserve"><value>Geen gegevens uit de vorige periode ter vergelijking</value></data>
-  <data name="Statistics.MissingDataWarning" xml:space="preserve"><value>Sommige intervallen in deze periode missen gegevens (collector gestopt, slaapstand of teller-reset). Ontbrekende intervallen worden nooit opgevuld met verzonnen waarden.</value></data>
-  <data name="Statistics.Interface.Label" xml:space="preserve"><value>Netwerkinterface</value></data>
-  <data name="Statistics.Direction.Label" xml:space="preserve"><value>Reeksfilter</value></data>
-  <data name="Statistics.ChartStyle.Label" xml:space="preserve"><value>Grafiektype</value></data>
-  <data name="Statistics.ChartStyle.Area" xml:space="preserve"><value>Vlak</value></data>
-  <data name="Statistics.ChartStyle.Line" xml:space="preserve"><value>Lijn</value></data>
-  <data name="Statistics.ChartStyle.Bar" xml:space="preserve"><value>Staven</value></data>
-  <data name="Statistics.Export.Label" xml:space="preserve"><value>Exporteren</value></data>
-  <data name="Statistics.Export.Csv" xml:space="preserve"><value>CSV exporteren</value></data>
-  <data name="Statistics.Export.Json" xml:space="preserve"><value>JSON exporteren</value></data>
-  <data name="Statistics.Export.Tooltip" xml:space="preserve"><value>Exporteer de momenteel weergegeven echte statistieken naar UTF-8 CSV of JSON.</value></data>
-  <data name="Statistics.Export.DemoBlocked" xml:space="preserve"><value>Demovoorbeeldgegevens kunnen niet als echte statistieken worden geëxporteerd.</value></data>
-  <data name="Statistics.Export.Saved" xml:space="preserve"><value>Export opgeslagen naar {0}</value></data>
-  <data name="Statistics.Export.Failed" xml:space="preserve"><value>Exporteren mislukt: {0}</value></data>
-  <data name="Statistics.Table.Title" xml:space="preserve"><value>Gedetailleerd overzicht</value></data>
-  <data name="Statistics.Table.ColPeriod" xml:space="preserve"><value>Tijdsbestek</value></data>
-  <data name="Statistics.Table.ColDownload" xml:space="preserve"><value>Download</value></data>
-  <data name="Statistics.Table.ColUpload" xml:space="preserve"><value>Upload</value></data>
-  <data name="Statistics.Table.ColTotal" xml:space="preserve"><value>Totaal</value></data>
-  <data name="Statistics.Table.ColPrecision" xml:space="preserve"><value>Status</value></data>
-  <data name="Statistics.Precision.Raw" xml:space="preserve"><value>Gemeten</value></data>
-  <data name="Statistics.Precision.Archive" xml:space="preserve"><value>Dagarchief</value></data>
-  <data name="Statistics.Precision.Mixed" xml:space="preserve"><value>Gemengd</value></data>
-  <data name="Statistics.Precision.Gap" xml:space="preserve"><value>Ontbreekt</value></data>
-  <data name="Statistics.Precision.Demo" xml:space="preserve"><value>Demo</value></data>
-  <data name="Statistics.Precision.NoTraffic" xml:space="preserve"><value>Geen verkeer</value></data>
-  <data name="Statistics.Empty" xml:space="preserve"><value>Geen vastgelegd verkeer komt overeen met de geselecteerde periode en interfacefilter.</value></data>
-  <data name="Statistics.Summary.Peak" xml:space="preserve"><value>Piekinterval</value></data>
-  <data name="Statistics.Summary.Average" xml:space="preserve"><value>Gemiddelde per interval</value></data>
-  <data name="Statistics.CustomHint" xml:space="preserve"><value>Kies hieronder een begin- en einddatum. De granulariteit past zich automatisch aan (per uur tot 3 dagen, per dag tot 120 dagen, daarboven per maand).</value></data>
-
+  <data name="Statistics.Title" xml:space="preserve">
+    <value>Statistieken</value>
+  </data>
+  <data name="Statistics.Subtitle" xml:space="preserve">
+    <value>Analyseer historisch netwerkverkeer over perioden en netwerkinterfaces.</value>
+  </data>
+  <data name="Statistics.Period.Label" xml:space="preserve">
+    <value>Periode</value>
+  </data>
+  <data name="Statistics.Period.Today" xml:space="preserve">
+    <value>Vandaag</value>
+  </data>
+  <data name="Statistics.Period.Yesterday" xml:space="preserve">
+    <value>Gisteren</value>
+  </data>
+  <data name="Statistics.Period.Last7Days" xml:space="preserve">
+    <value>Laatste 7 dagen</value>
+  </data>
+  <data name="Statistics.Period.Last30Days" xml:space="preserve">
+    <value>Laatste 30 dagen</value>
+  </data>
+  <data name="Statistics.Period.CurrentMonth" xml:space="preserve">
+    <value>Deze maand</value>
+  </data>
+  <data name="Statistics.Period.PreviousMonth" xml:space="preserve">
+    <value>Vorige maand</value>
+  </data>
+  <data name="Statistics.Period.CurrentYear" xml:space="preserve">
+    <value>Dit jaar</value>
+  </data>
+  <data name="Statistics.Period.PreviousYear" xml:space="preserve">
+    <value>Vorig jaar</value>
+  </data>
+  <data name="Statistics.Period.AllHistory" xml:space="preserve">
+    <value>Volledige geschiedenis</value>
+  </data>
+  <data name="Statistics.Period.Custom" xml:space="preserve">
+    <value>Aangepast bereik</value>
+  </data>
+  <data name="Statistics.CustomFrom" xml:space="preserve">
+    <value>Van</value>
+  </data>
+  <data name="Statistics.CustomTo" xml:space="preserve">
+    <value>Tot</value>
+  </data>
+  <data name="Statistics.Granularity.Hour" xml:space="preserve">
+    <value>Granulariteit: Per uur</value>
+  </data>
+  <data name="Statistics.Granularity.Day" xml:space="preserve">
+    <value>Granulariteit: Per dag</value>
+  </data>
+  <data name="Statistics.Granularity.Month" xml:space="preserve">
+    <value>Granulariteit: Per maand</value>
+  </data>
+  <data name="Statistics.Granularity.Minute" xml:space="preserve">
+    <value>Granulariteit: Per minuut</value>
+  </data>
+  <data name="Statistics.Comparison.Label" xml:space="preserve">
+    <value>t.o.v. vorige periode: {0}</value>
+  </data>
+  <data name="Statistics.Comparison.Unavailable" xml:space="preserve">
+    <value>Geen gegevens uit de vorige periode ter vergelijking</value>
+  </data>
+  <data name="Statistics.MissingDataWarning" xml:space="preserve">
+    <value>Sommige intervallen in deze periode missen gegevens (collector gestopt, slaapstand of teller-reset). Ontbrekende intervallen worden nooit opgevuld met verzonnen waarden.</value>
+  </data>
+  <data name="Statistics.Interface.Label" xml:space="preserve">
+    <value>Netwerkinterface</value>
+  </data>
+  <data name="Statistics.Direction.Label" xml:space="preserve">
+    <value>Reeksfilter</value>
+  </data>
+  <data name="Statistics.ChartStyle.Label" xml:space="preserve">
+    <value>Grafiektype</value>
+  </data>
+  <data name="Statistics.ChartStyle.Area" xml:space="preserve">
+    <value>Vlak</value>
+  </data>
+  <data name="Statistics.ChartStyle.Line" xml:space="preserve">
+    <value>Lijn</value>
+  </data>
+  <data name="Statistics.ChartStyle.Bar" xml:space="preserve">
+    <value>Staven</value>
+  </data>
+  <data name="Statistics.Export.Label" xml:space="preserve">
+    <value>Exporteren</value>
+  </data>
+  <data name="Statistics.Export.Csv" xml:space="preserve">
+    <value>CSV exporteren</value>
+  </data>
+  <data name="Statistics.Export.Json" xml:space="preserve">
+    <value>JSON exporteren</value>
+  </data>
+  <data name="Statistics.Export.Tooltip" xml:space="preserve">
+    <value>Exporteer de momenteel weergegeven echte statistieken naar UTF-8 CSV of JSON.</value>
+  </data>
+  <data name="Statistics.Export.DemoBlocked" xml:space="preserve">
+    <value>Demovoorbeeldgegevens kunnen niet als echte statistieken worden geëxporteerd.</value>
+  </data>
+  <data name="Statistics.Export.Saved" xml:space="preserve">
+    <value>Export opgeslagen naar {0}</value>
+  </data>
+  <data name="Statistics.Export.Failed" xml:space="preserve">
+    <value>Exporteren mislukt: {0}</value>
+  </data>
+  <data name="Statistics.Table.Title" xml:space="preserve">
+    <value>Gedetailleerd overzicht</value>
+  </data>
+  <data name="Statistics.Table.ColPeriod" xml:space="preserve">
+    <value>Tijdsbestek</value>
+  </data>
+  <data name="Statistics.Table.ColDownload" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="Statistics.Table.ColUpload" xml:space="preserve">
+    <value>Upload</value>
+  </data>
+  <data name="Statistics.Table.ColTotal" xml:space="preserve">
+    <value>Totaal</value>
+  </data>
+  <data name="Statistics.Table.ColPrecision" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Statistics.Precision.Raw" xml:space="preserve">
+    <value>Gemeten</value>
+  </data>
+  <data name="Statistics.Precision.Archive" xml:space="preserve">
+    <value>Dagarchief</value>
+  </data>
+  <data name="Statistics.Precision.Mixed" xml:space="preserve">
+    <value>Gemengd</value>
+  </data>
+  <data name="Statistics.Precision.Gap" xml:space="preserve">
+    <value>Ontbreekt</value>
+  </data>
+  <data name="Statistics.Precision.Demo" xml:space="preserve">
+    <value>Demo</value>
+  </data>
+  <data name="Statistics.Precision.NoTraffic" xml:space="preserve">
+    <value>Geen verkeer</value>
+  </data>
+  <data name="Statistics.Empty" xml:space="preserve">
+    <value>Geen vastgelegd verkeer komt overeen met de geselecteerde periode en interfacefilter.</value>
+  </data>
+  <data name="Statistics.Summary.Peak" xml:space="preserve">
+    <value>Piekinterval</value>
+  </data>
+  <data name="Statistics.Summary.Average" xml:space="preserve">
+    <value>Gemiddelde per interval</value>
+  </data>
+  <data name="Statistics.CustomHint" xml:space="preserve">
+    <value>Kies hieronder een begin- en einddatum. De granulariteit past zich automatisch aan (per uur tot 3 dagen, per dag tot 120 dagen, daarboven per maand).</value>
+  </data>
   <!-- Applicaties -->
-  <data name="Applications.Title" xml:space="preserve"><value>Applicaties</value></data>
-  <data name="Applications.Subtitle" xml:space="preserve"><value>Netwerkverbruik per applicatie via systeemeigen OS-tracering zonder aangepaste kernelstuurprogramma's.</value></data>
-  <data name="Applications.DisabledBanner" xml:space="preserve"><value>Monitoring per applicatie is standaard uitgeschakeld. Schakel deze in bij Instellingen → Verzameling om lokale toewijzing te starten (vereist onder Windows beheerdersrechten of lidmaatschap van de groep 'Gebruikers van prestatielogboeken').</value></data>
-  <data name="Applications.SearchPlaceholder" xml:space="preserve"><value>Applicaties zoeken…</value></data>
-  <data name="Applications.Sort.Label" xml:space="preserve"><value>Sorteren op</value></data>
-  <data name="Applications.Sort.Total" xml:space="preserve"><value>Totaal</value></data>
-  <data name="Applications.Sort.Download" xml:space="preserve"><value>Download</value></data>
-  <data name="Applications.Sort.Upload" xml:space="preserve"><value>Upload</value></data>
-  <data name="Applications.Sort.Share" xml:space="preserve"><value>Aandeel</value></data>
-  <data name="Applications.Sort.Name" xml:space="preserve"><value>Naam</value></data>
-  <data name="Applications.Col.App" xml:space="preserve"><value>Applicatie</value></data>
-  <data name="Applications.Col.Trend" xml:space="preserve"><value>Trend</value></data>
-  <data name="Applications.Detail.Title" xml:space="preserve"><value>Applicatiedetails</value></data>
-  <data name="Applications.Detail.Empty" xml:space="preserve"><value>Selecteer een applicatie om de verkeersverdeling, protocollen en geschiedenis te bekijken.</value></data>
-  <data name="Applications.Empty" xml:space="preserve"><value>Geen toegewezen applicatieverkeer voor deze periode.</value></data>
-  <data name="Applications.State.Disabled.Title" xml:space="preserve"><value>Monitoring per applicatie is uitgeschakeld</value></data>
-  <data name="Applications.State.Disabled.Body" xml:space="preserve"><value>Standaard uitgeschakeld zonder enige achtergrondbelasting voor vastlegging. Schakel het indien nodig in via Instellingen → Verzameling.</value></data>
-  <data name="Applications.State.ActiveNoData.Title" xml:space="preserve"><value>Monitoring actief — wachten op gegevens</value></data>
-  <data name="Applications.State.ActiveNoData.Body" xml:space="preserve"><value>Er is voor deze periode nog geen toegewezen applicatieverkeer weggeschreven. Gegevens worden in het geheugen geaggregeerd voordat ze naar SQLite worden opgeslagen.</value></data>
-  <data name="Applications.State.CollectorStopped.Title" xml:space="preserve"><value>Collector gestopt</value></data>
-  <data name="Applications.State.CollectorStopped.Body" xml:space="preserve"><value>De zelfstandige collector draait niet. Start de verzameling in Instellingen → Verzameling om nieuw verkeer vast te leggen. Bestaande geschiedenis blijft zichtbaar.</value></data>
-  <data name="Applications.State.InsufficientPrivileges.Title" xml:space="preserve"><value>Onvoldoende systeemrechten</value></data>
-  <data name="Applications.State.InsufficientPrivileges.Body" xml:space="preserve"><value>Uw systeem vereist beheerdersrechten of lidmaatschap van de groep 'Gebruikers van prestatielogboeken' om verkeer per applicatie te monitoren. Octelyo wijzigt nooit automatisch systeemgroepen of beveiligingsbeleid.</value></data>
-  <data name="Applications.State.Partial.Title" xml:space="preserve"><value>Gedeeltelijke metingen gedetecteerd</value></data>
-  <data name="Applications.State.Partial.Body" xml:space="preserve"><value>Sommige intervallen bevatten verloren trace-gebeurtenissen of niet-geïdentificeerde kortstondige processen. Totalen worden nooit geschat of geschaald om hiaten te verbergen.</value></data>
-  <data name="Applications.State.Unavailable.Title" xml:space="preserve"><value>Nog niet beschikbaar op dit platform</value></data>
-  <data name="Applications.State.Unavailable.Body" xml:space="preserve"><value>Systeemeigen monitoring per applicatie voor Linux en macOS staat gepland voor latere mijlpalen.</value></data>
-  <data name="Applications.State.Error.Title" xml:space="preserve"><value>Verzamelingsfout</value></data>
-  <data name="Applications.State.Error.Body" xml:space="preserve"><value>Er is een fout opgetreden bij het vastleggen per applicatie: {0}</value></data>
-  <data name="Applications.Summary.Attributed" xml:space="preserve"><value>Toegewezen (niet-VPN)</value></data>
-  <data name="Applications.Summary.GlobalRef" xml:space="preserve"><value>Ref. fysieke interface</value></data>
-  <data name="Applications.Summary.GlobalRefHint" xml:space="preserve"><value>Andere netwerklaag (bevat headers, LAN, VPN-inkapseling). Wordt nooit afgetrokken van app-verkeer.</value></data>
-  <data name="Applications.Summary.VpnSeparate" xml:space="preserve"><value>VPN-tunnelproces</value></data>
-  <data name="Applications.Summary.VpnSeparateHint" xml:space="preserve"><value>Afzonderlijk gevolgd om dubbeltelling van versleuteld tunnelverkeer naast applicaties te voorkomen.</value></data>
-  <data name="Applications.Summary.Unidentified" xml:space="preserve"><value>Niet-geïdentificeerde processen</value></data>
-  <data name="Applications.Summary.ShareDenom" xml:space="preserve"><value>Noemer voor aandeel: toegewezen niet-VPN-applicatieverkeer.</value></data>
-  <data name="Applications.ShowHidden" xml:space="preserve"><value>Verborgen tonen</value></data>
-  <data name="Applications.HideButton" xml:space="preserve"><value>Verbergen uit lijst</value></data>
-  <data name="Applications.UnhideButton" xml:space="preserve"><value>Tonen in lijst</value></data>
-  <data name="Applications.Badge.Vpn" xml:space="preserve"><value>VPN</value></data>
-  <data name="Applications.Badge.System" xml:space="preserve"><value>Systeem</value></data>
-  <data name="Applications.Badge.Partial" xml:space="preserve"><value>Gedeeltelijk</value></data>
-  <data name="Applications.Badge.Hidden" xml:space="preserve"><value>Verborgen</value></data>
-  <data name="Applications.Badge.Unidentified" xml:space="preserve"><value>Niet geïdentificeerd</value></data>
-  <data name="Applications.Detail.Protocols" xml:space="preserve"><value>Protocolverdeling</value></data>
-  <data name="Applications.Detail.Tcp" xml:space="preserve"><value>TCP</value></data>
-  <data name="Applications.Detail.Udp" xml:space="preserve"><value>UDP</value></data>
-  <data name="Applications.Detail.LiveRate" xml:space="preserve"><value>Livesnelheid</value></data>
-  <data name="Applications.Detail.History" xml:space="preserve"><value>Individuele geschiedenis</value></data>
-  <data name="Applications.Detail.Executable" xml:space="preserve"><value>Uitvoerbaar bestand</value></data>
-  <data name="Applications.Detail.Publisher" xml:space="preserve"><value>Uitgever</value></data>
-  <data name="Applications.Export.DemoBlocked" xml:space="preserve"><value>Demovoorbeeldgegevens kunnen niet als echte applicatiestatistieken worden geëxporteerd.</value></data>
-  <data name="Applications.Export.Tooltip" xml:space="preserve"><value>Echte statistieken per applicatie exporteren (UTF-8, bytes)</value></data>
-  <data name="Applications.PrivacyNote" xml:space="preserve"><value>Privacy: alleen procesidentiteit, richting, protocol (TCP/UDP) en aantal bytes worden lokaal bewaard. Geen URL's, DNS, externe IP's, payloads of opdrachtregels.</value></data>
-  <data name="Applications.TrendTitle" xml:space="preserve"><value>Trend toegewezen verkeer (exclusief VPN-omhulsel)</value></data>
-  <data name="Applications.OpenSettings" xml:space="preserve"><value>Instellingen openen</value></data>
-  <data name="Common.On" xml:space="preserve"><value>Aan</value></data>
-  <data name="Common.Off" xml:space="preserve"><value>Uit</value></data>
-  <data name="Apps.Category.Browser" xml:space="preserve"><value>Webbrowser</value></data>
-  <data name="Apps.Category.Media" xml:space="preserve"><value>Media &amp; streaming</value></data>
-  <data name="Apps.Category.Sync" xml:space="preserve"><value>Bestandssynchronisatie</value></data>
-  <data name="Apps.Category.Dev" xml:space="preserve"><value>Ontwikkeltools</value></data>
-  <data name="Apps.Category.Comms" xml:space="preserve"><value>Communicatie</value></data>
-  <data name="Apps.Category.System" xml:space="preserve"><value>Besturingssysteem</value></data>
-
+  <data name="Applications.Title" xml:space="preserve">
+    <value>Applicaties</value>
+  </data>
+  <data name="Applications.Subtitle" xml:space="preserve">
+    <value>Netwerkverbruik per applicatie via systeemeigen OS-tracering zonder aangepaste kernelstuurprogramma's.</value>
+  </data>
+  <data name="Applications.DisabledBanner" xml:space="preserve">
+    <value>Monitoring per applicatie is standaard uitgeschakeld. Schakel deze in bij Instellingen → Verzameling om lokale toewijzing te starten (vereist onder Windows beheerdersrechten of lidmaatschap van de groep 'Gebruikers van prestatielogboeken').</value>
+  </data>
+  <data name="Applications.SearchPlaceholder" xml:space="preserve">
+    <value>Applicaties zoeken…</value>
+  </data>
+  <data name="Applications.Sort.Label" xml:space="preserve">
+    <value>Sorteren op</value>
+  </data>
+  <data name="Applications.Sort.Total" xml:space="preserve">
+    <value>Totaal</value>
+  </data>
+  <data name="Applications.Sort.Download" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="Applications.Sort.Upload" xml:space="preserve">
+    <value>Upload</value>
+  </data>
+  <data name="Applications.Sort.Share" xml:space="preserve">
+    <value>Aandeel</value>
+  </data>
+  <data name="Applications.Sort.Name" xml:space="preserve">
+    <value>Naam</value>
+  </data>
+  <data name="Applications.Col.App" xml:space="preserve">
+    <value>Applicatie</value>
+  </data>
+  <data name="Applications.Col.Trend" xml:space="preserve">
+    <value>Trend</value>
+  </data>
+  <data name="Applications.Detail.Title" xml:space="preserve">
+    <value>Applicatiedetails</value>
+  </data>
+  <data name="Applications.Detail.Empty" xml:space="preserve">
+    <value>Selecteer een applicatie om de verkeersverdeling, protocollen en geschiedenis te bekijken.</value>
+  </data>
+  <data name="Applications.Empty" xml:space="preserve">
+    <value>Geen toegewezen applicatieverkeer voor deze periode.</value>
+  </data>
+  <data name="Applications.State.Disabled.Title" xml:space="preserve">
+    <value>Monitoring per applicatie is uitgeschakeld</value>
+  </data>
+  <data name="Applications.State.Disabled.Body" xml:space="preserve">
+    <value>Standaard uitgeschakeld zonder enige achtergrondbelasting voor vastlegging. Schakel het indien nodig in via Instellingen → Verzameling.</value>
+  </data>
+  <data name="Applications.State.ActiveNoData.Title" xml:space="preserve">
+    <value>Monitoring actief — wachten op gegevens</value>
+  </data>
+  <data name="Applications.State.ActiveNoData.Body" xml:space="preserve">
+    <value>Er is voor deze periode nog geen toegewezen applicatieverkeer weggeschreven. Gegevens worden in het geheugen geaggregeerd voordat ze naar SQLite worden opgeslagen.</value>
+  </data>
+  <data name="Applications.State.CollectorStopped.Title" xml:space="preserve">
+    <value>Collector gestopt</value>
+  </data>
+  <data name="Applications.State.CollectorStopped.Body" xml:space="preserve">
+    <value>De zelfstandige collector draait niet. Start de verzameling in Instellingen → Verzameling om nieuw verkeer vast te leggen. Bestaande geschiedenis blijft zichtbaar.</value>
+  </data>
+  <data name="Applications.State.InsufficientPrivileges.Title" xml:space="preserve">
+    <value>Onvoldoende systeemrechten</value>
+  </data>
+  <data name="Applications.State.InsufficientPrivileges.Body" xml:space="preserve">
+    <value>Uw systeem vereist beheerdersrechten of lidmaatschap van de groep 'Gebruikers van prestatielogboeken' om verkeer per applicatie te monitoren. Octelyo wijzigt nooit automatisch systeemgroepen of beveiligingsbeleid.</value>
+  </data>
+  <data name="Applications.State.Partial.Title" xml:space="preserve">
+    <value>Gedeeltelijke metingen gedetecteerd</value>
+  </data>
+  <data name="Applications.State.Partial.Body" xml:space="preserve">
+    <value>Sommige intervallen bevatten verloren trace-gebeurtenissen of niet-geïdentificeerde kortstondige processen. Totalen worden nooit geschat of geschaald om hiaten te verbergen.</value>
+  </data>
+  <data name="Applications.State.Unavailable.Title" xml:space="preserve">
+    <value>Nog niet beschikbaar op dit platform</value>
+  </data>
+  <data name="Applications.State.Unavailable.Body" xml:space="preserve">
+    <value>Systeemeigen monitoring per applicatie voor Linux en macOS staat gepland voor latere mijlpalen.</value>
+  </data>
+  <data name="Applications.State.Error.Title" xml:space="preserve">
+    <value>Verzamelingsfout</value>
+  </data>
+  <data name="Applications.State.Error.Body" xml:space="preserve">
+    <value>Er is een fout opgetreden bij het vastleggen per applicatie: {0}</value>
+  </data>
+  <data name="Applications.Summary.Attributed" xml:space="preserve">
+    <value>Toegewezen (niet-VPN)</value>
+  </data>
+  <data name="Applications.Summary.GlobalRef" xml:space="preserve">
+    <value>Ref. fysieke interface</value>
+  </data>
+  <data name="Applications.Summary.GlobalRefHint" xml:space="preserve">
+    <value>Andere netwerklaag (bevat headers, LAN, VPN-inkapseling). Wordt nooit afgetrokken van app-verkeer.</value>
+  </data>
+  <data name="Applications.Summary.VpnSeparate" xml:space="preserve">
+    <value>VPN-tunnelproces</value>
+  </data>
+  <data name="Applications.Summary.VpnSeparateHint" xml:space="preserve">
+    <value>Afzonderlijk gevolgd om dubbeltelling van versleuteld tunnelverkeer naast applicaties te voorkomen.</value>
+  </data>
+  <data name="Applications.Summary.Unidentified" xml:space="preserve">
+    <value>Niet-geïdentificeerde processen</value>
+  </data>
+  <data name="Applications.Summary.ShareDenom" xml:space="preserve">
+    <value>Noemer voor aandeel: toegewezen niet-VPN-applicatieverkeer.</value>
+  </data>
+  <data name="Applications.ShowHidden" xml:space="preserve">
+    <value>Verborgen tonen</value>
+  </data>
+  <data name="Applications.HideButton" xml:space="preserve">
+    <value>Verbergen uit lijst</value>
+  </data>
+  <data name="Applications.UnhideButton" xml:space="preserve">
+    <value>Tonen in lijst</value>
+  </data>
+  <data name="Applications.Badge.Vpn" xml:space="preserve">
+    <value>VPN</value>
+  </data>
+  <data name="Applications.Badge.System" xml:space="preserve">
+    <value>Systeem</value>
+  </data>
+  <data name="Applications.Badge.Partial" xml:space="preserve">
+    <value>Gedeeltelijk</value>
+  </data>
+  <data name="Applications.Badge.Hidden" xml:space="preserve">
+    <value>Verborgen</value>
+  </data>
+  <data name="Applications.Badge.Unidentified" xml:space="preserve">
+    <value>Niet geïdentificeerd</value>
+  </data>
+  <data name="Applications.Detail.Protocols" xml:space="preserve">
+    <value>Protocolverdeling</value>
+  </data>
+  <data name="Applications.Detail.Tcp" xml:space="preserve">
+    <value>TCP</value>
+  </data>
+  <data name="Applications.Detail.Udp" xml:space="preserve">
+    <value>UDP</value>
+  </data>
+  <data name="Applications.Detail.LiveRate" xml:space="preserve">
+    <value>Livesnelheid</value>
+  </data>
+  <data name="Applications.Detail.History" xml:space="preserve">
+    <value>Individuele geschiedenis</value>
+  </data>
+  <data name="Applications.Detail.Executable" xml:space="preserve">
+    <value>Uitvoerbaar bestand</value>
+  </data>
+  <data name="Applications.Detail.Publisher" xml:space="preserve">
+    <value>Uitgever</value>
+  </data>
+  <data name="Applications.Export.DemoBlocked" xml:space="preserve">
+    <value>Demovoorbeeldgegevens kunnen niet als echte applicatiestatistieken worden geëxporteerd.</value>
+  </data>
+  <data name="Applications.Export.Tooltip" xml:space="preserve">
+    <value>Echte statistieken per applicatie exporteren (UTF-8, bytes)</value>
+  </data>
+  <data name="Applications.PrivacyNote" xml:space="preserve">
+    <value>Privacy: alleen procesidentiteit, richting, protocol (TCP/UDP) en aantal bytes worden lokaal bewaard. Geen URL's, DNS, externe IP's, payloads of opdrachtregels.</value>
+  </data>
+  <data name="Applications.TrendTitle" xml:space="preserve">
+    <value>Trend toegewezen verkeer (exclusief VPN-omhulsel)</value>
+  </data>
+  <data name="Applications.OpenSettings" xml:space="preserve">
+    <value>Instellingen openen</value>
+  </data>
+  <data name="Common.On" xml:space="preserve">
+    <value>Aan</value>
+  </data>
+  <data name="Common.Off" xml:space="preserve">
+    <value>Uit</value>
+  </data>
+  <data name="Apps.Category.Browser" xml:space="preserve">
+    <value>Webbrowser</value>
+  </data>
+  <data name="Apps.Category.Media" xml:space="preserve">
+    <value>Media &amp; streaming</value>
+  </data>
+  <data name="Apps.Category.Sync" xml:space="preserve">
+    <value>Bestandssynchronisatie</value>
+  </data>
+  <data name="Apps.Category.Dev" xml:space="preserve">
+    <value>Ontwikkeltools</value>
+  </data>
+  <data name="Apps.Category.Comms" xml:space="preserve">
+    <value>Communicatie</value>
+  </data>
+  <data name="Apps.Category.System" xml:space="preserve">
+    <value>Besturingssysteem</value>
+  </data>
   <!-- Budgetten -->
-  <data name="Budgets.Title" xml:space="preserve"><value>Budgetten</value></data>
-  <data name="Budgets.Subtitle" xml:space="preserve"><value>Dagelijkse, wekelijkse en maandelijkse databudgetten met lokale prognoses en drempelwaarschuwingen.</value></data>
-  <data name="Budgets.CreateButton" xml:space="preserve"><value>Budget aanmaken</value></data>
-  <data name="Budgets.CreateTooltip" xml:space="preserve"><value>Stel een aangepaste datalimiet in met drempelmeldingen.</value></data>
-  <data name="Budgets.Empty.Title" xml:space="preserve"><value>Geen budgetten geconfigureerd</value></data>
-  <data name="Budgets.Empty.Body" xml:space="preserve"><value>Octelyo maakt geen budgetten automatisch aan. Voeg een dagelijks, wekelijks of maandelijks budget toe om uw verbruik te volgen en optionele lokale meldingen te ontvangen.</value></data>
-  <data name="Budgets.Period.Daily" xml:space="preserve"><value>Dagelijks</value></data>
-  <data name="Budgets.Period.Weekly" xml:space="preserve"><value>Wekelijks</value></data>
-  <data name="Budgets.Period.Monthly" xml:space="preserve"><value>Maandelijks</value></data>
-  <data name="Budgets.Used" xml:space="preserve"><value>Verbruikt</value></data>
-  <data name="Budgets.Remaining" xml:space="preserve"><value>Resterend</value></data>
-  <data name="Budgets.Threshold" xml:space="preserve"><value>Waarschuwen bij</value></data>
-  <data name="Budgets.Forecast" xml:space="preserve"><value>Prognose</value></data>
-  <data name="Budgets.Status.Warning" xml:space="preserve"><value>Bijna bereikt</value></data>
-  <data name="Budgets.Status.Ok" xml:space="preserve"><value>Op schema</value></data>
-  <data name="Budgets.NoticeM5" xml:space="preserve"><value>Budgetbeheer, bureaubladmeldingen en de optionele widget zijn gepland voor Missie 5 (0.6.0 Alpha).</value></data>
-
+  <data name="Budgets.Title" xml:space="preserve">
+    <value>Budgetten</value>
+  </data>
+  <data name="Budgets.Subtitle" xml:space="preserve">
+    <value>Dagelijkse, wekelijkse en maandelijkse databudgetten met lokale prognoses en drempelwaarschuwingen.</value>
+  </data>
+  <data name="Budgets.CreateButton" xml:space="preserve">
+    <value>Budget aanmaken</value>
+  </data>
+  <data name="Budgets.CreateTooltip" xml:space="preserve">
+    <value>Stel een aangepaste datalimiet in met drempelmeldingen.</value>
+  </data>
+  <data name="Budgets.Empty.Title" xml:space="preserve">
+    <value>Geen budgetten geconfigureerd</value>
+  </data>
+  <data name="Budgets.Empty.Body" xml:space="preserve">
+    <value>Octelyo maakt geen budgetten automatisch aan. Voeg een dagelijks, wekelijks of maandelijks budget toe om uw verbruik te volgen en optionele lokale meldingen te ontvangen.</value>
+  </data>
+  <data name="Budgets.Period.Daily" xml:space="preserve">
+    <value>Dagelijks</value>
+  </data>
+  <data name="Budgets.Period.Weekly" xml:space="preserve">
+    <value>Wekelijks</value>
+  </data>
+  <data name="Budgets.Period.Monthly" xml:space="preserve">
+    <value>Maandelijks</value>
+  </data>
+  <data name="Budgets.Used" xml:space="preserve">
+    <value>Verbruikt</value>
+  </data>
+  <data name="Budgets.Remaining" xml:space="preserve">
+    <value>Resterend</value>
+  </data>
+  <data name="Budgets.Threshold" xml:space="preserve">
+    <value>Waarschuwen bij</value>
+  </data>
+  <data name="Budgets.Forecast" xml:space="preserve">
+    <value>Prognose</value>
+  </data>
+  <data name="Budgets.Status.Warning" xml:space="preserve">
+    <value>Bijna bereikt</value>
+  </data>
+  <data name="Budgets.Status.Ok" xml:space="preserve">
+    <value>Op schema</value>
+  </data>
+  <data name="Budgets.NoticeM5" xml:space="preserve">
+    <value>Budgetbeheer, bureaubladmeldingen en de optionele widget zijn gepland voor Missie 5 (0.6.0 Alpha).</value>
+  </data>
   <!-- Instellingen -->
-  <data name="Settings.Title" xml:space="preserve"><value>Instellingen</value></data>
-  <data name="Settings.Subtitle" xml:space="preserve"><value>Pas weergave, taal, verzamelingsbeheer en lokale gegevensdiagnostiek aan.</value></data>
-  <data name="Settings.Cat.Appearance" xml:space="preserve"><value>Weergave</value></data>
-  <data name="Settings.Cat.General" xml:space="preserve"><value>Algemeen</value></data>
-  <data name="Settings.Cat.Collection" xml:space="preserve"><value>Verzameling</value></data>
-  <data name="Settings.Cat.Data" xml:space="preserve"><value>Gegevens</value></data>
-  <data name="Settings.Cat.About" xml:space="preserve"><value>Over</value></data>
-
-  <data name="Settings.Theme.Label" xml:space="preserve"><value>Thema</value></data>
-  <data name="Settings.Theme.System" xml:space="preserve"><value>Systeem</value></data>
-  <data name="Settings.Theme.Light" xml:space="preserve"><value>Licht</value></data>
-  <data name="Settings.Theme.Dark" xml:space="preserve"><value>Donker</value></data>
-  <data name="Settings.Palette.Label" xml:space="preserve"><value>Accentpalet</value></data>
-  <data name="Settings.Palette.Note" xml:space="preserve"><value>Paletkleuren zijn onafhankelijk van de lichte/donkere modus. Het officiële Octelyo-logo behoudt altijd zijn merkkleuren.</value></data>
-  <data name="Settings.Palette.TurquoiseIndigo" xml:space="preserve"><value>Turkoois &amp; Indigo (standaard)</value></data>
-  <data name="Settings.Palette.Indigo" xml:space="preserve"><value>Indigo</value></data>
-  <data name="Settings.Palette.Blue" xml:space="preserve"><value>Blauw</value></data>
-  <data name="Settings.Palette.Emerald" xml:space="preserve"><value>Smaragd</value></data>
-  <data name="Settings.Navigation.Label" xml:space="preserve"><value>Indeling zijbalk</value></data>
-  <data name="Settings.Navigation.Expanded" xml:space="preserve"><value>Uitgevouwen</value></data>
-  <data name="Settings.Navigation.Compact" xml:space="preserve"><value>Compact (pictogrammen)</value></data>
-  <data name="Settings.ReduceAnimations.Label" xml:space="preserve"><value>Animaties verminderen</value></data>
-  <data name="Settings.ReduceAnimations.Desc" xml:space="preserve"><value>Beperk bewegingsovergangen voor meer rust en minder systeembelasting.</value></data>
-
-  <data name="Settings.Language.Label" xml:space="preserve"><value>Taal</value></data>
-  <data name="Settings.Language.Note" xml:space="preserve"><value>Er zijn 15 talen volledig offline beschikbaar. Engels wordt automatisch als terugvaltaal gebruikt als een zin ontbreekt.</value></data>
-  <data name="Settings.LocalePreview.Label" xml:space="preserve"><value>Voorbeeld regionale notatie</value></data>
-  <data name="Settings.AutoUnits.Label" xml:space="preserve"><value>Automatische eenheden</value></data>
-  <data name="Settings.AutoUnits.Desc" xml:space="preserve"><value>Waarden automatisch schalen naar de meest geschikte grootteorde.</value></data>
-  <data name="Settings.UnitSystem.Label" xml:space="preserve"><value>Eenhedenstelsel</value></data>
-  <data name="Settings.UnitSystem.Binary" xml:space="preserve"><value>Binair (IEC: KiB, MiB, GiB)</value></data>
-  <data name="Settings.UnitSystem.Decimal" xml:space="preserve"><value>Decimaal (SI: KB, MB, GB)</value></data>
-  <data name="Settings.UseBits.Label" xml:space="preserve"><value>Snelheden weergeven in bits per seconde</value></data>
-  <data name="Settings.UseBits.Desc" xml:space="preserve"><value>Toont bit/s, kbit/s, Mbit/s, Gbit/s in plaats van snelheden in bytes (haalt MiB/s en Mbit/s nooit door elkaar).</value></data>
-  <data name="Settings.AutoStart.Label" xml:space="preserve"><value>Starten bij aanmelden (gepland)</value></data>
-  <data name="Settings.AutoStart.Desc" xml:space="preserve"><value>Automatisch starten met uw sessie is nog niet beschikbaar in deze voorvertoning.</value></data>
-  <data name="Settings.Updates.Label" xml:space="preserve"><value>Controleren op updates (gepland)</value></data>
-  <data name="Settings.Updates.Desc" xml:space="preserve"><value>In deze voorvertoning worden geen updateverzoeken via het netwerk verzonden. Automatische installatie blijft uitgeschakeld.</value></data>
-  <data name="Settings.Widget.Label" xml:space="preserve"><value>Bureaubladwidget</value></data>
-  <data name="Settings.Widget.Desc" xml:space="preserve"><value>Optionele compacte verkeerswidget — standaard uitgeschakeld.</value></data>
-  <data name="Settings.ReopenOnboarding" xml:space="preserve"><value>Eerste-stappengids opnieuw bekijken</value></data>
-
-  <data name="Settings.Collection.StatusLabel" xml:space="preserve"><value>Achtergrond-collector</value></data>
-  <data name="Settings.Collection.StatusBody" xml:space="preserve"><value>De zelfstandige collector blijft op de achtergrond opnemen wanneer u het venster sluit, zolang verzameling is ingeschakeld. Uitschakelen stopt de verzameling met behoud van alle historische gegevens.</value></data>
-  <data name="Settings.Collection.EnableLabel" xml:space="preserve"><value>Continue lokale verzameling inschakelen</value></data>
-  <data name="Settings.Collection.EnableDesc" xml:space="preserve"><value>Legt elke minuut lokaal de bytetellers per interface vast. Uitschakelen behoudt de bestaande geschiedenis.</value></data>
-  <data name="Settings.Collection.SampleNow" xml:space="preserve"><value>Nu verzamelen</value></data>
-  <data name="Settings.Collection.PerAppLabel" xml:space="preserve"><value>Monitoring per applicatie</value></data>
-  <data name="Settings.Collection.PerAppDesc" xml:space="preserve"><value>Standaard uitgeschakeld. Meet lokaal het verkeer per applicatie zonder aangepast stuurprogramma en zonder URL's, IP-adressen of DNS-query's vast te leggen. Vereist beheerdersrechten of de groep 'Gebruikers van prestatielogboeken'.</value></data>
-  <data name="Settings.Collection.PerAppToggledOn" xml:space="preserve"><value>Monitoring per applicatie ingeschakeld in instellingen.</value></data>
-  <data name="Settings.Collection.PerAppToggledOff" xml:space="preserve"><value>Monitoring per applicatie uitgeschakeld. Historische gegevens zijn behouden.</value></data>
-  <data name="Settings.Collection.AuthorizedLabel" xml:space="preserve"><value>Verzameling geautoriseerd</value></data>
-  <data name="Settings.Collection.ActiveCollectorLabel" xml:space="preserve"><value>Actieve collector</value></data>
-  <data name="Settings.Collection.ConsentLabel" xml:space="preserve"><value>Toestemmingsstatus</value></data>
-  <data name="Settings.Collection.ConsentPending" xml:space="preserve"><value>Niet verleend — Octelyo start nooit een continue verzameling zonder uw bevestiging.</value></data>
-  <data name="Settings.Collection.ConsentGranted" xml:space="preserve"><value>Verleend — de zelfstandige collector draait lokaal en blijft actief na het sluiten van het venster.</value></data>
-  <data name="Settings.Collection.Diagnostics" xml:space="preserve"><value>Collectordiagnostiek</value></data>
-  <data name="Settings.Collection.InterfacesTitle" xml:space="preserve"><value>Netwerkinterfaces &amp; voorkoming van dubbeltelling</value></data>
-  <data name="Settings.Collection.InterfacesNote" xml:space="preserve"><value>Standaard telt Octelyo alleen fysieke adapters (Ethernet, Wi-Fi), zodat VPN-tunnels en virtuele switches niet dubbel worden geteld. Fysieke tellers bevatten wel LAN-verkeer en VPN-overhead.</value></data>
-  <data name="Settings.Collection.ManualMode" xml:space="preserve"><value>Handmatige interfaceselectie (geavanceerd)</value></data>
-  <data name="Settings.Collection.Included" xml:space="preserve"><value>Opgenomen</value></data>
-  <data name="Settings.Collection.Excluded" xml:space="preserve"><value>Uitgesloten</value></data>
-  <data name="Interface.Reason.included_physical" xml:space="preserve"><value>Fysieke adapter — automatisch opgenomen om dubbeltelling te voorkomen</value></data>
-  <data name="Interface.Reason.included_manual" xml:space="preserve"><value>Opgenomen via handmatige selectie</value></data>
-  <data name="Interface.Reason.excluded_loopback" xml:space="preserve"><value>Uitgesloten — lokaal loopback-verkeer (intern op deze pc)</value></data>
-  <data name="Interface.Reason.excluded_vpn" xml:space="preserve"><value>Uitgesloten — VPN-/tunnelverkeer wordt al op de fysieke adapter geteld</value></data>
-  <data name="Interface.Reason.excluded_hypervisor" xml:space="preserve"><value>Uitgesloten — virtuele switch (Hyper-V / WSL / VM)</value></data>
-  <data name="Interface.Reason.excluded_virtual" xml:space="preserve"><value>Uitgesloten — virtuele of niet-fysieke interface</value></data>
-  <data name="Interface.Reason.excluded_manual" xml:space="preserve"><value>Uitgesloten via handmatige selectie</value></data>
-  <data name="Interface.Reason.excluded_other" xml:space="preserve"><value>Uitgesloten — niet geselecteerd als primaire fysieke interface</value></data>
-  <data name="Interface.Class.Physical" xml:space="preserve"><value>Fysiek</value></data>
-  <data name="Interface.Class.VirtualVpn" xml:space="preserve"><value>VPN</value></data>
-  <data name="Interface.Class.VirtualHypervisor" xml:space="preserve"><value>Virtuele switch</value></data>
-  <data name="Interface.Class.Loopback" xml:space="preserve"><value>Loopback</value></data>
-  <data name="Interface.Class.VirtualOther" xml:space="preserve"><value>Virtueel</value></data>
-
-  <data name="Settings.DataDir.Label" xml:space="preserve"><value>Gegevensmap</value></data>
-  <data name="Settings.Data.DbPath" xml:space="preserve"><value>Databasebestand</value></data>
-  <data name="Settings.Data.DbStats" xml:space="preserve"><value>Databaseoverzicht</value></data>
-  <data name="Settings.Data.DbStatsValue" xml:space="preserve"><value>{0} · {1} interface(s) · {2} minuutrecord(s)</value></data>
-  <data name="Settings.Data.CheckIntegrity" xml:space="preserve"><value>Integriteit controleren</value></data>
-  <data name="Settings.Data.IntegrityOk" xml:space="preserve"><value>Integriteitscontrole van de database geslaagd (ok).</value></data>
-  <data name="Settings.Data.IntegrityFailed" xml:space="preserve"><value>Integriteitscontrole heeft problemen gemeld: {0}</value></data>
-  <data name="Settings.Data.Retention" xml:space="preserve"><value>Bewaartijdstrategie</value></data>
-  <data name="Settings.Data.RetentionValue" xml:space="preserve"><value>Minuutdetails worden {0} dagen bewaard (dekt 48u-minuutweergave en 90d-uursommen); dagarchieven blijven onbeperkt bewaard.</value></data>
-  <data name="Settings.Data.BackupNote" xml:space="preserve"><value>Octelyo slaat zijn databases afzonderlijk van OctetLedger op. Beschadigde databases worden nooit automatisch verwijderd. Gebruik onderstaande volledige ZIP-back-ups voor veilige archivering en herstel.</value></data>
-  <data name="Settings.Data.DemoNote" xml:space="preserve"><value>Het demovoorbeeld gebruikt alleen deterministische gegevens in het geheugen en schrijft nooit naar uw SQLite-database.</value></data>
-  <data name="Settings.Data.ImportTitle" xml:space="preserve"><value>OctetLedger-geschiedenis importeren (kopie of fixture)</value></data>
-  <data name="Settings.Data.ImportNote" xml:space="preserve"><value>Opent het geselecteerde bestand alleen-lezen, detecteert exacte duplicaten en dubbelzinnige overlappingen, maakt een back-up van octelyo.db en importeert atomair zonder dubbeltelling.</value></data>
-  <data name="Settings.Data.ImportPickButton" xml:space="preserve"><value>Databasekopie selecteren…</value></data>
-  <data name="Settings.Data.ImportConfirmButton" xml:space="preserve"><value>Atomaire import bevestigen</value></data>
-  <data name="Settings.Data.ImportCancelButton" xml:space="preserve"><value>Annuleren</value></data>
-  <data name="Settings.Data.ImportSuccess" xml:space="preserve"><value>Import voltooid: {0} minuut/minuten, {1} dag(en) geïmporteerd; {2} duplicaat/duplicaten en {3} dubbelzinnige rij(en) overgeslagen.</value></data>
-  <data name="Settings.Data.ImportFailed" xml:space="preserve"><value>Import mislukt (database behouden): {0}</value></data>
-
-  <data name="Settings.About.Desc" xml:space="preserve"><value>Gratis, open-source en platformonafhankelijke lokale netwerkverkeermonitor, ontworpen voor helderheid en privacy.</value></data>
-  <data name="Settings.Engine.Label" xml:space="preserve"><value>Gedeelde engine</value></data>
-  <data name="Settings.About.LicenseLabel" xml:space="preserve"><value>Licentie</value></data>
-  <data name="Settings.About.LicenseValue" xml:space="preserve"><value>GNU General Public License v3.0 (GPL-3.0)</value></data>
-  <data name="Settings.About.PrivacyLabel" xml:space="preserve"><value>Privacygarantie</value></data>
-  <data name="Settings.About.PrivacyValue" xml:space="preserve"><value>100% lokale verwerking · Geen telemetrie · Geen advertenties · Geen accounts · Geen clouddiensten</value></data>
-  <data name="Settings.About.ThirdPartyLabel" xml:space="preserve"><value>Componenten van derden</value></data>
-  <data name="Settings.About.ThirdPartyValue" xml:space="preserve"><value>OctetLedger.Core (MIT), Avalonia UI (MIT), CommunityToolkit.Mvvm (MIT), Microsoft.Data.Sqlite (MIT), SQLitePCLRaw (Apache-2.0). Volledige vermeldingen in THIRD_PARTY_NOTICES.md.</value></data>
-
+  <data name="Settings.Title" xml:space="preserve">
+    <value>Instellingen</value>
+  </data>
+  <data name="Settings.Subtitle" xml:space="preserve">
+    <value>Pas weergave, taal, verzamelingsbeheer en lokale gegevensdiagnostiek aan.</value>
+  </data>
+  <data name="Settings.Cat.Appearance" xml:space="preserve">
+    <value>Weergave</value>
+  </data>
+  <data name="Settings.Cat.General" xml:space="preserve">
+    <value>Algemeen</value>
+  </data>
+  <data name="Settings.Cat.Collection" xml:space="preserve">
+    <value>Verzameling</value>
+  </data>
+  <data name="Settings.Cat.Data" xml:space="preserve">
+    <value>Gegevens</value>
+  </data>
+  <data name="Settings.Cat.About" xml:space="preserve">
+    <value>Over</value>
+  </data>
+  <data name="Settings.Theme.Label" xml:space="preserve">
+    <value>Thema</value>
+  </data>
+  <data name="Settings.Theme.System" xml:space="preserve">
+    <value>Systeem</value>
+  </data>
+  <data name="Settings.Theme.Light" xml:space="preserve">
+    <value>Licht</value>
+  </data>
+  <data name="Settings.Theme.Dark" xml:space="preserve">
+    <value>Donker</value>
+  </data>
+  <data name="Settings.Palette.Label" xml:space="preserve">
+    <value>Accentpalet</value>
+  </data>
+  <data name="Settings.Palette.Note" xml:space="preserve">
+    <value>Paletkleuren zijn onafhankelijk van de lichte/donkere modus. Het officiële Octelyo-logo behoudt altijd zijn merkkleuren.</value>
+  </data>
+  <data name="Settings.Palette.TurquoiseIndigo" xml:space="preserve">
+    <value>Turkoois &amp; Indigo (standaard)</value>
+  </data>
+  <data name="Settings.Palette.Indigo" xml:space="preserve">
+    <value>Indigo</value>
+  </data>
+  <data name="Settings.Palette.Blue" xml:space="preserve">
+    <value>Blauw</value>
+  </data>
+  <data name="Settings.Palette.Emerald" xml:space="preserve">
+    <value>Smaragd</value>
+  </data>
+  <data name="Settings.Navigation.Label" xml:space="preserve">
+    <value>Indeling zijbalk</value>
+  </data>
+  <data name="Settings.Navigation.Expanded" xml:space="preserve">
+    <value>Uitgevouwen</value>
+  </data>
+  <data name="Settings.Navigation.Compact" xml:space="preserve">
+    <value>Compact (pictogrammen)</value>
+  </data>
+  <data name="Settings.ReduceAnimations.Label" xml:space="preserve">
+    <value>Animaties verminderen</value>
+  </data>
+  <data name="Settings.ReduceAnimations.Desc" xml:space="preserve">
+    <value>Beperk bewegingsovergangen voor meer rust en minder systeembelasting.</value>
+  </data>
+  <data name="Settings.Language.Label" xml:space="preserve">
+    <value>Taal</value>
+  </data>
+  <data name="Settings.Language.Note" xml:space="preserve">
+    <value>Er zijn 15 talen volledig offline beschikbaar. Engels wordt automatisch als terugvaltaal gebruikt als een zin ontbreekt.</value>
+  </data>
+  <data name="Settings.LocalePreview.Label" xml:space="preserve">
+    <value>Voorbeeld regionale notatie</value>
+  </data>
+  <data name="Settings.AutoUnits.Label" xml:space="preserve">
+    <value>Automatische eenheden</value>
+  </data>
+  <data name="Settings.AutoUnits.Desc" xml:space="preserve">
+    <value>Waarden automatisch schalen naar de meest geschikte grootteorde.</value>
+  </data>
+  <data name="Settings.UnitSystem.Label" xml:space="preserve">
+    <value>Eenhedenstelsel</value>
+  </data>
+  <data name="Settings.UnitSystem.Binary" xml:space="preserve">
+    <value>Binair (IEC: KiB, MiB, GiB)</value>
+  </data>
+  <data name="Settings.UnitSystem.Decimal" xml:space="preserve">
+    <value>Decimaal (SI: KB, MB, GB)</value>
+  </data>
+  <data name="Settings.UseBits.Label" xml:space="preserve">
+    <value>Snelheden weergeven in bits per seconde</value>
+  </data>
+  <data name="Settings.UseBits.Desc" xml:space="preserve">
+    <value>Toont bit/s, kbit/s, Mbit/s, Gbit/s in plaats van snelheden in bytes (haalt MiB/s en Mbit/s nooit door elkaar).</value>
+  </data>
+  <data name="Settings.AutoStart.Label" xml:space="preserve">
+    <value>Collector starten bij aanmelden</value>
+  </data>
+  <data name="Settings.AutoStart.Desc" xml:space="preserve">
+    <value>Start alleen de achtergrondcollector voor de huidige gebruiker (geen hoofdvenster, geen beheerdersrechten).</value>
+  </data>
+  <data name="Settings.Updates.Label" xml:space="preserve">
+    <value>Controleren op updates (gepland)</value>
+  </data>
+  <data name="Settings.Updates.Desc" xml:space="preserve">
+    <value>In deze voorvertoning worden geen updateverzoeken via het netwerk verzonden. Automatische installatie blijft uitgeschakeld.</value>
+  </data>
+  <data name="Settings.Widget.Label" xml:space="preserve">
+    <value>Bureaubladwidget</value>
+  </data>
+  <data name="Settings.Widget.Desc" xml:space="preserve">
+    <value>Optionele compacte verkeerswidget — standaard uitgeschakeld.</value>
+  </data>
+  <data name="Settings.ReopenOnboarding" xml:space="preserve">
+    <value>Eerste-stappengids opnieuw bekijken</value>
+  </data>
+  <data name="Settings.Collection.StatusLabel" xml:space="preserve">
+    <value>Achtergrond-collector</value>
+  </data>
+  <data name="Settings.Collection.StatusBody" xml:space="preserve">
+    <value>De zelfstandige collector blijft op de achtergrond opnemen wanneer u het venster sluit, zolang verzameling is ingeschakeld. Uitschakelen stopt de verzameling met behoud van alle historische gegevens.</value>
+  </data>
+  <data name="Settings.Collection.EnableLabel" xml:space="preserve">
+    <value>Continue lokale verzameling inschakelen</value>
+  </data>
+  <data name="Settings.Collection.EnableDesc" xml:space="preserve">
+    <value>Legt elke minuut lokaal de bytetellers per interface vast. Uitschakelen behoudt de bestaande geschiedenis.</value>
+  </data>
+  <data name="Settings.Collection.SampleNow" xml:space="preserve">
+    <value>Nu verzamelen</value>
+  </data>
+  <data name="Settings.Collection.PerAppLabel" xml:space="preserve">
+    <value>Monitoring per applicatie</value>
+  </data>
+  <data name="Settings.Collection.PerAppDesc" xml:space="preserve">
+    <value>Standaard uitgeschakeld. Meet lokaal het verkeer per applicatie zonder aangepast stuurprogramma en zonder URL's, IP-adressen of DNS-query's vast te leggen. Vereist beheerdersrechten of de groep 'Gebruikers van prestatielogboeken'.</value>
+  </data>
+  <data name="Settings.Collection.PerAppToggledOn" xml:space="preserve">
+    <value>Monitoring per applicatie ingeschakeld in instellingen.</value>
+  </data>
+  <data name="Settings.Collection.PerAppToggledOff" xml:space="preserve">
+    <value>Monitoring per applicatie uitgeschakeld. Historische gegevens zijn behouden.</value>
+  </data>
+  <data name="Settings.Collection.AuthorizedLabel" xml:space="preserve">
+    <value>Verzameling geautoriseerd</value>
+  </data>
+  <data name="Settings.Collection.ActiveCollectorLabel" xml:space="preserve">
+    <value>Actieve collector</value>
+  </data>
+  <data name="Settings.Collection.ConsentLabel" xml:space="preserve">
+    <value>Toestemmingsstatus</value>
+  </data>
+  <data name="Settings.Collection.ConsentPending" xml:space="preserve">
+    <value>Niet verleend — Octelyo start nooit een continue verzameling zonder uw bevestiging.</value>
+  </data>
+  <data name="Settings.Collection.ConsentGranted" xml:space="preserve">
+    <value>Verleend — de zelfstandige collector draait lokaal en blijft actief na het sluiten van het venster.</value>
+  </data>
+  <data name="Settings.Collection.Diagnostics" xml:space="preserve">
+    <value>Collectordiagnostiek</value>
+  </data>
+  <data name="Settings.Collection.InterfacesTitle" xml:space="preserve">
+    <value>Netwerkinterfaces &amp; voorkoming van dubbeltelling</value>
+  </data>
+  <data name="Settings.Collection.InterfacesNote" xml:space="preserve">
+    <value>Standaard telt Octelyo alleen fysieke adapters (Ethernet, Wi-Fi), zodat VPN-tunnels en virtuele switches niet dubbel worden geteld. Fysieke tellers bevatten wel LAN-verkeer en VPN-overhead.</value>
+  </data>
+  <data name="Settings.Collection.ManualMode" xml:space="preserve">
+    <value>Handmatige interfaceselectie (geavanceerd)</value>
+  </data>
+  <data name="Settings.Collection.Included" xml:space="preserve">
+    <value>Opgenomen</value>
+  </data>
+  <data name="Settings.Collection.Excluded" xml:space="preserve">
+    <value>Uitgesloten</value>
+  </data>
+  <data name="Interface.Reason.included_physical" xml:space="preserve">
+    <value>Fysieke adapter — automatisch opgenomen om dubbeltelling te voorkomen</value>
+  </data>
+  <data name="Interface.Reason.included_manual" xml:space="preserve">
+    <value>Opgenomen via handmatige selectie</value>
+  </data>
+  <data name="Interface.Reason.excluded_loopback" xml:space="preserve">
+    <value>Uitgesloten — lokaal loopback-verkeer (intern op deze pc)</value>
+  </data>
+  <data name="Interface.Reason.excluded_vpn" xml:space="preserve">
+    <value>Uitgesloten — VPN-/tunnelverkeer wordt al op de fysieke adapter geteld</value>
+  </data>
+  <data name="Interface.Reason.excluded_hypervisor" xml:space="preserve">
+    <value>Uitgesloten — virtuele switch (Hyper-V / WSL / VM)</value>
+  </data>
+  <data name="Interface.Reason.excluded_virtual" xml:space="preserve">
+    <value>Uitgesloten — virtuele of niet-fysieke interface</value>
+  </data>
+  <data name="Interface.Reason.excluded_manual" xml:space="preserve">
+    <value>Uitgesloten via handmatige selectie</value>
+  </data>
+  <data name="Interface.Reason.excluded_other" xml:space="preserve">
+    <value>Uitgesloten — niet geselecteerd als primaire fysieke interface</value>
+  </data>
+  <data name="Interface.Class.Physical" xml:space="preserve">
+    <value>Fysiek</value>
+  </data>
+  <data name="Interface.Class.VirtualVpn" xml:space="preserve">
+    <value>VPN</value>
+  </data>
+  <data name="Interface.Class.VirtualHypervisor" xml:space="preserve">
+    <value>Virtuele switch</value>
+  </data>
+  <data name="Interface.Class.Loopback" xml:space="preserve">
+    <value>Loopback</value>
+  </data>
+  <data name="Interface.Class.VirtualOther" xml:space="preserve">
+    <value>Virtueel</value>
+  </data>
+  <data name="Settings.DataDir.Label" xml:space="preserve">
+    <value>Gegevensmap</value>
+  </data>
+  <data name="Settings.Data.DbPath" xml:space="preserve">
+    <value>Databasebestand</value>
+  </data>
+  <data name="Settings.Data.DbStats" xml:space="preserve">
+    <value>Databaseoverzicht</value>
+  </data>
+  <data name="Settings.Data.DbStatsValue" xml:space="preserve">
+    <value>{0} · {1} interface(s) · {2} minuutrecord(s)</value>
+  </data>
+  <data name="Settings.Data.CheckIntegrity" xml:space="preserve">
+    <value>Integriteit controleren</value>
+  </data>
+  <data name="Settings.Data.IntegrityOk" xml:space="preserve">
+    <value>Integriteitscontrole van de database geslaagd (ok).</value>
+  </data>
+  <data name="Settings.Data.IntegrityFailed" xml:space="preserve">
+    <value>Integriteitscontrole heeft problemen gemeld: {0}</value>
+  </data>
+  <data name="Settings.Data.Retention" xml:space="preserve">
+    <value>Bewaartijdstrategie</value>
+  </data>
+  <data name="Settings.Data.RetentionValue" xml:space="preserve">
+    <value>Minuutdetails worden {0} dagen bewaard (dekt 48u-minuutweergave en 90d-uursommen); dagarchieven blijven onbeperkt bewaard.</value>
+  </data>
+  <data name="Settings.Data.BackupNote" xml:space="preserve">
+    <value>Octelyo slaat zijn databases afzonderlijk van OctetLedger op. Beschadigde databases worden nooit automatisch verwijderd. Gebruik onderstaande volledige ZIP-back-ups voor veilige archivering en herstel.</value>
+  </data>
+  <data name="Settings.Data.DemoNote" xml:space="preserve">
+    <value>Het demovoorbeeld gebruikt alleen deterministische gegevens in het geheugen en schrijft nooit naar uw SQLite-database.</value>
+  </data>
+  <data name="Settings.Data.ImportTitle" xml:space="preserve">
+    <value>OctetLedger-geschiedenis importeren (kopie of fixture)</value>
+  </data>
+  <data name="Settings.Data.ImportNote" xml:space="preserve">
+    <value>Opent het geselecteerde bestand alleen-lezen, detecteert exacte duplicaten en dubbelzinnige overlappingen, maakt een back-up van octelyo.db en importeert atomair zonder dubbeltelling.</value>
+  </data>
+  <data name="Settings.Data.ImportPickButton" xml:space="preserve">
+    <value>Databasekopie selecteren…</value>
+  </data>
+  <data name="Settings.Data.ImportConfirmButton" xml:space="preserve">
+    <value>Atomaire import bevestigen</value>
+  </data>
+  <data name="Settings.Data.ImportCancelButton" xml:space="preserve">
+    <value>Annuleren</value>
+  </data>
+  <data name="Settings.Data.ImportSuccess" xml:space="preserve">
+    <value>Import voltooid: {0} minuut/minuten, {1} dag(en) geïmporteerd; {2} duplicaat/duplicaten en {3} dubbelzinnige rij(en) overgeslagen.</value>
+  </data>
+  <data name="Settings.Data.ImportFailed" xml:space="preserve">
+    <value>Import mislukt (database behouden): {0}</value>
+  </data>
+  <data name="Settings.About.Desc" xml:space="preserve">
+    <value>Gratis, open-source en platformonafhankelijke lokale netwerkverkeermonitor, ontworpen voor helderheid en privacy.</value>
+  </data>
+  <data name="Settings.Engine.Label" xml:space="preserve">
+    <value>Gedeelde engine</value>
+  </data>
+  <data name="Settings.About.LicenseLabel" xml:space="preserve">
+    <value>Licentie</value>
+  </data>
+  <data name="Settings.About.LicenseValue" xml:space="preserve">
+    <value>GNU General Public License v3.0 (GPL-3.0)</value>
+  </data>
+  <data name="Settings.About.PrivacyLabel" xml:space="preserve">
+    <value>Privacygarantie</value>
+  </data>
+  <data name="Settings.About.PrivacyValue" xml:space="preserve">
+    <value>100% lokale verwerking · Geen telemetrie · Geen advertenties · Geen accounts · Geen clouddiensten</value>
+  </data>
+  <data name="Settings.About.ThirdPartyLabel" xml:space="preserve">
+    <value>Componenten van derden</value>
+  </data>
+  <data name="Settings.About.ThirdPartyValue" xml:space="preserve">
+    <value>OctetLedger.Core (MIT), Avalonia UI (MIT), CommunityToolkit.Mvvm (MIT), Microsoft.Data.Sqlite (MIT), SQLitePCLRaw (Apache-2.0). Volledige vermeldingen in THIRD_PARTY_NOTICES.md.</value>
+  </data>
   <!-- Eerste keer opstarten -->
-  <data name="Onboarding.Title" xml:space="preserve"><value>Welkom bij Octelyo</value></data>
-  <data name="Onboarding.Subtitle" xml:space="preserve"><value>Privé lokaal netwerkbeheer — geen telemetrie, geen accounts, geen cloud. Controleer hieronder uw eerste voorkeuren.</value></data>
-  <data name="Onboarding.Opt.Language" xml:space="preserve"><value>Gedetecteerde taal</value></data>
-  <data name="Onboarding.Opt.Theme" xml:space="preserve"><value>Thema (standaard Systeem)</value></data>
-  <data name="Onboarding.Opt.Collection" xml:space="preserve"><value>Lokale verzameling van netwerkverkeer autoriseren (alleen bytes per interface — geen URL's, geen pakketinhoud, 100% lokaal)</value></data>
-  <data name="Onboarding.Opt.CollectionExplain" xml:space="preserve"><value>Niets start voordat u bevestigt. Als u het venster sluit, blijft de zelfstandige collector actief indien geautoriseerd; later uitschakelen behoudt uw geschiedenis.</value></data>
-  <data name="Onboarding.Opt.AutoStart" xml:space="preserve"><value>Starten bij aanmelden (gepland — niet ingeschakeld)</value></data>
-  <data name="Onboarding.Opt.Updates" xml:space="preserve"><value>Controleren op updates (gepland — niet ingeschakeld)</value></data>
-  <data name="Onboarding.DefaultsNote" xml:space="preserve"><value>Standaard uitgeschakeld: monitoring per app, bureaubladwidget, vooringestelde budgetten (geen), automatisch opstarten, automatische updates en telemetrie (bestaat niet).</value></data>
-  <data name="Onboarding.Action.Skip" xml:space="preserve"><value>Later beslissen</value></data>
-  <data name="Onboarding.Action.Save" xml:space="preserve"><value>Voorkeuren bevestigen</value></data>
-  <data name="Onboarding.SavedNotice" xml:space="preserve"><value>Voorkeuren lokaal opgeslagen. Toestemming voor verzameling bijgewerkt.</value></data>
-  <data name="Onboarding.SavedWithStart" xml:space="preserve"><value>Voorkeuren opgeslagen en lokale collector gestart.</value></data>
-  <data name="Onboarding.SavedWithoutStart" xml:space="preserve"><value>Voorkeuren opgeslagen. Lokale verzameling blijft gestopt.</value></data>
-  <data name="Settings.Collection.ToggledOn" xml:space="preserve"><value>Lokale collector gestart.</value></data>
-  <data name="Settings.Collection.ToggledOff" xml:space="preserve"><value>Lokale verzameling gestoppt. Bestaande geschiedenis is behouden.</value></data>
-  <data name="Settings.Collection.StartFailed" xml:space="preserve"><value>Kon het zelfstandige collector-uitvoerbare bestand niet starten.</value></data>
-
+  <data name="Onboarding.Title" xml:space="preserve">
+    <value>Welkom bij Octelyo</value>
+  </data>
+  <data name="Onboarding.Subtitle" xml:space="preserve">
+    <value>Privé lokaal netwerkbeheer — geen telemetrie, geen accounts, geen cloud. Controleer hieronder uw eerste voorkeuren.</value>
+  </data>
+  <data name="Onboarding.Opt.Language" xml:space="preserve">
+    <value>Gedetecteerde taal</value>
+  </data>
+  <data name="Onboarding.Opt.Theme" xml:space="preserve">
+    <value>Thema (standaard Systeem)</value>
+  </data>
+  <data name="Onboarding.Opt.Collection" xml:space="preserve">
+    <value>Lokale verzameling van netwerkverkeer autoriseren (alleen bytes per interface — geen URL's, geen pakketinhoud, 100% lokaal)</value>
+  </data>
+  <data name="Onboarding.Opt.CollectionExplain" xml:space="preserve">
+    <value>Niets start voordat u bevestigt. Als u het venster sluit, blijft de zelfstandige collector actief indien geautoriseerd; later uitschakelen behoudt uw geschiedenis.</value>
+  </data>
+  <data name="Onboarding.Opt.AutoStart" xml:space="preserve">
+    <value>Collector automatisch starten bij aanmelden</value>
+  </data>
+  <data name="Onboarding.Opt.Updates" xml:space="preserve">
+    <value>Controleren op updates (gepland — niet ingeschakeld)</value>
+  </data>
+  <data name="Onboarding.DefaultsNote" xml:space="preserve">
+    <value>Standaard uitgeschakeld: monitoring per app, bureaubladwidget, vooringestelde budgetten (geen), automatisch opstarten, automatische updates en telemetrie (bestaat niet).</value>
+  </data>
+  <data name="Onboarding.Action.Skip" xml:space="preserve">
+    <value>Later beslissen</value>
+  </data>
+  <data name="Onboarding.Action.Save" xml:space="preserve">
+    <value>Voorkeuren bevestigen</value>
+  </data>
+  <data name="Onboarding.SavedNotice" xml:space="preserve">
+    <value>Voorkeuren lokaal opgeslagen. Toestemming voor verzameling bijgewerkt.</value>
+  </data>
+  <data name="Onboarding.SavedWithStart" xml:space="preserve">
+    <value>Voorkeuren opgeslagen en lokale collector gestart.</value>
+  </data>
+  <data name="Onboarding.SavedWithoutStart" xml:space="preserve">
+    <value>Voorkeuren opgeslagen. Lokale verzameling blijft gestopt.</value>
+  </data>
+  <data name="Settings.Collection.ToggledOn" xml:space="preserve">
+    <value>Lokale collector gestart.</value>
+  </data>
+  <data name="Settings.Collection.ToggledOff" xml:space="preserve">
+    <value>Lokale verzameling gestoppt. Bestaande geschiedenis is behouden.</value>
+  </data>
+  <data name="Settings.Collection.StartFailed" xml:space="preserve">
+    <value>Kon het zelfstandige collector-uitvoerbare bestand niet starten.</value>
+  </data>
   <!-- M5: Budgetten, prognoses, meldingen & bureaubladwidget -->
-  <data name="Budgets.EditButton" xml:space="preserve"><value>Bewerken</value></data>
-  <data name="Budgets.DeleteButton" xml:space="preserve"><value>Verwijderen</value></data>
-  <data name="Budgets.EnableLabel" xml:space="preserve"><value>Hervatten</value></data>
-  <data name="Budgets.DisableLabel" xml:space="preserve"><value>Pauzeren</value></data>
-  <data name="Budgets.SaveButton" xml:space="preserve"><value>Budget opslaan</value></data>
-  <data name="Budgets.CancelButton" xml:space="preserve"><value>Annuleren</value></data>
-  <data name="Budgets.Form.CreateTitle" xml:space="preserve"><value>Budget aanmaken</value></data>
-  <data name="Budgets.Form.EditTitle" xml:space="preserve"><value>Budget bewerken</value></data>
-  <data name="Budgets.Form.Name" xml:space="preserve"><value>Budgetnaam</value></data>
-  <data name="Budgets.Form.NamePlaceholder" xml:space="preserve"><value>bijv. Maandelijkse thuislimiet</value></data>
-  <data name="Budgets.Form.Limit" xml:space="preserve"><value>Limiet</value></data>
-  <data name="Budgets.Form.Unit" xml:space="preserve"><value>Eenheid</value></data>
-  <data name="Budgets.Form.Period" xml:space="preserve"><value>Periode</value></data>
-  <data name="Budgets.Form.ResetDayMonthly" xml:space="preserve"><value>Vernieuwingsdag van de maand (1–31)</value></data>
-  <data name="Budgets.Form.ResetDayWeekly" xml:space="preserve"><value>Eerste dag van de week</value></data>
-  <data name="Budgets.Form.Direction" xml:space="preserve"><value>Verkeersrichting</value></data>
-  <data name="Budgets.Form.Scope" xml:space="preserve"><value>Netwerkbereik</value></data>
-  <data name="Budgets.Form.ScopeAuto" xml:space="preserve"><value>Alle opgenomen fysieke interfaces</value></data>
-  <data name="Budgets.Form.ScopeSpecific" xml:space="preserve"><value>Specifieke interface</value></data>
-  <data name="Budgets.Form.Interface" xml:space="preserve"><value>Interface</value></data>
-  <data name="Budgets.Form.Thresholds" xml:space="preserve"><value>Waarschuwingsdrempels (%)</value></data>
-  <data name="Budgets.Form.ThresholdsHint" xml:space="preserve"><value>Door komma's gescheiden percentages, bijv. 50, 80, 100</value></data>
-  <data name="Budgets.Form.NotificationsEnabled" xml:space="preserve"><value>Meldingen sturen voor dit budget</value></data>
-  <data name="Budgets.Form.Enabled" xml:space="preserve"><value>Budget actief</value></data>
-  <data name="Budgets.Form.ValidationName" xml:space="preserve"><value>Voer een budgetnaam in.</value></data>
-  <data name="Budgets.Form.ValidationLimit" xml:space="preserve"><value>Voer een geldige positieve limiet in.</value></data>
-  <data name="Budgets.Form.ValidationThresholds" xml:space="preserve"><value>Voer een of meer drempels in tussen 1 en 1000.</value></data>
-  <data name="Budgets.Form.ValidationInterface" xml:space="preserve"><value>Selecteer een netwerkinterface.</value></data>
-  <data name="Budgets.Direction.Total" xml:space="preserve"><value>Totaal (↓ + ↑)</value></data>
-  <data name="Budgets.Direction.Download" xml:space="preserve"><value>Download (↓)</value></data>
-  <data name="Budgets.Direction.Upload" xml:space="preserve"><value>Upload (↑)</value></data>
-  <data name="Budgets.Weekday.1" xml:space="preserve"><value>Maandag</value></data>
-  <data name="Budgets.Weekday.2" xml:space="preserve"><value>Dinsdag</value></data>
-  <data name="Budgets.Weekday.3" xml:space="preserve"><value>Woensdag</value></data>
-  <data name="Budgets.Weekday.4" xml:space="preserve"><value>Donderdag</value></data>
-  <data name="Budgets.Weekday.5" xml:space="preserve"><value>Vrijdag</value></data>
-  <data name="Budgets.Weekday.6" xml:space="preserve"><value>Zaterdag</value></data>
-  <data name="Budgets.Weekday.7" xml:space="preserve"><value>Zondag</value></data>
-  <data name="Budgets.Status.Normal" xml:space="preserve"><value>Op schema</value></data>
-  <data name="Budgets.Status.NearThreshold" xml:space="preserve"><value>Bijna bij limiet</value></data>
-  <data name="Budgets.Status.Exceeded" xml:space="preserve"><value>Overschreden</value></data>
-  <data name="Budgets.Status.Disabled" xml:space="preserve"><value>Gepauzeerd</value></data>
-  <data name="Budgets.LimitLabel" xml:space="preserve"><value>Limiet</value></data>
-  <data name="Budgets.ExceededLabel" xml:space="preserve"><value>Overschreden met</value></data>
-  <data name="Budgets.ResetDateLabel" xml:space="preserve"><value>Vernieuwt op {0}</value></data>
-  <data name="Budgets.ThresholdsLabel" xml:space="preserve"><value>Drempels: {0}</value></data>
-  <data name="Budgets.ForecastEstimate" xml:space="preserve"><value>≈ {0} (schatting)</value></data>
-  <data name="Budgets.ForecastInsufficient" xml:space="preserve"><value>Onvoldoende gegevens</value></data>
-  <data name="Budgets.ForecastNote" xml:space="preserve"><value>Lokale deterministische schatting uitsluitend op basis van gemeten dekking — beschouwt onderbrekingen in verzameling nooit als nulverbruik.</value></data>
-  <data name="Budgets.PartialDataNote" xml:space="preserve"><value>Gedeeltelijke gegevens: sommige intervallen zijn tijdens deze periode niet verzameld.</value></data>
-  <data name="Budgets.PerAppDeferredNote" xml:space="preserve"><value>Budgetten per applicatie zijn uitgesteld totdat verhoogde applicatiemonitoring volledig is gekwalificeerd; interfacebudgetten gebruiken exacte systeemtellers zonder beheerdersrechten.</value></data>
-  <data name="Budgets.PassiveNotice" xml:space="preserve"><value>Budgetten zijn strikt informatief — Octelyo blokkeert, knijpt of wijzigt nooit netwerkverbindingen.</value></data>
-  <data name="Budgets.HistoryTitle" xml:space="preserve"><value>Recente drempel- &amp; vernieuwingsgeschiedenis</value></data>
-  <data name="Budgets.HistoryEmpty" xml:space="preserve"><value>Nog geen drempelwaarschuwingen of periodevernieuwingen vastgelegd.</value></data>
-  <data name="Budgets.History.threshold_reached" xml:space="preserve"><value>Drempel van {0}% bereikt</value></data>
-  <data name="Budgets.History.exceeded" xml:space="preserve"><value>Budget overschreden ({0}%)</value></data>
-  <data name="Budgets.History.period_reset" xml:space="preserve"><value>Periode vernieuwd</value></data>
-  <data name="Budgets.SavedToast" xml:space="preserve"><value>Budget lokaal opgeslagen.</value></data>
-  <data name="Budgets.DeletedToast" xml:space="preserve"><value>Budget verwijderd.</value></data>
-  <data name="Budgets.EmptyHint" xml:space="preserve"><value>Er wordt geen budget automatisch aangemaakt. Klik op “Budget aanmaken” om uw eerste limiet in te stellen.</value></data>
-
-  <data name="Settings.Notifications.Title" xml:space="preserve"><value>Budgetmeldingen</value></data>
-  <data name="Settings.Notifications.Desc" xml:space="preserve"><value>Toon systeemeigen OS-meldingen wanneer een budgetdrempel wordt overschreden, zelfs als het hoofdvenster gesloten is en de collector draait.</value></data>
-  <data name="Settings.Notifications.BackendLabel" xml:space="preserve"><value>Meldingsbackend: {0}</value></data>
-  <data name="Settings.Notifications.TestButton" xml:space="preserve"><value>Testmelding verzenden</value></data>
-  <data name="Settings.Notifications.TestSent" xml:space="preserve"><value>Testmelding verzonden ({0}).</value></data>
-  <data name="Settings.Notifications.TestUnavailable" xml:space="preserve"><value>Systeemeigen melding niet beschikbaar ({0}). Controleer de meldingsinstellingen van uw besturingssysteem.</value></data>
-  <data name="Settings.Notifications.TestTitle" xml:space="preserve"><value>Octelyo — Meldingstest</value></data>
-  <data name="Settings.Notifications.TestBody" xml:space="preserve"><value>Budgetwaarschuwingen zijn actief en respecteren Concentratiehulp / Niet storen van het systeem.</value></data>
-
-  <data name="Settings.Widget.EnabledLabel" xml:space="preserve"><value>Bureaubladwidget inschakelen</value></data>
-  <data name="Settings.Widget.EnabledDesc" xml:space="preserve"><value>Lichte zwevende snelheidsmonitor gedeeld met de hoofdcollector (standaard uit). Blijft actief als u het hoofdvenster sluit.</value></data>
-  <data name="Settings.Widget.ModeLabel" xml:space="preserve"><value>Widgetmodus</value></data>
-  <data name="Settings.Widget.ModeCompact" xml:space="preserve"><value>Compact</value></data>
-  <data name="Settings.Widget.ModeGraph" xml:space="preserve"><value>Grafiek</value></data>
-  <data name="Settings.Widget.AlwaysOnTopLabel" xml:space="preserve"><value>Altijd op voorgrond</value></data>
-  <data name="Settings.Widget.AlwaysOnTopDesc" xml:space="preserve"><value>Houd de zwevende widget zichtbaar boven andere bureaubladvensters.</value></data>
-  <data name="Settings.Widget.ResetPosition" xml:space="preserve"><value>Widgetpositie resetten</value></data>
-  <data name="Settings.Widget.PositionResetToast" xml:space="preserve"><value>Widgetpositie hersteld naar hoofdscherm.</value></data>
-
-  <data name="Widget.Title" xml:space="preserve"><value>Octelyo-widget</value></data>
-  <data name="Widget.CollectorStopped" xml:space="preserve"><value>Collector gestopt</value></data>
-  <data name="Widget.Unavailable" xml:space="preserve"><value>Niet beschikbaar</value></data>
-  <data name="Widget.OpenMain" xml:space="preserve"><value>Octelyo openen</value></data>
-  <data name="Widget.SwitchToGraph" xml:space="preserve"><value>Grafiekmodus</value></data>
-  <data name="Widget.SwitchToCompact" xml:space="preserve"><value>Compacte modus</value></data>
-  <data name="Widget.ToggleTopmost" xml:space="preserve"><value>Bovenaan vastzetten</value></data>
-  <data name="Widget.Close" xml:space="preserve"><value>Widget sluiten</value></data>
-  <data name="Widget.Live" xml:space="preserve"><value>Live</value></data>
-  <data name="Widget.Paused" xml:space="preserve"><value>Gepauzeerd</value></data>
-  <data name="Widget.Demo" xml:space="preserve"><value>Demo</value></data>
-
+  <data name="Budgets.EditButton" xml:space="preserve">
+    <value>Bewerken</value>
+  </data>
+  <data name="Budgets.DeleteButton" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
+  <data name="Budgets.EnableLabel" xml:space="preserve">
+    <value>Hervatten</value>
+  </data>
+  <data name="Budgets.DisableLabel" xml:space="preserve">
+    <value>Pauzeren</value>
+  </data>
+  <data name="Budgets.SaveButton" xml:space="preserve">
+    <value>Budget opslaan</value>
+  </data>
+  <data name="Budgets.CancelButton" xml:space="preserve">
+    <value>Annuleren</value>
+  </data>
+  <data name="Budgets.Form.CreateTitle" xml:space="preserve">
+    <value>Budget aanmaken</value>
+  </data>
+  <data name="Budgets.Form.EditTitle" xml:space="preserve">
+    <value>Budget bewerken</value>
+  </data>
+  <data name="Budgets.Form.Name" xml:space="preserve">
+    <value>Budgetnaam</value>
+  </data>
+  <data name="Budgets.Form.NamePlaceholder" xml:space="preserve">
+    <value>bijv. Maandelijkse thuislimiet</value>
+  </data>
+  <data name="Budgets.Form.Limit" xml:space="preserve">
+    <value>Limiet</value>
+  </data>
+  <data name="Budgets.Form.Unit" xml:space="preserve">
+    <value>Eenheid</value>
+  </data>
+  <data name="Budgets.Form.Period" xml:space="preserve">
+    <value>Periode</value>
+  </data>
+  <data name="Budgets.Form.ResetDayMonthly" xml:space="preserve">
+    <value>Vernieuwingsdag van de maand (1–31)</value>
+  </data>
+  <data name="Budgets.Form.ResetDayWeekly" xml:space="preserve">
+    <value>Eerste dag van de week</value>
+  </data>
+  <data name="Budgets.Form.Direction" xml:space="preserve">
+    <value>Verkeersrichting</value>
+  </data>
+  <data name="Budgets.Form.Scope" xml:space="preserve">
+    <value>Netwerkbereik</value>
+  </data>
+  <data name="Budgets.Form.ScopeAuto" xml:space="preserve">
+    <value>Alle opgenomen fysieke interfaces</value>
+  </data>
+  <data name="Budgets.Form.ScopeSpecific" xml:space="preserve">
+    <value>Specifieke interface</value>
+  </data>
+  <data name="Budgets.Form.Interface" xml:space="preserve">
+    <value>Interface</value>
+  </data>
+  <data name="Budgets.Form.Thresholds" xml:space="preserve">
+    <value>Waarschuwingsdrempels (%)</value>
+  </data>
+  <data name="Budgets.Form.ThresholdsHint" xml:space="preserve">
+    <value>Door komma's gescheiden percentages, bijv. 50, 80, 100</value>
+  </data>
+  <data name="Budgets.Form.NotificationsEnabled" xml:space="preserve">
+    <value>Meldingen sturen voor dit budget</value>
+  </data>
+  <data name="Budgets.Form.Enabled" xml:space="preserve">
+    <value>Budget actief</value>
+  </data>
+  <data name="Budgets.Form.ValidationName" xml:space="preserve">
+    <value>Voer een budgetnaam in.</value>
+  </data>
+  <data name="Budgets.Form.ValidationLimit" xml:space="preserve">
+    <value>Voer een geldige positieve limiet in.</value>
+  </data>
+  <data name="Budgets.Form.ValidationThresholds" xml:space="preserve">
+    <value>Voer een of meer drempels in tussen 1 en 1000.</value>
+  </data>
+  <data name="Budgets.Form.ValidationInterface" xml:space="preserve">
+    <value>Selecteer een netwerkinterface.</value>
+  </data>
+  <data name="Budgets.Direction.Total" xml:space="preserve">
+    <value>Totaal (↓ + ↑)</value>
+  </data>
+  <data name="Budgets.Direction.Download" xml:space="preserve">
+    <value>Download (↓)</value>
+  </data>
+  <data name="Budgets.Direction.Upload" xml:space="preserve">
+    <value>Upload (↑)</value>
+  </data>
+  <data name="Budgets.Weekday.1" xml:space="preserve">
+    <value>Maandag</value>
+  </data>
+  <data name="Budgets.Weekday.2" xml:space="preserve">
+    <value>Dinsdag</value>
+  </data>
+  <data name="Budgets.Weekday.3" xml:space="preserve">
+    <value>Woensdag</value>
+  </data>
+  <data name="Budgets.Weekday.4" xml:space="preserve">
+    <value>Donderdag</value>
+  </data>
+  <data name="Budgets.Weekday.5" xml:space="preserve">
+    <value>Vrijdag</value>
+  </data>
+  <data name="Budgets.Weekday.6" xml:space="preserve">
+    <value>Zaterdag</value>
+  </data>
+  <data name="Budgets.Weekday.7" xml:space="preserve">
+    <value>Zondag</value>
+  </data>
+  <data name="Budgets.Status.Normal" xml:space="preserve">
+    <value>Op schema</value>
+  </data>
+  <data name="Budgets.Status.NearThreshold" xml:space="preserve">
+    <value>Bijna bij limiet</value>
+  </data>
+  <data name="Budgets.Status.Exceeded" xml:space="preserve">
+    <value>Overschreden</value>
+  </data>
+  <data name="Budgets.Status.Disabled" xml:space="preserve">
+    <value>Gepauzeerd</value>
+  </data>
+  <data name="Budgets.LimitLabel" xml:space="preserve">
+    <value>Limiet</value>
+  </data>
+  <data name="Budgets.ExceededLabel" xml:space="preserve">
+    <value>Overschreden met</value>
+  </data>
+  <data name="Budgets.ResetDateLabel" xml:space="preserve">
+    <value>Vernieuwt op {0}</value>
+  </data>
+  <data name="Budgets.ThresholdsLabel" xml:space="preserve">
+    <value>Drempels: {0}</value>
+  </data>
+  <data name="Budgets.ForecastEstimate" xml:space="preserve">
+    <value>≈ {0} (schatting)</value>
+  </data>
+  <data name="Budgets.ForecastInsufficient" xml:space="preserve">
+    <value>Onvoldoende gegevens</value>
+  </data>
+  <data name="Budgets.ForecastNote" xml:space="preserve">
+    <value>Lokale deterministische schatting uitsluitend op basis van gemeten dekking — beschouwt onderbrekingen in verzameling nooit als nulverbruik.</value>
+  </data>
+  <data name="Budgets.PartialDataNote" xml:space="preserve">
+    <value>Gedeeltelijke gegevens: sommige intervallen zijn tijdens deze periode niet verzameld.</value>
+  </data>
+  <data name="Budgets.PerAppDeferredNote" xml:space="preserve">
+    <value>Budgetten per applicatie zijn uitgesteld totdat verhoogde applicatiemonitoring volledig is gekwalificeerd; interfacebudgetten gebruiken exacte systeemtellers zonder beheerdersrechten.</value>
+  </data>
+  <data name="Budgets.PassiveNotice" xml:space="preserve">
+    <value>Budgetten zijn strikt informatief — Octelyo blokkeert, knijpt of wijzigt nooit netwerkverbindingen.</value>
+  </data>
+  <data name="Budgets.HistoryTitle" xml:space="preserve">
+    <value>Recente drempel- &amp; vernieuwingsgeschiedenis</value>
+  </data>
+  <data name="Budgets.HistoryEmpty" xml:space="preserve">
+    <value>Nog geen drempelwaarschuwingen of periodevernieuwingen vastgelegd.</value>
+  </data>
+  <data name="Budgets.History.threshold_reached" xml:space="preserve">
+    <value>Drempel van {0}% bereikt</value>
+  </data>
+  <data name="Budgets.History.exceeded" xml:space="preserve">
+    <value>Budget overschreden ({0}%)</value>
+  </data>
+  <data name="Budgets.History.period_reset" xml:space="preserve">
+    <value>Periode vernieuwd</value>
+  </data>
+  <data name="Budgets.SavedToast" xml:space="preserve">
+    <value>Budget lokaal opgeslagen.</value>
+  </data>
+  <data name="Budgets.DeletedToast" xml:space="preserve">
+    <value>Budget verwijderd.</value>
+  </data>
+  <data name="Budgets.EmptyHint" xml:space="preserve">
+    <value>Er wordt geen budget automatisch aangemaakt. Klik op “Budget aanmaken” om uw eerste limiet in te stellen.</value>
+  </data>
+  <data name="Settings.Notifications.Title" xml:space="preserve">
+    <value>Budgetmeldingen</value>
+  </data>
+  <data name="Settings.Notifications.Desc" xml:space="preserve">
+    <value>Toon systeemeigen OS-meldingen wanneer een budgetdrempel wordt overschreden, zelfs als het hoofdvenster gesloten is en de collector draait.</value>
+  </data>
+  <data name="Settings.Notifications.BackendLabel" xml:space="preserve">
+    <value>Meldingsbackend: {0}</value>
+  </data>
+  <data name="Settings.Notifications.TestButton" xml:space="preserve">
+    <value>Testmelding verzenden</value>
+  </data>
+  <data name="Settings.Notifications.TestSent" xml:space="preserve">
+    <value>Testmelding verzonden ({0}).</value>
+  </data>
+  <data name="Settings.Notifications.TestUnavailable" xml:space="preserve">
+    <value>Systeemeigen melding niet beschikbaar ({0}). Controleer de meldingsinstellingen van uw besturingssysteem.</value>
+  </data>
+  <data name="Settings.Notifications.TestTitle" xml:space="preserve">
+    <value>Octelyo — Meldingstest</value>
+  </data>
+  <data name="Settings.Notifications.TestBody" xml:space="preserve">
+    <value>Budgetwaarschuwingen zijn actief en respecteren Concentratiehulp / Niet storen van het systeem.</value>
+  </data>
+  <data name="Settings.Widget.EnabledLabel" xml:space="preserve">
+    <value>Bureaubladwidget inschakelen</value>
+  </data>
+  <data name="Settings.Widget.EnabledDesc" xml:space="preserve">
+    <value>Lichte zwevende snelheidsmonitor gedeeld met de hoofdcollector (standaard uit). Blijft actief als u het hoofdvenster sluit.</value>
+  </data>
+  <data name="Settings.Widget.ModeLabel" xml:space="preserve">
+    <value>Widgetmodus</value>
+  </data>
+  <data name="Settings.Widget.ModeCompact" xml:space="preserve">
+    <value>Compact</value>
+  </data>
+  <data name="Settings.Widget.ModeGraph" xml:space="preserve">
+    <value>Grafiek</value>
+  </data>
+  <data name="Settings.Widget.AlwaysOnTopLabel" xml:space="preserve">
+    <value>Altijd op voorgrond</value>
+  </data>
+  <data name="Settings.Widget.AlwaysOnTopDesc" xml:space="preserve">
+    <value>Houd de zwevende widget zichtbaar boven andere bureaubladvensters.</value>
+  </data>
+  <data name="Settings.Widget.ResetPosition" xml:space="preserve">
+    <value>Widgetpositie resetten</value>
+  </data>
+  <data name="Settings.Widget.PositionResetToast" xml:space="preserve">
+    <value>Widgetpositie hersteld naar hoofdscherm.</value>
+  </data>
+  <data name="Widget.Title" xml:space="preserve">
+    <value>Octelyo-widget</value>
+  </data>
+  <data name="Widget.CollectorStopped" xml:space="preserve">
+    <value>Collector gestopt</value>
+  </data>
+  <data name="Widget.Unavailable" xml:space="preserve">
+    <value>Niet beschikbaar</value>
+  </data>
+  <data name="Widget.OpenMain" xml:space="preserve">
+    <value>Octelyo openen</value>
+  </data>
+  <data name="Widget.SwitchToGraph" xml:space="preserve">
+    <value>Grafiekmodus</value>
+  </data>
+  <data name="Widget.SwitchToCompact" xml:space="preserve">
+    <value>Compacte modus</value>
+  </data>
+  <data name="Widget.ToggleTopmost" xml:space="preserve">
+    <value>Bovenaan vastzetten</value>
+  </data>
+  <data name="Widget.Close" xml:space="preserve">
+    <value>Widget sluiten</value>
+  </data>
+  <data name="Widget.Live" xml:space="preserve">
+    <value>Live</value>
+  </data>
+  <data name="Widget.Paused" xml:space="preserve">
+    <value>Gepauzeerd</value>
+  </data>
+  <data name="Widget.Demo" xml:space="preserve">
+    <value>Demo</value>
+  </data>
   <!-- M6: Gegevensbeheer, back-ups, herstel, diagnostiek, lokalisatie -->
-  <data name="Common.None" xml:space="preserve"><value>Geen</value></data>
-  <data name="Interface.Status.Up" xml:space="preserve"><value>Verbonden</value></data>
-  <data name="Interface.Status.Down" xml:space="preserve"><value>Verbroken</value></data>
-  <data name="Applications.Category.Browser" xml:space="preserve"><value>Browser</value></data>
-  <data name="Applications.Category.Dev" xml:space="preserve"><value>Ontwikkeling</value></data>
-  <data name="Applications.Category.System" xml:space="preserve"><value>Systeem</value></data>
-  <data name="Applications.Category.Media" xml:space="preserve"><value>Media</value></data>
-  <data name="Applications.Category.Comms" xml:space="preserve"><value>Communicatie</value></data>
-  <data name="Applications.Category.Sync" xml:space="preserve"><value>Sync &amp; Cloud</value></data>
-  <data name="Applications.Category.Other" xml:space="preserve"><value>Overige</value></data>
-  <data name="Applications.Detail.DonutLegend" xml:space="preserve"><value>Ring: verdeling Download / Upload · Midden: aandeel van toegewezen niet-VPN-verkeer</value></data>
-  <data name="Budgets.DeleteConfirmPrompt" xml:space="preserve"><value>Budget “{0}” verwijderen? De configuratie wordt verwijderd; eerdere drempelgeschiedenis blijft behouden.</value></data>
-  <data name="Budgets.DeleteConfirmButton" xml:space="preserve"><value>Verwijderen bevestigen</value></data>
-  <data name="Budgets.PartialRemainingNote" xml:space="preserve"><value>Indicatief (onvolledige dekking)</value></data>
-  <data name="Budgets.LimitReached" xml:space="preserve"><value>Limiet bereikt</value></data>
-
-  <data name="Notification.Budget.ExceededTitle" xml:space="preserve"><value>Octelyo — {0} overschreden</value></data>
-  <data name="Notification.Budget.ReachedTitle" xml:space="preserve"><value>Octelyo — limiet voor {0} bereikt</value></data>
-  <data name="Notification.Budget.ThresholdTitle" xml:space="preserve"><value>Octelyo — {0} ({1}%)</value></data>
-  <data name="Notification.Budget.Body" xml:space="preserve"><value>{0} / {1} ({2}%)</value></data>
-  <data name="Notification.Budget.BodyPartial" xml:space="preserve"><value>{0} / {1} ({2}%) — gedeeltelijke dekking</value></data>
-
-  <data name="Settings.Data.DbNotCreated" xml:space="preserve"><value>Nog niet aangemaakt</value></data>
-  <data name="Settings.Data.DbPresent" xml:space="preserve"><value>Aanwezig</value></data>
-  <data name="Settings.Data.DbUnreadable" xml:space="preserve"><value>Onleesbaar</value></data>
-  <data name="Settings.Data.Backup.Title" xml:space="preserve"><value>Volledige lokale back-up</value></data>
-  <data name="Settings.Data.Backup.Desc" xml:space="preserve"><value>Maakt een consistent ZIP-archief van alle Octelyo-databases en -instellingen via veilige SQLite-snapshots (raakt OctetLedger nooit aan).</value></data>
-  <data name="Settings.Data.Backup.NowButton" xml:space="preserve"><value>Nu back-up maken</value></data>
-  <data name="Settings.Data.Backup.AutoLabel" xml:space="preserve"><value>Automatische wekelijkse back-ups</value></data>
-  <data name="Settings.Data.Backup.AutoDesc" xml:space="preserve"><value>Standaard uitgeschakeld. Bewaart de 5 meest recente automatische back-ups; handmatige back-ups worden nooit door rotatie verwijderd.</value></data>
-  <data name="Settings.Data.Backup.DirLabel" xml:space="preserve"><value>Back-upmap</value></data>
-  <data name="Settings.Data.Backup.DirPlaceholder" xml:space="preserve"><value>Standaard lokale back-upmap</value></data>
-  <data name="Settings.Data.Backup.BrowseButton" xml:space="preserve"><value>Bladeren…</value></data>
-  <data name="Settings.Data.Backup.Summary" xml:space="preserve"><value>{0} back-up(s) gevonden · Laatste automatische: {1} · Map: {2}</value></data>
-  <data name="Settings.Data.Backup.IntegrityNote" xml:space="preserve"><value>SHA-256-controlesommen verifiëren de bestandsintegriteit tegen beschadiging in het archief, niet de cryptografische authenticiteit.</value></data>
-  <data name="Settings.Data.Backup.CreatedToast" xml:space="preserve"><value>Back-up aangemaakt: {0}</value></data>
-  <data name="Settings.Data.Backup.FailedToast" xml:space="preserve"><value>Back-up mislukt: {0}</value></data>
-
-  <data name="Settings.Data.Restore.Title" xml:space="preserve"><value>Herstellen vanaf back-up</value></data>
-  <data name="Settings.Data.Restore.Desc" xml:space="preserve"><value>Valideert archiefformaat, controlesommen, database-identiteit, schemacompatibiliteit en SQLite-integriteit voordat een veiligheidsback-up wordt gemaakt en bestanden worden gewisseld.</value></data>
-  <data name="Settings.Data.Restore.PickButton" xml:space="preserve"><value>Back-up kiezen…</value></data>
-  <data name="Settings.Data.Restore.ConfirmButton" xml:space="preserve"><value>Nu herstellen</value></data>
-  <data name="Settings.Data.Restore.CancelButton" xml:space="preserve"><value>Annuleren</value></data>
-  <data name="Settings.Data.Restore.Preview" xml:space="preserve"><value>Geldige back-up “{0}” ({1}, Octelyo {2}). Bestanden: {3}. Er wordt eerst een veiligheidsback-up van uw huidige gegevens gemaakt.</value></data>
-  <data name="Settings.Data.Restore.Invalid" xml:space="preserve"><value>Back-up geweigerd: {0}</value></data>
-  <data name="Settings.Data.Restore.SucceededToast" xml:space="preserve"><value>Herstel voltooid ({0} bestand(en) hersteld).</value></data>
-  <data name="Settings.Data.Restore.FailedToast" xml:space="preserve"><value>Herstel mislukt (teruggedraaid): {0}</value></data>
-
-  <data name="Settings.Data.Retention.Title" xml:space="preserve"><value>Gegevensbewaarbeleid</value></data>
-  <data name="Settings.Data.Retention.GlobalNote" xml:space="preserve"><value>De wereldwijd geaggregeerde daggeschiedenis wordt standaard onbeperkt bewaard. Verwijderde applicaties behouden hun eerdere verkeersgeschiedenis.</value></data>
-  <data name="Settings.Data.Retention.AppsRawLabel" xml:space="preserve"><value>Minuutdetails per app (dagen)</value></data>
-  <data name="Settings.Data.Retention.AppsDailyLabel" xml:space="preserve"><value>Daggeschiedenis per app (dagen)</value></data>
-  <data name="Settings.Data.Retention.ApplyButton" xml:space="preserve"><value>Bewaarbeleid toepassen</value></data>
-  <data name="Settings.Data.Retention.ConfirmButton" xml:space="preserve"><value>Verkorting bevestigen</value></data>
-  <data name="Settings.Data.Retention.CancelButton" xml:space="preserve"><value>Annuleren</value></data>
-  <data name="Settings.Data.Retention.ShrinkWarning" xml:space="preserve"><value>Het verkorten van de app-bewaartijd naar {0} minuutdag(en) / {1} dag(en) daggeschiedenis verwijdert oudere detailrijen definitief. Bevestig om door te gaan.</value></data>
-  <data name="Settings.Data.Retention.SavedToast" xml:space="preserve"><value>Bewaarbeleid bijgewerkt.</value></data>
-
-  <data name="Settings.Data.Export.Title" xml:space="preserve"><value>Budget-exports</value></data>
-  <data name="Settings.Data.Export.Desc" xml:space="preserve"><value>Exporteer budgetdefinities en drempelgeschiedenis naar veilig CSV (UTF-8 BOM) of JSON. Statistieken en applicaties kunnen vanaf hun eigen pagina's worden geëxporteerd.</value></data>
-  <data name="Settings.Data.Export.BudgetsCsv" xml:space="preserve"><value>Budgetgeschiedenis exporteren (CSV)</value></data>
-  <data name="Settings.Data.Export.BudgetsJson" xml:space="preserve"><value>Budgetten exporteren (JSON)</value></data>
-
-  <data name="Settings.Data.Diagnostics.Title" xml:space="preserve"><value>Lokale diagnostiek</value></data>
-  <data name="Settings.Data.Diagnostics.Desc" xml:space="preserve"><value>Bekijk en exporteer desgewenst een geanonimiseerd ondersteuningsrapport. Sluit gebruikersnamen, persoonlijke paden, IP-adressen, netwerknamen en verkeersgeschiedenis uit. Wordt nooit automatisch verzonden.</value></data>
-  <data name="Settings.Data.Diagnostics.PreviewButton" xml:space="preserve"><value>Rapport bekijken</value></data>
-  <data name="Settings.Data.Diagnostics.ExportButton" xml:space="preserve"><value>JSON exporteren</value></data>
-
-  <data name="Settings.Data.Delete.Title" xml:space="preserve"><value>Selectief gegevens verwijderen</value></data>
-  <data name="Settings.Data.Delete.Desc" xml:space="preserve"><value>Verwijder specifieke Octelyo-gegevenscategorieën onherroepelijk. Heeft nooit invloed op OctetLedger of andere gebruikers.</value></data>
-  <data name="Settings.Data.Delete.GlobalButton" xml:space="preserve"><value>Algemene geschiedenis wissen</value></data>
-  <data name="Settings.Data.Delete.AppsButton" xml:space="preserve"><value>App-geschiedenis wissen</value></data>
-  <data name="Settings.Data.Delete.BudgetsButton" xml:space="preserve"><value>Budgetgeschiedenis wissen</value></data>
-  <data name="Settings.Data.Delete.AllButton" xml:space="preserve"><value>Alle Octelyo-gegevens resetten</value></data>
-  <data name="Settings.Data.Delete.ConfirmGlobal" xml:space="preserve"><value>Alle algemene verkeersgeschiedenis in octelyo.db definitief wissen?</value></data>
-  <data name="Settings.Data.Delete.ConfirmApps" xml:space="preserve"><value>Alle geschiedenis per applicatie in octelyo-apps.db definitief wissen?</value></data>
-  <data name="Settings.Data.Delete.ConfirmBudgets" xml:space="preserve"><value>Budgetwaarschuwingsgeschiedenis en meldingslogboeken in octelyo-budgets.db definitief wissen (budgetdefinities blijven behouden)?</value></data>
-  <data name="Settings.Data.Delete.ConfirmAll" xml:space="preserve"><value>Alle Octelyo-geschiedenissen, budgetten en voorkeuren definitief resetten? Dit kan niet ongedaan worden gemaakt.</value></data>
-  <data name="Settings.Data.Delete.ConfirmButton" xml:space="preserve"><value>Verwijderen bevestigen</value></data>
-  <data name="Settings.Data.Delete.CancelButton" xml:space="preserve"><value>Annuleren</value></data>
-  <data name="Settings.Data.Delete.DoneToast" xml:space="preserve"><value>Geselecteerde Octelyo-gegevens verwijderd.</value></data>
-
-  <data name="Settings.About.ArchitectureLabel" xml:space="preserve"><value>Systeem- &amp; procesarchitectuur</value></data>
-  <data name="Settings.About.RepoLabel" xml:space="preserve"><value>Broncoderepository</value></data>
-  <data name="Settings.About.RepoValue" xml:space="preserve"><value>Privé-ontwikkelrepository (GPL-3.0). Openbare releasedocumentatie wordt gepubliceerd bij v1.0.</value></data>
+  <data name="Common.None" xml:space="preserve">
+    <value>Geen</value>
+  </data>
+  <data name="Interface.Status.Up" xml:space="preserve">
+    <value>Verbonden</value>
+  </data>
+  <data name="Interface.Status.Down" xml:space="preserve">
+    <value>Verbroken</value>
+  </data>
+  <data name="Applications.Category.Browser" xml:space="preserve">
+    <value>Browser</value>
+  </data>
+  <data name="Applications.Category.Dev" xml:space="preserve">
+    <value>Ontwikkeling</value>
+  </data>
+  <data name="Applications.Category.System" xml:space="preserve">
+    <value>Systeem</value>
+  </data>
+  <data name="Applications.Category.Media" xml:space="preserve">
+    <value>Media</value>
+  </data>
+  <data name="Applications.Category.Comms" xml:space="preserve">
+    <value>Communicatie</value>
+  </data>
+  <data name="Applications.Category.Sync" xml:space="preserve">
+    <value>Sync &amp; Cloud</value>
+  </data>
+  <data name="Applications.Category.Other" xml:space="preserve">
+    <value>Overige</value>
+  </data>
+  <data name="Applications.Detail.DonutLegend" xml:space="preserve">
+    <value>Ring: verdeling Download / Upload · Midden: aandeel van toegewezen niet-VPN-verkeer</value>
+  </data>
+  <data name="Budgets.DeleteConfirmPrompt" xml:space="preserve">
+    <value>Budget “{0}” verwijderen? De configuratie wordt verwijderd; eerdere drempelgeschiedenis blijft behouden.</value>
+  </data>
+  <data name="Budgets.DeleteConfirmButton" xml:space="preserve">
+    <value>Verwijderen bevestigen</value>
+  </data>
+  <data name="Budgets.PartialRemainingNote" xml:space="preserve">
+    <value>Indicatief (onvolledige dekking)</value>
+  </data>
+  <data name="Budgets.LimitReached" xml:space="preserve">
+    <value>Limiet bereikt</value>
+  </data>
+  <data name="Notification.Budget.ExceededTitle" xml:space="preserve">
+    <value>Octelyo — {0} overschreden</value>
+  </data>
+  <data name="Notification.Budget.ReachedTitle" xml:space="preserve">
+    <value>Octelyo — limiet voor {0} bereikt</value>
+  </data>
+  <data name="Notification.Budget.ThresholdTitle" xml:space="preserve">
+    <value>Octelyo — {0} ({1}%)</value>
+  </data>
+  <data name="Notification.Budget.Body" xml:space="preserve">
+    <value>{0} / {1} ({2}%)</value>
+  </data>
+  <data name="Notification.Budget.BodyPartial" xml:space="preserve">
+    <value>{0} / {1} ({2}%) — gedeeltelijke dekking</value>
+  </data>
+  <data name="Settings.Data.DbNotCreated" xml:space="preserve">
+    <value>Nog niet aangemaakt</value>
+  </data>
+  <data name="Settings.Data.DbPresent" xml:space="preserve">
+    <value>Aanwezig</value>
+  </data>
+  <data name="Settings.Data.DbUnreadable" xml:space="preserve">
+    <value>Onleesbaar</value>
+  </data>
+  <data name="Settings.Data.Backup.Title" xml:space="preserve">
+    <value>Volledige lokale back-up</value>
+  </data>
+  <data name="Settings.Data.Backup.Desc" xml:space="preserve">
+    <value>Maakt een consistent ZIP-archief van alle Octelyo-databases en -instellingen via veilige SQLite-snapshots (raakt OctetLedger nooit aan).</value>
+  </data>
+  <data name="Settings.Data.Backup.NowButton" xml:space="preserve">
+    <value>Nu back-up maken</value>
+  </data>
+  <data name="Settings.Data.Backup.AutoLabel" xml:space="preserve">
+    <value>Automatische wekelijkse back-ups</value>
+  </data>
+  <data name="Settings.Data.Backup.AutoDesc" xml:space="preserve">
+    <value>Standaard uitgeschakeld. Bewaart de 5 meest recente automatische back-ups; handmatige back-ups worden nooit door rotatie verwijderd.</value>
+  </data>
+  <data name="Settings.Data.Backup.DirLabel" xml:space="preserve">
+    <value>Back-upmap</value>
+  </data>
+  <data name="Settings.Data.Backup.DirPlaceholder" xml:space="preserve">
+    <value>Standaard lokale back-upmap</value>
+  </data>
+  <data name="Settings.Data.Backup.BrowseButton" xml:space="preserve">
+    <value>Bladeren…</value>
+  </data>
+  <data name="Settings.Data.Backup.Summary" xml:space="preserve">
+    <value>{0} · Laatste auto.: {1} · Map: {2}</value>
+  </data>
+  <data name="Settings.Data.Backup.IntegrityNote" xml:space="preserve">
+    <value>SHA-256-controlesommen verifiëren de bestandsintegriteit tegen beschadiging in het archief, niet de cryptografische authenticiteit.</value>
+  </data>
+  <data name="Settings.Data.Backup.CreatedToast" xml:space="preserve">
+    <value>Back-up aangemaakt: {0}</value>
+  </data>
+  <data name="Settings.Data.Backup.FailedToast" xml:space="preserve">
+    <value>Back-up mislukt: {0}</value>
+  </data>
+  <data name="Settings.Data.Restore.Title" xml:space="preserve">
+    <value>Herstellen vanaf back-up</value>
+  </data>
+  <data name="Settings.Data.Restore.Desc" xml:space="preserve">
+    <value>Valideert archiefformaat, controlesommen, database-identiteit, schemacompatibiliteit en SQLite-integriteit voordat een veiligheidsback-up wordt gemaakt en bestanden worden gewisseld.</value>
+  </data>
+  <data name="Settings.Data.Restore.PickButton" xml:space="preserve">
+    <value>Back-up kiezen…</value>
+  </data>
+  <data name="Settings.Data.Restore.ConfirmButton" xml:space="preserve">
+    <value>Nu herstellen</value>
+  </data>
+  <data name="Settings.Data.Restore.CancelButton" xml:space="preserve">
+    <value>Annuleren</value>
+  </data>
+  <data name="Settings.Data.Restore.Preview" xml:space="preserve">
+    <value>Geldige back-up “{0}” ({1}, Octelyo {2}). Bestanden: {3}. Er wordt eerst een veiligheidsback-up van uw huidige gegevens gemaakt.</value>
+  </data>
+  <data name="Settings.Data.Restore.Invalid" xml:space="preserve">
+    <value>Back-up geweigerd: {0}</value>
+  </data>
+  <data name="Settings.Data.Restore.SucceededToast" xml:space="preserve">
+    <value>Herstel voltooid ({0}).</value>
+  </data>
+  <data name="Settings.Data.Restore.FailedToast" xml:space="preserve">
+    <value>Herstel mislukt (teruggedraaid): {0}</value>
+  </data>
+  <data name="Settings.Data.Retention.Title" xml:space="preserve">
+    <value>Gegevensbewaarbeleid</value>
+  </data>
+  <data name="Settings.Data.Retention.GlobalNote" xml:space="preserve">
+    <value>De wereldwijd geaggregeerde daggeschiedenis wordt standaard onbeperkt bewaard. Verwijderde applicaties behouden hun eerdere verkeersgeschiedenis.</value>
+  </data>
+  <data name="Settings.Data.Retention.AppsRawLabel" xml:space="preserve">
+    <value>Minuutdetails per app (dagen)</value>
+  </data>
+  <data name="Settings.Data.Retention.AppsDailyLabel" xml:space="preserve">
+    <value>Daggeschiedenis per app (dagen)</value>
+  </data>
+  <data name="Settings.Data.Retention.ApplyButton" xml:space="preserve">
+    <value>Bewaarbeleid toepassen</value>
+  </data>
+  <data name="Settings.Data.Retention.ConfirmButton" xml:space="preserve">
+    <value>Verkorting bevestigen</value>
+  </data>
+  <data name="Settings.Data.Retention.CancelButton" xml:space="preserve">
+    <value>Annuleren</value>
+  </data>
+  <data name="Settings.Data.Retention.ShrinkWarning" xml:space="preserve">
+    <value>Het verkorten van de app-bewaartijd naar {0} minuutdag(en) / {1} dag(en) daggeschiedenis verwijdert oudere detailrijen definitief. Bevestig om door te gaan.</value>
+  </data>
+  <data name="Settings.Data.Retention.SavedToast" xml:space="preserve">
+    <value>Bewaarbeleid bijgewerkt.</value>
+  </data>
+  <data name="Settings.Data.Export.Title" xml:space="preserve">
+    <value>Budget-exports</value>
+  </data>
+  <data name="Settings.Data.Export.Desc" xml:space="preserve">
+    <value>Exporteer budgetdefinities en drempelgeschiedenis naar veilig CSV (UTF-8 BOM) of JSON. Statistieken en applicaties kunnen vanaf hun eigen pagina's worden geëxporteerd.</value>
+  </data>
+  <data name="Settings.Data.Export.BudgetsCsv" xml:space="preserve">
+    <value>Budgetgeschiedenis exporteren (CSV)</value>
+  </data>
+  <data name="Settings.Data.Export.BudgetsJson" xml:space="preserve">
+    <value>Budgetten exporteren (JSON)</value>
+  </data>
+  <data name="Settings.Data.Diagnostics.Title" xml:space="preserve">
+    <value>Lokale diagnostiek</value>
+  </data>
+  <data name="Settings.Data.Diagnostics.Desc" xml:space="preserve">
+    <value>Bekijk en exporteer desgewenst een geanonimiseerd ondersteuningsrapport. Sluit gebruikersnamen, persoonlijke paden, IP-adressen, netwerknamen en verkeersgeschiedenis uit. Wordt nooit automatisch verzonden.</value>
+  </data>
+  <data name="Settings.Data.Diagnostics.PreviewButton" xml:space="preserve">
+    <value>Rapport bekijken</value>
+  </data>
+  <data name="Settings.Data.Diagnostics.ExportButton" xml:space="preserve">
+    <value>JSON exporteren</value>
+  </data>
+  <data name="Settings.Data.Delete.Title" xml:space="preserve">
+    <value>Selectief gegevens verwijderen</value>
+  </data>
+  <data name="Settings.Data.Delete.Desc" xml:space="preserve">
+    <value>Verwijder specifieke Octelyo-gegevenscategorieën onherroepelijk. Heeft nooit invloed op OctetLedger of andere gebruikers.</value>
+  </data>
+  <data name="Settings.Data.Delete.GlobalButton" xml:space="preserve">
+    <value>Algemene geschiedenis wissen</value>
+  </data>
+  <data name="Settings.Data.Delete.AppsButton" xml:space="preserve">
+    <value>App-geschiedenis wissen</value>
+  </data>
+  <data name="Settings.Data.Delete.BudgetsButton" xml:space="preserve">
+    <value>Budgetgeschiedenis wissen</value>
+  </data>
+  <data name="Settings.Data.Delete.AllButton" xml:space="preserve">
+    <value>Alle Octelyo-gegevens resetten</value>
+  </data>
+  <data name="Settings.Data.Delete.ConfirmGlobal" xml:space="preserve">
+    <value>Alle algemene verkeersgeschiedenis in octelyo.db definitief wissen?</value>
+  </data>
+  <data name="Settings.Data.Delete.ConfirmApps" xml:space="preserve">
+    <value>Alle geschiedenis per applicatie in octelyo-apps.db definitief wissen?</value>
+  </data>
+  <data name="Settings.Data.Delete.ConfirmBudgets" xml:space="preserve">
+    <value>Budgetwaarschuwingsgeschiedenis en meldingslogboeken in octelyo-budgets.db definitief wissen (budgetdefinities blijven behouden)?</value>
+  </data>
+  <data name="Settings.Data.Delete.ConfirmAll" xml:space="preserve">
+    <value>Alle Octelyo-geschiedenissen, budgetten en voorkeuren definitief resetten? Dit kan niet ongedaan worden gemaakt.</value>
+  </data>
+  <data name="Settings.Data.Delete.ConfirmButton" xml:space="preserve">
+    <value>Verwijderen bevestigen</value>
+  </data>
+  <data name="Settings.Data.Delete.CancelButton" xml:space="preserve">
+    <value>Annuleren</value>
+  </data>
+  <data name="Settings.Data.Delete.DoneToast" xml:space="preserve">
+    <value>Geselecteerde Octelyo-gegevens verwijderd.</value>
+  </data>
+  <data name="Settings.About.ArchitectureLabel" xml:space="preserve">
+    <value>Systeem- &amp; procesarchitectuur</value>
+  </data>
+  <data name="Settings.About.RepoLabel" xml:space="preserve">
+    <value>Broncoderepository</value>
+  </data>
+  <data name="Settings.About.RepoValue" xml:space="preserve">
+    <value>Privé-ontwikkelrepository (GPL-3.0). Openbare releasedocumentatie wordt gepubliceerd bij v1.0.</value>
+  </data>
+  <data name="Settings.Data.Restore.Files.One" xml:space="preserve">
+    <value>{0} bestand hersteld</value>
+  </data>
+  <data name="Settings.Data.Backup.Count.Few" xml:space="preserve">
+    <value>{0} back-ups gevonden</value>
+  </data>
+  <data name="Applications.Summary.GlobalShort" xml:space="preserve">
+    <value>Fysieke adaptertellers</value>
+  </data>
+  <data name="Settings.AutoStart.ConsentRequired" xml:space="preserve">
+    <value>Geef eerst toestemming voor lokale verzameling.</value>
+  </data>
+  <data name="Settings.Data.Restore.Files.Many" xml:space="preserve">
+    <value>{0} bestanden hersteld</value>
+  </data>
+  <data name="Settings.Data.Restore.Files.Few" xml:space="preserve">
+    <value>{0} bestanden hersteld</value>
+  </data>
+  <data name="Applications.Summary.AttributedShort" xml:space="preserve">
+    <value>Basis aandeel % (excl. VPN)</value>
+  </data>
+  <data name="Settings.Data.Restore.Files.Other" xml:space="preserve">
+    <value>{0} bestanden hersteld</value>
+  </data>
+  <data name="Settings.Data.Backup.Count.Other" xml:space="preserve">
+    <value>{0} back-ups gevonden</value>
+  </data>
+  <data name="Applications.Summary.VpnShort" xml:space="preserve">
+    <value>Apart weergegeven</value>
+  </data>
+  <data name="Settings.Data.Backup.Count.One" xml:space="preserve">
+    <value>{0} back-up gevonden</value>
+  </data>
+  <data name="Settings.Data.Backup.Count.Many" xml:space="preserve">
+    <value>{0} back-ups gevonden</value>
+  </data>
+  <data name="Applications.Summary.UnidentifiedShort" xml:space="preserve">
+    <value>Lokaal · geen URL/IP</value>
+  </data>
 </root>
