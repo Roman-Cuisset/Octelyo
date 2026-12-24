@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>octelyo-collector</AssemblyName>
+    <RootNamespace>Octelyo.Collector</RootNamespace>
+    <Description>Standalone headless background collector foundation for Octelyo (no GUI dependency).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Octelyo.Abstractions\Octelyo.Abstractions.csproj" />
+    <ProjectReference Include="..\Octelyo.Engine\Octelyo.Engine.csproj" />
+  </ItemGroup>
+</Project>

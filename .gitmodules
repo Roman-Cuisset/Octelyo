@@ -1,0 +1,3 @@
+[submodule "deps/octet-ledger"]
+	path = deps/octet-ledger
+	url = https://github.com/Roman-Cuisset/octet-ledger.git

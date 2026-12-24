@@ -1,0 +1,21 @@
+# Mentions tierces — Third-Party Notices
+
+Octelyo est distribué sous licence **GNU General Public License v3.0** ([LICENSE](LICENSE)).
+Toutes les bibliothèques tierces utilisées en M1 (`0.1.0-alpha`) utilisent des licences permissives compatibles avec la GPL-3.0.
+
+| Composant | Version | Licence | Compatibilité GPL-3.0 | Usage |
+|---|---|---|---|---|
+| **OctetLedger.Core** (`Roman-Cuisset/octet-ledger`) | `v0.12.0` (`a103e57`) | MIT | Compatible | Moteur partagé de collecte et stockage SQLite (via sous-module Git) |
+| **Avalonia** / `Desktop` / `Themes.Fluent` / `Fonts.Inter` / `Headless.XUnit` | `12.2.2` | MIT | Compatible | Framework graphique multiplateforme (open source) |
+| **CommunityToolkit.Mvvm** | `8.4.2` | MIT | Compatible | Infrastructure MVVM |
+| **Microsoft.Data.Sqlite** (+ `Core`) | `10.0.16` | MIT | Compatible | Accès SQLite (via `OctetLedger.Core`) |
+| **SQLitePCLRaw** (`bundle_e_sqlite3`, `core`, `lib.e_sqlite3`, `provider.e_sqlite3`) | `2.1.14` | Apache-2.0 | Compatible | Liaison native SQLite multiplateforme |
+| **SQLite** (moteur natif `e_sqlite3`) | Intégré via SQLitePCLRaw | Domaine public | Compatible | Base de données locale |
+| **Microsoft.NET.Test.Sdk** | `18.10.0` | MIT | Tests uniquement | Exécution des tests .NET |
+| **xUnit** / **xUnit v3** / `xunit.runner.visualstudio` | `2.9.3` / `3.2.2` / `4.0.0` | Apache-2.0 | Tests uniquement | Framework de tests automatisés |
+
+## Avis MIT — OctetLedger.Core
+
+Copyright (c) 2026 Roman Cuisset — Licensed under the MIT License (`deps/octet-ledger/LICENSE`).
+
+> Note juridique : la licence MIT d'OctetLedger n'a **pas** été modifiée. La licence GPL-3.0 s'applique à l'œuvre Octelyo dans son ensemble ; les notices de copyright MIT/Apache-2.0 des composants réutilisés sont conservées intégralement.

@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Octelyo.App.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless.XUnit" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNetTestSdkVersion)" />
+    <PackageReference Include="xunit.v3" Version="3.2.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="$(XunitRunnerVisualStudioVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Octelyo.Abstractions\Octelyo.Abstractions.csproj" />
+    <ProjectReference Include="..\..\src\Octelyo.App\Octelyo.App.csproj" />
+    <ProjectReference Include="..\..\src\Octelyo.Engine\Octelyo.Engine.csproj" />
+    <ProjectReference Include="..\..\src\Octelyo.Localization\Octelyo.Localization.csproj" />
+  </ItemGroup>
+</Project>

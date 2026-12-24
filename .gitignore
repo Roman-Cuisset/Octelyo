@@ -1,0 +1,35 @@
+# .NET / Visual Studio / Rider / VS Code
+bin/
+obj/
+artifacts/
+TestResults/
+*.user
+*.suo
+*.cache
+*.log
+*.tmp
+*.bak
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+.vs/
+.idea/
+.vscode/
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Secrets & local overrides
+*.pfx
+*.p12
+*.key
+*.env
+.env.*
+appsettings.Local.json
+settings.local.json
+
+# Generated qualification captures (keep only curated docs/screenshots if explicitly added)
+artifacts/qualification/

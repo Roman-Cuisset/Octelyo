@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  windows-x64:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository and pinned submodule
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore Octelyo.slnx
+
+      - name: Build (Release)
+        run: dotnet build Octelyo.slnx --configuration Release --no-restore
+
+      - name: Test (Release)
+        shell: pwsh
+        env:
+          DOTNET_CLI_UI_LANGUAGE: en-US
+        run: |
+          if ($env:RUNNER_ARCH -ne 'X64') { throw "Expected X64 runner, got $env:RUNNER_ARCH" }
+          dotnet test Octelyo.slnx --configuration Release --no-build --results-directory artifacts/ci --logger "trx;LogFileName=release-win-x64.trx"
+
+      - name: Smoke test standalone collector
+        shell: pwsh
+        run: dotnet run --project src/Octelyo.Collector/Octelyo.Collector.csproj --configuration Release --no-build -- --version
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-win-x64
+          path: artifacts/ci/*
+          if-no-files-found: warn
+
+  windows-arm64:
+    runs-on: windows-11-arm
+    steps:
+      - name: Check out repository and pinned submodule
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore Octelyo.slnx
+
+      - name: Build (Release)
+        run: dotnet build Octelyo.slnx --configuration Release --no-restore
+
+      - name: Test on native ARM64 (Release)
+        shell: pwsh
+        env:
+          DOTNET_CLI_UI_LANGUAGE: en-US
+        run: |
+          if ($env:RUNNER_ARCH -ne 'ARM64') { throw "Expected ARM64 runner, got $env:RUNNER_ARCH" }
+          dotnet test Octelyo.slnx --configuration Release --no-build --results-directory artifacts/ci --logger "trx;LogFileName=release-win-arm64.trx"
+
+      - name: Smoke test standalone collector (ARM64)
+        shell: pwsh
+        run: dotnet run --project src/Octelyo.Collector/Octelyo.Collector.csproj --configuration Release --no-build -- --version
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-win-arm64
+          path: artifacts/ci/*
+          if-no-files-found: warn

@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Octelyo.Abstractions</RootNamespace>
+    <Description>Cross-platform contracts and domain models for Octelyo.</Description>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Octelyo.Engine.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNetTestSdkVersion)" />
+    <PackageReference Include="xunit" Version="$(XunitVersion)" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="$(XunitRunnerVisualStudioVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Octelyo.Abstractions\Octelyo.Abstractions.csproj" />
+    <ProjectReference Include="..\..\src\Octelyo.Engine\Octelyo.Engine.csproj" />
+    <ProjectReference Include="..\..\src\Octelyo.Localization\Octelyo.Localization.csproj" />
+    <ProjectReference Include="..\..\src\Octelyo.Collector\Octelyo.Collector.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/deps/">
+    <Project Path="deps/octet-ledger/src/OctetLedger.Core/OctetLedger.Core.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Octelyo.Abstractions/Octelyo.Abstractions.csproj" />
+    <Project Path="src/Octelyo.Localization/Octelyo.Localization.csproj" />
+    <Project Path="src/Octelyo.Engine/Octelyo.Engine.csproj" />
+    <Project Path="src/Octelyo.Collector/Octelyo.Collector.csproj" />
+    <Project Path="src/Octelyo.App/Octelyo.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Octelyo.Engine.Tests/Octelyo.Engine.Tests.csproj" />
+    <Project Path="tests/Octelyo.App.Tests/Octelyo.App.Tests.csproj" />
+  </Folder>
+</Solution>

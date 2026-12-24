@@ -1,0 +1,55 @@
+# Stratégie de partage du moteur commun
+
+## Décision retenue (M1 — 0.1.0-alpha)
+
+**Sous-module Git verrouillé sur un commit exact** dans `deps/octet-ledger`, pointant vers `https://github.com/Roman-Cuisset/octet-ledger.git` au tag `v0.12.0` (commit `a103e571b1196e56289b796b7c23a95ff6041cd2`).
+
+`Octelyo.Engine` référence directement le projet bibliothèque :
+
+```xml
+<ProjectReference Include="..\..\deps\octet-ledger\src\OctetLedger.Core\OctetLedger.Core.csproj" />
+```
+
+## Comparaison des options évaluées
+
+| Critère | Sous-module Git verrouillé *(retenu M1)* | Paquet NuGet (GitHub Packages) | Copie dans Octelyo | Troisième dépôt |
+|---|---|---|---|---|
+| Zéro modification d'OctetLedger `v0.12.0` | Oui | Non (nécessite pack + publish) | Oui | Non |
+| Aucune publication de paquet/release | Oui | Non (interdit en M1) | Oui | Non |
+| Reproductibilité (commit immuable) | Oui (`a103e57`) | Oui (version SemVer) | Fragile | Oui |
+| Zéro divergence de code | Oui | Oui | Non (rejeté) | Oui |
+| Zéro chemin absolu local | Oui | Oui | Oui | Oui |
+| Autonomie d'installation | Oui (`OctetLedger.Core.dll` embarquée) | Oui | Oui | Oui |
+| Compatibilité CI GitHub Actions (dépôt privé → sous-module public) | Oui (`submodules: recursive`) | Oui (avec token) | Oui | Oui |
+| Évolution future | Passage propre vers NuGet en M3+ | Cible possible après v0.13 | Non | Inutile aujourd'hui |
+
+## Compatibilité juridique
+
+- `OctetLedger` et `OctetLedger.Core` sont sous licence **MIT** (Copyright © 2026 Roman Cuisset).
+- `Octelyo` est sous licence **GNU GPL v3.0**.
+- La licence MIT est **totalement compatible** avec l'intégration dans un produit GPL-3.0, à condition de préserver la notice de copyright et le texte MIT d'origine (documenté dans [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)).
+- Aucune licence existante d'OctetLedger n'a été modifiée.
+
+## Séparation logique et limites identifiées dans `OctetLedger.Core` v0.12.0
+
+| Composant | Statut | Observation |
+|---|---|---|
+| `NetworkInterfaceSnapshot` | Réutilisé tel quel | Contrat immuable multiplateforme |
+| `NetworkInterfaceReader` | Réutilisé tel quel | Utilise `GetIPStatistics()` (IPv4 + IPv6) et déduplique les filtres Windows |
+| `NetworkInterfaceSelector` | Réutilisé + enrichi dans `Octelyo.Engine` | Limite identifiée sur noms Unix alphanumériques (`tailscale0`) si type = `Ethernet` |
+| `TrafficRateCalculator` | Réutilisé tel quel | Refuse la soustraction entre deux interfaces distinctes, gère les transitions DST |
+| `TrafficStore` / `TrafficDatabaseSchema` | Réutilisé avec chemin explicite (`octelyo.db`) | Schéma v6, sauvegardes cohérentes, restauration atomique, rétention. `application_id = OLDG` conservé |
+| `TrafficReport` | Réutilisé tel quel | Exclut VPN/virtuels par défaut, conserve les lignes physiques séparées |
+| `AppDataPaths` | Non utilisé par Octelyo | Remplacé par `OctelyoPlatformPaths` |
+| `OctetLedgerSettings` | Non utilisé par Octelyo | Remplacé par `OctelyoSettingsStore` (verrou fichier multiplateforme) |
+| `CollectorTaskManager` | Spécifique Windows / CLI | Non utilisé par Octelyo (`schtasks.exe`, `reg.exe`, `octetledger.exe`, launcher embarqué) |
+| `BoundedCollectorLog` | Interne CLI/Core | Utilise un mutex préfixé `Local\` (à abstraire lors de M9 Linux / M11 macOS) |
+| `UpdateChecker` | Spécifique CLI | URL codée en dur vers `Roman-Cuisset/octet-ledger` |
+
+## Évolution recommandée (sans modification de `main` OctetLedger en M1)
+
+Lorsque le propriétaire souhaitera faire évoluer le moteur commun (v0.13+), dans une branche isolée d'OctetLedger :
+1. Ajouter les métadonnées NuGet (`PackageId`, `Version`, `IsPackable=true`) à `OctetLedger.Core`.
+2. Assouplir `ContainsMarker` dans `NetworkInterfaceSelector` pour détecter les préfixes Unix suivis de chiffres (`tailscale0`, `wg0`, `tun0`, `utun3`, `docker0`, `veth*`, `br-*`).
+3. Extraire `CollectorTaskManager` (spécifique Windows) hors de `OctetLedger.Core` pour une bibliothèque multiplateforme pure.
+4. Permettre un `application_id` SQLite configurable si un schéma distinct devient souhaitable.

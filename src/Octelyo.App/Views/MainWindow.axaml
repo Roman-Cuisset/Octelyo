@@ -1,0 +1,333 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Octelyo.App.ViewModels"
+        xmlns:abs="using:Octelyo.Abstractions"
+        xmlns:loc="using:Octelyo.Localization"
+        x:Class="Octelyo.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding WindowTitle}"
+        Width="1120"
+        Height="720"
+        MinWidth="760"
+        MinHeight="520"
+        Background="{DynamicResource OctelyoBgBrush}"
+        Foreground="{DynamicResource OctelyoTextPrimaryBrush}"
+        WindowStartupLocation="CenterScreen">
+
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+D1" Command="{Binding NavigateCommand}" CommandParameter="{x:Static abs:AppSection.Home}" />
+    <KeyBinding Gesture="Ctrl+D2" Command="{Binding NavigateCommand}" CommandParameter="{x:Static abs:AppSection.Statistics}" />
+    <KeyBinding Gesture="Ctrl+D3" Command="{Binding NavigateCommand}" CommandParameter="{x:Static abs:AppSection.Applications}" />
+    <KeyBinding Gesture="Ctrl+D4" Command="{Binding NavigateCommand}" CommandParameter="{x:Static abs:AppSection.Budgets}" />
+    <KeyBinding Gesture="Ctrl+D5" Command="{Binding NavigateCommand}" CommandParameter="{x:Static abs:AppSection.Settings}" />
+  </Window.KeyBindings>
+
+  <Grid ColumnDefinitions="240,*">
+    <!-- Left Navigation Sidebar -->
+    <Border Grid.Column="0"
+            Background="{DynamicResource OctelyoSidebarBrush}"
+            BorderBrush="{DynamicResource OctelyoBorderBrush}"
+            BorderThickness="0,0,1,0"
+            Padding="16,20">
+      <DockPanel LastChildFill="True">
+        <!-- Brand Header (temporary placeholder icon; final identity scheduled for M2) -->
+        <StackPanel DockPanel.Dock="Top" Spacing="10" Margin="4,0,4,24">
+          <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+            <Border Width="34"
+                    Height="34"
+                    CornerRadius="10"
+                    Background="{DynamicResource OctelyoAccentTintBrush}"
+                    BorderBrush="{DynamicResource OctelyoAccentPrimaryBrush}"
+                    BorderThickness="2"
+                    ToolTip.Tip="{Binding PlaceholderLogoNote}"
+                    AutomationProperties.Name="{Binding PlaceholderLogoNote}">
+              <TextBlock Text="O"
+                         FontSize="17"
+                         FontWeight="Bold"
+                         Foreground="{DynamicResource OctelyoAccentPrimaryBrush}"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center" />
+            </Border>
+            <StackPanel VerticalAlignment="Center" Spacing="1">
+              <TextBlock Text="{Binding AppName}"
+                         FontSize="17"
+                         FontWeight="Bold"
+                         Foreground="{DynamicResource OctelyoTextPrimaryBrush}" />
+              <TextBlock Text="{Binding VersionBadge}"
+                         FontSize="11"
+                         Foreground="{DynamicResource OctelyoAccentSecondaryBrush}" />
+            </StackPanel>
+          </StackPanel>
+          <TextBlock Text="{Binding AppTagline}"
+                     FontSize="12"
+                     Foreground="{DynamicResource OctelyoTextSecondaryBrush}"
+                     TextWrapping="Wrap" />
+        </StackPanel>
+
+        <!-- Bottom Temporary Identity Note -->
+        <Border DockPanel.Dock="Bottom"
+                CornerRadius="8"
+                Background="{DynamicResource OctelyoNavHoverBrush}"
+                Padding="10,8"
+                Margin="0,12,0,0">
+          <TextBlock Text="{Binding PlaceholderLogoNote}"
+                     FontSize="11"
+                     Foreground="{DynamicResource OctelyoTextSecondaryBrush}"
+                     TextWrapping="Wrap" />
+        </Border>
+
+        <!-- 5 Primary Navigation Items -->
+        <StackPanel Spacing="4"
+                    AutomationProperties.Name="{Binding NavSidebarLabel}">
+          <Button Classes="navItem"
+                  Classes.active="{Binding IsHomeSelected}"
+                  Command="{Binding NavigateCommand}"
+                  CommandParameter="{x:Static abs:AppSection.Home}"
+                  AutomationProperties.Name="{Binding NavHome}"
+                  TabIndex="1">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Ellipse Width="7" Height="7" Fill="{DynamicResource OctelyoAccentPrimaryBrush}" IsVisible="{Binding IsHomeSelected}" />
+              <TextBlock Text="{Binding NavHome}" />
+            </StackPanel>
+          </Button>
+
+          <Button Classes="navItem"
+                  Classes.active="{Binding IsStatisticsSelected}"
+                  Command="{Binding NavigateCommand}"
+                  CommandParameter="{x:Static abs:AppSection.Statistics}"
+                  AutomationProperties.Name="{Binding NavStatistics}"
+                  TabIndex="2">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Ellipse Width="7" Height="7" Fill="{DynamicResource OctelyoAccentPrimaryBrush}" IsVisible="{Binding IsStatisticsSelected}" />
+              <TextBlock Text="{Binding NavStatistics}" />
+            </StackPanel>
+          </Button>
+
+          <Button Classes="navItem"
+                  Classes.active="{Binding IsApplicationsSelected}"
+                  Command="{Binding NavigateCommand}"
+                  CommandParameter="{x:Static abs:AppSection.Applications}"
+                  AutomationProperties.Name="{Binding NavApplications}"
+                  TabIndex="3">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Ellipse Width="7" Height="7" Fill="{DynamicResource OctelyoAccentPrimaryBrush}" IsVisible="{Binding IsApplicationsSelected}" />
+              <TextBlock Text="{Binding NavApplications}" />
+            </StackPanel>
+          </Button>
+
+          <Button Classes="navItem"
+                  Classes.active="{Binding IsBudgetsSelected}"
+                  Command="{Binding NavigateCommand}"
+                  CommandParameter="{x:Static abs:AppSection.Budgets}"
+                  AutomationProperties.Name="{Binding NavBudgets}"
+                  TabIndex="4">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Ellipse Width="7" Height="7" Fill="{DynamicResource OctelyoAccentPrimaryBrush}" IsVisible="{Binding IsBudgetsSelected}" />
+              <TextBlock Text="{Binding NavBudgets}" />
+            </StackPanel>
+          </Button>
+
+          <Button Classes="navItem"
+                  Classes.active="{Binding IsSettingsSelected}"
+                  Command="{Binding NavigateCommand}"
+                  CommandParameter="{x:Static abs:AppSection.Settings}"
+                  AutomationProperties.Name="{Binding NavSettings}"
+                  TabIndex="5">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Ellipse Width="7" Height="7" Fill="{DynamicResource OctelyoAccentPrimaryBrush}" IsVisible="{Binding IsSettingsSelected}" />
+              <TextBlock Text="{Binding NavSettings}" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- Main Content Area -->
+    <ScrollViewer Grid.Column="1" Padding="32,28">
+      <Grid MaxWidth="920" HorizontalAlignment="Stretch">
+
+        <!-- 1. HOME -->
+        <StackPanel Spacing="20" IsVisible="{Binding IsHomeSelected}">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="pageTitle" Text="{Binding HomeTitle}" />
+            <TextBlock Classes="pageSubtitle" Text="{Binding HomeSubtitle}" />
+          </StackPanel>
+
+          <UniformGrid Columns="2" HorizontalAlignment="Stretch">
+            <Border Classes="card" Margin="0,0,8,8">
+              <StackPanel Spacing="8">
+                <Border Width="32" Height="4" CornerRadius="2" Background="{DynamicResource OctelyoAccentPrimaryBrush}" HorizontalAlignment="Left" />
+                <TextBlock Classes="cardTitle" Text="{Binding HomeCardEngineTitle}" />
+                <TextBlock Classes="cardBody" Text="{Binding HomeCardEngineStatus}" />
+                <TextBlock FontSize="11" Foreground="{DynamicResource OctelyoAccentSecondaryBrush}" Text="{Binding EngineDiagnostic}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="card" Margin="8,0,0,8">
+              <StackPanel Spacing="8">
+                <Border Width="32" Height="4" CornerRadius="2" Background="{DynamicResource OctelyoAccentSecondaryBrush}" HorizontalAlignment="Left" />
+                <TextBlock Classes="cardTitle" Text="{Binding HomeCardAdaptersTitle}" />
+                <TextBlock Classes="cardBody" Text="{Binding HomeCardAdaptersSummary}" />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="card" Margin="0,8,8,0">
+              <StackPanel Spacing="8">
+                <Border Width="32" Height="4" CornerRadius="2" Background="{DynamicResource OctelyoAccentPrimaryBrush}" HorizontalAlignment="Left" />
+                <TextBlock Classes="cardTitle" Text="{Binding HomeCardPrivacyTitle}" />
+                <TextBlock Classes="cardBody" Text="{Binding HomeCardPrivacyBody}" />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="card" Margin="8,8,0,0">
+              <StackPanel Spacing="8">
+                <Border Width="32" Height="4" CornerRadius="2" Background="{DynamicResource OctelyoAccentSecondaryBrush}" HorizontalAlignment="Left" />
+                <TextBlock Classes="cardTitle" Text="{Binding HomeCardStorageTitle}" />
+                <TextBlock Classes="cardBody" Text="{Binding HomeCardStorageBody}" />
+                <TextBlock FontSize="11" Foreground="{DynamicResource OctelyoTextSecondaryBrush}" Text="{Binding DataDirectoryPath}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+          </UniformGrid>
+        </StackPanel>
+
+        <!-- 2. STATISTICS (Planned M3) -->
+        <StackPanel Spacing="16" IsVisible="{Binding IsStatisticsSelected}">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="pageTitle" Text="{Binding StatisticsTitle}" />
+            <TextBlock Classes="pageSubtitle" Text="{Binding StatisticsSubtitle}" />
+          </StackPanel>
+          <Border Classes="card">
+            <StackPanel Spacing="12" HorizontalAlignment="Left">
+              <Border Classes="badge" HorizontalAlignment="Left">
+                <TextBlock Text="{Binding StatisticsPlannedLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource OctelyoAccentPrimaryBrush}" />
+              </Border>
+              <TextBlock Classes="cardBody" Text="{Binding StatisticsSubtitle}" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- 3. APPLICATIONS (Planned M4) -->
+        <StackPanel Spacing="16" IsVisible="{Binding IsApplicationsSelected}">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="pageTitle" Text="{Binding ApplicationsTitle}" />
+            <TextBlock Classes="pageSubtitle" Text="{Binding ApplicationsSubtitle}" />
+          </StackPanel>
+          <Border Classes="card">
+            <StackPanel Spacing="12" HorizontalAlignment="Left">
+              <Border Classes="badge" HorizontalAlignment="Left">
+                <TextBlock Text="{Binding ApplicationsPlannedLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource OctelyoAccentPrimaryBrush}" />
+              </Border>
+              <TextBlock Classes="cardBody" Text="{Binding ApplicationsSubtitle}" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- 4. BUDGETS (Planned M5) -->
+        <StackPanel Spacing="16" IsVisible="{Binding IsBudgetsSelected}">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="pageTitle" Text="{Binding BudgetsTitle}" />
+            <TextBlock Classes="pageSubtitle" Text="{Binding BudgetsSubtitle}" />
+          </StackPanel>
+          <Border Classes="card">
+            <StackPanel Spacing="12" HorizontalAlignment="Left">
+              <Border Classes="badge" HorizontalAlignment="Left">
+                <TextBlock Text="{Binding BudgetsPlannedLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource OctelyoAccentPrimaryBrush}" />
+              </Border>
+              <TextBlock Classes="cardBody" Text="{Binding BudgetsSubtitle}" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- 5. SETTINGS -->
+        <StackPanel Spacing="20" IsVisible="{Binding IsSettingsSelected}">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="pageTitle" Text="{Binding SettingsTitle}" />
+            <TextBlock Classes="pageSubtitle" Text="{Binding SettingsSubtitle}" />
+          </StackPanel>
+
+          <!-- Theme & Palette -->
+          <Border Classes="card">
+            <StackPanel Spacing="16">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="sectionLabel" Text="{Binding SettingsThemeLabel}" />
+                <ItemsControl ItemsSource="{Binding ThemeChoices}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Orientation="Horizontal" Spacing="8" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ThemeChoice">
+                      <Button Content="{Binding Label}"
+                              Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectThemeCommand}"
+                              CommandParameter="{Binding Mode}"
+                              Padding="14,8"
+                              CornerRadius="8" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+
+              <StackPanel Spacing="8">
+                <TextBlock Classes="sectionLabel" Text="{Binding SettingsPaletteLabel}" />
+                <ItemsControl ItemsSource="{Binding PaletteChoices}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:PaletteChoice">
+                      <Button Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectPaletteCommand}"
+                              CommandParameter="{Binding Palette}"
+                              Padding="12,8"
+                              Margin="0,0,8,8"
+                              CornerRadius="8">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <Ellipse Width="12" Height="12" Fill="{Binding SwatchBrush}" />
+                          <TextBlock Text="{Binding Label}" />
+                        </StackPanel>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <!-- Language -->
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <TextBlock Classes="sectionLabel" Text="{Binding SettingsLanguageLabel}" />
+              <ComboBox ItemsSource="{Binding Languages}"
+                        SelectedItem="{Binding SelectedLanguage}"
+                        MinWidth="240"
+                        HorizontalAlignment="Left"
+                        AutomationProperties.Name="{Binding SettingsLanguageLabel}">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="loc:LanguageOption">
+                    <TextBlock Text="{Binding NativeName}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+              <TextBlock Classes="cardBody" Text="{Binding SettingsLanguageNote}" />
+              <TextBlock Classes="sectionLabel" Text="{Binding SettingsLocalePreviewLabel}" Margin="0,6,0,0" />
+              <TextBlock FontSize="13" Foreground="{DynamicResource OctelyoAccentPrimaryBrush}" Text="{Binding LocalePreview}" />
+            </StackPanel>
+          </Border>
+
+          <!-- Diagnostics -->
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="sectionLabel" Text="{Binding SettingsEngineLabel}" />
+              <TextBlock Classes="cardBody" Text="{Binding EngineDiagnostic}" />
+              <TextBlock Classes="sectionLabel" Text="{Binding SettingsDataDirLabel}" Margin="0,6,0,0" />
+              <TextBlock Classes="cardBody" Text="{Binding DataDirectoryPath}" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+      </Grid>
+    </ScrollViewer>
+  </Grid>
+</Window>

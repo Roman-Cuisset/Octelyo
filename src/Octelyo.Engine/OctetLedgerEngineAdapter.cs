@@ -1,0 +1,221 @@
+using Octelyo.Abstractions;
+using OctetLedger.Core;
+
+namespace Octelyo.Engine;
+
+/// <summary>
+/// Thin adapter over the shared <c>OctetLedger.Core</c> engine (pinned commit v0.12.0).
+/// Avoids duplicating counter reading, physical/virtual filtering, rate math, and SQLite storage.
+/// </summary>
+public sealed class OctetLedgerEngineInfo
+{
+    public const string SourceRepository = "https://github.com/Roman-Cuisset/octet-ledger";
+    public const string PinnedTag = "v0.12.0";
+    public const string PinnedCommit = "a103e571b1196e56289b796b7c23a95ff6041cd2";
+    public const int SchemaVersion = TrafficStore.CurrentSchemaVersion;
+}
+
+public sealed class OctetLedgerNetworkMonitor : INetworkMonitor
+{
+    private static readonly string[] VpnMarkers =
+    [
+        "Tailscale", "WireGuard", "Wintun", "OpenVPN", "TAP", "VPN", "Tunnel",
+        "NordLynx", "ProtonVPN", "Mullvad", "Cloudflare WARP", "ZeroTier", "SoftEther",
+        "AnyConnect", "Fortinet", "PANGP", "GlobalProtect"
+    ];
+
+    private static readonly string[] HypervisorMarkers =
+    [
+        "Hyper-V", "vEthernet", "vSwitch", "WSL", "VirtualBox", "VMware", "Docker"
+    ];
+
+    public IReadOnlyList<NetworkInterfaceInfo> ReadInterfaces(bool includeFilterDuplicates = false)
+    {
+        var snapshots = includeFilterDuplicates
+            ? NetworkInterfaceReader.ReadAll()
+            : NetworkInterfaceReader.ReadDistinct();
+        return snapshots.Select(ToInfo).ToArray();
+    }
+
+    public NetworkInterfaceInfo? SelectPrimary(
+        IReadOnlyList<NetworkInterfaceInfo> interfaces,
+        string? preferredInterfaceId = null)
+    {
+        ArgumentNullException.ThrowIfNull(interfaces);
+        var snapshots = interfaces.Select(ToSnapshot).ToArray();
+        var selected = NetworkInterfaceSelector.SelectPrimary(snapshots, preferredInterfaceId);
+        return selected is null ? null : interfaces.FirstOrDefault(i =>
+            string.Equals(i.Id, selected.Id, StringComparison.OrdinalIgnoreCase));
+    }
+
+    public TrafficRateInfo CalculateRate(NetworkInterfaceInfo previous, NetworkInterfaceInfo current)
+    {
+        ArgumentNullException.ThrowIfNull(previous);
+        ArgumentNullException.ThrowIfNull(current);
+        var rate = TrafficRateCalculator.Calculate(ToSnapshot(previous), ToSnapshot(current));
+        return new TrafficRateInfo(current.Id, rate.ReceivedBytesPerSecond, rate.SentBytesPerSecond);
+    }
+
+    public static bool IsPhysicalByEngine(string name, string description, string type) =>
+        NetworkInterfaceSelector.IsLikelyPhysical(name, description, type);
+
+    public static IReadOnlyList<NetworkInterfaceInfo> CollapseFilterDuplicates(IEnumerable<NetworkInterfaceInfo> interfaces)
+    {
+        ArgumentNullException.ThrowIfNull(interfaces);
+        var collapsed = NetworkInterfaceReader.CollapseDuplicates(interfaces.Select(ToSnapshot));
+        return collapsed.Select(ToInfo).ToArray();
+    }
+
+    public static InterfaceClassification Classify(string name, string description, string type)
+    {
+        if (string.Equals(type, "Loopback", StringComparison.OrdinalIgnoreCase))
+            return InterfaceClassification.Loopback;
+
+        var identity = string.IsNullOrWhiteSpace(description) ? name : description;
+
+        if (ContainsAnyDelimitedMarker(identity, HypervisorMarkers))
+            return InterfaceClassification.VirtualHypervisor;
+
+        if (string.Equals(type, "Tunnel", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(type, "53", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(type, "PropVirtual", StringComparison.OrdinalIgnoreCase) ||
+            ContainsAnyDelimitedMarker(identity, VpnMarkers))
+            return InterfaceClassification.VirtualVpn;
+
+        if (NetworkInterfaceSelector.IsLikelyPhysical(name, description, type))
+            return InterfaceClassification.Physical;
+
+        return InterfaceClassification.VirtualOther;
+    }
+
+    public static NetworkInterfaceInfo ToInfo(NetworkInterfaceSnapshot snapshot)
+    {
+        var isPhysical = NetworkInterfaceSelector.IsLikelyPhysical(snapshot.Name, snapshot.Description, snapshot.Type);
+        return new NetworkInterfaceInfo(
+            snapshot.Id,
+            snapshot.Name,
+            snapshot.Description,
+            snapshot.Type,
+            snapshot.Status,
+            snapshot.SpeedBitsPerSecond,
+            snapshot.BytesReceived,
+            snapshot.BytesSent,
+            snapshot.CapturedAt,
+            isPhysical,
+            Classify(snapshot.Name, snapshot.Description, snapshot.Type));
+    }
+
+    public static NetworkInterfaceSnapshot ToSnapshot(NetworkInterfaceInfo info) =>
+        new(
+            info.Id,
+            info.Name,
+            info.Description,
+            info.Type,
+            info.Status,
+            info.SpeedBitsPerSecond,
+            info.BytesReceived,
+            info.BytesSent,
+            info.CapturedAt);
+
+    private static bool ContainsAnyDelimitedMarker(string text, string[] markers)
+    {
+        foreach (var marker in markers)
+        {
+            var start = 0;
+            while (start < text.Length)
+            {
+                var idx = text.IndexOf(marker, start, StringComparison.OrdinalIgnoreCase);
+                if (idx < 0) break;
+                var end = idx + marker.Length;
+                if ((idx == 0 || !char.IsLetterOrDigit(text[idx - 1])) &&
+                    (end == text.Length || !char.IsLetterOrDigit(text[end])))
+                {
+                    return true;
+                }
+                start = end;
+            }
+        }
+        return false;
+    }
+}
+
+/// <summary>
+/// Wraps <see cref="TrafficStore"/> with an explicit Octelyo database path so Octelyo never opens
+/// or modifies OctetLedger's database.
+/// </summary>
+public sealed class OctetLedgerTrafficHistoryStore : ITrafficHistoryStore
+{
+    private readonly TrafficStore inner;
+
+    public OctetLedgerTrafficHistoryStore(string databasePath)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(databasePath);
+        inner = new TrafficStore(Path.GetFullPath(databasePath));
+    }
+
+    public string DatabasePath => inner.DatabasePath;
+
+    public TrafficSampleResult CollectCurrent(Func<IReadOnlyList<NetworkInterfaceInfo>> capture)
+    {
+        ArgumentNullException.ThrowIfNull(capture);
+        var capturedAt = DateTimeOffset.UtcNow;
+        var result = inner.CollectCurrent(() =>
+        {
+            var items = capture();
+            return items.Select(OctetLedgerNetworkMonitor.ToSnapshot).ToArray();
+        });
+        return new TrafficSampleResult(
+            result.InterfacesObserved,
+            result.BaselinesCreated,
+            result.BytesReceived,
+            result.BytesSent,
+            capturedAt);
+    }
+
+    public IReadOnlyList<TrafficSummaryRow> ReadDailyReport(
+        DateTimeOffset fromUtc,
+        string? interfaceSelector = null,
+        string? preferredInterfaceId = null,
+        bool includeAllInterfaces = false)
+    {
+        var allBuckets = inner.ReadBuckets(fromUtc);
+        var buckets = includeAllInterfaces
+            ? allBuckets
+            : TrafficReport.SelectInterface(allBuckets, interfaceSelector, preferredInterfaceId);
+        return TrafficReport.Daily(buckets)
+            .Select(row => new TrafficSummaryRow(
+                row.Period,
+                row.InterfaceId,
+                row.InterfaceName,
+                row.BytesReceived,
+                row.BytesSent,
+                row.AverageBytesPerSecond,
+                row.PeakBytesPerSecond,
+                row.LongestIntervalSeconds,
+                row.InterfaceDescription,
+                row.InterfaceType,
+                row.Precision))
+            .ToArray();
+    }
+
+    public TrafficStoreSnapshot GetStatus()
+    {
+        var status = inner.GetStatus();
+        return new TrafficStoreSnapshot(
+            status.DatabasePath,
+            status.DatabaseBytes,
+            status.TrackedInterfaces,
+            status.StoredMinutes,
+            status.LastCollectionUtc);
+    }
+
+    public IntegrityCheckInfo CheckIntegrity()
+    {
+        var result = inner.CheckIntegrity();
+        return new IntegrityCheckInfo(result.IsHealthy, result.Messages);
+    }
+
+    public string Backup(string destinationPath) => inner.Backup(destinationPath);
+
+    public void Dispose() => inner.Dispose();
+}

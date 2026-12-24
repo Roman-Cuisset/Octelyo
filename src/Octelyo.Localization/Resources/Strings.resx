@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="App.Name" xml:space="preserve"><value>Octelyo</value></data>
+  <data name="App.Tagline" xml:space="preserve"><value>Local network traffic monitor</value></data>
+  <data name="App.WindowTitle" xml:space="preserve"><value>Octelyo — Alpha 0.1.0</value></data>
+  <data name="App.VersionBadge" xml:space="preserve"><value>v0.1.0-alpha</value></data>
+  <data name="App.PlaceholderLogoNote" xml:space="preserve"><value>Temporary icon — final identity planned for M2</value></data>
+
+  <data name="Nav.Home" xml:space="preserve"><value>Home</value></data>
+  <data name="Nav.Statistics" xml:space="preserve"><value>Statistics</value></data>
+  <data name="Nav.Applications" xml:space="preserve"><value>Applications</value></data>
+  <data name="Nav.Budgets" xml:space="preserve"><value>Budgets</value></data>
+  <data name="Nav.Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Nav.SidebarLabel" xml:space="preserve"><value>Main navigation</value></data>
+
+  <data name="Home.Title" xml:space="preserve"><value>Home</value></data>
+  <data name="Home.Subtitle" xml:space="preserve"><value>Foundation build sharing the OctetLedger v0.12.0 collection engine.</value></data>
+  <data name="Home.CardEngine.Title" xml:space="preserve"><value>Shared engine</value></data>
+  <data name="Home.CardEngine.Status" xml:space="preserve"><value>OctetLedger.Core v0.12.0 connected (pinned commit).</value></data>
+  <data name="Home.CardPrivacy.Title" xml:space="preserve"><value>100% Local &amp; Private</value></data>
+  <data name="Home.CardPrivacy.Body" xml:space="preserve"><value>No telemetry, no ads, no accounts, and no cloud dependency.</value></data>
+  <data name="Home.CardAdapters.Title" xml:space="preserve"><value>Detected adapters</value></data>
+  <data name="Home.CardAdapters.Summary.One" xml:space="preserve"><value>{0} active interface detected</value></data>
+  <data name="Home.CardAdapters.Summary.Other" xml:space="preserve"><value>{0} active interfaces detected</value></data>
+  <data name="Home.CardAdapters.None" xml:space="preserve"><value>No active interface detected.</value></data>
+  <data name="Home.CardStorage.Title" xml:space="preserve"><value>Isolated storage</value></data>
+  <data name="Home.CardStorage.Body" xml:space="preserve"><value>Octelyo stores its own SQLite database separately from OctetLedger.</value></data>
+
+  <data name="Statistics.Title" xml:space="preserve"><value>Statistics</value></data>
+  <data name="Statistics.Subtitle" xml:space="preserve"><value>Historical charts and daily/monthly breakdowns are scheduled for Mission 3 (0.3.0 Alpha).</value></data>
+  <data name="Statistics.PlannedLabel" xml:space="preserve"><value>Planned — M3 (0.3.0 Alpha)</value></data>
+
+  <data name="Applications.Title" xml:space="preserve"><value>Applications</value></data>
+  <data name="Applications.Subtitle" xml:space="preserve"><value>Per-application monitoring without kernel drivers is scheduled for Mission 4 (0.4.0 Alpha).</value></data>
+  <data name="Applications.PlannedLabel" xml:space="preserve"><value>Planned — M4 (0.4.0 Alpha)</value></data>
+
+  <data name="Budgets.Title" xml:space="preserve"><value>Budgets</value></data>
+  <data name="Budgets.Subtitle" xml:space="preserve"><value>Data quotas, notifications, and the desktop widget are scheduled for Mission 5 (0.5.0 Alpha).</value></data>
+  <data name="Budgets.PlannedLabel" xml:space="preserve"><value>Planned — M5 (0.5.0 Alpha)</value></data>
+
+  <data name="Settings.Title" xml:space="preserve"><value>Settings</value></data>
+  <data name="Settings.Subtitle" xml:space="preserve"><value>Appearance, language, and foundation diagnostics.</value></data>
+  <data name="Settings.Theme.Label" xml:space="preserve"><value>Theme</value></data>
+  <data name="Settings.Theme.System" xml:space="preserve"><value>System</value></data>
+  <data name="Settings.Theme.Light" xml:space="preserve"><value>Light</value></data>
+  <data name="Settings.Theme.Dark" xml:space="preserve"><value>Dark</value></data>
+  <data name="Settings.Palette.Label" xml:space="preserve"><value>Accent palette</value></data>
+  <data name="Settings.Palette.TurquoiseIndigo" xml:space="preserve"><value>Turquoise &amp; Indigo (Default)</value></data>
+  <data name="Settings.Palette.Indigo" xml:space="preserve"><value>Indigo</value></data>
+  <data name="Settings.Palette.Blue" xml:space="preserve"><value>Blue</value></data>
+  <data name="Settings.Palette.Emerald" xml:space="preserve"><value>Emerald</value></data>
+  <data name="Settings.Language.Label" xml:space="preserve"><value>Language</value></data>
+  <data name="Settings.Language.Note" xml:space="preserve"><value>15 languages registered (Moneta list). Full translations for 13 languages are planned for M6; English is used as fallback.</value></data>
+  <data name="Settings.Engine.Label" xml:space="preserve"><value>Collection engine</value></data>
+  <data name="Settings.DataDir.Label" xml:space="preserve"><value>Data directory</value></data>
+  <data name="Settings.LocalePreview.Label" xml:space="preserve"><value>Regional format preview</value></data>
+</root>

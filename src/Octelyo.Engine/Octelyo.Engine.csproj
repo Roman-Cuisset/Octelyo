@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Octelyo.Engine</RootNamespace>
+    <Description>Adapter layer reusing OctetLedger.Core (pinned v0.12.0) with isolated Octelyo paths and cross-platform abstractions.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Octelyo.Abstractions\Octelyo.Abstractions.csproj" />
+    <ProjectReference Include="..\..\deps\octet-ledger\src\OctetLedger.Core\OctetLedger.Core.csproj" />
+  </ItemGroup>
+</Project>

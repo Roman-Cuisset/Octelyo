@@ -1,0 +1,25 @@
+<Project>
+  <PropertyGroup>
+    <Product>Octelyo</Product>
+    <Authors>Roman Cuisset</Authors>
+    <Company>Roman Cuisset</Company>
+    <Copyright>Copyright (c) 2026 Roman Cuisset</Copyright>
+    <Version>0.1.0-alpha.1</Version>
+    <AssemblyVersion>0.1.0.0</AssemblyVersion>
+    <FileVersion>0.1.0.0</FileVersion>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <AvaloniaVersion>12.2.2</AvaloniaVersion>
+    <CommunityToolkitMvvmVersion>8.4.2</CommunityToolkitMvvmVersion>
+    <MicrosoftDataSqliteVersion>10.0.16</MicrosoftDataSqliteVersion>
+    <MicrosoftNetTestSdkVersion>18.10.0</MicrosoftNetTestSdkVersion>
+    <XunitVersion>2.9.3</XunitVersion>
+    <XunitRunnerVisualStudioVersion>4.0.0</XunitRunnerVisualStudioVersion>
+  </PropertyGroup>
+</Project>

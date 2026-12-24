@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Octelyo.Localization</RootNamespace>
+    <Description>15-language localization infrastructure, CLDR plural rules, and offline .resx catalogues for Octelyo.</Description>
+  </PropertyGroup>
+</Project>
