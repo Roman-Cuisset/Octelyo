@@ -1,0 +1,273 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Octelyo.App.ViewModels"
+             xmlns:abs="using:Octelyo.Abstractions"
+             xmlns:loc="using:Octelyo.Localization"
+             xmlns:ctrl="using:Octelyo.App.Controls"
+             x:Class="Octelyo.App.Views.ApplicationsView"
+             x:DataType="vm:MainWindowViewModel">
+            <!-- ==================== 3. APPLICATIONS (M4) ==================== -->
+            <StackPanel Spacing="14">
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                  <ComboBox ItemsSource="{Binding PeriodChoices}" SelectedItem="{Binding SelectedAppPeriod}" MinWidth="138">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:PeriodChoice">
+                        <TextBlock Text="{Binding Label}" />
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                  <Button Classes="secondaryBtn" Click="OnExportAppsCsvClick"
+                          IsEnabled="{Binding CanExportApps}" ToolTip.Tip="{Binding AppsExportTooltip}"
+                          Content="{Binding StatsExportCsvLabel}" />
+                  <Button Classes="secondaryBtn" Click="OnExportAppsJsonClick"
+                          IsEnabled="{Binding CanExportApps}" ToolTip.Tip="{Binding AppsExportTooltip}"
+                          Content="{Binding StatsExportJsonLabel}" />
+                </StackPanel>
+                <StackPanel Spacing="3">
+                  <TextBlock Classes="pageTitle" Text="{Binding ApplicationsTitle}" />
+                  <TextBlock Classes="pageSubtitle" Text="{Binding ApplicationsSubtitle}" />
+                </StackPanel>
+              </DockPanel>
+
+              <!-- Explicit state banner -->
+              <Border Classes="bannerInfo" IsVisible="{Binding ShowAppBanner}">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <Panel Grid.Column="0" Margin="0,2,10,0" VerticalAlignment="Top">
+                    <Path Classes="icon" Width="16" Height="16" Data="{StaticResource IconInfo}"
+                          Stroke="{DynamicResource OctelyoInfoBrush}"
+                          IsVisible="{Binding IsAppBannerInfo}" />
+                    <Path Classes="icon" Width="16" Height="16" Data="{StaticResource IconWarning}"
+                          Stroke="{DynamicResource OctelyoWarningBrush}"
+                          IsVisible="{Binding IsAppBannerWarning}" />
+                  </Panel>
+                  <StackPanel Grid.Column="1" Spacing="2" Margin="0,0,12,0">
+                    <TextBlock Text="{Binding AppMonitoringBannerTitle}" FontSize="12.5" FontWeight="SemiBold"
+                               Foreground="{DynamicResource OctelyoTextPrimaryBrush}" />
+                    <TextBlock Text="{Binding AppMonitoringBannerBody}" FontSize="12" TextWrapping="Wrap"
+                               Foreground="{DynamicResource OctelyoTextSecondaryBrush}" />
+                  </StackPanel>
+                  <Button Grid.Column="2" Classes="secondaryBtn" VerticalAlignment="Center"
+                          IsVisible="{Binding ShowAppOpenSettingsButton}"
+                          Command="{Binding OpenCollectionSettingsCommand}"
+                          Content="{Binding ApplicationsOpenSettingsLabel}" />
+                </Grid>
+              </Border>
+
+              <!-- Scope summary strip (concise cards with full explanations in accessible tooltips) -->
+              <UniformGrid Columns="4" Rows="1">
+                <Border Classes="cardCompact" Margin="0,0,6,0" ToolTip.Tip="{Binding ApplicationsShareDenom}"
+                        AutomationProperties.HelpText="{Binding ApplicationsShareDenom}">
+                  <StackPanel Spacing="3">
+                    <TextBlock Classes="sectionLabel" Text="{Binding ApplicationsSummaryAttributedLabel}" />
+                    <TextBlock FontSize="19" FontWeight="Bold" Text="{Binding AppAttributedTotalText}" />
+                    <TextBlock FontSize="10.5" Text="{Binding ApplicationsSummaryAttributedHint}" TextWrapping="Wrap"
+                               Foreground="{DynamicResource OctelyoTextMutedBrush}" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="cardCompact" Margin="3,0,3,0" ToolTip.Tip="{Binding ApplicationsSummaryGlobalRefHint}"
+                        AutomationProperties.HelpText="{Binding ApplicationsSummaryGlobalRefHint}">
+                  <StackPanel Spacing="3">
+                    <TextBlock Classes="sectionLabel" Text="{Binding ApplicationsSummaryGlobalRefLabel}" />
+                    <TextBlock FontSize="19" FontWeight="Bold" Text="{Binding AppGlobalReferenceText}" />
+                    <TextBlock FontSize="10.5" Text="{Binding ApplicationsSummaryGlobalShort}" TextWrapping="Wrap"
+                               Foreground="{DynamicResource OctelyoTextMutedBrush}" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="cardCompact" Margin="3,0,3,0" ToolTip.Tip="{Binding ApplicationsSummaryVpnHint}"
+                        AutomationProperties.HelpText="{Binding ApplicationsSummaryVpnHint}">
+                  <StackPanel Spacing="3">
+                    <TextBlock Classes="sectionLabel" Text="{Binding ApplicationsSummaryVpnLabel}" />
+                    <TextBlock FontSize="19" FontWeight="Bold" Text="{Binding AppVpnSeparateText}" />
+                    <TextBlock FontSize="10.5" Text="{Binding ApplicationsSummaryVpnShort}" TextWrapping="Wrap"
+                               Foreground="{DynamicResource OctelyoTextMutedBrush}" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="cardCompact" Margin="6,0,0,0" ToolTip.Tip="{Binding ApplicationsPrivacyNote}"
+                        AutomationProperties.HelpText="{Binding ApplicationsPrivacyNote}">
+                  <StackPanel Spacing="3">
+                    <TextBlock Classes="sectionLabel" Text="{Binding ApplicationsSummaryUnidentifiedLabel}" />
+                    <TextBlock FontSize="19" FontWeight="Bold" Text="{Binding AppUnidentifiedText}" />
+                    <TextBlock FontSize="10.5" Text="{Binding ApplicationsSummaryUnidentifiedShort}" TextWrapping="Wrap"
+                               Foreground="{DynamicResource OctelyoTextMutedBrush}" />
+                  </StackPanel>
+                </Border>
+              </UniformGrid>
+
+              <!-- Trend chart with explicit Download/Upload legend -->
+              <Border Classes="card" IsVisible="{Binding HasAppTrendData}">
+                <StackPanel Spacing="8">
+                  <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                      <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                        <Ellipse Width="8" Height="8" Fill="{DynamicResource OctelyoDownloadBrush}" />
+                        <TextBlock FontSize="11" Foreground="{DynamicResource OctelyoTextSecondaryBrush}" Text="{Binding MetricDownload}" />
+                      </StackPanel>
+                      <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                        <Ellipse Width="8" Height="8" Fill="{DynamicResource OctelyoUploadBrush}" />
+                        <TextBlock FontSize="11" Foreground="{DynamicResource OctelyoTextSecondaryBrush}" Text="{Binding MetricUpload}" />
+                      </StackPanel>
+                    </StackPanel>
+                    <TextBlock Classes="cardTitle" Text="{Binding ApplicationsTrendTitle}" />
+                  </DockPanel>
+                  <ctrl:TrafficChartControl Height="148"
+                                            Points="{Binding AppTrendPoints}"
+                                            StyleMode="Area"
+                                            DirectionFilter="Total" />
+                </StackPanel>
+              </Border>
+
+              <!-- Search, Sort & Hidden toolbar -->
+              <Border Classes="cardCompact">
+                <DockPanel>
+                  <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <CheckBox IsChecked="{Binding ShowHiddenApps}" Content="{Binding ApplicationsShowHiddenLabel}" FontSize="12" />
+                    <TextBlock Classes="sectionLabel" Text="{Binding ApplicationsSortLabel}" VerticalAlignment="Center" />
+                    <ComboBox ItemsSource="{Binding AppSortChoices}" SelectedItem="{Binding SelectedAppSort}" MinWidth="132">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:AppSortChoice">
+                          <TextBlock Text="{Binding Label}" />
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </StackPanel>
+                  <TextBox PlaceholderText="{Binding ApplicationsSearchPlaceholder}"
+                           Text="{Binding AppSearchQuery}"
+                           Background="{DynamicResource OctelyoSurfaceElevatedBrush}"
+                           BorderBrush="{DynamicResource OctelyoBorderBrush}"
+                           BorderThickness="1.3"
+                           Padding="10,7"
+                           MinWidth="260"
+                           MaxWidth="460"
+                           HorizontalAlignment="Left"
+                           AutomationProperties.Name="{Binding ApplicationsSearchPlaceholder}" />
+                </DockPanel>
+              </Border>
+
+              <!-- Master-detail layout with resizable splitter -->
+              <Grid ColumnDefinitions="1.68*,6,*">
+                <Border Grid.Column="0" Classes="card" Margin="0,0,2,0">
+                  <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="2.1*,1*,*,*,*,*" Margin="8,2">
+                      <TextBlock Grid.Column="0" Classes="sectionLabel" Text="{Binding ApplicationsColApp}" />
+                      <TextBlock Grid.Column="1" Classes="sectionLabel" Text="{Binding ApplicationsColTrend}" />
+                      <TextBlock Grid.Column="2" Classes="sectionLabel" Text="{Binding MetricDownload}" />
+                      <TextBlock Grid.Column="3" Classes="sectionLabel" Text="{Binding MetricUpload}" />
+                      <TextBlock Grid.Column="4" Classes="sectionLabel" Text="{Binding MetricTotal}" />
+                      <TextBlock Grid.Column="5" Classes="sectionLabel" Text="{Binding MetricShare}" />
+                    </Grid>
+                    <Border Height="1" Background="{DynamicResource OctelyoBorderSubtleBrush}" />
+                    <TextBlock Classes="cardBody" Margin="8,24" TextAlignment="Center"
+                               Text="{Binding ApplicationsEmpty}" IsVisible="{Binding ShowAppsEmptyState}" />
+                    <ListBox ItemsSource="{Binding FilteredApps}" SelectedItem="{Binding SelectedAppRow}"
+                             Background="Transparent" BorderThickness="0" IsVisible="{Binding !ShowAppsEmptyState}">
+                      <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:AppRowView">
+                          <Grid ColumnDefinitions="2.1*,1*,*,*,*,*" Margin="2,5">
+                            <Grid Grid.Column="0" ColumnDefinitions="Auto,*" Margin="0,0,6,0" VerticalAlignment="Center">
+                              <Border Grid.Column="0" Width="28" Height="28" CornerRadius="7" Margin="0,0,9,0" Background="{DynamicResource OctelyoAccentTintBrush}" ClipToBounds="True">
+                                <Panel>
+                                  <Image Source="{Binding IconBitmap}" Width="22" Height="22" Stretch="Uniform" IsVisible="{Binding HasIcon}" />
+                                  <TextBlock Text="{Binding Initials}" FontSize="11" FontWeight="Bold"
+                                             HorizontalAlignment="Center" VerticalAlignment="Center"
+                                             IsVisible="{Binding ShowInitialsFallback}"
+                                             Foreground="{DynamicResource OctelyoAccentPrimaryTextBrush}" />
+                                </Panel>
+                              </Border>
+                              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock FontSize="12.5" FontWeight="Medium" Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" />
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                  <TextBlock FontSize="10.5" Text="{Binding Category}" Foreground="{DynamicResource OctelyoTextMutedBrush}" />
+                                  <TextBlock FontSize="10" FontWeight="SemiBold" Text="{Binding BadgeText}"
+                                             IsVisible="{Binding HasBadge}"
+                                             Foreground="{DynamicResource OctelyoWarningBrush}" />
+                                </StackPanel>
+                              </StackPanel>
+                            </Grid>
+                            <ctrl:SparklineControl Grid.Column="1" Height="22" Margin="6,0" Samples="{Binding SparklineSamples}" />
+                            <TextBlock Grid.Column="2" FontSize="12" VerticalAlignment="Center" Text="{Binding DownloadText}" />
+                            <TextBlock Grid.Column="3" FontSize="12" VerticalAlignment="Center" Text="{Binding UploadText}" />
+                            <TextBlock Grid.Column="4" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding TotalText}" />
+                            <TextBlock Grid.Column="5" FontSize="12" VerticalAlignment="Center" Text="{Binding ShareText}" />
+                          </Grid>
+                        </DataTemplate>
+                      </ListBox.ItemTemplate>
+                    </ListBox>
+                  </StackPanel>
+                </Border>
+
+                <GridSplitter Grid.Column="1" Background="Transparent" ResizeDirection="Columns" />
+                <!-- App Details Panel -->
+                <Border Grid.Column="2" Classes="card" Margin="2,0,0,0">
+                  <StackPanel Spacing="12">
+                    <DockPanel>
+                      <Button DockPanel.Dock="Right" Classes="chipBtn" Padding="8,4"
+                              Command="{Binding ToggleHideSelectedAppCommand}"
+                              IsVisible="{Binding CanHideSelectedApp}"
+                              Content="{Binding SelectedAppHideButtonLabel}" />
+                      <TextBlock Classes="cardTitle" Text="{Binding ApplicationsDetailTitle}" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <TextBlock Classes="cardBody" Text="{Binding ApplicationsDetailEmpty}" IsVisible="{Binding !HasSelectedApp}" />
+                    <Panel IsVisible="{Binding HasSelectedApp}">
+                      <StackPanel Spacing="11" DataContext="{Binding SelectedAppRow}" x:DataType="vm:AppRowView">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                          <Border Width="40" Height="40" CornerRadius="10" Background="{DynamicResource OctelyoAccentTintBrush}" ClipToBounds="True">
+                            <Panel>
+                              <Image Source="{Binding IconBitmap}" Width="30" Height="30" Stretch="Uniform" IsVisible="{Binding HasIcon}" />
+                              <TextBlock Text="{Binding Initials}" FontSize="14" FontWeight="Bold"
+                                         HorizontalAlignment="Center" VerticalAlignment="Center"
+                                         IsVisible="{Binding ShowInitialsFallback}"
+                                         Foreground="{DynamicResource OctelyoAccentPrimaryTextBrush}" />
+                            </Panel>
+                          </Border>
+                          <StackPanel VerticalAlignment="Center">
+                            <TextBlock FontSize="15" FontWeight="SemiBold" Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Classes="muted" Text="{Binding Category}" />
+                            <TextBlock FontSize="10.5" FontWeight="SemiBold" Text="{Binding BadgeText}"
+                                       IsVisible="{Binding HasBadge}"
+                                       Foreground="{DynamicResource OctelyoWarningBrush}" />
+                          </StackPanel>
+                        </StackPanel>
+
+                        <ctrl:DonutSplitControl Width="122" Height="122" HorizontalAlignment="Center"
+                                                DownloadValue="{Binding DownloadBytes}" UploadValue="{Binding UploadBytes}"
+                                                CenterLabel="{Binding ShareText}" />
+                        <TextBlock Classes="muted" FontSize="10.5" TextAlignment="Center" TextWrapping="Wrap"
+                                   Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ApplicationsDonutLegend}" />
+
+                        <Border Classes="cardSubtle">
+                          <StackPanel Spacing="4">
+                            <DockPanel><TextBlock Classes="muted" Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).MetricDownload}" /><TextBlock DockPanel.Dock="Right" FontSize="12" FontWeight="SemiBold" Text="{Binding DownloadText}" HorizontalAlignment="Right" /></DockPanel>
+                            <DockPanel><TextBlock Classes="muted" Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).MetricUpload}" /><TextBlock DockPanel.Dock="Right" FontSize="12" FontWeight="SemiBold" Text="{Binding UploadText}" HorizontalAlignment="Right" /></DockPanel>
+                            <DockPanel><TextBlock Classes="muted" Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).MetricTotal}" /><TextBlock DockPanel.Dock="Right" FontSize="12.5" FontWeight="Bold" Text="{Binding TotalText}" HorizontalAlignment="Right" /></DockPanel>
+                            <DockPanel IsVisible="{Binding RatesAvailable}"><TextBlock Classes="muted" Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ApplicationsDetailLiveRateLabel}" /><TextBlock DockPanel.Dock="Right" FontSize="11.5" Text="{Binding LiveRateText}" HorizontalAlignment="Right" /></DockPanel>
+                          </StackPanel>
+                        </Border>
+
+                        <Border Classes="cardSubtle">
+                          <StackPanel Spacing="4">
+                            <TextBlock Classes="sectionLabel" Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ApplicationsDetailProtocolsLabel}" />
+                            <DockPanel><TextBlock Classes="muted" Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ApplicationsDetailTcpLabel}" /><TextBlock DockPanel.Dock="Right" FontSize="11.5" Text="{Binding TcpBreakdownText}" HorizontalAlignment="Right" /></DockPanel>
+                            <DockPanel><TextBlock Classes="muted" Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ApplicationsDetailUdpLabel}" /><TextBlock DockPanel.Dock="Right" FontSize="11.5" Text="{Binding UdpBreakdownText}" HorizontalAlignment="Right" /></DockPanel>
+                            <DockPanel IsVisible="{Binding HasExecutable}"><TextBlock Classes="muted" Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ApplicationsDetailExecutableLabel}" /><TextBlock DockPanel.Dock="Right" FontSize="11" Text="{Binding ExecutableName}" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" /></DockPanel>
+                            <DockPanel IsVisible="{Binding HasPublisher}"><TextBlock Classes="muted" Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ApplicationsDetailPublisherLabel}" /><TextBlock DockPanel.Dock="Right" FontSize="11" Text="{Binding Publisher}" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" /></DockPanel>
+                          </StackPanel>
+                        </Border>
+
+                        <StackPanel Spacing="4" IsVisible="{Binding HasHistory}">
+                          <TextBlock Classes="sectionLabel" Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ApplicationsDetailHistoryLabel}" />
+                          <ctrl:TrafficChartControl Height="96"
+                                                    Points="{Binding HistoryPoints}"
+                                                    StyleMode="Bar"
+                                                    DirectionFilter="Total" />
+                        </StackPanel>
+                        <ctrl:SparklineControl Height="42" Samples="{Binding SparklineSamples}" IsVisible="{Binding !HasHistory}" />
+                      </StackPanel>
+                    </Panel>
+                  </StackPanel>
+                </Border>
+              </Grid>
+
+              <TextBlock Classes="muted" FontSize="11" Text="{Binding ApplicationsPrivacyNote}" TextWrapping="Wrap" />
+            </StackPanel>
+</UserControl>

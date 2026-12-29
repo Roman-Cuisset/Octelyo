@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Platform.Storage;
@@ -10,15 +11,20 @@ namespace Octelyo.App.Views;
 public sealed partial class MainWindow : Window
 {
     private WindowPlacement? lastNormalPlacement;
+    private MainWindowViewModel? attachedVm;
 
     public MainWindow()
     {
         InitializeComponent();
 
+        DataContextChanged += (_, _) => AttachViewModel(DataContext as MainWindowViewModel);
+
         Opened += (_, _) =>
         {
             if (DataContext is MainWindowViewModel vm)
             {
+                AttachViewModel(vm);
+                EnsureSectionViewLoaded(vm.SelectedSection);
                 vm.IsWindowMaximized = WindowState == WindowState.Maximized;
                 vm.UpdateResponsiveLayout(Bounds.Width > 0 ? Bounds.Width : Width);
                 lastNormalPlacement = WindowPlacementService.CaptureFromWindow(this);
@@ -55,6 +61,7 @@ public sealed partial class MainWindow : Window
 
         Closing += (_, _) =>
         {
+            AttachViewModel(null);
             if (DataContext is MainWindowViewModel vm)
             {
                 var captured = WindowPlacementService.CaptureFromWindow(this, lastNormalPlacement);
@@ -76,6 +83,48 @@ public sealed partial class MainWindow : Window
                 e.Handled = true;
             }
         };
+    }
+
+    private void AttachViewModel(MainWindowViewModel? vm)
+    {
+        if (ReferenceEquals(attachedVm, vm)) return;
+        if (attachedVm is not null)
+        {
+            attachedVm.PropertyChanged -= OnViewModelPropertyChanged;
+        }
+        attachedVm = vm;
+        if (attachedVm is not null)
+        {
+            attachedVm.PropertyChanged += OnViewModelPropertyChanged;
+            EnsureSectionViewLoaded(attachedVm.SelectedSection);
+        }
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MainWindowViewModel.SelectedSection) && attachedVm is not null)
+        {
+            EnsureSectionViewLoaded(attachedVm.SelectedSection);
+        }
+    }
+
+    private void EnsureSectionViewLoaded(AppSection section)
+    {
+        switch (section)
+        {
+            case AppSection.Statistics when StatisticsHost.Content is null:
+                StatisticsHost.Content = new StatisticsView();
+                break;
+            case AppSection.Applications when ApplicationsHost.Content is null:
+                ApplicationsHost.Content = new ApplicationsView();
+                break;
+            case AppSection.Budgets when BudgetsHost.Content is null:
+                BudgetsHost.Content = new BudgetsView();
+                break;
+            case AppSection.Settings when SettingsHost.Content is null:
+                SettingsHost.Content = new SettingsView();
+                break;
+        }
     }
 
     private void OnTitleBarPointerPressed(object? sender, PointerPressedEventArgs e)
@@ -119,7 +168,7 @@ public sealed partial class MainWindow : Window
             : WindowState.FullScreen;
     }
 
-    private async void OnExportCsvClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    internal async void OnExportCsvClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
         if (DataContext is not MainWindowViewModel vm || !vm.CanExportStats) return;
         var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
@@ -136,7 +185,7 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private async void OnExportJsonClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    internal async void OnExportJsonClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
         if (DataContext is not MainWindowViewModel vm || !vm.CanExportStats) return;
         var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
@@ -153,7 +202,7 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private async void OnExportAppsCsvClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    internal async void OnExportAppsCsvClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
         if (DataContext is not MainWindowViewModel vm || !vm.CanExportApps) return;
         var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
@@ -170,7 +219,7 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private async void OnExportAppsJsonClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    internal async void OnExportAppsJsonClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
         if (DataContext is not MainWindowViewModel vm || !vm.CanExportApps) return;
         var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
@@ -187,7 +236,7 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private async void OnPickImportFileClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    internal async void OnPickImportFileClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
         if (DataContext is not MainWindowViewModel vm) return;
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
@@ -202,7 +251,7 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private async void OnPickBackupDirClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    internal async void OnPickBackupDirClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
         if (DataContext is not MainWindowViewModel vm) return;
         var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
@@ -216,7 +265,7 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private async void OnPickRestoreBackupClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    internal async void OnPickRestoreBackupClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
         if (DataContext is not MainWindowViewModel vm) return;
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
@@ -231,7 +280,7 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private async void OnExportBudgetsCsvClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    internal async void OnExportBudgetsCsvClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
         if (DataContext is not MainWindowViewModel vm) return;
         var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
@@ -248,7 +297,7 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private async void OnExportBudgetsJsonClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    internal async void OnExportBudgetsJsonClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
         if (DataContext is not MainWindowViewModel vm) return;
         var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
@@ -265,7 +314,7 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private async void OnExportDiagnosticsClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    internal async void OnExportDiagnosticsClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
         if (DataContext is not MainWindowViewModel vm) return;
         var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions

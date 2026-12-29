@@ -11,6 +11,16 @@ namespace Octelyo.Engine;
 /// </summary>
 public static class TrafficStatisticsService
 {
+    private sealed class SlotAccumulator
+    {
+        public long Rx;
+        public long Tx;
+        public double MaxPeak;
+        public bool HasRaw;
+        public bool HasArchive;
+        public int Count;
+    }
+
     public static StatsQueryResult Compute(
         OctetLedgerTrafficHistoryStore store,
         StatsQueryRequest request,
@@ -23,7 +33,10 @@ public static class TrafficStatisticsService
         var tz = timeZone ?? TimeZoneInfo.Local;
         var culture = labelCulture ?? CultureInfo.CurrentUICulture;
 
-        var earliestUtc = store.ReadEarliestBucketUtc();
+        // Only query earliest bucket when AllHistory is requested (avoids unnecessary SQL round-trip).
+        var earliestUtc = request.Period == StatsPeriod.AllHistory
+            ? store.ReadEarliestBucketUtc()
+            : null;
         var (startLocal, endLocal, prevStartLocal, prevEndLocal, granularity) =
             ResolveRange(request, tz, earliestUtc);
 
@@ -35,23 +48,79 @@ public static class TrafficStatisticsService
             ? ToStartOfLocalDateUtc(prevStartLocal.Value.DateTime, tz)
             : startUtc;
 
-        var allBuckets = store.ReadBuckets(readFromUtc);
+        DateTimeOffset? pStartUtc = prevStartLocal.HasValue ? ToStartOfLocalDateUtc(prevStartLocal.Value.DateTime, tz) : null;
+        DateTimeOffset? pEndUtc = prevEndLocal.HasValue ? ToStartOfLocalDateUtc(prevEndLocal.Value.DateTime, tz) : null;
+
         var history = store.ReadCollectionHistory(startUtc, endUtc, tz);
+        var adapters = store.ReadAdapters();
 
-        var (selectedBuckets, includedIds, scopeLabel) = FilterBuckets(
-            allBuckets, request);
+        var (primaryIds, fallbackIds, scopeLabel, allowFallback) = ResolveTargetAdapters(adapters, request);
 
-        var currentBuckets = selectedBuckets
-            .Where(b => b.MinuteUtc >= startUtc && b.MinuteUtc < endUtc)
-            .ToArray();
+        var slotMap = new Dictionary<DateTime, SlotAccumulator>();
+        var matchedInterfaceIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        long totalDl = 0;
+        long totalUl = 0;
+        int currentRowCount = 0;
+        long prevDl = 0;
+        long prevUl = 0;
+        int prevRowCount = 0;
 
-        var timeline = BuildTimeline(startLocal, endLocal, granularity, tz, culture, currentBuckets, history, request.NowUtc);
+        void Accumulate(string ifaceId, DateTimeOffset ts, long rx, long tx, double intervalSeconds, double peakBps, bool isArchive)
+        {
+            matchedInterfaceIds.Add(ifaceId);
+            if (ts >= startUtc && ts < endUtc)
+            {
+                currentRowCount++;
+                totalDl += rx;
+                totalUl += tx;
+                var slotKey = FloorToGranularity(TimeZoneInfo.ConvertTime(ts, tz).DateTime, granularity);
+                if (!slotMap.TryGetValue(slotKey, out var acc))
+                {
+                    acc = new SlotAccumulator();
+                    slotMap.Add(slotKey, acc);
+                }
+                acc.Rx += rx;
+                acc.Tx += tx;
+                acc.Count++;
+                if (isArchive) acc.HasArchive = true;
+                else acc.HasRaw = true;
+                var effPeak = peakBps > 0 ? peakBps : (rx + tx) / Math.Max(1.0, intervalSeconds);
+                if (effPeak > acc.MaxPeak) acc.MaxPeak = effPeak;
+            }
+            if (pStartUtc.HasValue && pEndUtc.HasValue && ts >= pStartUtc.Value && ts < pEndUtc.Value)
+            {
+                prevRowCount++;
+                prevDl += rx;
+                prevUl += tx;
+            }
+        }
 
-        var totalDl = currentBuckets.Sum(b => b.BytesReceived);
-        var totalUl = currentBuckets.Sum(b => b.BytesSent);
+        var streamed = store.StreamBucketsInRange(readFromUtc, endUtc, primaryIds, Accumulate);
+        if (streamed == 0 && allowFallback && fallbackIds.Count > 0)
+        {
+            scopeLabel = "fallback";
+            store.StreamBucketsInRange(readFromUtc, endUtc, fallbackIds, Accumulate);
+        }
+
+        var includedIds = matchedInterfaceIds.ToArray();
+        if (!string.IsNullOrWhiteSpace(request.SpecificInterfaceId) && matchedInterfaceIds.Count > 0)
+        {
+            var matchedAdapter = adapters.FirstOrDefault(a =>
+                string.Equals(a.InterfaceId, request.SpecificInterfaceId, StringComparison.OrdinalIgnoreCase));
+            if (matchedAdapter is not null) scopeLabel = matchedAdapter.Name;
+        }
+        else if (request.ManualInterfaceIds is { Count: > 0 } && includedIds.Length == 1)
+        {
+            var matchedAdapter = adapters.FirstOrDefault(a =>
+                string.Equals(a.InterfaceId, includedIds[0], StringComparison.OrdinalIgnoreCase));
+            if (matchedAdapter is not null) scopeLabel = matchedAdapter.Name;
+        }
+
+        var timeline = BuildTimeline(startLocal, endLocal, granularity, tz, culture, slotMap, history, request.NowUtc);
+
         var activeBuckets = timeline.Where(t => !t.IsGap).ToArray();
         var gapCount = timeline.Count(t => t.IsGap);
-        var hasAnyData = currentBuckets.Length > 0;
+        var hasAnyData = currentRowCount > 0;
         var hasMissingData = gapCount > 0 || history.Gaps.Any(g =>
             g.Reason is "unknown_collection_gap" or "unknown_coverage" or "counter_reset" or "no_active_interfaces");
 
@@ -62,22 +131,12 @@ public static class TrafficStatisticsService
         var avg = activeBuckets.Length > 0 ? totalForAvg / (double)activeBuckets.Length : 0.0;
 
         StatsComparisonInfo? comparison = null;
-        if (prevStartLocal.HasValue && prevEndLocal.HasValue)
+        if (prevRowCount > 0 && pStartUtc.HasValue && pEndUtc.HasValue)
         {
-            var pStartUtc = ToStartOfLocalDateUtc(prevStartLocal.Value.DateTime, tz);
-            var pEndUtc = ToStartOfLocalDateUtc(prevEndLocal.Value.DateTime, tz);
-            var prevBuckets = selectedBuckets
-                .Where(b => b.MinuteUtc >= pStartUtc && b.MinuteUtc < pEndUtc)
-                .ToArray();
-            if (prevBuckets.Length > 0)
-            {
-                var pDl = prevBuckets.Sum(b => b.BytesReceived);
-                var pUl = prevBuckets.Sum(b => b.BytesSent);
-                var pTotal = pDl + pUl;
-                var curTotal = totalDl + totalUl;
-                double? pct = pTotal > 0 ? (curTotal - pTotal) / (double)pTotal * 100.0 : null;
-                comparison = new StatsComparisonInfo(pTotal, pDl, pUl, pct);
-            }
+            var pTotal = prevDl + prevUl;
+            var curTotal = totalDl + totalUl;
+            double? pct = pTotal > 0 ? (curTotal - pTotal) / (double)pTotal * 100.0 : null;
+            comparison = new StatsComparisonInfo(pTotal, prevDl, prevUl, pct);
         }
 
         var chartPoints = timeline.Select(b => new TrafficChartPoint(
@@ -233,43 +292,48 @@ public static class TrafficStatisticsService
             granularity);
     }
 
-    private static (TrafficBucketInfo[] Buckets, string[] IncludedIds, string ScopeLabel) FilterBuckets(
-        IReadOnlyList<TrafficBucketInfo> allBuckets,
-        StatsQueryRequest request)
+    private static (IReadOnlyList<string> PrimaryIds, IReadOnlyList<string> FallbackIds, string ScopeLabel, bool AllowFallback)
+        ResolveTargetAdapters(
+            IReadOnlyList<OctetLedgerTrafficHistoryStore.StoredAdapterMetadata> adapters,
+            StatsQueryRequest request)
     {
-        if (allBuckets.Count == 0)
-            return ([], [], "auto");
+        if (adapters.Count == 0)
+            return ([], [], "auto", false);
 
         if (!string.IsNullOrWhiteSpace(request.SpecificInterfaceId))
         {
-            var matched = allBuckets
-                .Where(b => string.Equals(b.InterfaceId, request.SpecificInterfaceId, StringComparison.OrdinalIgnoreCase))
+            var matched = adapters
+                .Where(a => string.Equals(a.InterfaceId, request.SpecificInterfaceId, StringComparison.OrdinalIgnoreCase))
+                .Select(a => a.InterfaceId)
                 .ToArray();
-            var label = matched.FirstOrDefault()?.InterfaceName ?? request.SpecificInterfaceId;
-            return (matched, matched.Select(b => b.InterfaceId).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(), label);
+            return (matched, [], request.SpecificInterfaceId, false);
         }
 
         if (request.ManualInterfaceIds is { Count: > 0 })
         {
             var set = new HashSet<string>(request.ManualInterfaceIds, StringComparer.OrdinalIgnoreCase);
-            var matched = allBuckets.Where(b => set.Contains(b.InterfaceId)).ToArray();
-            var ids = matched.Select(b => b.InterfaceId).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-            return (matched, ids, ids.Length == 1 ? matched.First().InterfaceName : "manual");
+            var matched = adapters
+                .Where(a => set.Contains(a.InterfaceId))
+                .Select(a => a.InterfaceId)
+                .ToArray();
+            return (matched, [], "manual", false);
         }
 
         if (request.IncludeAllInterfaces)
         {
-            var ids = allBuckets.Select(b => b.InterfaceId).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-            return (allBuckets.ToArray(), ids, "all");
+            var allIds = adapters.Select(a => a.InterfaceId).ToArray();
+            return (allIds, [], "all", false);
         }
 
         // Default anti-double-counting mode: reuse OctetLedger.Core selector (physical interfaces only).
-        var physical = allBuckets
-            .Where(b => OctetLedgerNetworkMonitor.IsPhysicalByEngine(b.InterfaceName, b.InterfaceDescription, b.InterfaceType))
+        var physicalIds = adapters
+            .Where(a => OctetLedgerNetworkMonitor.IsPhysicalByEngine(a.Name, a.Description, a.Type))
+            .Select(a => a.InterfaceId)
             .ToArray();
-        var chosen = physical.Length > 0 ? physical : allBuckets.ToArray();
-        var chosenIds = chosen.Select(b => b.InterfaceId).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-        return (chosen, chosenIds, physical.Length > 0 ? "auto_physical" : "fallback");
+        var allAdapterIds = adapters.Select(a => a.InterfaceId).ToArray();
+        return physicalIds.Length > 0
+            ? (physicalIds, allAdapterIds, "auto_physical", true)
+            : (allAdapterIds, [], "fallback", false);
     }
 
     private static StatsTableBucket[] BuildTimeline(
@@ -278,14 +342,11 @@ public static class TrafficStatisticsService
         StatsGranularity granularity,
         TimeZoneInfo tz,
         CultureInfo culture,
-        TrafficBucketInfo[] buckets,
+        Dictionary<DateTime, SlotAccumulator> grouped,
         CollectionHistoryInfo history,
         DateTimeOffset nowUtc)
     {
         var nowLocal = TimeZoneInfo.ConvertTime(nowUtc, tz);
-        var grouped = buckets
-            .GroupBy(b => FloorToGranularity(TimeZoneInfo.ConvertTime(b.MinuteUtc, tz).DateTime, granularity))
-            .ToDictionary(g => g.Key, g => g.ToArray());
 
         var rows = new List<StatsTableBucket>();
         var cursor = FloorToGranularity(startLocal.DateTime, granularity);
@@ -307,15 +368,14 @@ public static class TrafficStatisticsService
                 _ => cursor.ToString("dd/MM HH:mm", culture)
             };
 
-            if (grouped.TryGetValue(cursor, out var slotBuckets) && slotBuckets.Length > 0)
+            if (grouped.TryGetValue(cursor, out var acc) && acc.Count > 0)
             {
-                var rx = slotBuckets.Sum(b => b.BytesReceived);
-                var tx = slotBuckets.Sum(b => b.BytesSent);
-                var hasRaw = slotBuckets.Any(b => !b.IsDailyArchive);
-                var hasArchive = slotBuckets.Any(b => b.IsDailyArchive);
+                var rx = acc.Rx;
+                var tx = acc.Tx;
+                var hasRaw = acc.HasRaw;
+                var hasArchive = acc.HasArchive;
                 var precision = hasRaw && hasArchive ? "mixed" : hasArchive ? "daily_archives" : "raw_intervals";
-                var peak = slotBuckets.Max(b => b.PeakBytesPerSecond ??
-                    (b.BytesReceived + b.BytesSent) / Math.Max(1.0, b.IntervalSeconds));
+                var peak = acc.MaxPeak;
                 var elapsed = Math.Max(1.0, (Math.Min(slotEndUtc.UtcTicks, nowUtc.UtcTicks) - slotStartUtc.UtcTicks) / (double)TimeSpan.TicksPerSecond);
 
                 // Hourly precision cannot be recovered from daily-only archives.

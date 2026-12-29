@@ -23,10 +23,10 @@
     <value>Monitor local de tráfego de rede</value>
   </data>
   <data name="App.WindowTitle" xml:space="preserve">
-    <value>Octelyo — v1.0.0-rc.1</value>
+    <value>Octelyo — v1.0.0-rc.2</value>
   </data>
   <data name="App.VersionBadge" xml:space="preserve">
-    <value>v1.0.0-rc.1</value>
+    <value>v1.0.0-rc.2</value>
   </data>
   <data name="App.LogoTooltip" xml:space="preserve">
     <value>Octelyo — monitor local e privado de tráfego de rede</value>

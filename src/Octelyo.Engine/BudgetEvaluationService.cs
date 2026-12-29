@@ -101,7 +101,9 @@ public static class BudgetEvaluationService
             b => ResolvePeriodBounds(b.PeriodKind, b.ResetDay, nowUtc, tz));
 
         var earliestStart = boundsByBudget.Values.Min(p => p.StartUtc);
-        var allBuckets = trafficStore is not null ? trafficStore.ReadBuckets(earliestStart) : [];
+        var allBuckets = trafficStore is not null
+            ? trafficStore.ReadBucketsInRange(earliestStart, nowUtc)
+            : [];
         var history = trafficStore?.ReadCollectionHistory(earliestStart, nowUtc, tz);
 
         var results = new List<BudgetEvaluation>(budgets.Count);

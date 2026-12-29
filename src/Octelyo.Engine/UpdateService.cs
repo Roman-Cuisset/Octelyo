@@ -42,7 +42,7 @@ public sealed record UpdatePolicy(
 /// <summary>
 /// Offline-testable, zero-secret update manifest validator and policy engine.
 /// <para>
-/// Security posture for 1.0.0-rc.1 (private repository):
+/// Security posture for 1.0.0-rc.2 (private repository):
 /// - Automatic network update checks remain EXPLICITLY INACTIVE in private beta builds
 ///   (no GitHub token or private repo credential is ever embedded).
 /// - No automatic download or installation is ever performed; user consent is mandatory.

@@ -1,0 +1,553 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Octelyo.App.ViewModels"
+             xmlns:abs="using:Octelyo.Abstractions"
+             xmlns:loc="using:Octelyo.Localization"
+             xmlns:ctrl="using:Octelyo.App.Controls"
+             x:Class="Octelyo.App.Views.SettingsView"
+             x:DataType="vm:MainWindowViewModel">
+            <!-- ==================== 5. SETTINGS (5 Categories) ==================== -->
+            <StackPanel Spacing="16">
+              <StackPanel Spacing="3">
+                <TextBlock Classes="pageTitle" Text="{Binding SettingsTitle}" />
+                <TextBlock Classes="pageSubtitle" Text="{Binding SettingsSubtitle}" />
+              </StackPanel>
+
+              <!-- 5 Category Tabs -->
+              <Border BorderBrush="{DynamicResource OctelyoBorderSubtleBrush}" BorderThickness="0,0,0,1">
+                <WrapPanel Orientation="Horizontal">
+                  <Button Classes="catTab" Classes.active="{Binding IsAppearanceCategory}" Content="{Binding SettingsCatAppearance}"
+                          Command="{Binding SelectSettingsCategoryCommand}" CommandParameter="{x:Static abs:SettingsCategory.Appearance}" />
+                  <Button Classes="catTab" Classes.active="{Binding IsGeneralCategory}" Content="{Binding SettingsCatGeneral}"
+                          Command="{Binding SelectSettingsCategoryCommand}" CommandParameter="{x:Static abs:SettingsCategory.General}" />
+                  <Button Classes="catTab" Classes.active="{Binding IsCollectionCategory}" Content="{Binding SettingsCatCollection}"
+                          Command="{Binding SelectSettingsCategoryCommand}" CommandParameter="{x:Static abs:SettingsCategory.Collection}" />
+                  <Button Classes="catTab" Classes.active="{Binding IsDataCategory}" Content="{Binding SettingsCatData}"
+                          Command="{Binding SelectSettingsCategoryCommand}" CommandParameter="{x:Static abs:SettingsCategory.Data}" />
+                  <Button Classes="catTab" Classes.active="{Binding IsAboutCategory}" Content="{Binding SettingsCatAbout}"
+                          Command="{Binding SelectSettingsCategoryCommand}" CommandParameter="{x:Static abs:SettingsCategory.About}" />
+                </WrapPanel>
+              </Border>
+
+              <!-- 5.1 Appearance -->
+              <StackPanel Spacing="14" IsVisible="{Binding IsAppearanceCategory}">
+                <Border Classes="card">
+                  <StackPanel Spacing="16">
+                    <StackPanel Spacing="8">
+                      <TextBlock Classes="sectionLabel" Text="{Binding SettingsThemeLabel}" />
+                      <ItemsControl ItemsSource="{Binding ThemeChoices}">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:ThemeChoice">
+                            <Button Classes="secondaryBtn" Classes.selected="{Binding IsSelected}"
+                                    Content="{Binding Label}" Margin="0,0,8,6"
+                                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectThemeCommand}"
+                                    CommandParameter="{Binding Mode}" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+
+                    <StackPanel Spacing="8">
+                      <TextBlock Classes="sectionLabel" Text="{Binding SettingsPaletteLabel}" />
+                      <ItemsControl ItemsSource="{Binding PaletteChoices}">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:PaletteChoice">
+                            <Button Classes="secondaryBtn" Classes.selected="{Binding IsSelected}" Margin="0,0,8,8"
+                                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectPaletteCommand}"
+                                    CommandParameter="{Binding Palette}">
+                              <StackPanel Orientation="Horizontal" Spacing="8">
+                                <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                                  <Ellipse Width="10" Height="10" Fill="{Binding PrimaryBrush}" />
+                                  <Ellipse Width="10" Height="10" Fill="{Binding SecondaryBrush}" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding Label}" />
+                              </StackPanel>
+                            </Button>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <TextBlock Classes="muted" Text="{Binding SettingsPaletteNote}" />
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+
+                <Border Classes="card">
+                  <StackPanel Spacing="14">
+                    <StackPanel Spacing="8">
+                      <TextBlock Classes="sectionLabel" Text="{Binding SettingsNavigationLabel}" />
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Classes="secondaryBtn" Classes.selected="{Binding !IsSidebarCollapsed}"
+                                Content="{Binding SettingsNavExpanded}"
+                                Command="{Binding SetSidebarCollapsedCommand}">
+                          <Button.CommandParameter><x:Boolean>False</x:Boolean></Button.CommandParameter>
+                        </Button>
+                        <Button Classes="secondaryBtn" Classes.selected="{Binding IsSidebarCollapsed}"
+                                Content="{Binding SettingsNavCompact}"
+                                Command="{Binding SetSidebarCollapsedCommand}">
+                          <Button.CommandParameter><x:Boolean>True</x:Boolean></Button.CommandParameter>
+                        </Button>
+                      </StackPanel>
+                    </StackPanel>
+
+                    <DockPanel>
+                      <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding ReduceAnimations}"
+                                    OnContent="{Binding ToggleSwitchOnText}" OffContent="{Binding ToggleSwitchOffText}"
+                                    AutomationProperties.Name="{Binding SettingsReduceAnimationsLabel}" />
+                      <StackPanel Spacing="2" Margin="0,0,16,0">
+                        <TextBlock Classes="cardTitle" Text="{Binding SettingsReduceAnimationsLabel}" />
+                        <TextBlock Classes="cardBody" Text="{Binding SettingsReduceAnimationsDesc}" />
+                      </StackPanel>
+                    </DockPanel>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+
+              <!-- 5.2 General -->
+              <StackPanel Spacing="14" IsVisible="{Binding IsGeneralCategory}">
+                <Border Classes="card">
+                  <StackPanel Spacing="12">
+                    <TextBlock Classes="sectionLabel" Text="{Binding SettingsLanguageLabel}" />
+                    <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}"
+                              MinWidth="240" HorizontalAlignment="Left"
+                              AutomationProperties.Name="{Binding SettingsLanguageLabel}">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="loc:LanguageOption">
+                          <TextBlock Text="{Binding NativeName}" />
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <TextBlock Classes="cardBody" Text="{Binding SettingsLanguageNote}" />
+                    <TextBlock Classes="sectionLabel" Text="{Binding SettingsLocalePreviewLabel}" Margin="0,4,0,0" />
+                    <TextBlock FontSize="13" FontWeight="SemiBold" Text="{Binding LocalePreview}"
+                               Foreground="{DynamicResource OctelyoAccentPrimaryTextBrush}" />
+                  </StackPanel>
+                </Border>
+
+                <Border Classes="card">
+                  <StackPanel Spacing="14">
+                    <DockPanel>
+                      <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding AutoUnitsEnabled}"
+                                    OnContent="{Binding ToggleSwitchOnText}" OffContent="{Binding ToggleSwitchOffText}"
+                                    AutomationProperties.Name="{Binding SettingsAutoUnitsLabel}" />
+                      <StackPanel Spacing="2" Margin="0,0,16,0">
+                        <TextBlock Classes="cardTitle" Text="{Binding SettingsAutoUnitsLabel}" />
+                        <TextBlock Classes="cardBody" Text="{Binding SettingsAutoUnitsDesc}" />
+                      </StackPanel>
+                    </DockPanel>
+                    <StackPanel Spacing="6">
+                      <TextBlock Classes="sectionLabel" Text="{Binding SettingsUnitSystemLabel}" />
+                      <ComboBox ItemsSource="{Binding UnitSystemChoices}" SelectedItem="{Binding SelectedUnitSystemChoice}"
+                                MinWidth="260" HorizontalAlignment="Left"
+                                AutomationProperties.Name="{Binding SettingsUnitSystemLabel}">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="vm:UnitSystemChoice">
+                            <TextBlock Text="{Binding Label}" />
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                    </StackPanel>
+                    <DockPanel>
+                      <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding UseBitsForRates}"
+                                    OnContent="{Binding ToggleSwitchOnText}" OffContent="{Binding ToggleSwitchOffText}"
+                                    AutomationProperties.Name="{Binding SettingsUseBitsLabel}" />
+                      <StackPanel Spacing="2" Margin="0,0,16,0">
+                        <TextBlock Classes="cardTitle" Text="{Binding SettingsUseBitsLabel}" />
+                        <TextBlock Classes="cardBody" Text="{Binding SettingsUseBitsDesc}" />
+                      </StackPanel>
+                    </DockPanel>
+                    <Border Height="1" Background="{DynamicResource OctelyoBorderSubtleBrush}" />
+                    <DockPanel>
+                      <ToggleSwitch DockPanel.Dock="Right" IsEnabled="{Binding IsAutoStartSupported}" IsChecked="{Binding IsAutoStartEnabled}"
+                                    OnContent="{Binding ToggleSwitchOnText}" OffContent="{Binding ToggleSwitchOffText}"
+                                    AutomationProperties.Name="{Binding SettingsAutoStartLabel}" />
+                      <StackPanel Spacing="2" Margin="0,0,16,0">
+                        <TextBlock Classes="cardTitle" Text="{Binding SettingsAutoStartLabel}" />
+                        <TextBlock Classes="muted" Text="{Binding SettingsAutoStartDesc}" />
+                      </StackPanel>
+                    </DockPanel>
+                    <DockPanel>
+                      <ToggleSwitch DockPanel.Dock="Right" IsEnabled="False" IsChecked="False"
+                                    OnContent="{Binding ToggleSwitchOnText}" OffContent="{Binding ToggleSwitchOffText}" />
+                      <StackPanel Spacing="2" Margin="0,0,16,0">
+                        <TextBlock Classes="cardTitle" Text="{Binding SettingsUpdatesLabel}" />
+                        <TextBlock Classes="muted" Text="{Binding SettingsUpdatesDesc}" />
+                      </StackPanel>
+                    </DockPanel>
+                    <Button Classes="secondaryBtn" HorizontalAlignment="Left"
+                            Command="{Binding OpenOnboardingCommand}" Content="{Binding SettingsReopenOnboarding}" />
+                  </StackPanel>
+                </Border>
+
+                <!-- Budget Notifications Settings (M5) -->
+                <Border Classes="card">
+                  <StackPanel Spacing="12">
+                    <DockPanel>
+                      <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding BudgetNotificationsEnabled}"
+                                    OnContent="{Binding ToggleSwitchOnText}" OffContent="{Binding ToggleSwitchOffText}"
+                                    AutomationProperties.Name="{Binding SettingsNotificationsTitle}" />
+                      <StackPanel Spacing="2" Margin="0,0,16,0">
+                        <TextBlock Classes="cardTitle" Text="{Binding SettingsNotificationsTitle}" />
+                        <TextBlock Classes="cardBody" Text="{Binding SettingsNotificationsDesc}" />
+                      </StackPanel>
+                    </DockPanel>
+                    <DockPanel>
+                      <Button DockPanel.Dock="Right" Classes="secondaryBtn"
+                              Command="{Binding SendTestNotificationCommand}" Content="{Binding SettingsNotificationsTestButton}" />
+                      <TextBlock Classes="muted" Text="{Binding SettingsNotificationsBackend}" VerticalAlignment="Center" />
+                    </DockPanel>
+                  </StackPanel>
+                </Border>
+
+                <!-- Desktop Widget Settings (M5) -->
+                <Border Classes="card">
+                  <StackPanel Spacing="14">
+                    <DockPanel>
+                      <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding IsDesktopWidgetEnabled}"
+                                    OnContent="{Binding ToggleSwitchOnText}" OffContent="{Binding ToggleSwitchOffText}"
+                                    AutomationProperties.Name="{Binding SettingsWidgetEnabledLabel}" />
+                      <StackPanel Spacing="2" Margin="0,0,16,0">
+                        <TextBlock Classes="cardTitle" Text="{Binding SettingsWidgetEnabledLabel}" />
+                        <TextBlock Classes="cardBody" Text="{Binding SettingsWidgetEnabledDesc}" />
+                      </StackPanel>
+                    </DockPanel>
+                    <StackPanel Spacing="6">
+                      <TextBlock Classes="sectionLabel" Text="{Binding SettingsWidgetModeLabel}" />
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Classes="secondaryBtn" Classes.selected="{Binding IsWidgetCompactMode}"
+                                Content="{Binding SettingsWidgetModeCompact}"
+                                Command="{Binding SelectWidgetModeCommand}"
+                                CommandParameter="{x:Static abs:WidgetDisplayMode.Compact}" />
+                        <Button Classes="secondaryBtn" Classes.selected="{Binding IsWidgetGraphMode}"
+                                Content="{Binding SettingsWidgetModeGraph}"
+                                Command="{Binding SelectWidgetModeCommand}"
+                                CommandParameter="{x:Static abs:WidgetDisplayMode.Graph}" />
+                      </StackPanel>
+                    </StackPanel>
+                    <DockPanel>
+                      <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding WidgetAlwaysOnTop}"
+                                    OnContent="{Binding ToggleSwitchOnText}" OffContent="{Binding ToggleSwitchOffText}"
+                                    AutomationProperties.Name="{Binding SettingsWidgetAlwaysOnTopLabel}" />
+                      <StackPanel Spacing="2" Margin="0,0,16,0">
+                        <TextBlock Classes="cardTitle" Text="{Binding SettingsWidgetAlwaysOnTopLabel}" />
+                        <TextBlock Classes="cardBody" Text="{Binding SettingsWidgetAlwaysOnTopDesc}" />
+                      </StackPanel>
+                    </DockPanel>
+                    <Button Classes="secondaryBtn" HorizontalAlignment="Left"
+                            Command="{Binding ResetWidgetPositionCommand}"
+                            Content="{Binding SettingsWidgetResetPositionLabel}" />
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+
+              <!-- 5.3 Collection -->
+              <StackPanel Spacing="14" IsVisible="{Binding IsCollectionCategory}">
+                <Border Classes="card">
+                  <StackPanel Spacing="12">
+                    <DockPanel>
+                      <Button DockPanel.Dock="Right" Classes="secondaryBtn"
+                              Command="{Binding SampleNowCommand}" Content="{Binding SettingsCollectionSampleNow}" />
+                      <TextBlock Classes="cardTitle" Text="{Binding SettingsCollectionStatusLabel}" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <TextBlock Classes="cardBody" Text="{Binding SettingsCollectionStatusBody}" />
+                    <Border Height="1" Background="{DynamicResource OctelyoBorderSubtleBrush}" />
+                    <StackPanel Orientation="Horizontal" Spacing="16">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Classes="muted" Text="{Binding SettingsCollectionAuthorizedLabel}" />
+                        <TextBlock FontSize="12" FontWeight="SemiBold" Text="{Binding SettingsCollectionAuthorizedValue}" />
+                      </StackPanel>
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Classes="muted" Text="{Binding SettingsCollectionActiveCollectorLabel}" />
+                        <TextBlock FontSize="12" FontWeight="SemiBold" Text="{Binding SettingsCollectionActiveCollectorValue}" />
+                      </StackPanel>
+                    </StackPanel>
+                    <DockPanel>
+                      <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding IsCollectionEnabled}"
+                                    OnContent="{Binding ToggleSwitchOnText}" OffContent="{Binding ToggleSwitchOffText}"
+                                    AutomationProperties.Name="{Binding SettingsCollectionEnableLabel}" />
+                      <StackPanel Spacing="2" Margin="0,0,16,0">
+                        <TextBlock Classes="cardTitle" Text="{Binding SettingsCollectionEnableLabel}" />
+                        <TextBlock Classes="cardBody" Text="{Binding SettingsCollectionEnableDesc}" />
+                      </StackPanel>
+                    </DockPanel>
+                    <TextBlock Classes="sectionLabel" Text="{Binding SettingsCollectionConsentLabel}" />
+                    <TextBlock Classes="cardBody" Text="{Binding SettingsCollectionConsentText}" />
+                    <TextBlock Classes="sectionLabel" Text="{Binding SettingsCollectionDiagnosticsLabel}" />
+                    <TextBlock Classes="muted" Text="{Binding CollectorDiagnosticText}" TextWrapping="Wrap" />
+                    <Border Height="1" Background="{DynamicResource OctelyoBorderSubtleBrush}" />
+                    <DockPanel>
+                      <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding IsPerAppMonitoringEnabled}"
+                                    OnContent="{Binding ToggleSwitchOnText}" OffContent="{Binding ToggleSwitchOffText}"
+                                    AutomationProperties.Name="{Binding SettingsCollectionPerAppLabel}" />
+                      <StackPanel Spacing="2" Margin="0,0,16,0">
+                        <TextBlock Classes="cardTitle" Text="{Binding SettingsCollectionPerAppLabel}" />
+                        <TextBlock Classes="muted" Text="{Binding SettingsCollectionPerAppDesc}" TextWrapping="Wrap" />
+                        <TextBlock FontSize="11.5" FontWeight="SemiBold" Margin="0,2,0,0"
+                                   Text="{Binding AppStatusDiagnosticText}"
+                                   Foreground="{DynamicResource OctelyoAccentSecondaryTextBrush}" />
+                      </StackPanel>
+                    </DockPanel>
+                  </StackPanel>
+                </Border>
+
+                <!-- Network Interfaces & Anti-Double Counting -->
+                <Border Classes="card">
+                  <StackPanel Spacing="12">
+                    <TextBlock Classes="cardTitle" Text="{Binding SettingsCollectionInterfacesTitle}" />
+                    <TextBlock Classes="cardBody" Text="{Binding SettingsCollectionInterfacesNote}" TextWrapping="Wrap" />
+                    <DockPanel>
+                      <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding IsManualInterfaceSelection}"
+                                    OnContent="{Binding ToggleSwitchOnText}" OffContent="{Binding ToggleSwitchOffText}"
+                                    AutomationProperties.Name="{Binding SettingsCollectionManualMode}" />
+                      <TextBlock Classes="cardBody" Text="{Binding SettingsCollectionManualMode}" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding DetectedInterfaces}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:InterfaceListRowView">
+                          <Border Classes="cardSubtle" Margin="0,0,0,6" Padding="10,8">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                              <CheckBox Grid.Column="0" IsChecked="{Binding IsManuallySelected}"
+                                        IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsManualInterfaceSelection}"
+                                        Margin="0,0,10,0" VerticalAlignment="Center"
+                                        Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ApplyManualInterfaceSelectionCommand}" />
+                              <StackPanel Grid.Column="1" Spacing="2">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                  <TextBlock FontSize="12.5" FontWeight="SemiBold" Text="{Binding Name}" />
+                                  <Border Classes="badgeNeutral" Padding="6,1">
+                                    <TextBlock Text="{Binding ClassificationLabel}" FontSize="10" Foreground="{DynamicResource OctelyoTextSecondaryBrush}" />
+                                  </Border>
+                                  <Border Classes="badgeNeutral" Padding="6,1">
+                                    <TextBlock Text="{Binding Status}" FontSize="10" Foreground="{DynamicResource OctelyoTextMutedBrush}" />
+                                  </Border>
+                                </StackPanel>
+                                <TextBlock Classes="muted" Text="{Binding Description}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock FontSize="11" Text="{Binding ReasonLabel}" Foreground="{DynamicResource OctelyoTextSecondaryBrush}" TextWrapping="Wrap" />
+                              </StackPanel>
+                              <Border Grid.Column="2" Classes="badgeNeutral" VerticalAlignment="Center" Padding="8,2" Margin="10,0,0,0">
+                                <TextBlock Text="{Binding InclusionLabel}" FontSize="10.5" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource OctelyoAccentPrimaryTextBrush}" />
+                              </Border>
+                            </Grid>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+
+              <!-- 5.4 Data -->
+              <StackPanel Spacing="14" IsVisible="{Binding IsDataCategory}">
+                <Border Classes="card">
+                  <StackPanel Spacing="10">
+                    <TextBlock Classes="sectionLabel" Text="{Binding SettingsDataDirLabel}" />
+                    <TextBlock Classes="cardBody" Text="{Binding DataDirectoryPath}" TextWrapping="Wrap" />
+                    <TextBlock Classes="sectionLabel" Text="{Binding SettingsDataDbStatsLabel}" Margin="0,6,0,0" />
+                    <ItemsControl ItemsSource="{Binding DataDbSummaries}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:DataDbSummaryRow">
+                          <Border Classes="cardSubtle" Margin="0,0,0,4" Padding="10,6">
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+                              <TextBlock Grid.Column="0" FontSize="12.5" FontWeight="SemiBold" Text="{Binding FileName}" />
+                              <TextBlock Grid.Column="1" Classes="muted" Text="{Binding SizeText}" />
+                              <TextBlock Grid.Column="2" FontSize="11.5" Text="{Binding StatusText}" Foreground="{DynamicResource OctelyoAccentPrimaryTextBrush}" />
+                            </Grid>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <DockPanel>
+                      <Button DockPanel.Dock="Right" Classes="secondaryBtn"
+                              Command="{Binding CheckDatabaseIntegrityCommand}"
+                              Content="{Binding SettingsDataCheckIntegrity}" />
+                      <TextBlock Classes="cardBody" Text="{Binding SettingsDataDbStatsValue}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    </DockPanel>
+                    <TextBlock Classes="muted" Text="{Binding IntegrityStatusText}" TextWrapping="Wrap"
+                               IsVisible="{Binding IntegrityStatusText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <TextBlock Classes="muted" Text="{Binding SettingsDataDemoNote}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+
+                <!-- Backups & Restore -->
+                <Border Classes="card">
+                  <StackPanel Spacing="12">
+                    <DockPanel>
+                      <Button DockPanel.Dock="Right" Classes="primaryBtn"
+                              Command="{Binding CreateManualBackupCommand}"
+                              IsEnabled="{Binding !IsBackupBusy}"
+                              Content="{Binding SettingsDataBackupNowButton}" />
+                      <StackPanel Spacing="2" Margin="0,0,12,0">
+                        <TextBlock Classes="cardTitle" Text="{Binding SettingsDataBackupTitle}" />
+                        <TextBlock Classes="cardBody" Text="{Binding SettingsDataBackupDesc}" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </DockPanel>
+                    <TextBlock Classes="muted" FontSize="11.5" Text="{Binding BackupSummaryText}" TextWrapping="Wrap" />
+                    <DockPanel>
+                      <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding IsAutomaticBackupsEnabled}"
+                                    OnContent="{Binding ToggleSwitchOnText}" OffContent="{Binding ToggleSwitchOffText}"
+                                    AutomationProperties.Name="{Binding SettingsDataAutoBackupLabel}" />
+                      <StackPanel Spacing="2" Margin="0,0,16,0">
+                        <TextBlock Classes="cardTitle" Text="{Binding SettingsDataAutoBackupLabel}" />
+                        <TextBlock Classes="cardBody" Text="{Binding SettingsDataAutoBackupDesc}" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </DockPanel>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <TextBox Grid.Column="0" Text="{Binding AutoBackupDirectoryText}" PlaceholderText="{Binding SettingsDataAutoBackupDirPlaceholder}" IsReadOnly="True" />
+                      <Button Grid.Column="1" Classes="secondaryBtn" Click="OnPickBackupDirClick" Content="{Binding SettingsDataAutoBackupBrowse}" />
+                    </Grid>
+                    <TextBlock Classes="muted" FontSize="11" Text="{Binding SettingsDataIntegrityNote}" TextWrapping="Wrap" />
+                    <Border Height="1" Background="{DynamicResource OctelyoBorderSubtleBrush}" />
+                    <TextBlock Classes="cardTitle" Text="{Binding SettingsDataRestoreTitle}" />
+                    <TextBlock Classes="cardBody" Text="{Binding SettingsDataRestoreDesc}" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Button Classes="secondaryBtn" Click="OnPickRestoreBackupClick" IsEnabled="{Binding !IsBackupBusy}"
+                              Content="{Binding SettingsDataRestorePickButton}" />
+                      <Button Classes="primaryBtn" Command="{Binding ConfirmRestoreBackupCommand}" IsVisible="{Binding HasPendingRestore}"
+                              Content="{Binding SettingsDataRestoreConfirmButton}" />
+                      <Button Classes="secondaryBtn" Command="{Binding CancelRestoreBackupCommand}" IsVisible="{Binding HasPendingRestore}"
+                              Content="{Binding SettingsDataRestoreCancelButton}" />
+                    </StackPanel>
+                    <Border Classes="cardSubtle" IsVisible="{Binding PendingRestorePreviewText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                      <TextBlock Classes="cardBody" Text="{Binding PendingRestorePreviewText}" TextWrapping="Wrap" />
+                    </Border>
+                  </StackPanel>
+                </Border>
+
+                <!-- Retention Policy -->
+                <Border Classes="card">
+                  <StackPanel Spacing="10">
+                    <TextBlock Classes="cardTitle" Text="{Binding SettingsDataRetentionTitle}" />
+                    <TextBlock Classes="cardBody" Text="{Binding SettingsDataRetentionValue}" TextWrapping="Wrap" />
+                    <TextBlock Classes="muted" Text="{Binding SettingsDataRetentionGlobalNote}" TextWrapping="Wrap" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+                      <StackPanel Grid.Column="0" Spacing="4">
+                        <TextBlock Classes="sectionLabel" Text="{Binding SettingsDataRetentionAppsRawLabel}" />
+                        <NumericUpDown Minimum="1" Maximum="365" Increment="1" FormatString="0" Value="{Binding AppRetentionRawDays}" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="1" Spacing="4">
+                        <TextBlock Classes="sectionLabel" Text="{Binding SettingsDataRetentionAppsDailyLabel}" />
+                        <NumericUpDown Minimum="30" Maximum="3650" Increment="30" FormatString="0" Value="{Binding AppRetentionDailyDays}" />
+                      </StackPanel>
+                    </Grid>
+                    <Button Classes="secondaryBtn" HorizontalAlignment="Left" Command="{Binding RequestApplyAppRetentionCommand}"
+                            Content="{Binding SettingsDataRetentionApplyButton}" />
+                    <Border Classes="bannerWarning" IsVisible="{Binding HasPendingRetentionConfirm}">
+                      <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                          <Button Classes="secondaryBtn" Command="{Binding CancelAppRetentionCommand}" Content="{Binding SettingsDataRetentionCancelButton}" />
+                          <Button Classes="primaryBtn" Command="{Binding ConfirmAppRetentionCommand}" Content="{Binding SettingsDataRetentionConfirmButton}" />
+                        </StackPanel>
+                        <TextBlock FontSize="12" Foreground="{DynamicResource OctelyoWarningBrush}" Text="{Binding PendingRetentionConfirmText}" TextWrapping="Wrap" Margin="0,0,12,0" />
+                      </DockPanel>
+                    </Border>
+                  </StackPanel>
+                </Border>
+
+                <!-- Exports & Local Diagnostics -->
+                <Border Classes="card">
+                  <StackPanel Spacing="10">
+                    <TextBlock Classes="cardTitle" Text="{Binding SettingsDataExportTitle}" />
+                    <TextBlock Classes="cardBody" Text="{Binding SettingsDataExportDesc}" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Button Classes="secondaryBtn" Click="OnExportBudgetsCsvClick" Content="{Binding SettingsDataExportBudgetsCsv}" />
+                      <Button Classes="secondaryBtn" Click="OnExportBudgetsJsonClick" Content="{Binding SettingsDataExportBudgetsJson}" />
+                    </StackPanel>
+                    <Border Height="1" Background="{DynamicResource OctelyoBorderSubtleBrush}" Margin="0,4" />
+                    <TextBlock Classes="cardTitle" Text="{Binding SettingsDataDiagnosticsTitle}" />
+                    <TextBlock Classes="cardBody" Text="{Binding SettingsDataDiagnosticsDesc}" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Button Classes="secondaryBtn" Command="{Binding GenerateDiagnosticsPreviewCommand}" Content="{Binding SettingsDataDiagnosticsPreviewButton}" />
+                      <Button Classes="secondaryBtn" Click="OnExportDiagnosticsClick" Content="{Binding SettingsDataDiagnosticsExportButton}" />
+                    </StackPanel>
+                    <Border Classes="cardSubtle" IsVisible="{Binding HasDiagnosticsPreview}">
+                      <TextBlock FontFamily="Consolas, monospace" FontSize="11.5" Text="{Binding DiagnosticsPreviewText}" TextWrapping="Wrap" />
+                    </Border>
+                  </StackPanel>
+                </Border>
+
+                <!-- Selective Data Deletion -->
+                <Border Classes="card">
+                  <StackPanel Spacing="10">
+                    <TextBlock Classes="cardTitle" Text="{Binding SettingsDataDeleteTitle}" />
+                    <TextBlock Classes="cardBody" Text="{Binding SettingsDataDeleteDesc}" TextWrapping="Wrap" />
+                    <WrapPanel Orientation="Horizontal">
+                      <Button Classes="secondaryBtn" Margin="0,0,8,8" Command="{Binding RequestSelectiveDeleteCommand}" CommandParameter="global" Content="{Binding SettingsDataDeleteGlobalButton}" />
+                      <Button Classes="secondaryBtn" Margin="0,0,8,8" Command="{Binding RequestSelectiveDeleteCommand}" CommandParameter="apps" Content="{Binding SettingsDataDeleteAppsButton}" />
+                      <Button Classes="secondaryBtn" Margin="0,0,8,8" Command="{Binding RequestSelectiveDeleteCommand}" CommandParameter="budgets" Content="{Binding SettingsDataDeleteBudgetsButton}" />
+                      <Button Classes="secondaryBtn" Margin="0,0,8,8" Command="{Binding RequestSelectiveDeleteCommand}" CommandParameter="full_reset" Content="{Binding SettingsDataDeleteAllButton}" />
+                    </WrapPanel>
+                    <Border Classes="bannerDanger" IsVisible="{Binding HasPendingDeleteConfirm}">
+                      <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                          <Button Classes="secondaryBtn" Command="{Binding CancelSelectiveDeleteCommand}" Content="{Binding SettingsDataDeleteCancelButton}" />
+                          <Button Classes="dangerBtn" Command="{Binding ConfirmSelectiveDeleteCommand}" Content="{Binding SettingsDataDeleteConfirmButton}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="0,0,12,0">
+                          <TextBlock Text="⚠" FontSize="14" Foreground="{DynamicResource OctelyoDangerBrush}" VerticalAlignment="Center" />
+                          <TextBlock FontSize="12" FontWeight="Medium" Foreground="{DynamicResource OctelyoDangerBrush}" Text="{Binding PendingDeleteConfirmText}" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </DockPanel>
+                    </Border>
+                  </StackPanel>
+                </Border>
+
+                <!-- Safe OctetLedger Import -->
+                <Border Classes="card">
+                  <StackPanel Spacing="10">
+                    <TextBlock Classes="cardTitle" Text="{Binding SettingsDataImportTitle}" />
+                    <TextBlock Classes="cardBody" Text="{Binding SettingsDataImportNote}" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Button Classes="secondaryBtn" Click="OnPickImportFileClick"
+                              Content="{Binding SettingsDataImportPickButton}" />
+                      <Button Classes="primaryBtn" Command="{Binding ConfirmImportCommand}"
+                              IsVisible="{Binding CanConfirmImport}"
+                              Content="{Binding SettingsDataImportConfirmButton}" />
+                      <Button Classes="secondaryBtn" Command="{Binding CancelImportCommand}"
+                              IsVisible="{Binding HasImportPreview}"
+                              Content="{Binding SettingsDataImportCancelButton}" />
+                    </StackPanel>
+                    <Border Classes="cardSubtle" IsVisible="{Binding HasImportPreview}">
+                      <TextBlock Classes="cardBody" Text="{Binding ImportPreviewText}" TextWrapping="Wrap" />
+                    </Border>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+
+              <!-- 5.5 About -->
+              <StackPanel Spacing="14" IsVisible="{Binding IsAboutCategory}">
+                <Border Classes="card">
+                  <StackPanel Spacing="14">
+                    <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+                      <ctrl:OctelyoLogo Width="72" Height="72" Variant="Premium" />
+                      <StackPanel VerticalAlignment="Center" Spacing="3">
+                        <TextBlock Text="{Binding AppWordmark}" FontFamily="{DynamicResource OctelyoDisplayFontFamily}"
+                                   FontSize="28" FontWeight="Bold" />
+                        <TextBlock Classes="muted" Text="{Binding VersionBadge}" />
+                        <TextBlock Classes="cardBody" Text="{Binding SettingsAboutDesc}" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </StackPanel>
+                    <Border Height="1" Background="{DynamicResource OctelyoBorderSubtleBrush}" />
+                    <StackPanel Spacing="6">
+                      <TextBlock Classes="sectionLabel" Text="{Binding SettingsEngineLabel}" />
+                      <TextBlock Classes="cardBody" Text="{Binding EngineDiagnostic}" />
+                      <TextBlock Classes="sectionLabel" Text="{Binding SettingsAboutArchitectureLabel}" Margin="0,6,0,0" />
+                      <TextBlock Classes="cardBody" Text="{Binding SettingsAboutArchitectureValue}" TextWrapping="Wrap" />
+                      <TextBlock Classes="sectionLabel" Text="{Binding SettingsAboutLicenseLabel}" Margin="0,6,0,0" />
+                      <TextBlock Classes="cardBody" Text="{Binding SettingsAboutLicenseValue}" />
+                      <TextBlock Classes="sectionLabel" Text="{Binding SettingsAboutPrivacyLabel}" Margin="0,6,0,0" />
+                      <TextBlock Classes="cardBody" Text="{Binding SettingsAboutPrivacyValue}" TextWrapping="Wrap" />
+                      <TextBlock Classes="sectionLabel" Text="{Binding SettingsAboutThirdPartyLabel}" Margin="0,6,0,0" />
+                      <TextBlock Classes="muted" Text="{Binding SettingsAboutThirdPartyValue}" TextWrapping="Wrap" />
+                      <TextBlock Classes="sectionLabel" Text="{Binding SettingsAboutRepoLabel}" Margin="0,6,0,0" />
+                      <TextBlock Classes="muted" Text="{Binding SettingsAboutRepoValue}" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </StackPanel>
+</UserControl>

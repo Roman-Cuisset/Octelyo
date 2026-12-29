@@ -118,7 +118,17 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     private bool isPollingBusy;
     private bool suppressCollectionToggleHandler;
     private bool suppressPerAppToggleHandler;
+    private bool suppressFilterRefreshHandlers;
+    private bool isDisposed;
+    private readonly EventHandler languageChangedHandler;
+    private CancellationTokenSource? statsRefreshCts;
+    private CancellationTokenSource? homeRefreshCts;
+    private CancellationTokenSource? appsRefreshCts;
     private DateTimeOffset lastHistoryRefreshUtc = DateTimeOffset.MinValue;
+    private DateTimeOffset lastAdapterRefreshUtc = DateTimeOffset.MinValue;
+    private DateTimeOffset? lastObservedCollectorSuccessUtc;
+    private DateTime? lastObservedDbWriteUtc;
+    private bool isInitialDataLoading;
     private IReadOnlyList<ApplicationTrafficItem> rawDemoApps = [];
     private AppTrafficQueryResult? currentRealApps;
     private AppMonitoringStatusSnapshot? lastAppMonitoringSnapshot;
@@ -428,24 +438,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         TopAppsPreview = new ObservableCollection<AppRowView>();
         BudgetCards = new ObservableCollection<BudgetCardView>();
 
-        RefreshAdapters();
-        RebuildLocalizedChoices();
-        RefreshRealHistoryIfPresent();
-        RefreshDataViews();
-        UpdateCollectorDiagnosticText();
-
-        if (liveRuntimeEnabled)
+        languageChangedHandler = (_, _) =>
         {
-            liveTimer = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background, async (_, _) =>
-            {
-                await PollLiveMetricsAsync();
-            });
-            liveTimer.Start();
-            _ = InitializeLiveCollectorAsync();
-        }
-
-        L.LanguageChanged += (_, _) =>
-        {
+            if (isDisposed) return;
             var matching = Languages.FirstOrDefault(
                 l => string.Equals(l.Code, L.LanguageCode, StringComparison.OrdinalIgnoreCase));
             if (matching is not null && !ReferenceEquals(selectedLanguage, matching))
@@ -453,10 +448,38 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
                 selectedLanguage = matching;
             }
             RebuildLocalizedChoices();
-            RefreshDataViews();
+            if (liveRuntimeEnabled)
+                _ = RefreshActiveSectionAsync();
+            else
+                RefreshDataViews();
             UpdateCollectorDiagnosticText();
             OnPropertyChanged(string.Empty);
         };
+        L.LanguageChanged += languageChangedHandler;
+
+        if (liveRuntimeEnabled)
+        {
+            // Show window immediately; load adapters, SQLite history, and collector IPC asynchronously
+            // off the UI thread so startup never blocks on disk I/O or Windows IP Helper APIs.
+            isInitialDataLoading = true;
+            RebuildLocalizedChoices();
+            UpdateCollectorDiagnosticText();
+
+            liveTimer = new DispatcherTimer(GetPollingIntervalForSection(selectedSection), DispatcherPriority.Background, async (_, _) =>
+            {
+                await PollLiveMetricsAsync();
+            });
+            liveTimer.Start();
+            _ = InitializeLiveCollectorAsync();
+        }
+        else
+        {
+            RefreshAdapters();
+            RebuildLocalizedChoices();
+            RefreshRealHistoryIfPresent();
+            RefreshDataViews();
+            UpdateCollectorDiagnosticText();
+        }
     }
 
     public ObservableCollection<LanguageOption> Languages { get; }
@@ -838,14 +861,30 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     [RelayCommand]
     public void Navigate(AppSection section)
     {
+        if (SelectedSection == section) return;
         SelectedSection = section;
+        if (liveTimer is not null)
+        {
+            liveTimer.Interval = GetPollingIntervalForSection(section);
+        }
         settings = settingsStore.Update(s => s with { LastSection = section });
-        if (section is AppSection.Home or AppSection.Statistics or AppSection.Applications or AppSection.Budgets)
+        if (liveRuntimeEnabled)
+        {
+            _ = RefreshActiveSectionAsync();
+        }
+        else if (section is AppSection.Home or AppSection.Statistics or AppSection.Applications or AppSection.Budgets)
         {
             RefreshRealHistoryIfPresent();
             RefreshDataViews();
         }
     }
+
+    private TimeSpan GetPollingIntervalForSection(AppSection section) => section switch
+    {
+        AppSection.Home => TimeSpan.FromSeconds(2),
+        AppSection.Applications when settings.PerAppMonitoringEnabled => TimeSpan.FromSeconds(2),
+        _ => TimeSpan.FromSeconds(5)
+    };
 
     [RelayCommand]
     public void SelectSettingsCategory(SettingsCategory category)
@@ -853,12 +892,20 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         SelectedSettingsCategory = category;
         if (category == SettingsCategory.Collection)
         {
-            RefreshAdapters();
-            RebuildInterfaceChoices();
+            if (liveRuntimeEnabled)
+                _ = RefreshAdaptersAsync();
+            else
+            {
+                RefreshAdapters();
+                RebuildInterfaceChoices();
+            }
         }
         else if (category == SettingsCategory.Data)
         {
-            RefreshDbStatusOnly();
+            if (liveRuntimeEnabled)
+                _ = RefreshDbStatusOnlyAsync();
+            else
+                RefreshDbStatusOnly();
         }
     }
 
@@ -921,7 +968,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     {
         SelectedDirection = filter;
         RebuildChartOptionChoices();
-        RefreshStatsView();
+        if (liveRuntimeEnabled) _ = RefreshStatsViewAsync();
+        else RefreshStatsView();
     }
 
     [RelayCommand]
@@ -1350,8 +1398,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
     partial void OnSelectedAppPeriodChanged(PeriodChoice? value)
     {
-        if (value is null) return;
-        RefreshAppsView();
+        if (suppressFilterRefreshHandlers || value is null) return;
+        if (liveRuntimeEnabled) _ = RefreshAppsViewAsync();
+        else RefreshAppsView();
     }
 
     partial void OnShowHiddenAppsChanged(bool value)
@@ -1481,22 +1530,36 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     partial void OnSelectedPeriodChanged(PeriodChoice? value)
     {
         IsCustomPeriodSelected = value?.Period == StatsPeriod.Custom;
-        RefreshStatsView();
+        if (suppressFilterRefreshHandlers) return;
+        if (liveRuntimeEnabled) _ = RefreshStatsViewAsync();
+        else RefreshStatsView();
     }
 
     partial void OnCustomStartDateChanged(DateTimeOffset? value)
     {
-        if (IsCustomPeriodSelected) RefreshStatsView();
+        if (suppressFilterRefreshHandlers) return;
+        if (IsCustomPeriodSelected)
+        {
+            if (liveRuntimeEnabled) _ = RefreshStatsViewAsync();
+            else RefreshStatsView();
+        }
     }
 
     partial void OnCustomEndDateChanged(DateTimeOffset? value)
     {
-        if (IsCustomPeriodSelected) RefreshStatsView();
+        if (suppressFilterRefreshHandlers) return;
+        if (IsCustomPeriodSelected)
+        {
+            if (liveRuntimeEnabled) _ = RefreshStatsViewAsync();
+            else RefreshStatsView();
+        }
     }
 
     partial void OnSelectedInterfaceChanged(InterfaceChoice? value)
     {
-        RefreshStatsView();
+        if (suppressFilterRefreshHandlers) return;
+        if (liveRuntimeEnabled) _ = RefreshStatsViewAsync();
+        else RefreshStatsView();
     }
 
     partial void OnAppSearchQueryChanged(string value) => ApplyAppsFilterAndSort();
@@ -1506,16 +1569,26 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     {
         try
         {
+            // Kick off initial adapter detection + active section SQLite load in parallel off the UI thread.
+            var adaptersTask = RefreshAdaptersAsync();
+            var sectionTask = RefreshActiveSectionAsync();
+
             var running = await collectorManager.IsRunningAsync();
             if (!running && settings.CollectionConsentGranted && settings.OnboardingCompleted)
             {
                 running = await collectorManager.EnsureStartedAsync(settings.CollectorIntervalSeconds);
             }
+            if (isDisposed) return;
             IsCollectorRunning = running;
-            await PollLiveMetricsAsync(forceHistoryRefresh: true);
+
+            await Task.WhenAll(adaptersTask, sectionTask);
+            if (isDisposed) return;
+            isInitialDataLoading = false;
+            await PollLiveMetricsAsync(forceHistoryRefresh: false);
         }
         catch
         {
+            isInitialDataLoading = false;
             // Collector startup errors are surfaced honestly in status.
         }
     }
@@ -1552,18 +1625,29 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(UploadRateHint));
     }
 
+    private string lastDownloadRateText = "—";
+    private string lastUploadRateText = "—";
+    private string lastCollectionStatusText = string.Empty;
+    private string lastDbStatsText = string.Empty;
+    private bool lastLiveRatesAvailable;
+
     private async Task PollLiveMetricsAsync(bool forceHistoryRefresh = false)
     {
-        if (isPollingBusy || !isWindowActive) return;
+        if (isDisposed || isPollingBusy || !isWindowActive) return;
         isPollingBusy = true;
         try
         {
             // 1. Query collector IPC if running
             var snap = await collectorManager.GetStatusAsync();
+            if (isDisposed) return;
+            var prevRunning = IsCollectorRunning;
             lastCollectorSnapshot = snap;
             IsCollectorRunning = snap is not null;
-            OnPropertyChanged(nameof(SettingsCollectionAuthorizedValue));
-            OnPropertyChanged(nameof(SettingsCollectionActiveCollectorValue));
+            if (prevRunning != IsCollectorRunning)
+            {
+                OnPropertyChanged(nameof(SettingsCollectionAuthorizedValue));
+                OnPropertyChanged(nameof(SettingsCollectionActiveCollectorValue));
+            }
 
             if (snap is not null && settings.PerAppMonitoringEnabled)
             {
@@ -1574,47 +1658,109 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
                     lastAppLiveRates = appRates?.ToDictionary(r => r.AppKey, StringComparer.Ordinal);
                 }
             }
-            else if (!settings.PerAppMonitoringEnabled)
+            else if (!settings.PerAppMonitoringEnabled && lastAppMonitoringSnapshot is not null)
             {
                 lastAppMonitoringSnapshot = null;
                 lastAppLiveRates = null;
             }
             UpdateAppStatusDiagnosticText();
 
-            // 2. Live instant rates (from collector IPC when active, else local monotonic monitor if viewing Home)
-            if (snap is not null)
+            // 2. Periodically refresh cached network adapters off the UI thread (at most every 30s)
+            if (allDetectedInterfaces.Count == 0 || (DateTimeOffset.UtcNow - lastAdapterRefreshUtc).TotalSeconds >= 30)
+            {
+                await RefreshAdaptersAsync();
+                if (isDisposed) return;
+            }
+
+            // 3. Live instant rates (only queried when Home is visible so background tabs incur zero rate-polling IPC)
+            if (snap is not null && IsHomeSelected && !IsDemoMode)
             {
                 var rates = await collectorManager.GetLiveRatesAsync();
-                if (rates is not null && rates.Count > 0)
+                if (isDisposed) return;
+                if (rates is not null && rates.Count > 0 && allDetectedInterfaces.Count > 0)
                 {
-                    var ifaces = networkMonitor.ReadInterfaces(includeFilterDuplicates: false);
                     (liveDownloadBps, liveUploadBps, liveRatesAvailable) = LiveTrafficRateService.AggregateSelected(
-                        rates, ifaces, settings.ManualInterfaceSelection, settings.SelectedInterfaceIds, settings.PreferredInterfaceId);
+                        rates, allDetectedInterfaces, settings.ManualInterfaceSelection, settings.SelectedInterfaceIds, settings.PreferredInterfaceId);
                 }
             }
-            else if (IsHomeSelected && !IsDemoMode)
+            else if (snap is null && IsHomeSelected && !IsDemoMode)
             {
-                var ifaces = networkMonitor.ReadInterfaces(includeFilterDuplicates: false);
+                var ifaces = await Task.Run(() => networkMonitor.ReadInterfaces(includeFilterDuplicates: false));
+                if (isDisposed) return;
                 var rates = localRateService.Update(ifaces);
                 (liveDownloadBps, liveUploadBps, liveRatesAvailable) = LiveTrafficRateService.AggregateSelected(
                     rates, ifaces, settings.ManualInterfaceSelection, settings.SelectedInterfaceIds, settings.PreferredInterfaceId);
             }
 
-            // 3. Periodically refresh SQLite history views (every 10s, or on demand)
-            if (forceHistoryRefresh || (DateTimeOffset.UtcNow - lastHistoryRefreshUtc).TotalSeconds >= 10)
+            // 4. Refresh SQLite history ONLY when data actually changed (collector wrote a new sample or DB file mtime changed)
+            var nowUtc = DateTimeOffset.UtcNow;
+            var collectorAdvanced = snap?.LastSuccessUtc is DateTimeOffset suc && suc != lastObservedCollectorSuccessUtc;
+            var dbModified = false;
+            if (!collectorAdvanced && (nowUtc - lastHistoryRefreshUtc).TotalSeconds >= 10)
             {
-                RefreshRealHistoryIfPresent();
-                RefreshDataViews();
-                lastHistoryRefreshUtc = DateTimeOffset.UtcNow;
+                try
+                {
+                    if (File.Exists(paths.DatabasePath))
+                    {
+                        var mtime = File.GetLastWriteTimeUtc(paths.DatabasePath);
+                        if (mtime != lastObservedDbWriteUtc)
+                        {
+                            dbModified = true;
+                            lastObservedDbWriteUtc = mtime;
+                        }
+                    }
+                }
+                catch { }
+            }
+
+            if (forceHistoryRefresh || collectorAdvanced || dbModified || (isInitialDataLoading && lastHistoryRefreshUtc == DateTimeOffset.MinValue))
+            {
+                if (snap?.LastSuccessUtc is DateTimeOffset sUtc)
+                    lastObservedCollectorSuccessUtc = sUtc;
+                try
+                {
+                    if (File.Exists(paths.DatabasePath))
+                        lastObservedDbWriteUtc = File.GetLastWriteTimeUtc(paths.DatabasePath);
+                }
+                catch { }
+                lastHistoryRefreshUtc = nowUtc;
+                await RefreshActiveSectionAsync();
+                if (isDisposed) return;
             }
 
             UpdateCollectorDiagnosticText();
-            OnPropertyChanged(nameof(CollectionStatusText));
-            OnPropertyChanged(nameof(DownloadRateText));
-            OnPropertyChanged(nameof(UploadRateText));
-            OnPropertyChanged(nameof(DownloadRateHint));
-            OnPropertyChanged(nameof(UploadRateHint));
-            OnPropertyChanged(nameof(SettingsDataDbStatsValue));
+
+            // Notify UI ONLY for properties whose rendered text actually changed.
+            var curStatus = CollectionStatusText;
+            if (!string.Equals(curStatus, lastCollectionStatusText, StringComparison.Ordinal))
+            {
+                lastCollectionStatusText = curStatus;
+                OnPropertyChanged(nameof(CollectionStatusText));
+            }
+            var curDl = DownloadRateText;
+            if (!string.Equals(curDl, lastDownloadRateText, StringComparison.Ordinal))
+            {
+                lastDownloadRateText = curDl;
+                OnPropertyChanged(nameof(DownloadRateText));
+            }
+            var curUl = UploadRateText;
+            if (!string.Equals(curUl, lastUploadRateText, StringComparison.Ordinal))
+            {
+                lastUploadRateText = curUl;
+                OnPropertyChanged(nameof(UploadRateText));
+            }
+            if (liveRatesAvailable != lastLiveRatesAvailable)
+            {
+                lastLiveRatesAvailable = liveRatesAvailable;
+                OnPropertyChanged(nameof(DownloadRateHint));
+                OnPropertyChanged(nameof(UploadRateHint));
+            }
+            var curDb = SettingsDataDbStatsValue;
+            if (!string.Equals(curDb, lastDbStatsText, StringComparison.Ordinal))
+            {
+                lastDbStatsText = curDb;
+                OnPropertyChanged(nameof(SettingsDataDbStatsValue));
+            }
         }
         catch
         {
@@ -1626,48 +1772,448 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         }
     }
 
+    private async Task RefreshAdaptersAsync()
+    {
+        try
+        {
+            var detected = await Task.Run(() => networkMonitor.ReadInterfaces(includeFilterDuplicates: false).ToList());
+            if (isDisposed) return;
+            lastAdapterRefreshUtc = DateTimeOffset.UtcNow;
+            ApplyAdaptersToUi(detected);
+            RebuildInterfaceChoices();
+            OnPropertyChanged(nameof(HomeConnectionSummary));
+        }
+        catch
+        {
+            // Keep existing cached adapters on transient OS error.
+        }
+    }
+
+    private async Task RefreshDbStatusOnlyAsync()
+    {
+        if (!File.Exists(paths.DatabasePath))
+        {
+            dbBytes = 0;
+            dbTrackedInterfaces = 0;
+            dbStoredMinutes = 0;
+            OnPropertyChanged(nameof(SettingsDataDbStatsValue));
+            return;
+        }
+        try
+        {
+            var st = await Task.Run(() => OctetLedgerTrafficHistoryStore.ReadQuickStatus(paths.DatabasePath));
+            if (isDisposed || st is null) return;
+            dbBytes = st.DatabaseBytes;
+            dbTrackedInterfaces = st.TrackedInterfaces;
+            dbStoredMinutes = st.StoredMinutes;
+            OnPropertyChanged(nameof(SettingsDataDbStatsValue));
+        }
+        catch { }
+    }
+
+    private Task RefreshActiveSectionAsync()
+    {
+        if (IsDemoMode)
+        {
+            RefreshDataViews();
+            return Task.CompletedTask;
+        }
+
+        return SelectedSection switch
+        {
+            AppSection.Home => RefreshHomeAndSummaryAsync(),
+            AppSection.Statistics => RefreshStatsViewAsync(),
+            AppSection.Applications => RefreshAppsViewAsync(),
+            AppSection.Budgets => RefreshBudgetsViewAsync(),
+            AppSection.Settings => SelectedSettingsCategory == SettingsCategory.Data
+                ? RefreshDbStatusOnlyAsync()
+                : Task.CompletedTask,
+            _ => RefreshHomeAndSummaryAsync()
+        };
+    }
+
+    private async Task RefreshHomeAndSummaryAsync()
+    {
+        homeRefreshCts?.Cancel();
+        homeRefreshCts?.Dispose();
+        var cts = new CancellationTokenSource();
+        homeRefreshCts = cts;
+        var token = cts.Token;
+
+        var dbPath = paths.DatabasePath;
+        var budgetsPath = paths.BudgetsDatabasePath;
+        var appsPath = paths.AppsDatabasePath;
+        var currentSettings = settings;
+        var culture = L.FormatCulture;
+
+        if (!File.Exists(dbPath))
+        {
+            hasRealTodayData = false;
+            hasRealMonthData = false;
+            realTodayDownload = 0;
+            realTodayUpload = 0;
+            realMonthTotal = 0;
+            HomeChartPoints = [];
+            HomeDownloadTotal = 0;
+            HomeUploadTotal = 0;
+            NotifyHomeAndSummaryChanged();
+            return;
+        }
+
+        try
+        {
+            var computed = await Task.Run(() =>
+            {
+                token.ThrowIfCancellationRequested();
+                using var store = new OctetLedgerTrafficHistoryStore(dbPath);
+                var st = OctetLedgerTrafficHistoryStore.ReadQuickStatus(dbPath);
+                var nowUtc = DateTimeOffset.UtcNow;
+                var manualIds = currentSettings.ManualInterfaceSelection ? currentSettings.SelectedInterfaceIds : null;
+
+                var todayRes = TrafficStatisticsService.Compute(
+                    store,
+                    new StatsQueryRequest(StatsPeriod.Today, nowUtc, ManualInterfaceIds: manualIds),
+                    TimeZoneInfo.Local,
+                    culture);
+                token.ThrowIfCancellationRequested();
+
+                var monthRes = TrafficStatisticsService.Compute(
+                    store,
+                    new StatsQueryRequest(StatsPeriod.CurrentMonth, nowUtc, ManualInterfaceIds: manualIds),
+                    TimeZoneInfo.Local,
+                    culture);
+                token.ThrowIfCancellationRequested();
+
+                IReadOnlyList<BudgetEvaluation>? budgetEvals = null;
+                if (File.Exists(budgetsPath))
+                {
+                    using var bStore = new BudgetStore(budgetsPath);
+                    var defs = bStore.GetAllBudgets();
+                    if (defs.Count > 0)
+                    {
+                        budgetEvals = BudgetEvaluationService.EvaluateAll(defs, store, nowUtc, TimeZoneInfo.Local, currentSettings);
+                    }
+                }
+
+                return (st, todayRes, monthRes, budgetEvals);
+            }, token);
+
+            if (token.IsCancellationRequested || isDisposed || IsDemoMode) return;
+
+            if (computed.st is { } st)
+            {
+                dbBytes = st.DatabaseBytes;
+                dbTrackedInterfaces = st.TrackedInterfaces;
+                dbStoredMinutes = st.StoredMinutes;
+            }
+            realTodayDownload = computed.todayRes.TotalDownloadBytes;
+            realTodayUpload = computed.todayRes.TotalUploadBytes;
+            hasRealTodayData = computed.todayRes.HasAnyData;
+            realMonthTotal = computed.monthRes.TotalBytes;
+            hasRealMonthData = computed.monthRes.HasAnyData;
+
+            HomeChartPoints = computed.todayRes.ChartPoints;
+            HomeDownloadTotal = computed.todayRes.TotalDownloadBytes;
+            HomeUploadTotal = computed.todayRes.TotalUploadBytes;
+
+            HomeBudgetCards.Clear();
+            if (computed.budgetEvals is not null)
+            {
+                foreach (var e in computed.budgetEvals)
+                {
+                    if (e.Budget.IsEnabled && HomeBudgetCards.Count < 4)
+                    {
+                        HomeBudgetCards.Add(ToBudgetCardView(e));
+                    }
+                }
+            }
+
+            if (currentSettings.PerAppMonitoringEnabled && File.Exists(appsPath))
+            {
+                await RefreshAppsViewAsync();
+            }
+
+            NotifyHomeAndSummaryChanged();
+        }
+        catch (OperationCanceledException)
+        {
+            // Superseded by a newer refresh.
+        }
+        catch
+        {
+            // Keep UI honest and responsive on transient SQLite read error.
+        }
+    }
+
+    private void NotifyHomeAndSummaryChanged()
+    {
+        OnPropertyChanged(nameof(SplitHasData));
+        OnPropertyChanged(nameof(SplitCenterLabel));
+        OnPropertyChanged(nameof(HomeDownloadShareText));
+        OnPropertyChanged(nameof(HomeUploadShareText));
+        OnPropertyChanged(nameof(TodayTotalText));
+        OnPropertyChanged(nameof(MonthTotalText));
+        OnPropertyChanged(nameof(DownloadRateText));
+        OnPropertyChanged(nameof(UploadRateText));
+        OnPropertyChanged(nameof(ShowHomeBudgetsEmpty));
+        OnPropertyChanged(nameof(SettingsDataDbStatsValue));
+    }
+
+    private async Task RefreshStatsViewAsync()
+    {
+        if (IsDemoMode)
+        {
+            RefreshStatsView();
+            return;
+        }
+
+        statsRefreshCts?.Cancel();
+        statsRefreshCts?.Dispose();
+        var cts = new CancellationTokenSource();
+        statsRefreshCts = cts;
+        var token = cts.Token;
+
+        var dbPath = paths.DatabasePath;
+        if (!File.Exists(dbPath))
+        {
+            RefreshStatsView();
+            return;
+        }
+
+        var period = SelectedPeriod?.Period ?? StatsPeriod.Last7Days;
+        var ifaceChoice = SelectedInterface;
+        var direction = SelectedDirection;
+        var customStart = CustomStartDate;
+        var customEnd = CustomEndDate;
+        var currentSettings = settings;
+        var culture = L.FormatCulture;
+
+        try
+        {
+            var result = await Task.Run(() =>
+            {
+                token.ThrowIfCancellationRequested();
+                using var store = new OctetLedgerTrafficHistoryStore(dbPath);
+                var req = new StatsQueryRequest(
+                    period,
+                    DateTimeOffset.UtcNow,
+                    CustomStartLocal: customStart,
+                    CustomEndLocal: customEnd,
+                    SpecificInterfaceId: ifaceChoice?.IsAllDetected == true ? null : ifaceChoice?.Id,
+                    ManualInterfaceIds: ifaceChoice?.Id is null && ifaceChoice?.IsAllDetected != true && currentSettings.ManualInterfaceSelection
+                        ? currentSettings.SelectedInterfaceIds
+                        : null,
+                    IncludeAllInterfaces: ifaceChoice?.IsAllDetected == true,
+                    Direction: direction);
+                return TrafficStatisticsService.Compute(store, req, TimeZoneInfo.Local, culture);
+            }, token);
+
+            if (token.IsCancellationRequested || isDisposed || IsDemoMode) return;
+            ApplyStatsResultToUi(result);
+        }
+        catch (OperationCanceledException)
+        {
+            // Superseded by a newer filter change.
+        }
+        catch
+        {
+            if (isDisposed) return;
+            currentRealStats = null;
+            StatsChartPoints = [];
+            OnPropertyChanged(nameof(ShowStatsEmptyState));
+            OnPropertyChanged(nameof(CanExportStats));
+        }
+    }
+
+    private async Task RefreshAppsViewAsync()
+    {
+        if (IsDemoMode)
+        {
+            RefreshAppsView();
+            return;
+        }
+
+        appsRefreshCts?.Cancel();
+        appsRefreshCts?.Dispose();
+        var cts = new CancellationTokenSource();
+        appsRefreshCts = cts;
+        var token = cts.Token;
+
+        var dbPath = paths.DatabasePath;
+        var appsPath = paths.AppsDatabasePath;
+        var period = SelectedAppPeriod?.Period ?? StatsPeriod.Today;
+        var currentSettings = settings;
+        var culture = L.FormatCulture;
+        var liveRates = lastAppLiveRates;
+        var baseState = ResolveBaseAppMonitoringState();
+
+        try
+        {
+            var computed = await Task.Run(() =>
+            {
+                token.ThrowIfCancellationRequested();
+                long? globalRef = null;
+                if (File.Exists(dbPath))
+                {
+                    try
+                    {
+                        using var globalStore = new OctetLedgerTrafficHistoryStore(dbPath);
+                        var manualIds = currentSettings.ManualInterfaceSelection ? currentSettings.SelectedInterfaceIds : null;
+                        var globalRes = TrafficStatisticsService.Compute(
+                            globalStore,
+                            new StatsQueryRequest(period, DateTimeOffset.UtcNow, ManualInterfaceIds: manualIds),
+                            TimeZoneInfo.Local,
+                            culture);
+                        if (globalRes.HasAnyData) globalRef = globalRes.TotalBytes;
+                    }
+                    catch { }
+                }
+
+                token.ThrowIfCancellationRequested();
+                AppTrafficQueryResult? appsRes = null;
+                string? errorMsg = null;
+                if (File.Exists(appsPath))
+                {
+                    try
+                    {
+                        using var appStore = new AppTrafficHistoryStore(appsPath);
+                        appsRes = appStore.Query(period, DateTimeOffset.UtcNow, baseState, globalRef, liveRates, TimeZoneInfo.Local);
+                    }
+                    catch (Exception ex)
+                    {
+                        errorMsg = ex.Message;
+                    }
+                }
+                return (appsRes, errorMsg);
+            }, token);
+
+            if (token.IsCancellationRequested || isDisposed || IsDemoMode) return;
+
+            TopAppsPreview.Clear();
+            rawDemoApps = [];
+            if (computed.errorMsg is not null)
+            {
+                currentRealApps = null;
+                CurrentAppMonitoringState = AppMonitoringState.Error;
+                AppTrendPoints = [];
+                AppMonitoringBannerTitle = L.Get("Applications.State.Error.Title");
+                AppMonitoringBannerBody = L.Format("Applications.State.Error.Body", computed.errorMsg);
+            }
+            else if (computed.appsRes is not null)
+            {
+                currentRealApps = computed.appsRes;
+                CurrentAppMonitoringState = computed.appsRes.State;
+                AppTrendPoints = computed.appsRes.TrendPoints;
+            }
+            else
+            {
+                currentRealApps = null;
+                CurrentAppMonitoringState = baseState;
+                AppTrendPoints = [];
+            }
+
+            UpdateAppBanner(CurrentAppMonitoringState);
+            ApplyAppsFilterAndSort();
+            foreach (var app in FilteredApps.Where(a => !a.IsVpnProcess && !a.IsUnidentified && !a.IsHidden).Take(3))
+            {
+                TopAppsPreview.Add(app);
+            }
+            NotifyAppSummaryChanged();
+        }
+        catch (OperationCanceledException)
+        {
+            // Superseded.
+        }
+    }
+
+    private async Task RefreshBudgetsViewAsync()
+    {
+        if (IsDemoMode)
+        {
+            RefreshBudgetsView();
+            return;
+        }
+
+        var budgetsPath = paths.BudgetsDatabasePath;
+        var dbPath = paths.DatabasePath;
+        var currentSettings = settings;
+
+        if (!File.Exists(budgetsPath))
+        {
+            BudgetCards.Clear();
+            HomeBudgetCards.Clear();
+            BudgetHistoryRows.Clear();
+            OnPropertyChanged(nameof(ShowBudgetsEmptyState));
+            OnPropertyChanged(nameof(ShowHomeBudgetsEmpty));
+            OnPropertyChanged(nameof(HasBudgetHistory));
+            return;
+        }
+
+        try
+        {
+            var computed = await Task.Run(() =>
+            {
+                using var bStore = new BudgetStore(budgetsPath);
+                var defs = bStore.GetAllBudgets();
+                IReadOnlyList<BudgetEvaluation> evals = [];
+                if (defs.Count > 0)
+                {
+                    using OctetLedgerTrafficHistoryStore? tStore = File.Exists(dbPath)
+                        ? new OctetLedgerTrafficHistoryStore(dbPath)
+                        : null;
+                    evals = BudgetEvaluationService.EvaluateAll(defs, tStore, DateTimeOffset.UtcNow, TimeZoneInfo.Local, currentSettings);
+                }
+                var history = bStore.GetHistory(20);
+                return (evals, history);
+            });
+
+            if (isDisposed || IsDemoMode) return;
+
+            BudgetCards.Clear();
+            HomeBudgetCards.Clear();
+            BudgetHistoryRows.Clear();
+
+            foreach (var e in computed.evals)
+            {
+                var card = ToBudgetCardView(e);
+                BudgetCards.Add(card);
+                if (e.Budget.IsEnabled && HomeBudgetCards.Count < 4)
+                {
+                    HomeBudgetCards.Add(card);
+                }
+            }
+
+            foreach (var h in computed.history)
+            {
+                var title = h.EventKind switch
+                {
+                    "exceeded" => $"{h.BudgetName} — {L.Format("Budgets.History.exceeded", h.ThresholdPercent ?? 100)}",
+                    "threshold_reached" => $"{h.BudgetName} — {L.Format("Budgets.History.threshold_reached", h.ThresholdPercent ?? 0)}",
+                    "period_reset" => $"{h.BudgetName} — {L.Get("Budgets.History.period_reset")}",
+                    _ => $"{h.BudgetName} — {h.EventKind}"
+                };
+                var detail = $"{FormatService.FormatBytes(h.ConsumedBytes, AutoUnitsEnabled, SelectedUnitSystem)} / {FormatService.FormatBytes(h.LimitBytes, AutoUnitsEnabled, SelectedUnitSystem)}";
+                var ts = L.FormatDate(h.CreatedUtc.ToLocalTime(), "g");
+                BudgetHistoryRows.Add(new BudgetHistoryRowView(title, detail, ts, h.EventKind == "exceeded", h.IsPartialData));
+            }
+        }
+        catch (Exception ex) when (ex is Microsoft.Data.Sqlite.SqliteException or InvalidDataException or IOException)
+        {
+            if (!isDisposed) ShowToast(ex.Message);
+        }
+
+        OnPropertyChanged(nameof(ShowBudgetsEmptyState));
+        OnPropertyChanged(nameof(ShowHomeBudgetsEmpty));
+        OnPropertyChanged(nameof(HasBudgetHistory));
+    }
+
     private void RefreshAdapters()
     {
         try
         {
-            allDetectedInterfaces = networkMonitor.ReadInterfaces(includeFilterDuplicates: false).ToList();
-            physicalInterfaces = allDetectedInterfaces
-                .Where(i => string.Equals(i.Status, "Up", StringComparison.OrdinalIgnoreCase) &&
-                            i.IsPhysicalByEngine)
-                .ToList();
-            activeAdapterCount = physicalInterfaces.Count;
-            var primary = networkMonitor.SelectPrimary(allDetectedInterfaces, settings.PreferredInterfaceId);
-            primaryAdapterName = primary?.Name ?? (physicalInterfaces.Count > 0 ? physicalInterfaces[0].Name : string.Empty);
-
-            var described = OctetLedgerNetworkMonitor.DescribeInterfaces(
-                allDetectedInterfaces,
-                settings.ManualInterfaceSelection,
-                settings.SelectedInterfaceIds,
-                settings.PreferredInterfaceId);
-
-            DetectedInterfaces.Clear();
-            foreach (var d in described)
-            {
-                DetectedInterfaces.Add(new InterfaceListRowView
-                {
-                    Id = d.Id,
-                    Name = d.Name,
-                    Description = d.Description,
-                    Status = d.Status switch
-                    {
-                        "Up" => L.Get("Interface.Status.Up"),
-                        "Down" => L.Get("Interface.Status.Down"),
-                        _ => d.Status
-                    },
-                    ClassificationLabel = L.Get($"Interface.Class.{d.Classification}"),
-                    InclusionLabel = d.IsIncludedInTotal ? L.Get("Settings.Collection.Included") : L.Get("Settings.Collection.Excluded"),
-                    ReasonLabel = L.Get($"Interface.Reason.{d.ReasonCode}"),
-                    IsIncluded = d.IsIncludedInTotal,
-                    IsPhysical = d.IsPhysicalByEngine,
-                    IsManuallySelected = settings.SelectedInterfaceIds?.Contains(d.Id, StringComparer.OrdinalIgnoreCase)
-                                         ?? d.IsIncludedInTotal
-                });
-            }
+            var detected = networkMonitor.ReadInterfaces(includeFilterDuplicates: false).ToList();
+            lastAdapterRefreshUtc = DateTimeOffset.UtcNow;
+            ApplyAdaptersToUi(detected);
         }
         catch
         {
@@ -1676,6 +2222,48 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             activeAdapterCount = 0;
             primaryAdapterName = string.Empty;
             DetectedInterfaces.Clear();
+        }
+    }
+
+    private void ApplyAdaptersToUi(List<NetworkInterfaceInfo> detected)
+    {
+        allDetectedInterfaces = detected;
+        physicalInterfaces = allDetectedInterfaces
+            .Where(i => string.Equals(i.Status, "Up", StringComparison.OrdinalIgnoreCase) &&
+                        i.IsPhysicalByEngine)
+            .ToList();
+        activeAdapterCount = physicalInterfaces.Count;
+        var primary = networkMonitor.SelectPrimary(allDetectedInterfaces, settings.PreferredInterfaceId);
+        primaryAdapterName = primary?.Name ?? (physicalInterfaces.Count > 0 ? physicalInterfaces[0].Name : string.Empty);
+
+        var described = OctetLedgerNetworkMonitor.DescribeInterfaces(
+            allDetectedInterfaces,
+            settings.ManualInterfaceSelection,
+            settings.SelectedInterfaceIds,
+            settings.PreferredInterfaceId);
+
+        DetectedInterfaces.Clear();
+        foreach (var d in described)
+        {
+            DetectedInterfaces.Add(new InterfaceListRowView
+            {
+                Id = d.Id,
+                Name = d.Name,
+                Description = d.Description,
+                Status = d.Status switch
+                {
+                    "Up" => L.Get("Interface.Status.Up"),
+                    "Down" => L.Get("Interface.Status.Down"),
+                    _ => d.Status
+                },
+                ClassificationLabel = L.Get($"Interface.Class.{d.Classification}"),
+                InclusionLabel = d.IsIncludedInTotal ? L.Get("Settings.Collection.Included") : L.Get("Settings.Collection.Excluded"),
+                ReasonLabel = L.Get($"Interface.Reason.{d.ReasonCode}"),
+                IsIncluded = d.IsIncludedInTotal,
+                IsPhysical = d.IsPhysicalByEngine,
+                IsManuallySelected = settings.SelectedInterfaceIds?.Contains(d.Id, StringComparer.OrdinalIgnoreCase)
+                                     ?? d.IsIncludedInTotal
+            });
         }
     }
 
@@ -1691,12 +2279,14 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         }
         try
         {
-            using var store = new OctetLedgerTrafficHistoryStore(paths.DatabasePath);
-            var st = store.GetStatus();
-            dbBytes = st.DatabaseBytes;
-            dbTrackedInterfaces = st.TrackedInterfaces;
-            dbStoredMinutes = st.StoredMinutes;
-            OnPropertyChanged(nameof(SettingsDataDbStatsValue));
+            var st = OctetLedgerTrafficHistoryStore.ReadQuickStatus(paths.DatabasePath);
+            if (st is not null)
+            {
+                dbBytes = st.DatabaseBytes;
+                dbTrackedInterfaces = st.TrackedInterfaces;
+                dbStoredMinutes = st.StoredMinutes;
+                OnPropertyChanged(nameof(SettingsDataDbStatsValue));
+            }
         }
         catch { }
     }
@@ -1887,49 +2477,59 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
                 Direction: SelectedDirection);
 
             var result = TrafficStatisticsService.Compute(store, req, TimeZoneInfo.Local, L.FormatCulture);
-            currentRealStats = result;
-            StatsChartPoints = result.ChartPoints;
-            StatsHasMissingData = result.HasMissingData && result.HasAnyData;
-            StatsGranularityLabel = L.Get($"Statistics.Granularity.{result.Granularity}");
-            StatsComparisonText = result.Comparison?.PercentDeltaTotal is double pct
-                ? L.Format("Statistics.Comparison.Label", FormatService.FormatSignedPercent(pct))
-                : L.Get("Statistics.Comparison.Unavailable");
-
-            StatsTotalText = result.HasAnyData ? FormatService.FormatBytes(result.TotalBytes, AutoUnitsEnabled, SelectedUnitSystem) : "—";
-            StatsDownloadText = result.HasAnyData ? FormatService.FormatBytes(result.TotalDownloadBytes, AutoUnitsEnabled, SelectedUnitSystem) : "—";
-            StatsUploadText = result.HasAnyData ? FormatService.FormatBytes(result.TotalUploadBytes, AutoUnitsEnabled, SelectedUnitSystem) : "—";
-            StatsPeakText = result.HasAnyData ? FormatService.FormatBytes(result.PeakBucketBytes, AutoUnitsEnabled, SelectedUnitSystem) : "—";
-            StatsAverageText = result.HasAnyData ? FormatService.FormatBytes(result.AverageBucketBytes, AutoUnitsEnabled, SelectedUnitSystem) : "—";
-
-            if (result.HasAnyData)
-            {
-                foreach (var b in result.Buckets)
-                {
-                    var statusText = b.IsGap
-                        ? L.Get("Statistics.Precision.Gap")
-                        : b.Precision switch
-                        {
-                            "daily_archives" => L.Get("Statistics.Precision.Archive"),
-                            "mixed" => L.Get("Statistics.Precision.Mixed"),
-                            "no_traffic" => L.Get("Statistics.Precision.NoTraffic"),
-                            _ => L.Get("Statistics.Precision.Raw")
-                        };
-
-                    StatRows.Add(new StatTableRowView(
-                        b.Label,
-                        b.IsGap ? "—" : FormatService.FormatBytes(b.BytesReceived, AutoUnitsEnabled, SelectedUnitSystem),
-                        b.IsGap ? "—" : FormatService.FormatBytes(b.BytesSent, AutoUnitsEnabled, SelectedUnitSystem),
-                        b.IsGap ? "—" : FormatService.FormatBytes(b.TotalBytes, AutoUnitsEnabled, SelectedUnitSystem),
-                        statusText,
-                        b.IsGap,
-                        IsDemo: false));
-                }
-            }
+            ApplyStatsResultToUi(result);
+            return;
         }
         catch
         {
             currentRealStats = null;
             StatsChartPoints = [];
+        }
+
+        OnPropertyChanged(nameof(ShowStatsEmptyState));
+        OnPropertyChanged(nameof(CanExportStats));
+    }
+
+    private void ApplyStatsResultToUi(StatsQueryResult result)
+    {
+        StatRows.Clear();
+        currentRealStats = result;
+        StatsChartPoints = result.ChartPoints;
+        StatsHasMissingData = result.HasMissingData && result.HasAnyData;
+        StatsGranularityLabel = L.Get($"Statistics.Granularity.{result.Granularity}");
+        StatsComparisonText = result.Comparison?.PercentDeltaTotal is double pct
+            ? L.Format("Statistics.Comparison.Label", FormatService.FormatSignedPercent(pct))
+            : L.Get("Statistics.Comparison.Unavailable");
+
+        StatsTotalText = result.HasAnyData ? FormatService.FormatBytes(result.TotalBytes, AutoUnitsEnabled, SelectedUnitSystem) : "—";
+        StatsDownloadText = result.HasAnyData ? FormatService.FormatBytes(result.TotalDownloadBytes, AutoUnitsEnabled, SelectedUnitSystem) : "—";
+        StatsUploadText = result.HasAnyData ? FormatService.FormatBytes(result.TotalUploadBytes, AutoUnitsEnabled, SelectedUnitSystem) : "—";
+        StatsPeakText = result.HasAnyData ? FormatService.FormatBytes(result.PeakBucketBytes, AutoUnitsEnabled, SelectedUnitSystem) : "—";
+        StatsAverageText = result.HasAnyData ? FormatService.FormatBytes(result.AverageBucketBytes, AutoUnitsEnabled, SelectedUnitSystem) : "—";
+
+        if (result.HasAnyData)
+        {
+            foreach (var b in result.Buckets)
+            {
+                var statusText = b.IsGap
+                    ? L.Get("Statistics.Precision.Gap")
+                    : b.Precision switch
+                    {
+                        "daily_archives" => L.Get("Statistics.Precision.Archive"),
+                        "mixed" => L.Get("Statistics.Precision.Mixed"),
+                        "no_traffic" => L.Get("Statistics.Precision.NoTraffic"),
+                        _ => L.Get("Statistics.Precision.Raw")
+                    };
+
+                StatRows.Add(new StatTableRowView(
+                    b.Label,
+                    b.IsGap ? "—" : FormatService.FormatBytes(b.BytesReceived, AutoUnitsEnabled, SelectedUnitSystem),
+                    b.IsGap ? "—" : FormatService.FormatBytes(b.BytesSent, AutoUnitsEnabled, SelectedUnitSystem),
+                    b.IsGap ? "—" : FormatService.FormatBytes(b.TotalBytes, AutoUnitsEnabled, SelectedUnitSystem),
+                    statusText,
+                    b.IsGap,
+                    IsDemo: false));
+            }
         }
 
         OnPropertyChanged(nameof(ShowStatsEmptyState));
@@ -2328,40 +2928,49 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
     private void RebuildLocalizedChoices()
     {
-        RebuildThemeAndPaletteChoices();
-        RebuildChartOptionChoices();
-        RebuildInterfaceChoices();
-        RebuildBudgetFormChoices();
+        var prevSuppress = suppressFilterRefreshHandlers;
+        suppressFilterRefreshHandlers = true;
+        try
+        {
+            RebuildThemeAndPaletteChoices();
+            RebuildChartOptionChoices();
+            RebuildInterfaceChoices();
+            RebuildBudgetFormChoices();
 
-        UnitSystemChoices.Clear();
-        UnitSystemChoices.Add(new(UnitSystem.BinaryIec, L.Get("Settings.UnitSystem.Binary")));
-        UnitSystemChoices.Add(new(UnitSystem.DecimalSi, L.Get("Settings.UnitSystem.Decimal")));
-        SelectedUnitSystemChoice = UnitSystemChoices.FirstOrDefault(u => u.System == SelectedUnitSystem) ?? UnitSystemChoices[0];
+            UnitSystemChoices.Clear();
+            UnitSystemChoices.Add(new(UnitSystem.BinaryIec, L.Get("Settings.UnitSystem.Binary")));
+            UnitSystemChoices.Add(new(UnitSystem.DecimalSi, L.Get("Settings.UnitSystem.Decimal")));
+            SelectedUnitSystemChoice = UnitSystemChoices.FirstOrDefault(u => u.System == SelectedUnitSystem) ?? UnitSystemChoices[0];
 
-        var curPeriod = SelectedPeriod?.Period ?? StatsPeriod.Last7Days;
-        PeriodChoices.Clear();
-        PeriodChoices.Add(new(StatsPeriod.Today, L.Get("Statistics.Period.Today")));
-        PeriodChoices.Add(new(StatsPeriod.Yesterday, L.Get("Statistics.Period.Yesterday")));
-        PeriodChoices.Add(new(StatsPeriod.Last7Days, L.Get("Statistics.Period.Last7Days")));
-        PeriodChoices.Add(new(StatsPeriod.Last30Days, L.Get("Statistics.Period.Last30Days")));
-        PeriodChoices.Add(new(StatsPeriod.CurrentMonth, L.Get("Statistics.Period.CurrentMonth")));
-        PeriodChoices.Add(new(StatsPeriod.PreviousMonth, L.Get("Statistics.Period.PreviousMonth")));
-        PeriodChoices.Add(new(StatsPeriod.CurrentYear, L.Get("Statistics.Period.CurrentYear")));
-        PeriodChoices.Add(new(StatsPeriod.PreviousYear, L.Get("Statistics.Period.PreviousYear")));
-        PeriodChoices.Add(new(StatsPeriod.AllHistory, L.Get("Statistics.Period.AllHistory")));
-        PeriodChoices.Add(new(StatsPeriod.Custom, L.Get("Statistics.Period.Custom")));
-        SelectedPeriod = PeriodChoices.FirstOrDefault(p => p.Period == curPeriod) ?? PeriodChoices[2];
-        var curAppPeriod = SelectedAppPeriod?.Period ?? StatsPeriod.Today;
-        SelectedAppPeriod = PeriodChoices.FirstOrDefault(p => p.Period == curAppPeriod) ?? PeriodChoices[0];
+            var curPeriod = SelectedPeriod?.Period ?? StatsPeriod.Last7Days;
+            PeriodChoices.Clear();
+            PeriodChoices.Add(new(StatsPeriod.Today, L.Get("Statistics.Period.Today")));
+            PeriodChoices.Add(new(StatsPeriod.Yesterday, L.Get("Statistics.Period.Yesterday")));
+            PeriodChoices.Add(new(StatsPeriod.Last7Days, L.Get("Statistics.Period.Last7Days")));
+            PeriodChoices.Add(new(StatsPeriod.Last30Days, L.Get("Statistics.Period.Last30Days")));
+            PeriodChoices.Add(new(StatsPeriod.CurrentMonth, L.Get("Statistics.Period.CurrentMonth")));
+            PeriodChoices.Add(new(StatsPeriod.PreviousMonth, L.Get("Statistics.Period.PreviousMonth")));
+            PeriodChoices.Add(new(StatsPeriod.CurrentYear, L.Get("Statistics.Period.CurrentYear")));
+            PeriodChoices.Add(new(StatsPeriod.PreviousYear, L.Get("Statistics.Period.PreviousYear")));
+            PeriodChoices.Add(new(StatsPeriod.AllHistory, L.Get("Statistics.Period.AllHistory")));
+            PeriodChoices.Add(new(StatsPeriod.Custom, L.Get("Statistics.Period.Custom")));
+            SelectedPeriod = PeriodChoices.FirstOrDefault(p => p.Period == curPeriod) ?? PeriodChoices[2];
+            var curAppPeriod = SelectedAppPeriod?.Period ?? StatsPeriod.Today;
+            SelectedAppPeriod = PeriodChoices.FirstOrDefault(p => p.Period == curAppPeriod) ?? PeriodChoices[0];
 
-        var curSort = SelectedAppSort?.SortKey ?? "total";
-        AppSortChoices.Clear();
-        AppSortChoices.Add(new("total", L.Get("Applications.Sort.Total")));
-        AppSortChoices.Add(new("download", L.Get("Applications.Sort.Download")));
-        AppSortChoices.Add(new("upload", L.Get("Applications.Sort.Upload")));
-        AppSortChoices.Add(new("share", L.Get("Applications.Sort.Share")));
-        AppSortChoices.Add(new("name", L.Get("Applications.Sort.Name")));
-        SelectedAppSort = AppSortChoices.FirstOrDefault(s => s.SortKey == curSort) ?? AppSortChoices[0];
+            var curSort = SelectedAppSort?.SortKey ?? "total";
+            AppSortChoices.Clear();
+            AppSortChoices.Add(new("total", L.Get("Applications.Sort.Total")));
+            AppSortChoices.Add(new("download", L.Get("Applications.Sort.Download")));
+            AppSortChoices.Add(new("upload", L.Get("Applications.Sort.Upload")));
+            AppSortChoices.Add(new("share", L.Get("Applications.Sort.Share")));
+            AppSortChoices.Add(new("name", L.Get("Applications.Sort.Name")));
+            SelectedAppSort = AppSortChoices.FirstOrDefault(s => s.SortKey == curSort) ?? AppSortChoices[0];
+        }
+        finally
+        {
+            suppressFilterRefreshHandlers = prevSuppress;
+        }
     }
 
     private void RebuildThemeAndPaletteChoices()
@@ -2400,21 +3009,44 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
     private void RebuildInterfaceChoices()
     {
-        var prevId = SelectedInterface?.Id;
-        var prevAll = SelectedInterface?.IsAllDetected ?? false;
-        InterfaceChoices.Clear();
-        InterfaceChoices.Add(new(null, L.Get("Common.AllInterfaces"), IsAllDetected: false));
-        foreach (var iface in allDetectedInterfaces.Where(i => i.Classification != InterfaceClassification.Loopback))
+        var prevSuppress = suppressFilterRefreshHandlers;
+        suppressFilterRefreshHandlers = true;
+        try
         {
-            var tag = iface.IsPhysicalByEngine ? string.Empty : $" [{L.Get($"Interface.Class.{iface.Classification}")}]";
-            InterfaceChoices.Add(new(iface.Id, $"{iface.Name}{tag}"));
+            var prevId = SelectedInterface?.Id;
+            var prevAll = SelectedInterface?.IsAllDetected ?? false;
+            InterfaceChoices.Clear();
+            InterfaceChoices.Add(new(null, L.Get("Common.AllInterfaces"), IsAllDetected: false));
+            foreach (var iface in allDetectedInterfaces.Where(i => i.Classification != InterfaceClassification.Loopback))
+            {
+                var tag = iface.IsPhysicalByEngine ? string.Empty : $" [{L.Get($"Interface.Class.{iface.Classification}")}]";
+                InterfaceChoices.Add(new(iface.Id, $"{iface.Name}{tag}"));
+            }
+            InterfaceChoices.Add(new(null, L.Get("Common.AllDetectedInterfaces"), IsAllDetected: true));
+            SelectedInterface = InterfaceChoices.FirstOrDefault(i => i.Id == prevId && i.IsAllDetected == prevAll) ?? InterfaceChoices[0];
         }
-        InterfaceChoices.Add(new(null, L.Get("Common.AllDetectedInterfaces"), IsAllDetected: true));
-        SelectedInterface = InterfaceChoices.FirstOrDefault(i => i.Id == prevId && i.IsAllDetected == prevAll) ?? InterfaceChoices[0];
+        finally
+        {
+            suppressFilterRefreshHandlers = prevSuppress;
+        }
     }
 
     public void Dispose()
     {
+        if (isDisposed) return;
+        isDisposed = true;
+        L.LanguageChanged -= languageChangedHandler;
         liveTimer?.Stop();
+        statsRefreshCts?.Cancel();
+        statsRefreshCts?.Dispose();
+        homeRefreshCts?.Cancel();
+        homeRefreshCts?.Dispose();
+        appsRefreshCts?.Cancel();
+        appsRefreshCts?.Dispose();
+        var vt = collectorManager.DisposeAsync();
+        if (!vt.IsCompletedSuccessfully)
+        {
+            _ = vt.AsTask();
+        }
     }
 }

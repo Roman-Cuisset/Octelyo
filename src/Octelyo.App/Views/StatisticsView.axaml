@@ -1,0 +1,189 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Octelyo.App.ViewModels"
+             xmlns:abs="using:Octelyo.Abstractions"
+             xmlns:loc="using:Octelyo.Localization"
+             xmlns:ctrl="using:Octelyo.App.Controls"
+             x:Class="Octelyo.App.Views.StatisticsView"
+             x:DataType="vm:MainWindowViewModel">
+            <!-- ==================== 2. STATISTICS (M3) ==================== -->
+            <StackPanel Spacing="16">
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                  <Border Classes="badgeNeutral" VerticalAlignment="Center" IsVisible="{Binding StatsGranularityLabel, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <TextBlock Text="{Binding StatsGranularityLabel}" FontSize="11" FontWeight="SemiBold"
+                               Foreground="{DynamicResource OctelyoTextSecondaryBrush}" />
+                  </Border>
+                  <Button Classes="secondaryBtn" IsEnabled="{Binding CanExportStats}" Click="OnExportCsvClick" ToolTip.Tip="{Binding StatsExportTooltip}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <Path Classes="icon" Width="13" Height="13" Data="{StaticResource IconExport}"
+                            Stroke="{DynamicResource OctelyoTextSecondaryBrush}" />
+                      <TextBlock Text="{Binding StatsExportCsvLabel}" />
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="secondaryBtn" IsEnabled="{Binding CanExportStats}" Click="OnExportJsonClick" ToolTip.Tip="{Binding StatsExportTooltip}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <Path Classes="icon" Width="13" Height="13" Data="{StaticResource IconExport}"
+                            Stroke="{DynamicResource OctelyoTextSecondaryBrush}" />
+                      <TextBlock Text="{Binding StatsExportJsonLabel}" />
+                    </StackPanel>
+                  </Button>
+                </StackPanel>
+                <StackPanel Spacing="3">
+                  <TextBlock Classes="pageTitle" Text="{Binding StatisticsTitle}" />
+                  <TextBlock Classes="pageSubtitle" Text="{Binding StatisticsSubtitle}" />
+                </StackPanel>
+              </DockPanel>
+
+              <!-- Filter Toolbar -->
+              <Border Classes="cardCompact">
+                <WrapPanel Orientation="Horizontal">
+                  <StackPanel Spacing="4" Margin="0,0,14,6">
+                    <TextBlock Classes="sectionLabel" Text="{Binding StatsPeriodLabel}" />
+                    <ComboBox ItemsSource="{Binding PeriodChoices}" SelectedItem="{Binding SelectedPeriod}" MinWidth="175"
+                              AutomationProperties.Name="{Binding StatsPeriodLabel}">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PeriodChoice">
+                          <TextBlock Text="{Binding Label}" />
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </StackPanel>
+
+                  <StackPanel Spacing="4" Margin="0,0,14,6">
+                    <TextBlock Classes="sectionLabel" Text="{Binding StatsInterfaceLabel}" />
+                    <ComboBox ItemsSource="{Binding InterfaceChoices}" SelectedItem="{Binding SelectedInterface}" MinWidth="200"
+                              AutomationProperties.Name="{Binding StatsInterfaceLabel}">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:InterfaceChoice">
+                          <TextBlock Text="{Binding Label}" />
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </StackPanel>
+
+                  <StackPanel Spacing="4" Margin="0,0,14,6">
+                    <TextBlock Classes="sectionLabel" Text="{Binding StatsDirectionLabel}" />
+                    <ItemsControl ItemsSource="{Binding DirectionChoices}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:DirectionChoice">
+                          <Button Classes="chipBtn" Classes.selected="{Binding IsSelected}"
+                                  Content="{Binding Label}"
+                                  Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectDirectionCommand}"
+                                  CommandParameter="{Binding Filter}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+
+                  <StackPanel Spacing="4" Margin="0,0,0,6">
+                    <TextBlock Classes="sectionLabel" Text="{Binding StatsChartStyleLabel}" />
+                    <ItemsControl ItemsSource="{Binding ChartStyleChoices}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ChartStyleChoice">
+                          <Button Classes="chipBtn" Classes.selected="{Binding IsSelected}"
+                                  Content="{Binding Label}"
+                                  Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectChartStyleCommand}"
+                                  CommandParameter="{Binding Style}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </WrapPanel>
+              </Border>
+
+              <Border Classes="bannerInfo" IsVisible="{Binding IsCustomPeriodSelected}">
+                <StackPanel Spacing="10">
+                  <TextBlock Text="{Binding StatsCustomHint}" FontSize="12" TextWrapping="Wrap"
+                             Foreground="{DynamicResource OctelyoTextPrimaryBrush}" />
+                  <WrapPanel Orientation="Horizontal">
+                    <StackPanel Spacing="4" Margin="0,0,16,0">
+                      <TextBlock Classes="sectionLabel" Text="{Binding StatsCustomFrom}" />
+                      <DatePicker SelectedDate="{Binding CustomStartDate}" />
+                    </StackPanel>
+                    <StackPanel Spacing="4">
+                      <TextBlock Classes="sectionLabel" Text="{Binding StatsCustomTo}" />
+                      <DatePicker SelectedDate="{Binding CustomEndDate}" />
+                    </StackPanel>
+                  </WrapPanel>
+                </StackPanel>
+              </Border>
+
+              <Border Classes="bannerWarning" IsVisible="{Binding StatsHasMissingData}">
+                <TextBlock Text="{Binding StatsMissingDataWarning}" FontSize="12" TextWrapping="Wrap"
+                           Foreground="{DynamicResource OctelyoTextPrimaryBrush}" />
+              </Border>
+
+              <!-- 5 Summary KPIs -->
+              <Grid ColumnDefinitions="*,*,*,*,*">
+                <Border Grid.Column="0" Classes="cardCompact" Margin="0,0,5,0">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="sectionLabel" Text="{Binding MetricTotal}" />
+                    <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding StatsTotalText}" />
+                    <TextBlock Classes="muted" Text="{Binding StatsComparisonText}" TextTrimming="CharacterEllipsis"
+                               IsVisible="{Binding StatsComparisonText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Classes="cardCompact" Margin="5,0,5,0">
+                  <StackPanel Spacing="4"><TextBlock Classes="sectionLabel" Text="{Binding MetricDownload}" /><TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding StatsDownloadText}" Foreground="{DynamicResource OctelyoAccentPrimaryTextBrush}" /></StackPanel>
+                </Border>
+                <Border Grid.Column="2" Classes="cardCompact" Margin="5,0,5,0">
+                  <StackPanel Spacing="4"><TextBlock Classes="sectionLabel" Text="{Binding MetricUpload}" /><TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding StatsUploadText}" Foreground="{DynamicResource OctelyoAccentSecondaryTextBrush}" /></StackPanel>
+                </Border>
+                <Border Grid.Column="3" Classes="cardCompact" Margin="5,0,5,0">
+                  <StackPanel Spacing="4"><TextBlock Classes="sectionLabel" Text="{Binding StatsPeakLabel}" /><TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding StatsPeakText}" /></StackPanel>
+                </Border>
+                <Border Grid.Column="4" Classes="cardCompact" Margin="5,0,0,0">
+                  <StackPanel Spacing="4"><TextBlock Classes="sectionLabel" Text="{Binding StatsAverageLabel}" /><TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding StatsAverageText}" /></StackPanel>
+                </Border>
+              </Grid>
+
+              <!-- Main Chart -->
+              <Border Classes="card">
+                <ctrl:TrafficChartControl Height="260"
+                                          Points="{Binding StatsChartPoints}"
+                                          StyleMode="{Binding SelectedChartStyle}"
+                                          DirectionFilter="{Binding SelectedDirection}"
+                                          AutoUnits="{Binding AutoUnitsEnabled}"
+                                          UnitSystem="{Binding SelectedUnitSystem}"
+                                          EmptyMessage="{Binding StatsEmpty}"
+                                          PaletteVersion="{Binding PaletteVersion}" />
+              </Border>
+
+              <!-- Detailed Table (virtualized) -->
+              <Border Classes="card">
+                <StackPanel Spacing="10">
+                  <TextBlock Classes="cardTitle" Text="{Binding StatsTableTitle}" />
+                  <Grid ColumnDefinitions="1.2*,*,*,*,0.9*" Margin="8,4">
+                    <TextBlock Grid.Column="0" Classes="sectionLabel" Text="{Binding StatsColPeriod}" />
+                    <TextBlock Grid.Column="1" Classes="sectionLabel" Text="{Binding StatsColDownload}" />
+                    <TextBlock Grid.Column="2" Classes="sectionLabel" Text="{Binding StatsColUpload}" />
+                    <TextBlock Grid.Column="3" Classes="sectionLabel" Text="{Binding StatsColTotal}" />
+                    <TextBlock Grid.Column="4" Classes="sectionLabel" Text="{Binding StatsColPrecision}" />
+                  </Grid>
+                  <Border Height="1" Background="{DynamicResource OctelyoBorderSubtleBrush}" />
+                  <TextBlock Classes="cardBody" Margin="8,10" Text="{Binding StatsEmpty}" IsVisible="{Binding ShowStatsEmptyState}" />
+                  <ListBox ItemsSource="{Binding StatRows}" MaxHeight="260" Background="Transparent" BorderThickness="0"
+                           IsVisible="{Binding !ShowStatsEmptyState}">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:StatTableRowView">
+                        <Grid ColumnDefinitions="1.2*,*,*,*,0.9*" Margin="4,3">
+                          <TextBlock Grid.Column="0" FontSize="12.5" Text="{Binding PeriodLabel}" />
+                          <TextBlock Grid.Column="1" FontSize="12.5" Text="{Binding DownloadText}" Foreground="{DynamicResource OctelyoAccentPrimaryTextBrush}" />
+                          <TextBlock Grid.Column="2" FontSize="12.5" Text="{Binding UploadText}" Foreground="{DynamicResource OctelyoAccentSecondaryTextBrush}" />
+                          <TextBlock Grid.Column="3" FontSize="12.5" FontWeight="SemiBold" Text="{Binding TotalText}" />
+                          <TextBlock Grid.Column="4" FontSize="11.5" Text="{Binding StatusText}" Foreground="{DynamicResource OctelyoTextMutedBrush}" />
+                        </Grid>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+</UserControl>

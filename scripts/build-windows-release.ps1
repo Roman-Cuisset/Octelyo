@@ -1,6 +1,6 @@
 param(
-    [string]$Version = "0.9.0-beta.1",
-    [string]$MsiVersion = "0.9.0",
+    [string]$Version = "1.0.0-rc.2",
+    [string]$MsiVersion = "1.0.0",
     [string]$OutputDir = "artifacts/release"
 )
 
@@ -30,9 +30,12 @@ foreach ($rid in $rids) {
     New-Item -ItemType Directory -Force -Path $stage | Out-Null
 
     Write-Host "=== Publishing Octelyo.App ($rid, self-contained Release) ===" -ForegroundColor Cyan
+    $r2rFlag = if ($rid -eq "win-x64" -and [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture -eq [System.Runtime.InteropServices.Architecture]::X64) { "true" } `
+               elseif ($rid -eq "win-arm64" -and [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture -eq [System.Runtime.InteropServices.Architecture]::Arm64) { "true" } `
+               else { "false" }
     dotnet publish (Join-Path $repoRoot "src\Octelyo.App\Octelyo.App.csproj") `
         -c Release -r $rid --self-contained true `
-        -p:PublishSingleFile=false -p:DebugType=none -p:DebugSymbols=false `
+        -p:PublishSingleFile=false -p:PublishReadyToRun=$r2rFlag -p:DebugType=none -p:DebugSymbols=false `
         -o $stage
     if ($LASTEXITCODE -ne 0) { throw "Octelyo.App publish failed for $rid" }
 
