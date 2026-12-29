@@ -25,7 +25,7 @@
 
 ## Compatibilité juridique
 
-- `OctetLedger` et `OctetLedger.Core` sont sous licence **MIT** (Copyright © 2026 Roman Cuisset).
+- `OctetLedger` et `OctetLedger.Core` sont sous licence **MIT** (Copyright © 2026–2027 Roman Cuisset).
 - `Octelyo` est sous licence **GNU GPL v3.0**.
 - La licence MIT est **totalement compatible** avec l'intégration dans un produit GPL-3.0, à condition de préserver la notice de copyright et le texte MIT d'origine (documenté dans [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)).
 - Aucune licence existante d'OctetLedger n'a été modifiée.

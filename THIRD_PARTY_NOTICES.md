@@ -19,6 +19,6 @@ Toutes les bibliothèques tierces utilisées en M1/M2 (`0.2.0-alpha`) utilisent 
 
 ## Avis MIT — OctetLedger.Core
 
-Copyright (c) 2026 Roman Cuisset — Licensed under the MIT License (`deps/octet-ledger/LICENSE`).
+Copyright (c) 2026–2027 Roman Cuisset — Licensed under the MIT License (`deps/octet-ledger/LICENSE`).
 
 > Note juridique : la licence MIT d'OctetLedger n'a **pas** été modifiée. La licence GPL-3.0 s'applique à l'œuvre Octelyo dans son ensemble ; les notices de copyright MIT/Apache-2.0 des composants réutilisés sont conservées intégralement.

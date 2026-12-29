@@ -9,7 +9,7 @@ PackageName: Octelyo
 PackageUrl: https://github.com/Roman-Cuisset/Octelyo
 License: GPL-3.0-only
 LicenseUrl: https://github.com/Roman-Cuisset/Octelyo/blob/main/LICENSE
-Copyright: Copyright (c) 2026 Roman Cuisset
+Copyright: Copyright (c) 2026–2027 Roman Cuisset
 ShortDescription: Free, open-source, local-only network traffic monitor with budgets and desktop widget.
 Description: >-
   Octelyo is an independent, privacy-first network traffic monitor for Windows.

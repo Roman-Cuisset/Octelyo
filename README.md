@@ -59,4 +59,4 @@ Voir également [scripts/dev.ps1](scripts/dev.ps1) et [scripts/qualify.ps1](scri
 ## Licence
 
 Octelyo est distribué sous licence **GNU General Public License v3.0** ([LICENSE](LICENSE)).
-Le moteur partagé `OctetLedger.Core` reste sous licence **MIT** (Copyright © 2026 Roman Cuisset).
+Le moteur partagé `OctetLedger.Core` reste sous licence **MIT** (Copyright © 2026–2027 Roman Cuisset).
