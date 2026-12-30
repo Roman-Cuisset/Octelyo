@@ -8,7 +8,7 @@ using Octelyo.Localization;
 var options = CollectorOptions.Parse(args);
 if (options is null)
 {
-    Console.Error.WriteLine("Usage: octelyo-collector [--once | --status | --version] [--paused] [--interval <seconds>] [--data-dir <path>]");
+    SafeConsole.ErrorWriteLine("Usage: octelyo-collector [--once | --status | --version] [--paused] [--interval <seconds>] [--data-dir <path>]");
     return 2;
 }
 
@@ -16,7 +16,7 @@ var appVersion = OctetLedgerEngineInfo.ProductVersion;
 
 if (options.ShowVersion)
 {
-    Console.WriteLine($"Octelyo.Collector {appVersion} (engine: OctetLedger.Core {OctetLedgerEngineInfo.PinnedTag} @ {OctetLedgerEngineInfo.PinnedCommit[..7]})");
+    SafeConsole.WriteLine($"Octelyo.Collector {appVersion} (engine: OctetLedger.Core {OctetLedgerEngineInfo.PinnedTag} @ {OctetLedgerEngineInfo.PinnedCommit[..7]})");
     return 0;
 }
 
@@ -30,7 +30,7 @@ if (options.ShowStatus)
     var live = await manager.GetStatusAsync();
     if (live is not null)
     {
-        Console.WriteLine(JsonSerializer.Serialize(live, new JsonSerializerOptions { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase }));
+        SafeConsole.WriteLine(JsonSerializer.Serialize(live, new JsonSerializerOptions { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase }));
         return 0;
     }
 
@@ -47,31 +47,52 @@ if (options.ShowStatus)
         databaseBytes = exists ? new FileInfo(paths.DatabasePath).Length : 0L,
         ipcEndpoint = paths.IpcEndpointName
     };
-    Console.WriteLine(JsonSerializer.Serialize(status, new JsonSerializerOptions { WriteIndented = true }));
+    SafeConsole.WriteLine(JsonSerializer.Serialize(status, new JsonSerializerOptions { WriteIndented = true }));
     return 0;
 }
 
 Directory.CreateDirectory(paths.DataDirectory);
+var logger = new BoundedLog(paths.CollectorLogPath);
+
+// Because Windows builds run without a console (WinExe), guarantee all fatal and unobserved
+// faults are persisted to collector.log rather than disappearing silently.
+AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+{
+    var detail = e.ExceptionObject is Exception ex ? $"{ex.GetType().Name}: {ex.Message}" : e.ExceptionObject?.ToString() ?? "unknown";
+    logger.Write($"unhandled exception (terminating={e.IsTerminating}): {detail}");
+};
+TaskScheduler.UnobservedTaskException += (_, e) =>
+{
+    logger.Write($"unobserved task exception: {e.Exception.GetType().Name}: {e.Exception.Message}");
+    e.SetObserved();
+};
+
 using var instanceLock = TryAcquireCollectorLock(paths.CollectorLockPath);
 if (instanceLock is null)
 {
-    Console.Error.WriteLine($"Another Octelyo collector already holds lock '{paths.CollectorLockPath}'.");
+    logger.Write($"duplicate instance rejected (lock held): {paths.CollectorLockPath}");
+    SafeConsole.ErrorWriteLine($"Another Octelyo collector already holds lock '{paths.CollectorLockPath}'.");
     return 3;
 }
 
 using var cts = new CancellationTokenSource();
-Console.CancelKeyPress += (_, e) =>
+try
 {
-    e.Cancel = true;
-    cts.Cancel();
-};
+    Console.CancelKeyPress += (_, e) =>
+    {
+        e.Cancel = true;
+        cts.Cancel();
+    };
+}
+catch (Exception ex) when (ex is IOException or InvalidOperationException or PlatformNotSupportedException)
+{
+    // No console attached (Windows WinExe mode) — shutdown occurs cleanly via IPC or ProcessExit.
+}
 AppDomain.CurrentDomain.ProcessExit += (_, _) =>
 {
     try { cts.Cancel(); }
     catch (ObjectDisposedException) { }
 };
-
-var logger = new BoundedLog(paths.CollectorLogPath);
 
 if (options.Once)
 {
@@ -79,40 +100,45 @@ if (options.Once)
     {
         using var onceStore = new OctetLedgerTrafficHistoryStore(paths.DatabasePath);
         var sample = onceStore.CollectCurrent(() => monitor.ReadInterfaces());
-        Console.WriteLine($"Collected {sample.ObservedActiveInterfaces} active interface(s); baselines={sample.BaselinesCreated}; db={paths.DatabasePath}");
+        SafeConsole.WriteLine($"Collected {sample.ObservedActiveInterfaces} active interface(s); baselines={sample.BaselinesCreated}; db={paths.DatabasePath}");
         logger.Write($"once observed={sample.ObservedActiveInterfaces} baselines={sample.BaselinesCreated}");
         return 0;
     }
     catch (Exception ex) when (ex is SqliteException or InvalidDataException or IOException or UnauthorizedAccessException)
     {
         logger.Write($"once error: {ex.Message}");
-        Console.Error.WriteLine($"Collection failed (existing database was NOT deleted): {ex.Message}");
+        SafeConsole.ErrorWriteLine($"Collection failed (existing database was NOT deleted): {ex.Message}");
         return 4;
     }
 }
 
-var runtime = new CollectorRuntime(paths, settingsStore, monitor, logger, appVersion, options.IntervalSeconds, options.StartPaused);
-await using var ipcServer = new LocalIpcServer(paths.IpcEndpointName, (req, ct) => runtime.HandleIpcAsync(req, cts, ct));
-ipcServer.Start();
-
-logger.Write($"started version={appVersion} interval={options.IntervalSeconds}s pid={Environment.ProcessId}");
-Console.WriteLine($"Octelyo.Collector {appVersion} started (interval={options.IntervalSeconds}s, pid={Environment.ProcessId}, db={paths.DatabasePath}). Press Ctrl+C to stop.");
-
 try
 {
+    using var runtime = new CollectorRuntime(paths, settingsStore, monitor, logger, appVersion, options.IntervalSeconds, options.StartPaused);
+    await using var ipcServer = new LocalIpcServer(paths.IpcEndpointName, (req, ct) => runtime.HandleIpcAsync(req, cts, ct));
+    ipcServer.Start();
+
+    logger.Write($"started version={appVersion} interval={options.IntervalSeconds}s pid={Environment.ProcessId} headless={OperatingSystem.IsWindows()}");
+    SafeConsole.WriteLine($"Octelyo.Collector {appVersion} started (interval={options.IntervalSeconds}s, pid={Environment.ProcessId}, db={paths.DatabasePath}). Press Ctrl+C to stop.");
+
     await runtime.RunLoopAsync(cts.Token);
+    return 0;
 }
 catch (OperationCanceledException)
 {
     // Graceful shutdown.
+    return 0;
+}
+catch (Exception ex)
+{
+    logger.Write($"fatal error: {ex.GetType().Name}: {ex.Message}");
+    SafeConsole.ErrorWriteLine($"Fatal collector error: {ex.Message}");
+    return 5;
 }
 finally
 {
-    runtime.Dispose();
     logger.Write("stopped");
 }
-
-return 0;
 
 static FileStream? TryAcquireCollectorLock(string lockPath)
 {
@@ -600,7 +626,7 @@ internal sealed class CollectorRuntime : IDisposable
                     var summary = store.ApplyRetention(retentionDays, DateTimeOffset.UtcNow);
                     var maint = store.RunMaintenance(checkpointWal: true, optimize: true);
                     lastRetentionDayLocal = todayLocal;
-                    if (summary.RawMinutesArchived > 0 || maint.CheckpointPerformed)
+                    if (summary.RawMinutesArchived > 0 || maint.CheckpointPerformed || maint.OptimizePerformed)
                     {
                         logger.Write($"retention archived={summary.RawMinutesArchived} minutes into {summary.DailyRowsWritten} daily rows; maintenance wal={maint.WalPagesCheckpointed}/{maint.WalPagesTotal} optimize={maint.OptimizePerformed}");
                     }
@@ -895,6 +921,21 @@ internal sealed class CollectorRuntime : IDisposable
         }
         try { pendingEval?.Wait(TimeSpan.FromSeconds(2)); } catch { }
         if (notificationService is IDisposable d) d.Dispose();
+    }
+}
+
+internal static class SafeConsole
+{
+    public static void WriteLine(string message)
+    {
+        try { Console.WriteLine(message); }
+        catch (Exception ex) when (ex is IOException or ObjectDisposedException) { }
+    }
+
+    public static void ErrorWriteLine(string message)
+    {
+        try { Console.Error.WriteLine(message); }
+        catch (Exception ex) when (ex is IOException or ObjectDisposedException) { }
     }
 }
 

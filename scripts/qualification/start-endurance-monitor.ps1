@@ -5,6 +5,7 @@ param(
     [int]$SampleIntervalSeconds = 60,
     [int]$DbSampleEveryNSamples = 10,
     [int]$TargetEffectiveHours = 72,
+    [string]$TaskName = "Octelyo-M8-EnduranceMonitor",
     [switch]$RegisterScheduledTask
 )
 
@@ -35,14 +36,13 @@ $argList = @(
 )
 
 if ($RegisterScheduledTask) {
-    $taskName = "Octelyo-M8-EnduranceMonitor"
     $action = New-ScheduledTaskAction -Execute $pwshExe -Argument ($argList -join " ")
     $trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
-    $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew
+    $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 5)
     $principal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel Limited
-    Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Force | Out-Null
-    Start-ScheduledTask -TaskName $taskName
-    Write-Host "Registered and started temporary user-level scheduled task: $taskName" -ForegroundColor Green
+    Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Force | Out-Null
+    Start-ScheduledTask -TaskName $TaskName
+    Write-Host "Registered and started temporary user-level scheduled task: $TaskName" -ForegroundColor Green
 } else {
     $proc = Start-Process -FilePath $pwshExe -ArgumentList ($argList -join " ") -WindowStyle Hidden -PassThru
     Write-Host "Started detached endurance monitor process PID=$($proc.Id)" -ForegroundColor Green

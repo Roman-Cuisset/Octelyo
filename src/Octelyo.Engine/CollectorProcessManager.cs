@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using System.Text.Json;
 using Octelyo.Abstractions;
 
@@ -105,28 +107,9 @@ public sealed class CollectorProcessManager : IAsyncDisposable
         if (exePath is null) return false;
 
         Directory.CreateDirectory(paths.DataDirectory);
-        var psi = new ProcessStartInfo
-        {
-            FileName = exePath,
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            WindowStyle = ProcessWindowStyle.Hidden
-        };
-        psi.ArgumentList.Add("--interval");
-        psi.ArgumentList.Add(Math.Clamp(intervalSeconds, 5, 3600).ToString(System.Globalization.CultureInfo.InvariantCulture));
-        psi.ArgumentList.Add("--data-dir");
-        psi.ArgumentList.Add(paths.DataDirectory);
-
-        try
-        {
-            var proc = Process.Start(psi);
-            if (proc is null) return false;
-            proc.Dispose(); // Detached lifetime: closing the GUI never kills the collector.
-        }
-        catch
-        {
+        var clampedInterval = Math.Clamp(intervalSeconds, 5, 3600);
+        if (!TryStartDetached(exePath, clampedInterval, paths.DataDirectory))
             return false;
-        }
 
         // Wait briefly for the IPC named pipe / socket to accept connections.
         var deadline = DateTimeOffset.UtcNow.AddSeconds(4);
@@ -136,6 +119,138 @@ public sealed class CollectorProcessManager : IAsyncDisposable
                 return true;
             await Task.Delay(120, ct).ConfigureAwait(false);
         }
+        return false;
+    }
+
+    private static bool TryStartDetached(string exePath, int intervalSeconds, string dataDirectory)
+    {
+        var intervalText = intervalSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        if (OperatingSystem.IsWindows())
+        {
+            if (TryStartDetachedWindows(exePath, intervalText, dataDirectory))
+                return true;
+        }
+
+        var psi = new ProcessStartInfo
+        {
+            FileName = exePath,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            WindowStyle = ProcessWindowStyle.Hidden
+        };
+        psi.ArgumentList.Add("--interval");
+        psi.ArgumentList.Add(intervalText);
+        psi.ArgumentList.Add("--data-dir");
+        psi.ArgumentList.Add(dataDirectory);
+
+        try
+        {
+            var proc = Process.Start(psi);
+            if (proc is null) return false;
+            proc.Dispose(); // Detached lifetime: closing the GUI never kills the collector.
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private const uint CreateNewProcessGroup = 0x00000200;
+    private const uint CreateBreakawayFromJob = 0x01000000;
+    private const uint CreateNoWindow = 0x08000000;
+    private const uint StartfUseShowWindow = 0x00000001;
+    private const ushort SwHide = 0;
+    private const int ErrorAccessDenied = 5;
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct StartupInfo
+    {
+        public uint Cb;
+        public IntPtr LpReserved;
+        public IntPtr LpDesktop;
+        public IntPtr LpTitle;
+        public uint DwX;
+        public uint DwY;
+        public uint DwXSize;
+        public uint DwYSize;
+        public uint DwXCountChars;
+        public uint DwYCountChars;
+        public uint DwFillAttribute;
+        public uint DwFlags;
+        public ushort WShowWindow;
+        public ushort CbReserved2;
+        public IntPtr LpReserved2;
+        public IntPtr HStdInput;
+        public IntPtr HStdOutput;
+        public IntPtr HStdError;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct ProcessInformation
+    {
+        public IntPtr HProcess;
+        public IntPtr HThread;
+        public uint DwProcessId;
+        public uint DwThreadId;
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool CreateProcessW(
+        string? lpApplicationName,
+        [In, Out] char[] lpCommandLine,
+        IntPtr lpProcessAttributes,
+        IntPtr lpThreadAttributes,
+        [MarshalAs(UnmanagedType.Bool)] bool bInheritHandles,
+        uint dwCreationFlags,
+        IntPtr lpEnvironment,
+        string? lpCurrentDirectory,
+        ref StartupInfo lpStartupInfo,
+        out ProcessInformation lpProcessInformation);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool CloseHandle(IntPtr hObject);
+
+    [SupportedOSPlatform("windows")]
+    private static bool TryStartDetachedWindows(string exePath, string intervalText, string dataDirectory)
+    {
+        // Escape trailing backslash inside quotes so CreateProcessW parses paths cleanly.
+        var safeDir = dataDirectory.EndsWith('\\') ? dataDirectory + "\\" : dataDirectory;
+        var cmdText = $"\"{exePath}\" --interval {intervalText} --data-dir \"{safeDir}\"";
+
+        var si = new StartupInfo
+        {
+            Cb = (uint)Marshal.SizeOf<StartupInfo>(),
+            DwFlags = StartfUseShowWindow,
+            WShowWindow = SwHide
+        };
+
+        // First attempt: break away from any parent Job Object (e.g., dev tools / shells with KILL_ON_JOB_CLOSE).
+        var flags = CreateNoWindow | CreateNewProcessGroup | CreateBreakawayFromJob;
+        var cmd = (cmdText + '\0').ToCharArray();
+        if (CreateProcessW(exePath, cmd, IntPtr.Zero, IntPtr.Zero, bInheritHandles: false, flags, IntPtr.Zero, dataDirectory, ref si, out var pi))
+        {
+            CloseHandle(pi.HThread);
+            CloseHandle(pi.HProcess);
+            return true;
+        }
+
+        // If the parent Job Object denies breakaway (ERROR_ACCESS_DENIED), retry without breakaway
+        // while still suppressing any console window and isolating the process group.
+        if (Marshal.GetLastWin32Error() == ErrorAccessDenied)
+        {
+            flags = CreateNoWindow | CreateNewProcessGroup;
+            cmd = (cmdText + '\0').ToCharArray();
+            if (CreateProcessW(exePath, cmd, IntPtr.Zero, IntPtr.Zero, bInheritHandles: false, flags, IntPtr.Zero, dataDirectory, ref si, out pi))
+            {
+                CloseHandle(pi.HThread);
+                CloseHandle(pi.HProcess);
+                return true;
+            }
+        }
+
         return false;
     }
 

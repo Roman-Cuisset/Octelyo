@@ -238,6 +238,13 @@ public sealed class IpcSecurityAndCollectorTests : IDisposable
             Assert.NotNull(statusB);
             Assert.NotEqual(statusA.ProcessId, statusB.ProcessId);
 
+            // Windows collector must run completely headless with no visible console/window handle.
+            if (OperatingSystem.IsWindows())
+            {
+                using var procA = Process.GetProcessById(statusA.ProcessId);
+                Assert.Equal(IntPtr.Zero, procA.MainWindowHandle);
+            }
+
             Assert.True(await mgrA.PauseAsync());
             var paused = await mgrA.GetStatusAsync();
             Assert.NotNull(paused);
