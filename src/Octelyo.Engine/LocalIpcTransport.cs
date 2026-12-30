@@ -290,65 +290,94 @@ public sealed class LocalIpcServer : IAsyncDisposable
 
     public void Start()
     {
+        ManualResetEventSlim? ready = null;
         lock (lifecycleLock)
         {
             ObjectDisposedException.ThrowIf(isDisposed, this);
             if (loopTask is not null) return;
             cts = new CancellationTokenSource();
             var token = cts.Token;
-            loopTask = OperatingSystem.IsWindows()
-                ? Task.Run(() => RunWindowsLoopAsync(token))
-                : Task.Run(() => RunUnixLoopAsync(token));
+            if (OperatingSystem.IsWindows())
+            {
+                ready = new ManualResetEventSlim(false);
+                var signal = ready;
+                loopTask = Task.Run(() => OperatingSystem.IsWindows()
+                    ? RunWindowsLoopAsync(signal, token)
+                    : Task.CompletedTask);
+            }
+            else
+            {
+                loopTask = Task.Run(() => RunUnixLoopAsync(token));
+            }
+        }
+        // Ensure the first Windows named pipe instance exists before Start() returns
+        // so immediate client connections (including fast-fail WaitNamedPipeW probes) never race.
+        if (ready is not null)
+        {
+            try { ready.Wait(TimeSpan.FromSeconds(2)); }
+            finally { ready.Dispose(); }
         }
     }
 
-    private async Task RunWindowsLoopAsync(CancellationToken token)
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    private async Task RunWindowsLoopAsync(ManualResetEventSlim firstPipeReady, CancellationToken token)
     {
-        if (!OperatingSystem.IsWindows()) return;
-
         var pipeName = IpcProtocol.NormalizeWindowsPipeName(endpointName);
-        while (!token.IsCancellationRequested)
+        var signaled = false;
+        try
         {
-            NamedPipeServerStream? server = null;
-            try
+            while (!token.IsCancellationRequested)
             {
-                server = CreateSecuredWindowsPipe(pipeName);
-                await server.WaitForConnectionAsync(token).ConfigureAwait(false);
+                NamedPipeServerStream? server = null;
+                try
+                {
+                    server = CreateSecuredWindowsPipe(pipeName);
+                    if (!signaled)
+                    {
+                        signaled = true;
+                        firstPipeReady.Set();
+                    }
+                    await server.WaitForConnectionAsync(token).ConfigureAwait(false);
 
-                if (!await concurrencyGate.WaitAsync(TimeSpan.FromMilliseconds(250), token).ConfigureAwait(false))
-                {
-                    // Shed excess abusive connections immediately without blocking.
-                    server.Dispose();
-                    continue;
-                }
+                    if (!await concurrencyGate.WaitAsync(TimeSpan.FromMilliseconds(250), token).ConfigureAwait(false))
+                    {
+                        // Shed excess abusive connections immediately without blocking.
+                        server.Dispose();
+                        continue;
+                    }
 
-                var accepted = server;
-                server = null;
-                TrackClientConnection(accepted, () => HandleStreamAsync(accepted, token), token);
-            }
-            catch (OperationCanceledException) when (token.IsCancellationRequested)
-            {
-                server?.Dispose();
-                break;
-            }
-            catch (IOException)
-            {
-                server?.Dispose();
-                if (!token.IsCancellationRequested)
+                    var accepted = server;
+                    server = null;
+                    TrackClientConnection(accepted, () => HandleStreamAsync(accepted, token), token);
+                }
+                catch (OperationCanceledException) when (token.IsCancellationRequested)
                 {
-                    try { await Task.Delay(100, token).ConfigureAwait(false); }
-                    catch (OperationCanceledException) { break; }
+                    server?.Dispose();
+                    break;
+                }
+                catch (IOException)
+                {
+                    server?.Dispose();
+                    if (!token.IsCancellationRequested)
+                    {
+                        try { await Task.Delay(100, token).ConfigureAwait(false); }
+                        catch (OperationCanceledException) { break; }
+                    }
+                }
+                catch
+                {
+                    server?.Dispose();
+                    if (!token.IsCancellationRequested)
+                    {
+                        try { await Task.Delay(250, token).ConfigureAwait(false); }
+                        catch (OperationCanceledException) { break; }
+                    }
                 }
             }
-            catch
-            {
-                server?.Dispose();
-                if (!token.IsCancellationRequested)
-                {
-                    try { await Task.Delay(250, token).ConfigureAwait(false); }
-                    catch (OperationCanceledException) { break; }
-                }
-            }
+        }
+        finally
+        {
+            if (!signaled) firstPipeReady.Set();
         }
     }
 
