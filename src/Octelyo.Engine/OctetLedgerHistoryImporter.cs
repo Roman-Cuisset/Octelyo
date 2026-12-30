@@ -234,20 +234,35 @@ public static class OctetLedgerHistoryImporter
                 return new OctetLedgerImportResult(false, backupPath, 0, 0, 0, 0, plan.Preview.Error);
             }
 
-            // 1. Insert missing adapter_state rows WITHOUT overwriting active collector baselines.
-            // For newly added historical-only interfaces, use long.MaxValue as sentinel baseline so that
-            // if the adapter ever comes online locally, OctetLedger.Core records a clean counter_reset gap
-            // (0 delta) rather than inventing traffic from a stale/foreign counter value.
+            // 1. Resolve existing adapter_key mapping and insert missing adapter_state rows
+            // WITHOUT overwriting active collector baselines (schema v7 requires unique integer adapter_key).
+            var adapterKeys = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+            long nextAdapterKey = 1;
+            using (var readKeys = dst.CreateCommand())
+            {
+                readKeys.Transaction = tx;
+                readKeys.CommandText = "SELECT interface_id, adapter_key FROM adapter_state;";
+                using var r = readKeys.ExecuteReader();
+                while (r.Read())
+                {
+                    var id = r.GetString(0);
+                    var key = r.GetInt64(1);
+                    adapterKeys[id] = key;
+                    if (key >= nextAdapterKey) nextAdapterKey = key + 1;
+                }
+            }
+
             if (plan.AdaptersToInsert.Count > 0)
             {
                 using var ins = dst.CreateCommand();
                 ins.Transaction = tx;
                 ins.CommandText = """
                     INSERT OR IGNORE INTO adapter_state(
-                        interface_id, name, description, type, last_received, last_sent, last_seen_utc, last_observed_active)
-                    VALUES ($id, $name, $desc, $type, $rx, $tx, $seen, 0);
+                        interface_id, adapter_key, name, description, type, last_received, last_sent, last_seen_utc, last_observed_active)
+                    VALUES ($id, $key, $name, $desc, $type, $rx, $tx, $seen, 0);
                     """;
                 var pId = ins.Parameters.Add("$id", SqliteType.Text);
+                var pKey = ins.Parameters.Add("$key", SqliteType.Integer);
                 var pName = ins.Parameters.Add("$name", SqliteType.Text);
                 var pDesc = ins.Parameters.Add("$desc", SqliteType.Text);
                 var pType = ins.Parameters.Add("$type", SqliteType.Text);
@@ -257,51 +272,83 @@ public static class OctetLedgerHistoryImporter
 
                 foreach (var a in plan.AdaptersToInsert)
                 {
+                    if (adapterKeys.ContainsKey(a.InterfaceId)) continue;
+                    var assignedKey = nextAdapterKey++;
                     pId.Value = a.InterfaceId;
+                    pKey.Value = assignedKey;
                     pName.Value = a.Name;
                     pDesc.Value = a.Description;
                     pType.Value = a.Type;
                     pRx.Value = long.MaxValue;
                     pTx.Value = long.MaxValue;
                     pSeen.Value = a.LastSeenUtc;
-                    ins.ExecuteNonQuery();
+                    if (ins.ExecuteNonQuery() > 0)
+                    {
+                        adapterKeys[a.InterfaceId] = assignedKey;
+                    }
                 }
             }
 
-            // 2. Insert validated, non-duplicate, non-conflicting, non-overlapping minute rows.
+            // 2. Insert validated, non-duplicate, non-conflicting, non-overlapping minute rows (schema v7).
+            // Positive rows go to traffic_minute; measured zero rows go to traffic_zero_span.
             long importedMinutes = 0;
             if (plan.MinutesToInsert.Count > 0)
             {
-                using var ins = dst.CreateCommand();
-                ins.Transaction = tx;
-                ins.CommandText = """
+                using var insPos = dst.CreateCommand();
+                insPos.Transaction = tx;
+                insPos.CommandText = """
                     INSERT INTO traffic_minute(
-                        interface_id, minute_utc, bytes_received, bytes_sent, interval_seconds, peak_bytes_per_second, longest_interval_seconds)
-                    VALUES ($id, $min, $rx, $tx, $intSec, $peak, $longSec);
+                        adapter_key, minute_epoch, bytes_received, bytes_sent, interval_seconds, peak_bytes_per_second, longest_interval_seconds)
+                    VALUES ($key, $epoch, $rx, $tx, $intSec, $peak, $longSec);
                     """;
-                var pId = ins.Parameters.Add("$id", SqliteType.Text);
-                var pMin = ins.Parameters.Add("$min", SqliteType.Text);
-                var pRx = ins.Parameters.Add("$rx", SqliteType.Integer);
-                var pTx = ins.Parameters.Add("$tx", SqliteType.Integer);
-                var pInt = ins.Parameters.Add("$intSec", SqliteType.Real);
-                var pPeak = ins.Parameters.Add("$peak", SqliteType.Real);
-                var pLong = ins.Parameters.Add("$longSec", SqliteType.Real);
+                var pKey = insPos.Parameters.Add("$key", SqliteType.Integer);
+                var pEpoch = insPos.Parameters.Add("$epoch", SqliteType.Integer);
+                var pRx = insPos.Parameters.Add("$rx", SqliteType.Integer);
+                var pTx = insPos.Parameters.Add("$tx", SqliteType.Integer);
+                var pInt = insPos.Parameters.Add("$intSec", SqliteType.Real);
+                var pPeak = insPos.Parameters.Add("$peak", SqliteType.Real);
+                var pLong = insPos.Parameters.Add("$longSec", SqliteType.Real);
+
+                using var insZero = dst.CreateCommand();
+                insZero.Transaction = tx;
+                insZero.CommandText = """
+                    INSERT OR IGNORE INTO traffic_zero_span(
+                        adapter_key, start_minute_epoch, end_minute_epoch, interval_count, total_interval_seconds, longest_interval_seconds)
+                    VALUES ($key, $epoch, $epoch, 1, $intSec, $longSec);
+                    """;
+                var zKey = insZero.Parameters.Add("$key", SqliteType.Integer);
+                var zEpoch = insZero.Parameters.Add("$epoch", SqliteType.Integer);
+                var zInt = insZero.Parameters.Add("$intSec", SqliteType.Real);
+                var zLong = insZero.Parameters.Add("$longSec", SqliteType.Real);
 
                 foreach (var m in plan.MinutesToInsert)
                 {
-                    pId.Value = m.InterfaceId;
-                    pMin.Value = m.NormalizedTimestamp;
-                    pRx.Value = m.BytesReceived;
-                    pTx.Value = m.BytesSent;
-                    pInt.Value = m.IntervalSeconds;
-                    pPeak.Value = m.PeakBytesPerSecond;
-                    pLong.Value = m.LongestIntervalSeconds;
-                    ins.ExecuteNonQuery();
+                    if (!adapterKeys.TryGetValue(m.InterfaceId, out var aKey)) continue;
+                    var epoch = m.Utc.ToUnixTimeSeconds();
+                    if (m.BytesReceived == 0 && m.BytesSent == 0)
+                    {
+                        zKey.Value = aKey;
+                        zEpoch.Value = epoch;
+                        zInt.Value = m.IntervalSeconds;
+                        zLong.Value = m.LongestIntervalSeconds;
+                        insZero.ExecuteNonQuery();
+                    }
+                    else
+                    {
+                        pKey.Value = aKey;
+                        pEpoch.Value = epoch;
+                        pRx.Value = m.BytesReceived;
+                        pTx.Value = m.BytesSent;
+                        pInt.Value = m.IntervalSeconds;
+                        pPeak.Value = m.PeakBytesPerSecond;
+                        pLong.Value = m.LongestIntervalSeconds;
+                        insPos.ExecuteNonQuery();
+                    }
                     importedMinutes++;
                 }
             }
 
-            // 3. Insert validated, non-duplicate, non-conflicting, non-overlapping daily archive rows.
+            // 3. Insert validated, non-duplicate, non-conflicting, non-overlapping daily archive rows (schema v7).
             long importedDays = 0;
             if (plan.DaysToInsert.Count > 0)
             {
@@ -309,11 +356,11 @@ public static class OctetLedgerHistoryImporter
                 ins.Transaction = tx;
                 ins.CommandText = """
                     INSERT INTO traffic_archive_day(
-                        interface_id, day_utc, bytes_received, bytes_sent, interval_seconds, peak_bytes_per_second, longest_interval_seconds)
-                    VALUES ($id, $day, $rx, $tx, $intSec, $peak, $longSec);
+                        adapter_key, day_epoch, bytes_received, bytes_sent, interval_seconds, peak_bytes_per_second, longest_interval_seconds)
+                    VALUES ($key, $epoch, $rx, $tx, $intSec, $peak, $longSec);
                     """;
-                var pId = ins.Parameters.Add("$id", SqliteType.Text);
-                var pDay = ins.Parameters.Add("$day", SqliteType.Text);
+                var pKey = ins.Parameters.Add("$key", SqliteType.Integer);
+                var pEpoch = ins.Parameters.Add("$epoch", SqliteType.Integer);
                 var pRx = ins.Parameters.Add("$rx", SqliteType.Integer);
                 var pTx = ins.Parameters.Add("$tx", SqliteType.Integer);
                 var pInt = ins.Parameters.Add("$intSec", SqliteType.Real);
@@ -322,8 +369,9 @@ public static class OctetLedgerHistoryImporter
 
                 foreach (var d in plan.DaysToInsert)
                 {
-                    pId.Value = d.InterfaceId;
-                    pDay.Value = d.NormalizedTimestamp;
+                    if (!adapterKeys.TryGetValue(d.InterfaceId, out var aKey)) continue;
+                    pKey.Value = aKey;
+                    pEpoch.Value = d.Utc.ToUnixTimeSeconds();
                     pRx.Value = d.BytesReceived;
                     pTx.Value = d.BytesSent;
                     pInt.Value = d.IntervalSeconds;
@@ -508,51 +556,115 @@ public static class OctetLedgerHistoryImporter
 
             if (dstTables.Contains("traffic_minute"))
             {
+                var dstIsV7 = ColumnExists(dst, "traffic_minute", "adapter_key", targetTx);
                 var dstHasMinStats = HasMinuteStatsColumns(dst, targetTx);
                 using var cmd = dst.CreateCommand();
                 cmd.Transaction = targetTx;
-                cmd.CommandText = dstHasMinStats
-                    ? "SELECT interface_id, minute_utc, bytes_received, bytes_sent, interval_seconds, peak_bytes_per_second, longest_interval_seconds FROM traffic_minute;"
-                    : "SELECT interface_id, minute_utc, bytes_received, bytes_sent FROM traffic_minute;";
+                cmd.CommandText = dstIsV7
+                    ? """
+                      SELECT s.interface_id, m.minute_epoch, m.bytes_received, m.bytes_sent,
+                             m.interval_seconds, m.peak_bytes_per_second, m.longest_interval_seconds
+                      FROM traffic_minute m
+                      JOIN adapter_state s ON s.adapter_key = m.adapter_key;
+                      """
+                    : dstHasMinStats
+                        ? "SELECT interface_id, minute_utc, bytes_received, bytes_sent, interval_seconds, peak_bytes_per_second, longest_interval_seconds FROM traffic_minute;"
+                        : "SELECT interface_id, minute_utc, bytes_received, bytes_sent FROM traffic_minute;";
                 using var reader = cmd.ExecuteReader();
                 while (reader.Read())
                 {
                     if (reader.IsDBNull(0) || reader.IsDBNull(1) || reader.IsDBNull(2) || reader.IsDBNull(3)) continue;
                     var id = reader.GetString(0).Trim();
-                    if (!TryNormalizeUtcTimestamp(reader.GetString(1), out var utc, out var norm)) continue;
+                    DateTimeOffset utc;
+                    string norm;
+                    if (dstIsV7)
+                    {
+                        utc = DateTimeOffset.FromUnixTimeSeconds(reader.GetInt64(1));
+                        norm = FormatUtc(utc);
+                    }
+                    else if (!TryNormalizeUtcTimestamp(reader.GetString(1), out utc, out norm))
+                    {
+                        continue;
+                    }
                     var minuteUtc = TruncateToUtcMinute(utc);
                     var rx = reader.GetInt64(2);
                     var txBytes = reader.GetInt64(3);
-                    var intSec = dstHasMinStats && !reader.IsDBNull(4) ? reader.GetDouble(4) : 60.0;
-                    var peak = dstHasMinStats && !reader.IsDBNull(5) ? reader.GetDouble(5) : SafeRate(rx, txBytes, intSec);
-                    var longSec = dstHasMinStats && !reader.IsDBNull(6) ? reader.GetDouble(6) : intSec;
+                    var intSec = (dstIsV7 || dstHasMinStats) && !reader.IsDBNull(4) ? reader.GetDouble(4) : 60.0;
+                    var peak = (dstIsV7 || dstHasMinStats) && !reader.IsDBNull(5) ? reader.GetDouble(5) : SafeRate(rx, txBytes, intSec);
+                    var longSec = (dstIsV7 || dstHasMinStats) && !reader.IsDBNull(6) ? reader.GetDouble(6) : intSec;
 
-                    existingMinutes[(id, minuteUtc)] = new TrafficRow(id, minuteUtc, norm, rx, txBytes, intSec, peak, longSec, dstHasMinStats);
+                    existingMinutes[(id, minuteUtc)] = new TrafficRow(id, minuteUtc, norm, rx, txBytes, intSec, peak, longSec, dstIsV7 || dstHasMinStats);
                     existingMinuteTimes.Add(minuteUtc);
+                }
+            }
+
+            if (dstTables.Contains("traffic_zero_span"))
+            {
+                using var cmd = dst.CreateCommand();
+                cmd.Transaction = targetTx;
+                cmd.CommandText = """
+                    SELECT s.interface_id, z.start_minute_epoch, z.end_minute_epoch,
+                           z.interval_count, z.total_interval_seconds, z.longest_interval_seconds
+                    FROM traffic_zero_span z
+                    JOIN adapter_state s ON s.adapter_key = z.adapter_key;
+                    """;
+                using var reader = cmd.ExecuteReader();
+                while (reader.Read())
+                {
+                    var id = reader.GetString(0).Trim();
+                    var startEpoch = reader.GetInt64(1);
+                    var endEpoch = reader.GetInt64(2);
+                    var count = Math.Max(1, reader.GetInt64(3));
+                    var avgSec = reader.GetDouble(4) / count;
+                    var longSec = reader.GetDouble(5);
+                    for (var ep = startEpoch; ep <= endEpoch; ep += 60)
+                    {
+                        var minuteUtc = DateTimeOffset.FromUnixTimeSeconds(ep);
+                        existingMinutes[(id, minuteUtc)] = new TrafficRow(id, minuteUtc, FormatUtc(minuteUtc), 0, 0, avgSec, 0, longSec, true);
+                        existingMinuteTimes.Add(minuteUtc);
+                    }
                 }
             }
 
             if (dstTables.Contains("traffic_archive_day"))
             {
+                var dstIsV7 = ColumnExists(dst, "traffic_archive_day", "adapter_key", targetTx);
                 var dstHasDayStats = HasDayStatsColumns(dst, targetTx);
                 using var cmd = dst.CreateCommand();
                 cmd.Transaction = targetTx;
-                cmd.CommandText = dstHasDayStats
-                    ? "SELECT interface_id, day_utc, bytes_received, bytes_sent, interval_seconds, peak_bytes_per_second, longest_interval_seconds FROM traffic_archive_day;"
-                    : "SELECT interface_id, day_utc, bytes_received, bytes_sent FROM traffic_archive_day;";
+                cmd.CommandText = dstIsV7
+                    ? """
+                      SELECT s.interface_id, d.day_epoch, d.bytes_received, d.bytes_sent,
+                             d.interval_seconds, d.peak_bytes_per_second, d.longest_interval_seconds
+                      FROM traffic_archive_day d
+                      JOIN adapter_state s ON s.adapter_key = d.adapter_key;
+                      """
+                    : dstHasDayStats
+                        ? "SELECT interface_id, day_utc, bytes_received, bytes_sent, interval_seconds, peak_bytes_per_second, longest_interval_seconds FROM traffic_archive_day;"
+                        : "SELECT interface_id, day_utc, bytes_received, bytes_sent FROM traffic_archive_day;";
                 using var reader = cmd.ExecuteReader();
                 while (reader.Read())
                 {
                     if (reader.IsDBNull(0) || reader.IsDBNull(1) || reader.IsDBNull(2) || reader.IsDBNull(3)) continue;
                     var id = reader.GetString(0).Trim();
-                    if (!TryNormalizeUtcTimestamp(reader.GetString(1), out var utc, out var norm)) continue;
+                    DateTimeOffset utc;
+                    string norm;
+                    if (dstIsV7)
+                    {
+                        utc = DateTimeOffset.FromUnixTimeSeconds(reader.GetInt64(1));
+                        norm = FormatUtc(utc);
+                    }
+                    else if (!TryNormalizeUtcTimestamp(reader.GetString(1), out utc, out norm))
+                    {
+                        continue;
+                    }
                     var rx = reader.GetInt64(2);
                     var txBytes = reader.GetInt64(3);
-                    var intSec = dstHasDayStats && !reader.IsDBNull(4) ? reader.GetDouble(4) : 86400.0;
-                    var peak = dstHasDayStats && !reader.IsDBNull(5) ? reader.GetDouble(5) : SafeRate(rx, txBytes, intSec);
-                    var longSec = dstHasDayStats && !reader.IsDBNull(6) ? reader.GetDouble(6) : intSec;
+                    var intSec = (dstIsV7 || dstHasDayStats) && !reader.IsDBNull(4) ? reader.GetDouble(4) : 86400.0;
+                    var peak = (dstIsV7 || dstHasDayStats) && !reader.IsDBNull(5) ? reader.GetDouble(5) : SafeRate(rx, txBytes, intSec);
+                    var longSec = (dstIsV7 || dstHasDayStats) && !reader.IsDBNull(6) ? reader.GetDouble(6) : intSec;
 
-                    existingDays[(id, utc)] = new TrafficRow(id, utc, norm, rx, txBytes, intSec, peak, longSec, dstHasDayStats);
+                    existingDays[(id, utc)] = new TrafficRow(id, utc, norm, rx, txBytes, intSec, peak, longSec, dstIsV7 || dstHasDayStats);
                     existingDayIntervals.Add(ComputeDayInterval(id, utc, tz));
                 }
             }
@@ -567,16 +679,24 @@ public static class OctetLedgerHistoryImporter
 
         if (hasMinutes)
         {
+            var srcIsV7 = ColumnExists(src, "traffic_minute", "adapter_key", null);
             var srcHasMinStats = HasMinuteStatsColumns(src, null);
             using var cmd = src.CreateCommand();
-            cmd.CommandText = srcHasMinStats
-                ? "SELECT interface_id, minute_utc, bytes_received, bytes_sent, interval_seconds, peak_bytes_per_second, longest_interval_seconds FROM traffic_minute;"
-                : "SELECT interface_id, minute_utc, bytes_received, bytes_sent FROM traffic_minute;";
+            cmd.CommandText = srcIsV7
+                ? """
+                  SELECT s.interface_id, m.minute_epoch, m.bytes_received, m.bytes_sent,
+                         m.interval_seconds, m.peak_bytes_per_second, m.longest_interval_seconds
+                  FROM traffic_minute m
+                  JOIN adapter_state s ON s.adapter_key = m.adapter_key;
+                  """
+                : srcHasMinStats
+                    ? "SELECT interface_id, minute_utc, bytes_received, bytes_sent, interval_seconds, peak_bytes_per_second, longest_interval_seconds FROM traffic_minute;"
+                    : "SELECT interface_id, minute_utc, bytes_received, bytes_sent FROM traffic_minute;";
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
             {
                 srcMinuteTotal++;
-                if (!TryReadValidatedTrafficRow(reader, srcHasMinStats, defaultInterval: 60.0, truncateToMinute: true, out var row) ||
+                if (!TryReadValidatedTrafficRow(reader, srcIsV7 || srcHasMinStats, defaultInterval: 60.0, truncateToMinute: true, out var row, isEpochTimestamp: srcIsV7) ||
                     !srcAdapters.ContainsKey(row.InterfaceId))
                 {
                     invalidRows++;
@@ -597,6 +717,39 @@ public static class OctetLedgerHistoryImporter
             }
         }
 
+        if (srcTables.Contains("traffic_zero_span"))
+        {
+            using var cmd = src.CreateCommand();
+            cmd.CommandText = """
+                SELECT s.interface_id, z.start_minute_epoch, z.end_minute_epoch,
+                       z.interval_count, z.total_interval_seconds, z.longest_interval_seconds
+                FROM traffic_zero_span z
+                JOIN adapter_state s ON s.adapter_key = z.adapter_key;
+                """;
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                var id = reader.GetString(0).Trim();
+                if (!srcAdapters.ContainsKey(id)) { invalidRows++; continue; }
+                var startEpoch = reader.GetInt64(1);
+                var endEpoch = reader.GetInt64(2);
+                var count = Math.Max(1, reader.GetInt64(3));
+                var avgSec = reader.GetDouble(4) / count;
+                var longSec = reader.GetDouble(5);
+                for (var ep = startEpoch; ep <= endEpoch; ep += 60)
+                {
+                    srcMinuteTotal++;
+                    var utc = DateTimeOffset.FromUnixTimeSeconds(ep);
+                    var row = new TrafficRow(id, utc, FormatUtc(utc), 0, 0, avgSec, 0, longSec, true);
+                    earliest = earliest is null || utc < earliest ? utc : earliest;
+                    latest = latest is null || utc > latest ? utc : latest;
+                    if (!seenSrcMinutes.Add((id, utc))) { ambigMinutes++; continue; }
+                    srcMinutesValid.Add(row);
+                    srcMinuteTimes.Add(utc);
+                }
+            }
+        }
+
         // Read & validate source daily archive rows.
         long srcDayTotal = 0, dupDays = 0, conflictDays = 0, ambigDays = 0;
         var srcDaysValid = new List<TrafficRow>();
@@ -605,16 +758,24 @@ public static class OctetLedgerHistoryImporter
 
         if (hasDays)
         {
+            var srcIsV7 = ColumnExists(src, "traffic_archive_day", "adapter_key", null);
             var srcHasDayStats = HasDayStatsColumns(src, null);
             using var cmd = src.CreateCommand();
-            cmd.CommandText = srcHasDayStats
-                ? "SELECT interface_id, day_utc, bytes_received, bytes_sent, interval_seconds, peak_bytes_per_second, longest_interval_seconds FROM traffic_archive_day;"
-                : "SELECT interface_id, day_utc, bytes_received, bytes_sent FROM traffic_archive_day;";
+            cmd.CommandText = srcIsV7
+                ? """
+                  SELECT s.interface_id, d.day_epoch, d.bytes_received, d.bytes_sent,
+                         d.interval_seconds, d.peak_bytes_per_second, d.longest_interval_seconds
+                  FROM traffic_archive_day d
+                  JOIN adapter_state s ON s.adapter_key = d.adapter_key;
+                  """
+                : srcHasDayStats
+                    ? "SELECT interface_id, day_utc, bytes_received, bytes_sent, interval_seconds, peak_bytes_per_second, longest_interval_seconds FROM traffic_archive_day;"
+                    : "SELECT interface_id, day_utc, bytes_received, bytes_sent FROM traffic_archive_day;";
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
             {
                 srcDayTotal++;
-                if (!TryReadValidatedTrafficRow(reader, srcHasDayStats, defaultInterval: 86400.0, truncateToMinute: false, out var row) ||
+                if (!TryReadValidatedTrafficRow(reader, srcIsV7 || srcHasDayStats, defaultInterval: 86400.0, truncateToMinute: false, out var row, isEpochTimestamp: srcIsV7) ||
                     !srcAdapters.ContainsKey(row.InterfaceId))
                 {
                     invalidRows++;
@@ -777,7 +938,8 @@ public static class OctetLedgerHistoryImporter
         bool hasStats,
         double defaultInterval,
         bool truncateToMinute,
-        out TrafficRow row)
+        out TrafficRow row,
+        bool isEpochTimestamp = false)
     {
         row = default!;
         if (reader.IsDBNull(0) || reader.IsDBNull(1) || reader.IsDBNull(2) || reader.IsDBNull(3))
@@ -788,7 +950,14 @@ public static class OctetLedgerHistoryImporter
         var id = reader.GetString(0).Trim();
         if (string.IsNullOrWhiteSpace(id)) return false;
 
-        if (!TryNormalizeUtcTimestamp(reader.GetString(1), out var utc, out var norm))
+        DateTimeOffset utc;
+        string norm;
+        if (isEpochTimestamp)
+        {
+            utc = DateTimeOffset.FromUnixTimeSeconds(reader.GetInt64(1));
+            norm = FormatUtc(utc);
+        }
+        else if (!TryNormalizeUtcTimestamp(reader.GetString(1), out utc, out norm))
         {
             return false;
         }

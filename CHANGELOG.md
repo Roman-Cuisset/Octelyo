@@ -3,6 +3,28 @@
 Toutes les modifications notables d'Octelyo sont documentées dans ce fichier.
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le versionnement sémantique.
 
+## [1.0.0-rc.3] - 2026-12-30 (M8 Phase C)
+
+### Modifié / Intégré
+- **Moteur commun `OctetLedger.Core` v0.14.0** (`cdb803818c984640f0724449afc852d52142a2de`, licence MIT) : migration automatique et transactionnelle du schéma SQLite **v6 → v7** (`WITHOUT ROWID`, `adapter_key` entier, `minute_epoch`/`day_epoch`, encodage RLE `traffic_zero_span` pour les zéros mesurés, sauvegarde préalable `<db>.pre-v6-to-v7.bak` vérifiée). Sur une copie de la base réelle (`15,70 Mio`, 63 350 lignes), les totaux RX/TX sont strictement identiques bit-à-bit, les 50 329 zéros mesurés sont compactés en 1 250 plages, et un `VACUUM` explicite (53 ms) réduit le fichier à **`1,07 Mio` (-93,2 %)**.
+- **Suppression du SQL dupliqué dans `OctetLedgerEngineAdapter` & `TrafficStatisticsService`** : réutilisation directe des nouvelles API indexées `ListInterfaces()`, `ReadBucketsRange(TrafficQueryFilter)`, `GetFirstAvailableDateUtc()`, `GetStorageStatistics()` et `RunMaintenance()`.
+- **Maintenance quotidienne non bloquante (`Octelyo.Collector`)** : exécution quotidienne de `store.RunMaintenance(checkpointWal: true, optimize: true)` après la rétention (aucun `VACUUM` automatique).
+- **Importateur `OctetLedgerHistoryImporter`** : compatibilité complète avec le schéma v7 (`adapter_key`, `minute_epoch`, `day_epoch`, `traffic_zero_span`) en source et en cible, tout en conservant la lecture des bases héritées v1–v6 et la protection des lignes de base actives.
+- **Correction du blocage IPC de démarrage (`LocalIpcTransport`)** : sonde Win32 `WaitNamedPipeW` rapide (~120 ms max au lieu de 3 000 ms par tentative) lorsque le collecteur est arrêté, supprimant les ~9 s d'attente avant lancement du collecteur.
+- **Graphique « Évolution du trafic (aujourd'hui) » (`TrafficStatisticsService` / `TrafficChartControl`)** : signalement honnête des seaux de rattrapage après interruption prolongée (`longest_interval_seconds > 3600` → précision `long_interval` + avertissement dans l'infobulle, totaux exacts préservés sans invention ni interpolation) et suppression de la fausse infobulle « données manquantes » sur les heures futures.
+
+## [1.0.0-rc.2] - 2026-12-29 (M8 Phase B)
+
+### Corrigé / Optimisé
+- **Démarrage et réactivité** : extraction des 4 pages secondaires en `UserControl` chargés à la demande (`StatisticsView`, `ApplicationsView`, `BudgetsView`, `SettingsView`), requêtes SQLite déplacées hors du thread UI avec annulation (`CancellationTokenSource`), polling adaptatif (2 s Accueil / 5 s arrière-plan), notifications `OnPropertyChanged` différentielles, compilation native `PublishReadyToRun=true` (démarrage réel divisé par ~6,8 sur la base réelle).
+- **Interface Windows 11** : suppression de la bande grise DWM au-dessus de la barre de titre personnalisée (`ExtendClientAreaToDecorationsHint="True"`, `ExtendClientAreaTitleBarHeightHint="-1"`).
+- **Tests & métadonnées** : `InformationalVersion` aligné exactement sur le commit Git propre.
+
+## [1.0.0-rc.1] - 2026-12-24 (M8 Phase A)
+
+### Modifié / Corrigé
+- Correction de la barre latérale (`AppTagline` empilé avec retour à la ligne), harmonisation de version dans les 15 catalogues `.resx`, précochage UI uniquement du démarrage automatique dans le guide initial, cohérence multi-bases des sauvegardes/restaurations, et ajout du moniteur d'endurance autonome (`104,95 h` de collecte continue vérifiée dans SQLite).
+
 ## [0.9.0-beta.1] - 2026-12-24 (Mission 7)
 
 ### Modifié / Intégré

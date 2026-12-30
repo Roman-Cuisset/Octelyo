@@ -598,10 +598,11 @@ internal sealed class CollectorRuntime : IDisposable
                 {
                     var retentionDays = Math.Clamp(cachedSettings.RetentionRawDays, 2, 3660);
                     var summary = store.ApplyRetention(retentionDays, DateTimeOffset.UtcNow);
+                    var maint = store.RunMaintenance(checkpointWal: true, optimize: true);
                     lastRetentionDayLocal = todayLocal;
-                    if (summary.RawMinutesArchived > 0)
+                    if (summary.RawMinutesArchived > 0 || maint.CheckpointPerformed)
                     {
-                        logger.Write($"retention archived={summary.RawMinutesArchived} minutes into {summary.DailyRowsWritten} daily rows");
+                        logger.Write($"retention archived={summary.RawMinutesArchived} minutes into {summary.DailyRowsWritten} daily rows; maintenance wal={maint.WalPagesCheckpointed}/{maint.WalPagesTotal} optimize={maint.OptimizePerformed}");
                     }
                 }
                 catch (Exception ex) when (ex is SqliteException or IOException)

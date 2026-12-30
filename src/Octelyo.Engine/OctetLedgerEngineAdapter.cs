@@ -7,14 +7,14 @@ using OctetLedger.Core;
 namespace Octelyo.Engine;
 
 /// <summary>
-/// Thin adapter over the shared <c>OctetLedger.Core</c> engine (pinned commit v0.13.0).
+/// Thin adapter over the shared <c>OctetLedger.Core</c> engine (pinned commit v0.14.0).
 /// Avoids duplicating counter reading, physical/virtual filtering, rate math, and SQLite storage.
 /// </summary>
 public sealed class OctetLedgerEngineInfo
 {
     public const string SourceRepository = "https://github.com/Roman-Cuisset/octet-ledger";
-    public const string PinnedTag = "v0.13.0";
-    public const string PinnedCommit = "0670772ed9b70cbbe076fef65366a7efd21f3bc3";
+    public const string PinnedTag = "v0.14.0";
+    public const string PinnedCommit = "cdb803818c984640f0724449afc852d52142a2de";
     public const int SchemaVersion = TrafficStore.CurrentSchemaVersion;
 
     public static string ProductVersion { get; } = ResolveProductVersion();
@@ -23,7 +23,7 @@ public sealed class OctetLedgerEngineInfo
     {
         var attr = typeof(OctetLedgerEngineInfo).Assembly
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
-        if (string.IsNullOrWhiteSpace(attr)) return "1.0.0-rc.2";
+        if (string.IsNullOrWhiteSpace(attr)) return "1.0.0-rc.3";
         var plus = attr.IndexOf('+');
         return plus > 0 ? attr[..plus] : attr;
     }
@@ -245,237 +245,108 @@ public sealed class OctetLedgerTrafficHistoryStore : ITrafficHistoryStore
         string Description,
         string Type);
 
-    private SqliteConnection OpenReadOnlyConnection()
-    {
-        var conn = new SqliteConnection(new SqliteConnectionStringBuilder
-        {
-            DataSource = DatabasePath,
-            Mode = SqliteOpenMode.ReadOnly,
-            Cache = SqliteCacheMode.Private,
-            Pooling = false,
-            DefaultTimeout = 5
-        }.ToString());
-        conn.Open();
-        return conn;
-    }
-
-    public IReadOnlyList<StoredAdapterMetadata> ReadAdapters()
-    {
-        using var conn = OpenReadOnlyConnection();
-        using var cmd = conn.CreateCommand();
-        cmd.CommandText = "SELECT interface_id, name, description, type FROM adapter_state;";
-        using var reader = cmd.ExecuteReader();
-        var list = new List<StoredAdapterMetadata>();
-        while (reader.Read())
-        {
-            list.Add(new StoredAdapterMetadata(
-                reader.GetString(0),
-                reader.GetString(1),
-                reader.GetString(2),
-                reader.GetString(3)));
-        }
-        return list;
-    }
+    /// <summary>Lists registered adapters via OctetLedger.Core v0.14.0 without scanning traffic rows.</summary>
+    public IReadOnlyList<StoredAdapterMetadata> ReadAdapters() =>
+        inner.ListInterfaces()
+            .Select(a => new StoredAdapterMetadata(a.InterfaceId, a.Name, a.Description, a.Type))
+            .ToArray();
 
     public IReadOnlyList<TrafficBucketInfo> ReadBuckets(DateTimeOffset fromUtc) =>
         ReadBucketsInRange(fromUtc, toUtcExclusive: null, interfaceIds: null);
 
+    /// <summary>Reads bounded traffic buckets via OctetLedger.Core v0.14.0 indexed query API.</summary>
     public IReadOnlyList<TrafficBucketInfo> ReadBucketsInRange(
         DateTimeOffset fromUtc,
         DateTimeOffset? toUtcExclusive = null,
-        IReadOnlyCollection<string>? interfaceIds = null)
+        IReadOnlyCollection<string>? interfaceIds = null,
+        bool includeDailyArchives = true,
+        bool includeZeroTraffic = true,
+        CancellationToken cancellationToken = default)
     {
-        using var conn = OpenReadOnlyConnection();
-        var adapters = ReadAdaptersFromConnection(conn);
-        if (adapters.Count == 0) return [];
-
-        var targetAdapters = ResolveTargetAdapters(adapters, interfaceIds);
-        if (targetAdapters.Count == 0) return [];
-
-        var fromStr = fromUtc.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture);
-        var toStr = toUtcExclusive?.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture);
-
-        var results = new List<TrafficBucketInfo>();
-        using var minuteCmd = conn.CreateCommand();
-        minuteCmd.CommandText = toStr is not null
-            ? """
-              SELECT minute_utc, bytes_received, bytes_sent, interval_seconds,
-                     peak_bytes_per_second, longest_interval_seconds
-              FROM traffic_minute
-              WHERE interface_id = $id AND minute_utc >= $from AND minute_utc < $to;
-              """
-            : """
-              SELECT minute_utc, bytes_received, bytes_sent, interval_seconds,
-                     peak_bytes_per_second, longest_interval_seconds
-              FROM traffic_minute
-              WHERE interface_id = $id AND minute_utc >= $from;
-              """;
-        var mIdParam = minuteCmd.Parameters.Add("$id", SqliteType.Text);
-        minuteCmd.Parameters.AddWithValue("$from", fromStr);
-        if (toStr is not null) minuteCmd.Parameters.AddWithValue("$to", toStr);
-
-        using var archiveCmd = conn.CreateCommand();
-        archiveCmd.CommandText = toStr is not null
-            ? """
-              SELECT day_utc, bytes_received, bytes_sent, interval_seconds,
-                     peak_bytes_per_second, longest_interval_seconds
-              FROM traffic_archive_day
-              WHERE interface_id = $id AND day_utc >= $from AND day_utc < $to;
-              """
-            : """
-              SELECT day_utc, bytes_received, bytes_sent, interval_seconds,
-                     peak_bytes_per_second, longest_interval_seconds
-              FROM traffic_archive_day
-              WHERE interface_id = $id AND day_utc >= $from;
-              """;
-        var aIdParam = archiveCmd.Parameters.Add("$id", SqliteType.Text);
-        archiveCmd.Parameters.AddWithValue("$from", fromStr);
-        if (toStr is not null) archiveCmd.Parameters.AddWithValue("$to", toStr);
-
-        foreach (var adapter in targetAdapters)
+        IReadOnlyList<string>? ids = interfaceIds switch
         {
-            mIdParam.Value = adapter.InterfaceId;
-            using (var reader = minuteCmd.ExecuteReader())
-            {
-                while (reader.Read())
-                {
-                    results.Add(new TrafficBucketInfo(
-                        adapter.InterfaceId,
-                        adapter.Name,
-                        DateTimeOffset.Parse(reader.GetString(0), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
-                        reader.GetInt64(1),
-                        reader.GetInt64(2),
-                        reader.GetDouble(3),
-                        reader.GetDouble(4),
-                        reader.GetDouble(5),
-                        adapter.Description,
-                        adapter.Type,
-                        IsDailyArchive: false));
-                }
-            }
+            null => null,
+            IReadOnlyList<string> list => list,
+            _ => interfaceIds.ToArray()
+        };
 
-            aIdParam.Value = adapter.InterfaceId;
-            using (var reader = archiveCmd.ExecuteReader())
-            {
-                while (reader.Read())
-                {
-                    results.Add(new TrafficBucketInfo(
-                        adapter.InterfaceId,
-                        adapter.Name,
-                        DateTimeOffset.Parse(reader.GetString(0), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
-                        reader.GetInt64(1),
-                        reader.GetInt64(2),
-                        reader.GetDouble(3),
-                        reader.GetDouble(4),
-                        reader.GetDouble(5),
-                        adapter.Description,
-                        adapter.Type,
-                        IsDailyArchive: true));
-                }
-            }
-        }
+        var filter = new TrafficQueryFilter(
+            FromUtc: fromUtc,
+            ToUtc: toUtcExclusive,
+            InterfaceIds: ids,
+            IncludeDailyArchives: includeDailyArchives,
+            IncludeZeroTraffic: includeZeroTraffic);
 
-        return results;
+        return inner.ReadBucketsRange(filter, cancellationToken)
+            .Select(b => new TrafficBucketInfo(
+                b.InterfaceId,
+                b.InterfaceName,
+                b.MinuteUtc,
+                b.BytesReceived,
+                b.BytesSent,
+                b.IntervalSeconds,
+                b.PeakBytesPerSecond,
+                b.LongestIntervalSeconds,
+                b.InterfaceDescription,
+                b.InterfaceType,
+                b.IsDailyArchive))
+            .ToArray();
     }
 
-    /// <summary>
-    /// Streams traffic rows for the selected interfaces directly from the PRIMARY KEY index
-    /// <c>(interface_id, minute_utc)</c> and <c>(interface_id, day_utc)</c> without allocating per-row records.
-    /// </summary>
+    /// <summary>Streams traffic buckets via OctetLedger.Core v0.14.0 indexed query API without duplicating SQL.</summary>
     public int StreamBucketsInRange(
         DateTimeOffset fromUtc,
         DateTimeOffset? toUtcExclusive,
         IReadOnlyCollection<string> interfaceIds,
-        Action<string, DateTimeOffset, long, long, double, double, bool> onRow)
+        Action<string, DateTimeOffset, long, long, double, double, double, bool> onRow,
+        bool includeDailyArchives = true,
+        bool includeZeroTraffic = true,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(interfaceIds);
         ArgumentNullException.ThrowIfNull(onRow);
         if (interfaceIds.Count == 0) return 0;
 
-        using var conn = OpenReadOnlyConnection();
-        var fromStr = fromUtc.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture);
-        var toStr = toUtcExclusive?.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture);
+        IReadOnlyList<string> ids = interfaceIds as IReadOnlyList<string> ?? interfaceIds.ToArray();
+        var filter = new TrafficQueryFilter(
+            FromUtc: fromUtc,
+            ToUtc: toUtcExclusive,
+            InterfaceIds: ids,
+            IncludeDailyArchives: includeDailyArchives,
+            IncludeZeroTraffic: includeZeroTraffic);
 
-        var count = 0;
-        using var minuteCmd = conn.CreateCommand();
-        minuteCmd.CommandText = toStr is not null
-            ? """
-              SELECT minute_utc, bytes_received, bytes_sent, interval_seconds, peak_bytes_per_second
-              FROM traffic_minute
-              WHERE interface_id = $id AND minute_utc >= $from AND minute_utc < $to;
-              """
-            : """
-              SELECT minute_utc, bytes_received, bytes_sent, interval_seconds, peak_bytes_per_second
-              FROM traffic_minute
-              WHERE interface_id = $id AND minute_utc >= $from;
-              """;
-        var mIdParam = minuteCmd.Parameters.Add("$id", SqliteType.Text);
-        minuteCmd.Parameters.AddWithValue("$from", fromStr);
-        if (toStr is not null) minuteCmd.Parameters.AddWithValue("$to", toStr);
-
-        using var archiveCmd = conn.CreateCommand();
-        archiveCmd.CommandText = toStr is not null
-            ? """
-              SELECT day_utc, bytes_received, bytes_sent, interval_seconds, peak_bytes_per_second
-              FROM traffic_archive_day
-              WHERE interface_id = $id AND day_utc >= $from AND day_utc < $to;
-              """
-            : """
-              SELECT day_utc, bytes_received, bytes_sent, interval_seconds, peak_bytes_per_second
-              FROM traffic_archive_day
-              WHERE interface_id = $id AND day_utc >= $from;
-              """;
-        var aIdParam = archiveCmd.Parameters.Add("$id", SqliteType.Text);
-        archiveCmd.Parameters.AddWithValue("$from", fromStr);
-        if (toStr is not null) archiveCmd.Parameters.AddWithValue("$to", toStr);
-
-        foreach (var id in interfaceIds)
+        var buckets = inner.ReadBucketsRange(filter, cancellationToken);
+        foreach (var b in buckets)
         {
-            mIdParam.Value = id;
-            using (var reader = minuteCmd.ExecuteReader())
-            {
-                while (reader.Read())
-                {
-                    var ts = DateTimeOffset.Parse(reader.GetString(0), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
-                    onRow(id, ts, reader.GetInt64(1), reader.GetInt64(2), reader.GetDouble(3), reader.GetDouble(4), false);
-                    count++;
-                }
-            }
-
-            aIdParam.Value = id;
-            using (var reader = archiveCmd.ExecuteReader())
-            {
-                while (reader.Read())
-                {
-                    var ts = DateTimeOffset.Parse(reader.GetString(0), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
-                    onRow(id, ts, reader.GetInt64(1), reader.GetInt64(2), reader.GetDouble(3), reader.GetDouble(4), true);
-                    count++;
-                }
-            }
+            onRow(
+                b.InterfaceId,
+                b.MinuteUtc,
+                b.BytesReceived,
+                b.BytesSent,
+                b.IntervalSeconds,
+                b.PeakBytesPerSecond ?? 0.0,
+                b.LongestIntervalSeconds ?? b.IntervalSeconds,
+                b.IsDailyArchive);
         }
-
-        return count;
+        return buckets.Count;
     }
 
-    public DateTimeOffset? ReadEarliestBucketUtc()
-    {
-        using var conn = OpenReadOnlyConnection();
-        using var cmd = conn.CreateCommand();
-        cmd.CommandText = """
-            SELECT MIN(ts) FROM (
-                SELECT MIN(minute_utc) AS ts FROM traffic_minute
-                UNION ALL
-                SELECT MIN(day_utc) AS ts FROM traffic_archive_day
-            ) WHERE ts IS NOT NULL;
-            """;
-        var scalar = cmd.ExecuteScalar();
-        if (scalar is string s && !string.IsNullOrWhiteSpace(s))
-        {
-            return DateTimeOffset.Parse(s, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
-        }
-        return null;
-    }
+    /// <summary>Returns the earliest recorded timestamp using OctetLedger.Core v0.14.0 indexed bounds probe.</summary>
+    public DateTimeOffset? ReadEarliestBucketUtc() =>
+        inner.GetFirstAvailableDateUtc(includeDailyArchives: true);
 
+    /// <summary>Returns detailed storage statistics via OctetLedger.Core v0.14.0.</summary>
+    public TrafficStorageStatistics GetStorageStatistics() =>
+        inner.GetStorageStatistics();
+
+    /// <summary>Runs lightweight non-blocking maintenance (passive WAL checkpoint if WAL, PRAGMA optimize). No VACUUM.</summary>
+    public MaintenanceResult RunMaintenance(bool checkpointWal = true, bool optimize = true) =>
+        inner.RunMaintenance(checkpointWal, optimize);
+
+    /// <summary>Compacts unused SQLite pages explicitly (caller must ensure collector/writers are stopped).</summary>
+    public void Vacuum() => inner.Vacuum();
+
+    /// <summary>Reads database status purely read-only (never triggers migration or schema writes).</summary>
     public static TrafficStoreSnapshot? ReadQuickStatus(string databasePath)
     {
         if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath))
@@ -490,6 +361,7 @@ public sealed class OctetLedgerTrafficHistoryStore : ITrafficHistoryStore
             DefaultTimeout = 5
         }.ToString());
         conn.Open();
+
         using var cmd = conn.CreateCommand();
         cmd.CommandText = """
             SELECT
@@ -505,33 +377,6 @@ public sealed class OctetLedgerTrafficHistoryStore : ITrafficHistoryStore
             : DateTimeOffset.Parse(reader.GetString(2), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
         var bytes = File.Exists(fullPath) ? new FileInfo(fullPath).Length : 0;
         return new TrafficStoreSnapshot(fullPath, bytes, reader.GetInt32(0), reader.GetInt64(1), lastCollection);
-    }
-
-    private static List<StoredAdapterMetadata> ReadAdaptersFromConnection(SqliteConnection conn)
-    {
-        using var cmd = conn.CreateCommand();
-        cmd.CommandText = "SELECT interface_id, name, description, type FROM adapter_state;";
-        using var reader = cmd.ExecuteReader();
-        var list = new List<StoredAdapterMetadata>();
-        while (reader.Read())
-        {
-            list.Add(new StoredAdapterMetadata(
-                reader.GetString(0),
-                reader.GetString(1),
-                reader.GetString(2),
-                reader.GetString(3)));
-        }
-        return list;
-    }
-
-    private static List<StoredAdapterMetadata> ResolveTargetAdapters(
-        List<StoredAdapterMetadata> adapters,
-        IReadOnlyCollection<string>? interfaceIds)
-    {
-        if (interfaceIds is null) return adapters;
-        if (interfaceIds.Count == 0) return [];
-        var set = new HashSet<string>(interfaceIds, StringComparer.OrdinalIgnoreCase);
-        return adapters.Where(a => set.Contains(a.InterfaceId)).ToList();
     }
 
     public CollectionHistoryInfo ReadCollectionHistory(DateTimeOffset fromUtc, DateTimeOffset toUtc, TimeZoneInfo? timeZone = null)
@@ -622,6 +467,7 @@ public sealed class OctetLedgerTrafficHistoryStore : ITrafficHistoryStore
         string[] knownDataTables =
         [
             "traffic_minute",
+            "traffic_zero_span",
             "traffic_archive_day",
             "application_traffic_hour",
             "collection_sample",

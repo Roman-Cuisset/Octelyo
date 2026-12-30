@@ -471,6 +471,10 @@ public sealed class TrafficChartControl : Control
 
         if (point.IsGap)
         {
+            if (string.Equals(point.Precision, "future", StringComparison.Ordinal))
+            {
+                return; // Do not show "Missing data" tooltip for hours that have not happened yet.
+            }
             var gapLine = MakeText(L.Get("Chart.MissingData"), 11, new SolidColorBrush(Color.Parse("#9EB0C7")));
             var w = Math.Max(header.Width, gapLine.Width) + 20;
             var h = header.Height + gapLine.Height + 16;
@@ -482,12 +486,16 @@ public sealed class TrafficChartControl : Control
             return;
         }
 
+        var isLongInterval = string.Equals(point.Precision, "long_interval", StringComparison.Ordinal);
         var dlLine = MakeText($"↓ {L.Get("Metric.Download")}: {FormatService.FormatBytes(point.DownloadBytes, AutoUnits, UnitSystem)}", 11, new SolidColorBrush(dlColor));
         var ulLine = MakeText($"↑ {L.Get("Metric.Upload")}: {FormatService.FormatBytes(point.UploadBytes, AutoUnits, UnitSystem)}", 11, new SolidColorBrush(ulColor));
         var totLine = MakeText($"Σ {L.Get("Metric.Total")}: {FormatService.FormatBytes(point.TotalBytes, AutoUnits, UnitSystem)}", 10.5, new SolidColorBrush(Color.Parse("#CBD5E1")));
+        var warnLine = isLongInterval ? MakeText($"⚠ {L.Get("Statistics.Precision.Gap")}", 10, new SolidColorBrush(Color.Parse("#F59E0B"))) : null;
 
-        var tipW = Math.Max(Math.Max(header.Width, totLine.Width), Math.Max(dlLine.Width, ulLine.Width)) + 20;
-        var tipH = header.Height + dlLine.Height + ulLine.Height + totLine.Height + 21;
+        var tipW = Math.Max(Math.Max(header.Width, totLine.Width), Math.Max(dlLine.Width, ulLine.Width));
+        if (warnLine is not null) tipW = Math.Max(tipW, warnLine.Width);
+        tipW += 20;
+        var tipH = header.Height + dlLine.Height + ulLine.Height + totLine.Height + 21 + (warnLine is not null ? warnLine.Height + 3 : 0);
         var tx = hx + 12 + tipW > plot.Right ? Math.Max(plot.Left, hx - tipW - 12) : hx + 12;
         var ty = plot.Top + 6;
 
@@ -496,6 +504,10 @@ public sealed class TrafficChartControl : Control
         context.DrawText(dlLine, new Point(tx + 10, ty + 10 + header.Height));
         context.DrawText(ulLine, new Point(tx + 10, ty + 12 + header.Height + dlLine.Height));
         context.DrawText(totLine, new Point(tx + 10, ty + 14 + header.Height + dlLine.Height + ulLine.Height));
+        if (warnLine is not null)
+        {
+            context.DrawText(warnLine, new Point(tx + 10, ty + 17 + header.Height + dlLine.Height + ulLine.Height + totLine.Height));
+        }
     }
 
     private IReadOnlyList<TrafficChartPoint> GetVisibleSlice()

@@ -11,7 +11,7 @@
 | **M5** | Budgets, notifications et widget | `0.5.0 Alpha` | Validé (consolidé en M6) |
 | **M6** | Paramètres, données, sauvegardes et internationalisation (15 langues) | `0.6.0 Alpha` | Implémenté et qualifié x64 (CI ARM64 à confirmer) |
 | **M7** | Consolidation, intégration OctetLedger v0.13.0, optimisation et distribution Windows | `0.9.0-beta.1` | Implémenté et qualifié x64 (bêta privée, non publiée) |
-| **M8** | Qualification finale Windows (72 h, ARM64 natif, publication) | `1.0.0` | Planifié |
+| **M8** | Qualification finale Windows (endurance, OctetLedger v0.14.0, ARM64 CI, `1.0.0-rc.3`) | `1.0.0` | En cours (Phase C terminée, prêt pour décision stable) |
 | **M9** | Collecteur Linux et intégration système | Prévisionnel | Planifié |
 | **M10** | Qualification Linux et distribution | Prévisionnel | Planifié |
 | **M11** | Collecteur macOS et intégration système | Prévisionnel | Planifié |
@@ -58,6 +58,6 @@ Points identifiés lors de la revue des captures d'écran `0.4.0-alpha` (aucune 
 
 ## Obligations M8 (`1.0.0`)
 
-- Qualification finale native Windows x64 et ARM64.
-- Collecte continue prolongée de 72 heures.
-- Intégration éventuelle d'OctetLedger v0.13.0 dès sa disponibilité (décision séparée).
+- Qualification finale native Windows x64 et ARM64 (CI validée).
+- Collecte continue prolongée de 72 heures (104,95 h validées sur v0.13.0 ; validation complémentaire ciblée recommandée après migration v0.14.0).
+- Intégration d'OctetLedger v0.14.0 (`cdb8038`, schéma SQLite v7) effectuée dans `1.0.0-rc.3`.

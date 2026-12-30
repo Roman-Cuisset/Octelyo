@@ -23,10 +23,10 @@
     <value>Лакальны манітор сеткавага трафіку</value>
   </data>
   <data name="App.WindowTitle" xml:space="preserve">
-    <value>Octelyo — v1.0.0-rc.2</value>
+    <value>Octelyo — v1.0.0-rc.3</value>
   </data>
   <data name="App.VersionBadge" xml:space="preserve">
-    <value>v1.0.0-rc.2</value>
+    <value>v1.0.0-rc.3</value>
   </data>
   <data name="App.LogoTooltip" xml:space="preserve">
     <value>Octelyo — прыватны лакальны манітор трафіку</value>

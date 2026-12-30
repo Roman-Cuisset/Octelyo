@@ -1576,7 +1576,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             var running = await collectorManager.IsRunningAsync();
             if (!running && settings.CollectionConsentGranted && settings.OnboardingCompleted)
             {
-                running = await collectorManager.EnsureStartedAsync(settings.CollectorIntervalSeconds);
+                running = await collectorManager.EnsureStartedAsync(settings.CollectorIntervalSeconds, skipRunningCheck: true, ct: CancellationToken.None);
             }
             if (isDisposed) return;
             IsCollectorRunning = running;

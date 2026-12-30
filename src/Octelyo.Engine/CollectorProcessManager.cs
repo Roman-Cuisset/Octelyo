@@ -89,10 +89,13 @@ public sealed class CollectorProcessManager : IAsyncDisposable
         }
     }
 
-    public async Task<bool> EnsureStartedAsync(int intervalSeconds = 60, CancellationToken ct = default)
+    public Task<bool> EnsureStartedAsync(int intervalSeconds = 60, CancellationToken ct = default) =>
+        EnsureStartedAsync(intervalSeconds, skipRunningCheck: false, ct);
+
+    public async Task<bool> EnsureStartedAsync(int intervalSeconds, bool skipRunningCheck, CancellationToken ct = default)
     {
         // Always reconnect to an already-running collector instead of starting a second instance.
-        if (await IsRunningAsync(ct).ConfigureAwait(false))
+        if (!skipRunningCheck && await IsRunningAsync(ct).ConfigureAwait(false))
         {
             await ipcClient.SendAsync(new IpcRequest(IpcProtocol.CmdResume), ct).ConfigureAwait(false);
             return true;

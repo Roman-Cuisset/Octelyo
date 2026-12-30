@@ -16,6 +16,7 @@ public static class TrafficStatisticsService
         public long Rx;
         public long Tx;
         public double MaxPeak;
+        public double MaxLongestIntervalSeconds;
         public bool HasRaw;
         public bool HasArchive;
         public int Count;
@@ -65,7 +66,7 @@ public static class TrafficStatisticsService
         long prevUl = 0;
         int prevRowCount = 0;
 
-        void Accumulate(string ifaceId, DateTimeOffset ts, long rx, long tx, double intervalSeconds, double peakBps, bool isArchive)
+        void Accumulate(string ifaceId, DateTimeOffset ts, long rx, long tx, double intervalSeconds, double peakBps, double longestIntervalSeconds, bool isArchive)
         {
             matchedInterfaceIds.Add(ifaceId);
             if (ts >= startUtc && ts < endUtc)
@@ -86,6 +87,8 @@ public static class TrafficStatisticsService
                 else acc.HasRaw = true;
                 var effPeak = peakBps > 0 ? peakBps : (rx + tx) / Math.Max(1.0, intervalSeconds);
                 if (effPeak > acc.MaxPeak) acc.MaxPeak = effPeak;
+                if (longestIntervalSeconds > acc.MaxLongestIntervalSeconds)
+                    acc.MaxLongestIntervalSeconds = longestIntervalSeconds;
             }
             if (pStartUtc.HasValue && pEndUtc.HasValue && ts >= pStartUtc.Value && ts < pEndUtc.Value)
             {
@@ -95,11 +98,14 @@ public static class TrafficStatisticsService
             }
         }
 
-        var streamed = store.StreamBucketsInRange(readFromUtc, endUtc, primaryIds, Accumulate);
+        // Skip expanding zero-traffic spans inside stats sums — zero bytes never alter totals,
+        // and we distinguish measured zeros from missing periods using ReadCollectionHistory / gaps!
+        var includeDailyArchives = granularity != StatsGranularity.Hour;
+        var streamed = store.StreamBucketsInRange(readFromUtc, endUtc, primaryIds, Accumulate, includeDailyArchives: includeDailyArchives, includeZeroTraffic: false);
         if (streamed == 0 && allowFallback && fallbackIds.Count > 0)
         {
             scopeLabel = "fallback";
-            store.StreamBucketsInRange(readFromUtc, endUtc, fallbackIds, Accumulate);
+            store.StreamBucketsInRange(readFromUtc, endUtc, fallbackIds, Accumulate, includeDailyArchives: includeDailyArchives, includeZeroTraffic: false);
         }
 
         var includedIds = matchedInterfaceIds.ToArray();
@@ -121,8 +127,10 @@ public static class TrafficStatisticsService
         var activeBuckets = timeline.Where(t => !t.IsGap).ToArray();
         var gapCount = timeline.Count(t => t.IsGap);
         var hasAnyData = currentRowCount > 0;
-        var hasMissingData = gapCount > 0 || history.Gaps.Any(g =>
-            g.Reason is "unknown_collection_gap" or "unknown_coverage" or "counter_reset" or "no_active_interfaces");
+        var hasMissingData = gapCount > 0 ||
+            timeline.Any(t => string.Equals(t.Precision, "long_interval", StringComparison.Ordinal)) ||
+            history.Gaps.Any(g =>
+                g.Reason is "unknown_collection_gap" or "unknown_coverage" or "counter_reset" or "no_active_interfaces");
 
         var peak = activeBuckets.Length > 0
             ? activeBuckets.Max(b => (double)FilterDirectionBytes(b.BytesReceived, b.BytesSent, request.Direction))
@@ -374,7 +382,10 @@ public static class TrafficStatisticsService
                 var tx = acc.Tx;
                 var hasRaw = acc.HasRaw;
                 var hasArchive = acc.HasArchive;
-                var precision = hasRaw && hasArchive ? "mixed" : hasArchive ? "daily_archives" : "raw_intervals";
+                var isLongCatchUp = granularity == StatsGranularity.Hour && acc.MaxLongestIntervalSeconds > 3600.0;
+                var precision = isLongCatchUp
+                    ? "long_interval"
+                    : hasRaw && hasArchive ? "mixed" : hasArchive ? "daily_archives" : "raw_intervals";
                 var peak = acc.MaxPeak;
                 var elapsed = Math.Max(1.0, (Math.Min(slotEndUtc.UtcTicks, nowUtc.UtcTicks) - slotStartUtc.UtcTicks) / (double)TimeSpan.TicksPerSecond);
 

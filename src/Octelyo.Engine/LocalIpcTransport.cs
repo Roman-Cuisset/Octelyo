@@ -145,6 +145,22 @@ public sealed class LocalIpcClient : IIpcTransport
 
     public string EndpointName { get; }
 
+    private const int ErrorFileNotFound = 2;
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool WaitNamedPipeW(string lpNamedPipeName, uint nTimeOut);
+
+    private static bool WindowsPipeExists(string pipeName)
+    {
+        var fullName = @"\\.\pipe\" + pipeName;
+        if (WaitNamedPipeW(fullName, 0))
+            return true;
+        // ERROR_FILE_NOT_FOUND (2) means no server pipe exists; other errors (e.g. ERROR_SEM_TIMEOUT = 121
+        // when the pipe is busy or ERROR_ACCESS_DENIED = 5) mean the pipe does exist.
+        return Marshal.GetLastWin32Error() != ErrorFileNotFound;
+    }
+
     public async Task<IpcResponse> SendAsync(IpcRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -161,6 +177,27 @@ public sealed class LocalIpcClient : IIpcTransport
             if (OperatingSystem.IsWindows())
             {
                 var pipeName = IpcProtocol.NormalizeWindowsPipeName(EndpointName);
+                // Fail fast (~120 ms max) when no collector pipe exists instead of letting
+                // NamedPipeClientStream.ConnectAsync spin for the full 3,000 ms timeout,
+                // while still tolerating a just-started server pipe finishing creation.
+                if (!WindowsPipeExists(pipeName))
+                {
+                    var probeDeadline = Environment.TickCount64 + Math.Min(timeoutMs, 120);
+                    var found = false;
+                    while (Environment.TickCount64 < probeDeadline && !cts.Token.IsCancellationRequested)
+                    {
+                        await Task.Delay(20, cts.Token).ConfigureAwait(false);
+                        if (WindowsPipeExists(pipeName))
+                        {
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (!found)
+                    {
+                        return new IpcResponse(false, Error: "Collector IPC pipe is not available.", ProtocolVersion: IpcProtocol.CurrentVersion);
+                    }
+                }
                 await using var pipe = new NamedPipeClientStream(
                     serverName: ".",
                     pipeName: pipeName,

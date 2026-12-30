@@ -412,7 +412,8 @@ public sealed class StatisticsExportImportTests : IDisposable
         {
             walCmd.CommandText = """
                 PRAGMA journal_mode = WAL;
-                INSERT INTO traffic_minute VALUES ('wal-nic', '2026-12-18T12:01:00.0000000+00:00', 4096, 1024, 60, 85.33, 60);
+                INSERT INTO traffic_minute(adapter_key, minute_epoch, bytes_received, bytes_sent, interval_seconds, peak_bytes_per_second, longest_interval_seconds)
+                VALUES ((SELECT adapter_key FROM adapter_state WHERE interface_id = 'wal-nic'), 1797595260, 4096, 1024, 60, 85.33, 60);
                 """;
             walCmd.ExecuteNonQuery();
         }
