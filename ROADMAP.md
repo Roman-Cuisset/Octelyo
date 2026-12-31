@@ -1,63 +1,37 @@
-# Feuille de route — Octelyo
+# Roadmap — Octelyo
 
-> Les jalons M2 à M12 sont prévisionnels et pourront être ajustés selon les résultats techniques.
+> Milestones and future plans are directional and may evolve based on technical qualification results. No fixed delivery dates are promised.
 
-| Jalon | Intitulé | Version cible | Statut |
-|---|---|---|---|
-| **M1** | Fondations et moteur commun | `0.1.0 Alpha` | Validé (`f5775ed`) |
-| **M2** | Interface graphique et identité visuelle (logo définitif) | `0.2.0 Alpha` | Validé (`434a819`) |
-| **M3** | Collecte continue, historique persistant et statistiques réelles | `0.3.0 Alpha` | Validé (consolidé en M4) |
-| **M4** | Surveillance par application (consolidation ABI, PID, agrégation, persistance) | `0.4.0 Alpha` | Consolidé (qualification ETW élevée à exécuter) |
-| **M5** | Budgets, notifications et widget | `0.5.0 Alpha` | Validé (consolidé en M6) |
-| **M6** | Paramètres, données, sauvegardes et internationalisation (15 langues) | `0.6.0 Alpha` | Implémenté et qualifié x64 (CI ARM64 à confirmer) |
-| **M7** | Consolidation, intégration OctetLedger v0.13.0, optimisation et distribution Windows | `0.9.0-beta.1` | Implémenté et qualifié x64 (bêta privée, non publiée) |
-| **M8** | Qualification finale Windows (endurance, OctetLedger v0.14.0, ARM64 CI, `1.0.0-rc.3`) | `1.0.0` | En cours (Phase C terminée, prêt pour décision stable) |
-| **M9** | Collecteur Linux et intégration système | Prévisionnel | Planifié |
-| **M10** | Qualification Linux et distribution | Prévisionnel | Planifié |
-| **M11** | Collecteur macOS et intégration système | Prévisionnel | Planifié |
-| **M12** | Qualification macOS et distribution | Prévisionnel | Planifié |
+## Current & Completed Stages
 
-## Objectifs de distribution prévus à terme
+| Stage | Scope | Version | Status |
+| --- | --- | --- | --- |
+| **Foundation** | Modular .NET 10 / Avalonia 12 solution, shared `OctetLedger.Core` engine, VPN audit, 15-language framework | `0.1.0-alpha` | Completed (`f5775ed`) |
+| **Visual Identity & UI Shell** | Official vector logo (Premium/Minimal), design system, 3 themes, 4 WCAG AA palettes, native chart controls, isolated demo mode | `0.2.0-alpha` | Completed (`434a819`) |
+| **Continuous Collection & Stats** | Standalone background collector, ACL-hardened local IPC, persistent SQLite history, 10 periods, CSV/JSON exports, safe OctetLedger import | `0.3.0-alpha` | Completed |
+| **Per-Application Monitoring** | Optional Windows ETW collector (TCP/UDP, IPv4/IPv6, driverless), VPN tunnel separation, isolated `octelyo-apps.db` | `0.4.0-alpha` | Implemented (elevated ETW qualification pending) |
+| **Budgets, Notifications & Widget** | Multi-instance budgets, conservative forecasts, native Windows notifications, independent compact/graph widget | `0.5.0-alpha` | Completed |
+| **Backups & Full Localization** | WAL-safe ZIP backups, verified restore with recovery journal, retention controls, anonymized diagnostics, all 15 complete languages | `0.6.0-alpha` | Completed |
+| **Consolidation & Packaging** | `OctetLedger.Core v0.13.0`, hardened backups/notifications, lightweight software-rendered widget, collector autostart, MSI/ZIP packaging | `0.9.0-beta.1` | Completed |
+| **Windows 1.0.0 Qualification** | `OctetLedger.Core v0.14.0` (schema v7 RLE compaction), startup speedup, IPC stall fix, endurance qualification, native ARM64 CI | `1.0.0-rc.3` | **In progress** |
 
-- **Windows** : MSI, ZIP, WinGet, et étude du Microsoft Store.
-- **Linux** : DEB, RPM, AppImage, TAR.GZ, et étude de Flatpak.
-- **macOS** : DMG, ZIP, et étude de Homebrew Cask.
+## Planned Next Steps
 
-## Objectifs préliminaires de performance (à mesurer dès M3/M7)
+- **Windows 1.0.0 Stable** — Complete final endurance and native ARM64 qualification, then publish official x64 & ARM64 MSI/ZIP releases with SHA-256 checksums and enable downloads on [octelyo.pages.dev](https://octelyo.pages.dev/en/download).
+- **Linux Support (x64 & ARM64)** — Native Linux collector integration, system tray/notifications, desktop packaging, and hardware qualification.
+- **macOS Support (Apple Silicon & Intel)** — Native macOS collector integration, packaging (`DMG` / `ZIP`), and hardware qualification.
+- **Continuous Improvements** — Accessibility refinements, elevated Windows ETW qualification, clearer per-app onboarding guidance, and native-speaker localization reviews.
 
-Ces valeurs sont des **cibles** et non des résultats acquis :
+## Long-Term Distribution Targets
 
-- Collecteur seul : ~20 Mo RAM (max souhaité 40 Mo), CPU moyen ~0,1 % (max souhaité 0,5 %).
-- Interface graphique ouverte : ~100 Mo RAM (max souhaité 180 Mo).
-- Démarrage de l'interface : cible 1 s (max souhaité 2 s).
+- **Windows:** Per-user MSI, portable ZIP, WinGet (`RomanCuisset.Octelyo`), and optional Microsoft Store / MSIX evaluation post-1.0.0.
+- **Linux:** Formats to be confirmed during native qualification (`DEB`, `RPM`, `AppImage`, `TAR.GZ`, Flatpak evaluation).
+- **macOS:** `DMG`, `ZIP`, and Homebrew Cask evaluation.
 
-## Backlog d'améliorations UI et ergonomiques (post-M4 Alpha)
+## Preliminary Resource Targets
 
-Points identifiés lors de la revue des captures d'écran `0.4.0-alpha` (aucune refonte graphique engagée en M4) :
+These figures are **design targets**, not guaranteed benchmarks across every machine:
 
-- Descriptions tronquées dans les cartes de synthèse et sous-titres.
-- Colonnes redimensionnables dans les tableaux Statistiques et Applications.
-- Traduction complète des catégories applicatives (`Browser`, `Dev`, `System`, `Other`, `Media`, `Comms`, `Sync`).
-- Traduction des états réseau (`Up` / `Down`).
-- Contraste accru du champ de recherche dans Applications.
-- Procédure guidée et compréhensible d'activation des privilèges ETW (`Performance Log Users` / mode Administrateur).
-- Clarification du graphique circulaire de la fiche application afin de distinguer explicitement la répartition **réception / envoi** de la **part de l'application dans le trafic total attribué**.
-
-## Backlog M7 (préparation `0.9.0-beta`)
-
-- Installateurs MSI et ZIP Windows.
-- Préparation WinGet.
-- Démarrage automatique avec la session.
-- Vérification et installation des mises à jour avec consentement explicite.
-- Désinstallation standard et complète.
-- Optimisation mémoire du widget (référence M5 : 113,21 Mo vs objectif ≤ 80 Mo) et de l'interface principale (157,93 Mo).
-- Mesures CPU stabilisées et profilage Avalonia, Skia et polices.
-- Accessibilité approfondie.
-- Qualification réelle des notifications (session interactive prolongée).
-- Vérifications ETW élevées, VPN actif et pertes sous charge (si non réalisables sans modification non autorisée de l'environnement).
-
-## Obligations M8 (`1.0.0`)
-
-- Qualification finale native Windows x64 et ARM64 (CI validée).
-- Collecte continue prolongée de 72 heures (104,95 h validées sur v0.13.0 ; validation complémentaire ciblée recommandée après migration v0.14.0).
-- Intégration d'OctetLedger v0.14.0 (`cdb8038`, schéma SQLite v7) effectuée dans `1.0.0-rc.3`.
+- **Collector alone:** ~20 MiB RAM target (40 MiB upper goal), ~0.1% average CPU (0.5% upper goal).
+- **Desktop UI open:** ~100 MiB RAM target (180 MiB upper goal).
+- **UI startup:** ~1 s target (2 s upper goal).

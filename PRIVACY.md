@@ -1,30 +1,34 @@
-# Politique de confidentialité — Octelyo
+# Privacy Policy — Octelyo
 
-**Octelyo** est conçu pour fonctionner **entièrement en local**, sans collecte externe ni service cloud.
+**Octelyo** is designed to operate **100% locally**, with no external data collection, no account, and no cloud dependency.
 
-## Données collectées localement
+## Data Collected Locally
 
-- **Compteurs réseau** (via `OctetLedger.Core`) : identifiant d'interface, nom, description pilote, type, horodatage UTC, octets reçus et envoyés (deltas).
-- **Surveillance par application (optionnelle, désactivée par défaut)** : identité stable hachée, nom affiché, nom d'exécutable (et chemin local pour l'extraction locale d'icône sans appel réseau), éditeur local, catégorie, direction, protocole (TCP/UDP) et volumes d'octets agrégés à la minute. Aucun argument de ligne de commande, aucune URL, aucun domaine DNS, aucune adresse IP distante (contrôle loopback éphémère en mémoire uniquement) et aucun contenu de paquet ne sont conservés.
-- **Paramètres** : langue, format régional, thème, palette d'accentuation et préférences d'affichage stockés localement dans `settings.json`.
+- **Network interface counters** (via `OctetLedger.Core`): adapter ID, name, driver description, interface type, UTC timestamp, and bytes received/sent (counter deltas).
+- **Per-application monitoring *(optional, disabled by default)***: hashed stable process identity, display name, executable name (plus local path solely to extract the app icon without network calls), local publisher, category, direction, protocol (`TCP`/`UDP`), and per-minute aggregated byte totals. No command-line arguments, URLs, DNS queries, remote IP addresses (loopback checks run ephemerally in memory only), or packet payloads are ever stored.
+- **Preferences**: language, regional format, theme, accent palette, units, budgets, retention rules, and display preferences stored locally in `settings.json`.
 
-## Absence de transmission externe
+## No Transmission of Personal Data
 
-- Aucune télémétrie.
-- Aucune publicité.
-- Aucun compte ni inscription.
-- Aucun abonnement.
-- Aucune dépendance à un service cloud.
-- **Vérification facultative des mises à jour** : lorsqu'elle sera activée dans les builds publics (M8), elle constituera une connexion réseau HTTPS distincte et désactivable, sans transmission de l'historique utilisateur. Dans les builds privés `0.9.0-beta.1`, elle demeure explicitement inactive.
+- No telemetry or analytics.
+- No advertisements.
+- No user accounts or sign-up.
+- No subscriptions.
+- No cloud service dependency.
+- **Optional update checks (separate from collected data):** When enabled in future public builds, update checking will perform a distinct, opt-in HTTPS request to GitHub without sending any usage history. In current `1.0.0-rc.3` builds, update checks remain explicitly disabled.
 
-## Emplacement des données
+## Where Data Is Stored
 
-- **Windows** : `%LOCALAPPDATA%\Octelyo`
-- **Linux** : `$XDG_DATA_HOME/Octelyo` (repli `~/.local/share/Octelyo`)
-- **macOS** : `~/Library/Application Support/Octelyo`
+- **Windows:** `%LOCALAPPDATA%\Octelyo`
+- **Linux:** `$XDG_DATA_HOME/Octelyo` (fallback: `~/.local/share/Octelyo`)
+- **macOS:** `~/Library/Application Support/Octelyo`
 
-Octelyo n'ouvre ni ne modifie jamais automatiquement `%LOCALAPPDATA%\OctetLedger\octetledger.db`. Un import optionnel n'est exécuté que sur une copie/fixture explicitement sélectionnée par l'utilisateur, ouverte en lecture seule.
+Octelyo never automatically opens or modifies `%LOCALAPPDATA%\OctetLedger\octetledger.db`. Optional history import reads only a user-selected copy/fixture in read-only mode.
 
-## Consentement
+## Consent & Data Control
 
-Aucune collecte continue ne démarre avant confirmation explicite de l'utilisateur. Désactiver la collecte arrête le collecteur tout en conservant les données historiques déjà enregistrées.
+No continuous collection begins before explicit user confirmation during onboarding. Disabling collection stops the background collector while preserving existing history. You can export, back up, restore, or selectively delete any stored data at any time from **Settings → Data**.
+
+## Contact
+
+For privacy questions, contact `rcuisset69@gmail.com` or visit the [official privacy page](https://octelyo.pages.dev/en/privacy).
