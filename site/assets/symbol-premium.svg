@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Octelyo symbol (premium)">
+  <title>Octelyo</title>
+  <defs>
+        <linearGradient id="op-tealArc" x1="28" y1="175" x2="210" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#089B8B"/>
+      <stop offset="50%" stop-color="#20E0C2"/>
+      <stop offset="100%" stop-color="#14B8A6"/>
+    </linearGradient>
+    <linearGradient id="op-indigoArc" x1="60" y1="210" x2="222" y2="65" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1F88C8"/>
+      <stop offset="55%" stop-color="#545CE6"/>
+      <stop offset="100%" stop-color="#9AA3FF"/>
+    </linearGradient>
+    <linearGradient id="op-bar" x1="0" y1="60" x2="0" y2="168" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#20E0C2"/>
+      <stop offset="52%" stop-color="#14B8A6"/>
+      <stop offset="100%" stop-color="#089B8B"/>
+    </linearGradient>
+    <linearGradient id="op-wave" x1="32" y1="175" x2="208" y2="138" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1F88C8"/>
+      <stop offset="50%" stop-color="#545CE6"/>
+      <stop offset="100%" stop-color="#9AA3FF"/>
+    </linearGradient>
+
+    <mask id="op-notch" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">
+      <rect x="0" y="0" width="256" height="256" fill="#FFFFFF"/>
+      <path d="M33 173.5C43 159 59 155 75 160C92 165.5 108 163 128 151.5C149 139 173 131 192 139.5C200 143 206 148.5 209 155C210 157.5 207.5 159.8 204.5 158C197 153.5 189 150.5 179 151.5C161 153.5 146 166.5 128 175.5C106 186.5 87 182.5 72 175C57 167.5 45 168.5 35.5 176.5C33.2 178.2 31.5 176.2 33 173.5Z" fill="#000000" stroke="#000000" stroke-width="14.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="208" cy="155" r="12" fill="#000000"/>
+    </mask>
+  </defs>
+  <g mask="url(#op-notch)">
+    <path d="M 45.31 168.33 A 92.00 92.00 0 0 1 179.45 51.73" fill="none" stroke="url(#op-tealArc)" stroke-width="28" stroke-linecap="round"/>
+    <path d="M 210.69 87.67 A 92.00 92.00 0 0 1 56.50 185.90" fill="none" stroke="url(#op-indigoArc)" stroke-width="28" stroke-linecap="round"/>
+    <path d="M76 166L76 120.5Q76 114 82.5 114L95.5 114Q102 114 102 120.5L102 166L76 166Z" fill="url(#op-bar)"/>
+    <path d="M111 166L111 97.5Q111 91 117.5 91L130.5 91Q137 91 137 97.5L137 166L111 166Z" fill="url(#op-bar)"/>
+    <path d="M146 152L146 74.5Q146 68 152.5 68L165.5 68Q172 68 172 74.5L172 152L146 152Z" fill="url(#op-bar)"/>
+  </g>
+  <path d="M33 173.5C43 159 59 155 75 160C92 165.5 108 163 128 151.5C149 139 173 131 192 139.5C200 143 206 148.5 209 155C210 157.5 207.5 159.8 204.5 158C197 153.5 189 150.5 179 151.5C161 153.5 146 166.5 128 175.5C106 186.5 87 182.5 72 175C57 167.5 45 168.5 35.5 176.5C33.2 178.2 31.5 176.2 33 173.5Z" fill="url(#op-wave)"/>
+
+</svg>

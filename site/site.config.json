@@ -1,0 +1,82 @@
+{
+  "productName": "Octelyo",
+  "wordmark": "octelyo",
+  "version": "1.0.0-rc.3",
+  "stableVersion": "1.0.0",
+  "publicationState": "qualifying",
+  "stablePublished": false,
+  "downloadsEnabled": false,
+  "publishedDate": null,
+  "rcDate": "2026-12-30",
+  "productionOrigin": "https://octelyo.pages.dev",
+  "githubRepo": "https://github.com/Roman-Cuisset/Octelyo",
+  "githubPublic": false,
+  "license": "GPL-3.0",
+  "licenseUrl": "https://www.gnu.org/licenses/gpl-3.0.html",
+  "engine": {
+    "name": "OctetLedger.Core",
+    "version": "0.14.0",
+    "commit": "cdb803818c984640f0724449afc852d52142a2de",
+    "schemaVersion": 7,
+    "license": "MIT",
+    "repo": "https://github.com/Roman-Cuisset/octet-ledger"
+  },
+  "ecosystem": {
+    "miccamwatchSite": "https://miccamwatch.pages.dev",
+    "miccamwatchRepo": "https://github.com/Roman-Cuisset/miccamwatch",
+    "octetLedgerRepo": "https://github.com/Roman-Cuisset/octet-ledger",
+    "developerName": "Roman Cuisset",
+    "developerSite": "https://roman-cuisset.pages.dev",
+    "developerGithub": "https://github.com/Roman-Cuisset"
+  },
+  "contact": {
+    "email": "rcuisset69@gmail.com"
+  },
+  "copyright": "2026–2027 Roman Cuisset",
+  "privacyLastUpdated": "2026-12-31",
+  "downloadBaseUrl": "https://github.com/Roman-Cuisset/Octelyo/releases/download",
+  "platforms": {
+    "windows": {
+      "status": "qualifying",
+      "osRequirement": "Windows 10 / 11",
+      "wingetId": "RomanCuisset.Octelyo",
+      "wingetVersion": null,
+      "packages": [
+        { "id": "win-x64-msi", "arch": "x64", "format": "MSI", "recommended": true, "filename": "Octelyo-{version}-win-x64.msi", "sizeBytes": null, "sha256": null },
+        { "id": "win-x64-zip", "arch": "x64", "format": "ZIP", "recommended": false, "filename": "Octelyo-{version}-win-x64.zip", "sizeBytes": null, "sha256": null },
+        { "id": "win-arm64-msi", "arch": "ARM64", "format": "MSI", "recommended": true, "filename": "Octelyo-{version}-win-arm64.msi", "sizeBytes": null, "sha256": null },
+        { "id": "win-arm64-zip", "arch": "ARM64", "format": "ZIP", "recommended": false, "filename": "Octelyo-{version}-win-arm64.zip", "sizeBytes": null, "sha256": null }
+      ]
+    },
+    "linux": {
+      "status": "planned",
+      "osRequirement": "M9–M10",
+      "packages": [
+        { "id": "linux-x64", "arch": "x64", "format": "TBD", "recommended": false, "filename": null, "sizeBytes": null, "sha256": null },
+        { "id": "linux-arm64", "arch": "ARM64", "format": "TBD", "recommended": false, "filename": null, "sizeBytes": null, "sha256": null }
+      ]
+    },
+    "macos": {
+      "status": "planned",
+      "osRequirement": "M11–M12",
+      "packages": [
+        { "id": "macos-arm64-dmg", "arch": "Apple Silicon", "format": "DMG", "recommended": false, "filename": null, "sizeBytes": null, "sha256": null },
+        { "id": "macos-arm64-zip", "arch": "Apple Silicon", "format": "ZIP", "recommended": false, "filename": null, "sizeBytes": null, "sha256": null },
+        { "id": "macos-x64-dmg", "arch": "Intel", "format": "DMG", "recommended": false, "filename": null, "sizeBytes": null, "sha256": null },
+        { "id": "macos-x64-zip", "arch": "Intel", "format": "ZIP", "recommended": false, "filename": null, "sizeBytes": null }
+      ]
+    }
+  },
+  "releases": [
+    { "version": "1.0.0-rc.3", "date": "2026-12-30", "channel": "rc", "key": "rc3" },
+    { "version": "1.0.0-rc.2", "date": "2026-12-29", "channel": "rc", "key": "rc2" },
+    { "version": "1.0.0-rc.1", "date": "2026-12-24", "channel": "rc", "key": "rc1" },
+    { "version": "0.9.0-beta.1", "date": "2026-12-24", "channel": "beta", "key": "beta1" },
+    { "version": "0.6.0-alpha", "date": "2026-12-24", "channel": "alpha", "key": "alpha6" },
+    { "version": "0.5.0-alpha", "date": "2026-12-24", "channel": "alpha", "key": "alpha5" },
+    { "version": "0.4.0-alpha", "date": "2026-12-24", "channel": "alpha", "key": "alpha4" },
+    { "version": "0.3.0-alpha", "date": "2026-12-24", "channel": "alpha", "key": "alpha3" },
+    { "version": "0.2.0-alpha", "date": "2026-12-24", "channel": "alpha", "key": "alpha2" },
+    { "version": "0.1.0-alpha", "date": "2026-12-24", "channel": "alpha", "key": "alpha1" }
+  ]
+}

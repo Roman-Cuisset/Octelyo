@@ -1,0 +1,67 @@
+{
+  "screen-home-dark.webp": {
+    "w": 1200,
+    "h": 760,
+    "bytes": 74498
+  },
+  "screen-home-light.webp": {
+    "w": 1200,
+    "h": 760,
+    "bytes": 73908
+  },
+  "screen-statistics-dark.webp": {
+    "w": 1200,
+    "h": 760,
+    "bytes": 52192
+  },
+  "screen-applications-dark.webp": {
+    "w": 1200,
+    "h": 863,
+    "bytes": 81502
+  },
+  "screen-budgets-dark.webp": {
+    "w": 1200,
+    "h": 863,
+    "bytes": 81076
+  },
+  "screen-budgets-light.webp": {
+    "w": 1200,
+    "h": 863,
+    "bytes": 77578
+  },
+  "screen-widget-graph-dark.webp": {
+    "w": 296,
+    "h": 160,
+    "bytes": 6542
+  },
+  "screen-widget-graph-light.webp": {
+    "w": 296,
+    "h": 160,
+    "bytes": 6510
+  },
+  "screen-widget-compact-dark.webp": {
+    "w": 256,
+    "h": 74,
+    "bytes": 3732
+  },
+  "screen-widget-compact-light.webp": {
+    "w": 256,
+    "h": 74,
+    "bytes": 3860
+  },
+  "screen-settings-appearance-dark.webp": {
+    "w": 1200,
+    "h": 760,
+    "bytes": 48110
+  },
+  "screen-settings-general-dark.webp": {
+    "w": 1200,
+    "h": 863,
+    "bytes": 64112
+  },
+  "screen-settings-about-dark.webp": {
+    "w": 1200,
+    "h": 863,
+    "bytes": 49036
+  }
+}

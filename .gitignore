@@ -33,3 +33,8 @@ settings.local.json
 
 # Generated qualification captures (keep only curated docs/screenshots if explicitly added)
 artifacts/qualification/
+
+# Static website build output
+site-dist/
+.octelyo-site-stage-*
+.octelyo-site-prev-*

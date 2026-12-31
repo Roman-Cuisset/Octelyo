@@ -1,0 +1,395 @@
+{
+  "nav": {
+    "home": "Home",
+    "features": "Functies",
+    "download": "Downloaden",
+    "docs": "Documentatie",
+    "privacy": "Privacy",
+    "releases": "Versies",
+    "about": "Over Octelyo"
+  },
+  "a11y": {
+    "skip": "Naar hoofdinhoud",
+    "mainNav": "Hoofdnavigatie",
+    "langNav": "Taal kiezen"
+  },
+  "theme": {
+    "system": "Systeemthema",
+    "light": "Licht thema",
+    "dark": "Donker thema"
+  },
+  "status": {
+    "stable": "Stabiel",
+    "qualifying": "Eindkwalificatie",
+    "rc": "Releasekandidaat",
+    "available": "Beschikbaar",
+    "preparing": "In voorbereiding",
+    "comingSoon": "Binnenkort",
+    "privateRepo": "Repository in voorbereiding"
+  },
+  "cta": {
+    "download": "Octelyo downloaden",
+    "viewDownloads": "Downloads bekijken",
+    "exploreFeatures": "Functies bekijken",
+    "seeAll": "Alles bekijken"
+  },
+  "footer": {
+    "tagline": "Lokale monitor voor netwerkverbruik. Vrije opensourcesoftware onder GPL-3.0, zonder account of telemetrie.",
+    "ecosystem": "Ecosysteem",
+    "contact": "Contact"
+  },
+  "home": {
+    "metaTitle": "Volg je netwerkverbruik, 100% lokaal",
+    "heroA": "Jouw netwerk.",
+    "heroB": "Jouw gegevens.",
+    "lead": "Volg je internetverbruik, live snelheden en gedetailleerde geschiedenis in een heldere, lichte en volledig lokale app — zonder account, abonnement of telemetrie.",
+    "metaPlatforms": "Windows (eindkwalificatie) · Linux & macOS in voorbereiding",
+    "metaLicense": "Gratis en open source (GPL-3.0)",
+    "heroCaption": "Octelyo v1.0.0-rc.3 op Windows in demomodus. Past zich automatisch aan het lichte of donkere thema aan.",
+    "whyTitle": "Waarom kiezen voor Octelyo?",
+    "benefits": [
+      ["Realtime en geschiedenis", "Volg download- en uploadsnelheden en totaalverbruik over flexibele periodes."],
+      ["Geen dubbele VPN-telling", "Slimme scheiding tussen fysieke, virtuele en VPN-adapters voor juiste totalen."],
+      ["100% lokaal en privé", "Geen account, advertenties, cloud of telemetrie. Alles blijft op je apparaat."],
+      ["Licht en discreet", "Zelfstandige achtergrondverzamelaar zonder kerneldriver of open poorten."]
+    ],
+    "keyFeatures": [
+      ["Live dashboard", "Actuele snelheden, dag- en maandverbruik en de verdeling download/upload."],
+      ["Interactieve statistieken", "10 periodes, zoombare vlak-, lijn- of staafgrafieken en CSV/JSON-export."],
+      ["Applicaties (Windows)", "Optionele meting per app via native Windows ETW zonder kerneldriver."],
+      ["Budgetten en meldingen", "Dagelijkse, wekelijkse of maandelijkse limieten met native drempelmeldingen."],
+      ["Bureaubladwidget", "Onafhankelijke mini-monitor in compacte of grafische modus, standaard uit."],
+      ["Volledige privacy", "Geïsoleerde SQLite-databases, WAL-veilige ZIP-back-ups en selectief wissen."]
+    ],
+    "galleryTitle": "Bekijk de app",
+    "platformsTitle": "Platformen",
+    "privacyTitle": "Je gegevens verlaten nooit je computer",
+    "privacyText": "Octelyo leest alleen de netwerktellers van het systeem en bewaart alles in geïsoleerde lokale SQLite-databases. Pakketinhoud, URL's of geschiedenis worden nooit verzonden.",
+    "factOpen": "Open source",
+    "factNoTelemetry": "Geen advertenties · Geen account · Geen telemetrie",
+    "factEngine": "Gedeelde, controleerbare netwerkengine (schema v7)",
+    "ctaTitle": "Klaar om je netwerkverbruik te volgen?",
+    "ctaLead": "Windows 10/11 in eindkwalificatie richting versie 1.0.0. Gratis, open en zonder cloud."
+  },
+  "gallery": [
+    ["Start · Donker", "Hoofddashboard met snelheden, daggrafiek en verdeling."],
+    ["Start · Licht", "Dezelfde helderheid en WCAG AA-contrast in het lichte thema."],
+    ["Statistieken", "Meervoudige periodeanalyse met interfacefilters, grafiektypes en export."],
+    ["Applicaties", "Verdeling per app (demogegevens) met aparte VPN-tunneltelling."],
+    ["Budgetten", "Instelbare limieten met statusbadges, drempels en automatische vernieuwing."],
+    ["Widget", "Onafhankelijke widget in grafiek- en compactmodus, licht en donker."],
+    ["Instellingen", "15 offline talen, IEC/SI-eenheden, meldingen en optionele autostart."]
+  ],
+  "features": {
+    "lead": "Een moderne, precieze en toegankelijke interface ondersteund door een stille verzamelaar en OctetLedger.Core.",
+    "items": [
+      {
+        "title": "Dashboard",
+        "desc": "Bekijk direct verbindingsstatus, actuele download-/uploadsnelheden en dag- en maandverbruik.",
+        "bullets": [
+          "Snelheden met monotone klok, slaapstand- en tellerresetdetectie.",
+          "Daggrafiek onderbreekt lijnen eerlijk bij ontbrekende meetpunten.",
+          "Snel overzicht van actieve budgetten en grootste verbruikers."
+        ]
+      },
+      {
+        "title": "Interactieve statistieken",
+        "desc": "Analyseer je verbruik over de tijd via één consistente gegevensbron.",
+        "bullets": [
+          "10 vaste periodes en eigen datumbereik met adaptieve granulariteit.",
+          "Vlak-, lijn- en staafgrafieken met scrollzoom en tooltips.",
+          "Formuleveilige UTF-8 CSV- en geversioneerde JSON-export."
+        ]
+      },
+      {
+        "title": "Meting per applicatie",
+        "desc": "Ontdek dataintensieve programma's via native Windows ETW zonder kerneldrivers van derden.",
+        "bullets": [
+          "Optioneel en standaard uit; vereist Administrator of Performance Log Users.",
+          "Aparte weergave voor VPN-tunnelprocessen en onbekende pakketten.",
+          "Geen opslag van URL's, DNS-aanvragen, externe IP's of pakketinhoud."
+        ]
+      },
+      {
+        "title": "Budgetten en meldingen",
+        "desc": "Houd vaste of mobiele datalimieten bij met strikt informatieve budgetten.",
+        "bullets": [
+          "Dagelijkse, wekelijkse of maandelijkse limieten globaal of per adapter.",
+          "Eigen drempels (standaard 50 / 80 / 100%) en voorzichtige prognoses.",
+          "Native meldingen ook wanneer het hoofdvenster gesloten is."
+        ]
+      },
+      {
+        "title": "Bureaubladwidget",
+        "desc": "Houd live snelheden altijd zichtbaar met een lichte zwevende widget.",
+        "bullets": [
+          "Direct wisselen tussen compacte en grafische modus in elk thema.",
+          "Multi-monitor positiegeheugen en optie altijd op de voorgrond.",
+          "Gebruikt dezelfde verzamelaar zonder tweede meetengine."
+        ]
+      },
+      {
+        "title": "Instellingen en aanpassing",
+        "desc": "Pas Octelyo aan je voorkeuren aan zonder helderheid te verliezen.",
+        "bullets": [
+          "3 thema's (Systeem, Licht, Donker), 4 paletten en inklapbare zijbalk.",
+          "15 volledige offline talen, regionale notaties en IEC/SI- of bit/s-eenheden.",
+          "Optionele autostart alleen voor de verzamelaar zonder adminrechten."
+        ]
+      },
+      {
+        "title": "Privacy en lokale opslag",
+        "desc": "Je gegevens blijven uitsluitend op je computer en volledig onder controle.",
+        "bullets": [
+          "Geïsoleerde SQLite-databases (octelyo.db, octelyo-apps.db, octelyo-budgets.db).",
+          "WAL-veilige ZIP-back-ups met SHA-256 en gecontroleerd herstel.",
+          "Selectief verwijderen, bewaarbeleid en geanonimiseerde diagnostiek."
+        ]
+      }
+    ],
+    "highlightsTitle": "Gebouwd voor dagelijks gebruik",
+    "highlights": [
+      ["Discrete verzamelaar", "Draait door na sluiten van het venster zonder TCP/UDP-poorten."],
+      ["Slim netwerkbeheer", "Automatische uitsluiting van VPN/virtuele adapters of handmatige keuze."],
+      ["Back-up en herstel", "Consistente ZIP-archieven met controle, veiligheidsback-up en rotatie."],
+      ["Meertalig", "15 complete Unicode-NFC-talen met Engels als terugvaltaal."],
+      ["Laag verbruik", "Software-gerenderde widget, SQLite buiten UI-thread en RLE-opslag."],
+      ["Vrij en auditeerbaar", "Octelyo onder GPL-3.0, engine OctetLedger.Core onder MIT."]
+    ]
+  },
+  "download": {
+    "lead": "Stabiele Windows 1.0.0 is in eindkwalificatie. Publieke downloads zijn nog niet geactiveerd.",
+    "qualifyingTitle": "Eindkwalificatie actief (1.0.0-rc.3)",
+    "qualifyingText": "Officiële Windows MSI-installers en ZIP-archieven worden automatisch ingeschakeld zodra Octelyo 1.0.0 uitkomt. Geen nep-links.",
+    "winSummary": "x64 en ARM64 · MSI-installers en draagbare ZIP-archieven.",
+    "linuxSummary": "x64 en ARM64 · distributieformaten worden bij kwalificatie bevestigd.",
+    "macosSummary": "Apple Silicon en Intel · DMG en ZIP gepland voor macOS-kwalificatie.",
+    "winSetup": "Op Windows 10/11 kies je tussen de per-gebruiker MSI-installer (aanbevolen) of het draagbare ZIP-archief.",
+    "linuxSetup": "Linux-ondersteuning (x64 en ARM64) staat gepland na Windows stabiel. Formaten worden bij native kwalificatie bevestigd.",
+    "macosSetup": "macOS-ondersteuning (Apple Silicon en Intel) staat gepland na Linux. DMG en ZIP worden dan bevestigd.",
+    "sizePending": "Grootte en checksum bij release",
+    "formatTbd": "Formaat volgt",
+    "recommended": "Aanbevolen",
+    "installGuide": "Installatiegids",
+    "integrityTitle": "Integriteit en systeemmeldingen",
+    "integrityText": "Elk gepubliceerd pakket krijgt de exacte bestandsgrootte en SHA-256-checksum.",
+    "smartscreenText": "Zonder betaald Authenticode-certificaat kan Windows SmartScreen waarschuwen bij de eerste start. Laat systeembeveiliging altijd actief."
+  },
+  "privacy": {
+    "kicker": "Privacy vanaf het ontwerp",
+    "lead": "Octelyo draait 100% lokaal. Geen account, advertenties, telemetrie of cloud.",
+    "updated": "Laatst bijgewerkt",
+    "sections": [
+      {
+        "title": "Lokaal opgeslagen gegevens",
+        "items": [
+          "Netwerktellers per interface (ID, naam, type, UTC-tijdstip, ontvangen/verzonden bytes).",
+          "Bij handmatig ingeschakelde appmeting: gehashte ID, naam, exe-naam, TCP/UDP en minuuttotalen.",
+          "Lokale voorkeuren (taal, thema, eenheden, budgetten en retentie) in settings.json."
+        ]
+      },
+      {
+        "title": "Wat nooit wordt verzameld of verzonden",
+        "items": [
+          "Geen pakketinhoud, URL's, DNS-aanvragen, externe IP's of opstartargumenten.",
+          "Geen telemetrie, trackers, advertenties of accounts.",
+          "Geen automatisch delen met OctetLedger en geen achtergrond-uploads."
+        ]
+      },
+      {
+        "title": "Exporteren, back-up en verwijderen",
+        "p": "Exporteer statistieken, appverkeer en budgetten als CSV of JSON, maak een volledige ZIP-back-up of verwijder selectief via Instellingen → Gegevens."
+      },
+      {
+        "title": "Privacy van de website",
+        "p": "Deze statische site laadt geen externe scripts, advertentiecookies of analytics. Alleen taal en thema worden lokaal opgeslagen."
+      }
+    ],
+    "pathsTitle": "Gegevenslocatie op je computer"
+  },
+  "releases": {
+    "lead": "Volledige versiegeschiedenis van Octelyo vanuit één centrale bron.",
+    "entries": {
+      "rc3": ["OctetLedger.Core v0.14.0 (schema v7) en snelle start", "Transactionele migratie v6→v7 met RLE-compressie (-93% na VACUUM), IPC-startfix en eerlijke tooltips."],
+      "rc2": ["Grote versnelling bij opstarten", "Lazy loading van schermen, SQLite buiten UI-thread, adaptieve polling en ReadyToRun."],
+      "rc1": ["Eerste releasekandidaat 1.0.0", "15 talen geharmoniseerd, consistente multi-DB-back-ups en start duurtesten."],
+      "beta1": ["Consolidatie, Windows MSI/ZIP en lichte widget", "OctetLedger.Core v0.13.0, geharde back-ups, exacte budgetten en autostart verzamelaar."],
+      "alpha6": ["Draagbare back-ups en 15 volledige talen", "WAL-veilige ZIP-archieven, veilig herstel met journaal en 508 sleutels in 15 talen."],
+      "alpha5": ["Budgetten, meldingen en widget", "Dagelijkse/wekelijkse/maandelijkse budgetten, voorzichtige prognoses en aparte widget."],
+      "alpha4": ["App-monitoring (Windows ETW)", "Driverloze TCP/UDP-meting, VPN-scheiding en geïsoleerde database octelyo-apps.db."],
+      "alpha3": ["Zelfstandige verzamelaar en statistieken", "ACL-beveiligde Named Pipe IPC, monotone snelheden, 10 periodes, CSV/JSON en import."],
+      "alpha2": ["Officiële huisstijl en Design System", "Vectorlogo (Premium/Minimal), 3 thema's, 4 WCAG AA-paletten en geïsoleerde demomodus."],
+      "alpha1": ["Modulaire basis en gedeelde engine", ".NET 10 / Avalonia 12, submodule OctetLedger.Core, VPN-audit en 15-talenbasis."]
+    }
+  },
+  "about": {
+    "lead": "Octelyo is vrije software voor duidelijk, eerlijk en privacyvriendelijk netwerkinzicht.",
+    "philosophyTitle": "Projectfilosofie",
+    "philosophyText": "Te veel netwerktools eisen accounts, abonnementen, invasieve drivers of ondoorzichtige telemetrie. Octelyo kiest voor gratis, lokaal, licht en transparant.",
+    "engineText": "Octelyo valt onder GNU GPL v3.0 en gebruikt de gedeelde engine OctetLedger.Core (MIT), zonder dubbele code of verplichte installatie van OctetLedger.",
+    "ecosystemTitle": "In hetzelfde ecosysteem",
+    "ecoMcw": "Lokale microfoon- en camerabewaking met privacyregels.",
+    "ecoEngine": "Opensource-engine (MIT) voor netwerktelling en compacte SQLite-opslag.",
+    "ecoDev": "Persoonlijke site van Roman Cuisset met vrije, lokale software.",
+    "visit": "Openen",
+    "contactTitle": "Contact en foutmeldingen",
+    "contactText": "Verwijder altijd persoonlijke gegevens voordat je vragen of bugmeldingen stuurt."
+  },
+  "docs": {
+    "kicker": "Documentatiecentrum",
+    "title": "Documentatie en ondersteuning",
+    "lead": "Praktische gidsen om Octelyo te installeren, begrijpen en onderhouden.",
+    "hubNav": "Overzicht",
+    "groups": {
+      "start": "Aan de slag",
+      "features": "Metingen begrijpen",
+      "help": "Gegevens en hulp"
+    },
+    "ui": {
+      "menuLabel": "Documentatiemenu",
+      "onThisPage": "Op deze pagina",
+      "searchLabel": "Zoek in documentatie",
+      "searchPlaceholder": "Zoeken…",
+      "searchEmpty": "Geen resultaten gevonden.",
+      "readGuide": "Lees gids",
+      "startHere": "Begin hier",
+      "previous": "Vorige",
+      "next": "Volgende",
+      "pagination": "Paginering",
+      "copy": "Kopiëren",
+      "copied": "Gekopieerd"
+    },
+    "pages": {
+      "getting-started": {
+        "nav": "Installatie & start",
+        "title": "Installatie en eerste gebruik",
+        "desc": "Installeer Octelyo netjes en stel toestemming in bij de eerste start.",
+        "sections": [
+          {
+            "id": "install",
+            "title": "Windows-installatie",
+            "p": "Versie 1.0.0 is nog niet gepubliceerd. Daarna zijn twee formaten beschikbaar voor x64 en ARM64:",
+            "items": [
+              "Per-gebruiker MSI-installer (%LOCALAPPDATA%\\Programs\\Octelyo) zonder adminrechten.",
+              "Draagbaar ZIP-archief om uit te pakken in een eigen map."
+            ]
+          },
+          {
+            "id": "first-run",
+            "title": "Eerste start en toestemming",
+            "p": "Er start geen continue meting vóór jouw expliciete bevestiging. Je kunt ook de geïsoleerde demomodus proberen."
+          }
+        ]
+      },
+      "collector-and-stats": {
+        "nav": "Verzamelaar & statistieken",
+        "title": "Werking van de verzamelaar en statistieken",
+        "desc": "Hoe octelyo-collector op de achtergrond meet en hoe je grafieken leest.",
+        "sections": [
+          {
+            "id": "collector",
+            "title": "De zelfstandige verzamelaar",
+            "p": "octelyo-collector draait los van het hoofdvenster en opent geen TCP/UDP-poorten.",
+            "items": [
+              "Veilige lokale IPC via Windows Named Pipe (alleen huidige gebruiker).",
+              "Blijft draaien na sluiten van het venster voor ononderbroken geschiedenis.",
+              "Uitschakelen stopt de verzamelaar met behoud van de geschiedenis."
+            ]
+          },
+          {
+            "id": "stats",
+            "title": "Statistieken begrijpen",
+            "p": "Grafieken breken lijnen eerlijk af bij gaten. Na lange onderbrekingen worden inhaalintervallen duidelijk in de tooltip gemeld."
+          }
+        ]
+      },
+      "vpn-interfaces": {
+        "nav": "VPN & virtuele adapters",
+        "title": "VPN en virtuele interfaces",
+        "desc": "Voorkom dubbele telling tussen fysieke kaarten en VPN-tunnels.",
+        "sections": [
+          {
+            "id": "dedup",
+            "title": "Dubbeltelling voorkomen",
+            "p": "Bij actieve VPN gaat verkeer door de tunnel en fysieke adapter. Automatische modus sluit VPN en virtuele adapters (WireGuard, Tailscale, OpenVPN, loopback, bridges) uit."
+          },
+          {
+            "id": "apps-vpn",
+            "title": "Apps en VPN",
+            "p": "Met ETW actief wordt VPN-tunnelverkeer apart getoond zodat percentages accuraat blijven."
+          }
+        ]
+      },
+      "budgets-widget": {
+        "nav": "Budgetten & widget",
+        "title": "Budgetten en bureaubladwidget",
+        "desc": "Volg dag- of maandlimieten en houd live snelheden in beeld.",
+        "sections": [
+          {
+            "id": "budgets",
+            "title": "Een budget instellen",
+            "p": "Budgetten zijn strikt informatief: Octelyo blokkeert of vertraagt je verbinding nooit.",
+            "items": [
+              "Kies dag-, week- of maandperiode in IEC (GiB) of SI (GB).",
+              "Stel waarschuwingsdrempels in (standaard 50 / 80 / 100%).",
+              "Lokale prognoses verschijnen alleen bij voldoende meetdekking."
+            ]
+          },
+          {
+            "id": "widget",
+            "title": "De widget gebruiken",
+            "p": "Standaard uit; schakel in via Instellingen → Algemeen. Wissel live tussen compact en grafiek."
+          }
+        ]
+      },
+      "backup-restore": {
+        "nav": "Back-up & verwijderen",
+        "title": "Back-up, herstel en verwijderen",
+        "desc": "Bescherm je geschiedenis, verplaats gegevens of verwijder Octelyo netjes.",
+        "sections": [
+          {
+            "id": "backup",
+            "title": "Back-up en herstel",
+            "p": "Maak onder Instellingen → Gegevens een volledige WAL-veilige ZIP-back-up.",
+            "items": [
+              "Optionele wekelijkse back-ups (bewaart de laatste 5 automatische).",
+              "Gecontroleerd herstel (formaat, grootte, SHA-256, SQLite-integriteit) met veiligheidsback-up."
+            ]
+          },
+          {
+            "id": "uninstall",
+            "title": "Schone verwijdering",
+            "p": "Gebruik Windows-instellingen → Apps om het MSI te verwijderen. Autostart wordt opgeschoond en %LOCALAPPDATA%\\Octelyo blijft behouden tenzij handmatig gewist."
+          }
+        ]
+      },
+      "faq-support": {
+        "nav": "FAQ & support",
+        "title": "Veelgestelde vragen en ondersteuning",
+        "desc": "Snelle antwoorden, bugrapporten en contactgegevens.",
+        "sections": [
+          {
+            "id": "faq",
+            "title": "Veelgestelde vragen",
+            "faq": [
+              ["Slaat Octelyo bezochte websites of berichten op?", "Nee. Alleen geaggregeerde bytevolumes en netwerktellers worden lokaal bewaard."],
+              ["Waarom meldt Applicaties onvoldoende rechten?", "Op Windows vereist ETW Administrator of Performance Log Users. Octelyo wijzigt rechten nooit automatisch."],
+              ["Blokkeert Octelyo internet bij overschrijding?", "Nee. Budgetten zijn puur informatief en voor meldingen."],
+              ["Kan ik Octelyo naast OctetLedger gebruiken?", "Ja. Beide gebruiken volledig gescheiden SQLite-databases en processen."]
+            ]
+          },
+          {
+            "id": "contact",
+            "title": "Problemen melden en contact",
+            "p": "Vermeld bij een bugmelding je versie, Windows-editie en reproductiestappen zonder persoonlijke gegevens."
+          }
+        ]
+      }
+    }
+  },
+  "notFound": {
+    "title": "Pagina niet gevonden",
+    "lead": "Dit adres bestaat niet of is verplaatst.",
+    "backHome": "Terug naar home"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "release": "1.0.0-rc.3",
+  "scope": "Curated zero-PII authentic Octelyo v1.0.0-rc.3 Avalonia desktop captures in synthetic demo mode. No usernames, real IPs, network names, or private file paths appear in any published image. Re-encoded as optimized WebP.",
+  "assets": [
+    "screen-home-dark.webp",
+    "screen-home-light.webp",
+    "screen-statistics-dark.webp",
+    "screen-applications-dark.webp",
+    "screen-budgets-dark.webp",
+    "screen-budgets-light.webp",
+    "screen-widget-graph-dark.webp",
+    "screen-widget-graph-light.webp",
+    "screen-widget-compact-dark.webp",
+    "screen-widget-compact-light.webp",
+    "screen-settings-appearance-dark.webp",
+    "screen-settings-general-dark.webp",
+    "screen-settings-about-dark.webp",
+    "share-octelyo.png"
+  ],
+  "excluded": [
+    "artifacts/m6-screenshots/05-settings-data-backups-fr.png (excluded because it displays a local Windows user path)"
+  ]
+}

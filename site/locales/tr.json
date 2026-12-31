@@ -1,0 +1,395 @@
+{
+  "nav": {
+    "home": "Ana Sayfa",
+    "features": "Özellikler",
+    "download": "İndir",
+    "docs": "Belgeler",
+    "privacy": "Gizlilik",
+    "releases": "Sürümler",
+    "about": "Hakkında"
+  },
+  "a11y": {
+    "skip": "Ana içeriğe geç",
+    "mainNav": "Ana gezinme",
+    "langNav": "Dil seç"
+  },
+  "theme": {
+    "system": "Sistem teması",
+    "light": "Açık tema",
+    "dark": "Koyu tema"
+  },
+  "status": {
+    "stable": "Kararlı",
+    "qualifying": "Son doğrulama",
+    "rc": "Sürüm adayı",
+    "available": "Kullanılabilir",
+    "preparing": "Hazırlanıyor",
+    "comingSoon": "Yakında",
+    "privateRepo": "Depo hazırlanıyor"
+  },
+  "cta": {
+    "download": "Octelyo'yu İndir",
+    "viewDownloads": "İndirmeleri gör",
+    "exploreFeatures": "Özellikleri keşfet",
+    "seeAll": "Tümünü gör"
+  },
+  "footer": {
+    "tagline": "Yerel ağ tüketim izleyicisi. GPL-3.0 lisanslı özgür yazılım, hesap ve telemetri yok.",
+    "ecosystem": "Ekosistem",
+    "contact": "İletişim"
+  },
+  "home": {
+    "metaTitle": "Ağ tüketiminizi %100 yerel olarak izleyin",
+    "heroA": "Ağınız.",
+    "heroB": "Verileriniz.",
+    "lead": "İnternet kullanımınızı, anlık indirme/yükleme hızlarını ve ayrıntılı geçmişi sade, hafif ve tamamen yerel bir uygulamada izleyin — hesap, abonelik veya telemetri yok.",
+    "metaPlatforms": "Windows (son doğrulama) · Linux ve macOS hazırlanıyor",
+    "metaLicense": "Ücretsiz ve açık kaynak (GPL-3.0)",
+    "heroCaption": "Windows'ta demo modunda Octelyo v1.0.0-rc.3. Açık veya koyu temaya otomatik uyum sağlar.",
+    "whyTitle": "Neden Octelyo?",
+    "benefits": [
+      ["Anlık ve geçmiş", "Esnek zaman aralıklarında indirme, yükleme hızlarını ve toplam kullanımı izleyin."],
+      ["VPN çift sayım önleme", "Akıllı sınıflandırma fiziksel, sanal ve VPN bağdaştırıcılarını ayırır."],
+      ["%100 yerel ve gizli", "Hesap, reklam, bulut veya telemetri yok. Verileriniz cihazınızda kalır."],
+      ["Hafif ve sessiz", "Çekirdek sürücüsü ve açık port gerektirmeyen bağımsız toplayıcı."]
+    ],
+    "keyFeatures": [
+      ["Canlı pano", "Anlık hızlar, günlük ve aylık kullanım ile indirme/yükleme dağılımı."],
+      ["Etkileşimli istatistikler", "10 dönem, yakınlaştırılabilir alan/çizgi/sütun grafikleri ve CSV/JSON dışa aktarma."],
+      ["Uygulamalar (Windows)", "Sürücüsüz yerel Windows ETW ile isteğe bağlı uygulama bazlı izleme."],
+      ["Bütçeler ve uyarılar", "Yerel eşik bildirimleriyle günlük, haftalık veya aylık sınırlar."],
+      ["Masaüstü widget'ı", "Varsayılan olarak kapalı, kompakt veya grafik modunda bağımsız mini izleyici."],
+      ["Tam gizlilik", "Yalıtılmış SQLite veritabanları, WAL uyumlu ZIP yedekleri ve seçmeli silme."]
+    ],
+    "galleryTitle": "Uygulamayı keşfedin",
+    "platformsTitle": "Platformlar",
+    "privacyTitle": "Verileriniz bilgisayarınızdan asla çıkmaz",
+    "privacyText": "Octelyo yalnızca işletim sisteminin sunduğu ağ sayaçlarını okur ve her şeyi yalıtılmış yerel SQLite veritabanlarına kaydeder. Paket içeriği, URL veya geçmiş asla iletilmez.",
+    "factOpen": "Açık kaynak",
+    "factNoTelemetry": "Reklam yok · Hesap yok · Telemetri yok",
+    "factEngine": "Paylaşılan, denetlenebilir ağ motoru (şema v7)",
+    "ctaTitle": "Ağ tüketiminizi izlemeye hazır mısınız?",
+    "ctaLead": "Windows 10/11, 1.0.0 için son doğrulama aşamasında. Ücretsiz, özgür ve bulutsuz."
+  },
+  "gallery": [
+    ["Ana Sayfa · Koyu", "Hızlar, günlük grafik ve indirme/yükleme dağılımını gösteren pano."],
+    ["Ana Sayfa · Açık", "Açık temada aynı görsel netlik ve WCAG AA kontrastı."],
+    ["İstatistikler", "Arayüz filtreleri, grafik türleri ve dışa aktarmayla çok dönemli analiz."],
+    ["Uygulamalar", "Ayrı VPN tünel muhasebesiyle uygulama dağılımı (demo verileri)."],
+    ["Bütçeler", "Durum göstergeleri, eşikler ve otomatik yenilemeyle ayarlanabilir sınırlar."],
+    ["Widget", "Açık ve koyu temada grafik ve kompakt modda bağımsız widget."],
+    ["Ayarlar", "15 çevrimdışı dil, IEC/SI birimleri, uyarılar ve isteğe bağlı otomatik başlatma."]
+  ],
+  "features": {
+    "lead": "Sessiz bir toplayıcı ve OctetLedger.Core ile güçlendirilen modern, hassas ve erişilebilir arayüz.",
+    "items": [
+      {
+        "title": "Kontrol Paneli",
+        "desc": "Bağlantı durumunu, canlı indirme/yükleme hızlarını ve günlük/aylık kullanımı anında görün.",
+        "bullets": [
+          "Uyku ve sayaç sıfırlamalarını yöneten monoton saatli hız hesabı.",
+          "Veri eksikliğinde günlük grafik çizgileri dürüstçe keser.",
+          "Etkin bütçelere ve en çok kullanan uygulamalara hızlı bakış."
+        ]
+      },
+      {
+        "title": "Etkileşimli istatistikler",
+        "desc": "Tek ve tutarlı bir istatistik kaynağından uzun vadeli kullanımı analiz edin.",
+        "bullets": [
+          "10 hazır dönem ve uyarlanabilir ayrıntıyla özel tarih aralığı.",
+          "Tekerlekle yakınlaştırmalı alan, çizgi ve sütun grafikleri.",
+          "Formül korumalı UTF-8 CSV ve sürümlü JSON dışa aktarma."
+        ]
+      },
+      {
+        "title": "Uygulama bazlı izleme",
+        "desc": "Üçüncü taraf çekirdek sürücüsü olmadan yerel Windows ETW ile en çok veri kullanan uygulamaları bulun.",
+        "bullets": [
+          "İsteğe bağlı ve varsayılan olarak kapalı; Yönetici veya Performance Log Users gerektirir.",
+          "VPN tünel trafiğini ve tanımlanamayan olayları ayrı gösterir.",
+          "URL, DNS sorgusu, uzak IP veya paket içeriği saklamaz."
+        ]
+      },
+      {
+        "title": "Bütçeler ve uyarılar",
+        "desc": "Tamamen bilgilendirici bütçelerle sabit veya mobil kotalarınızı takip edin.",
+        "bullets": [
+          "Genel veya arayüz bazlı günlük, haftalık ve aylık sınırlar.",
+          "Özel eşikler (varsayılan %50 / 80 / 100) ve temkinli yerel tahminler.",
+          "Ana pencere kapalıyken bile yerel bildirimler gönderilir."
+        ]
+      },
+      {
+        "title": "Masaüstü widget'ı",
+        "desc": "Hafif, bağımsız bir widget ile canlı hızları her an görünür tutun.",
+        "bullets": [
+          "Tüm temalarda kompakt ve grafik modları arasında anında geçiş.",
+          "Çoklu monitör konum belleği ve her zaman üstte seçeneği.",
+          "İkinci motor açmadan tek toplayıcıyı yeniden kullanır."
+        ]
+      },
+      {
+        "title": "Ayarlar ve kişiselleştirme",
+        "desc": "Netlik ve erişilebilirlikten ödün vermeden Octelyo'yu uyarlayın.",
+        "bullets": [
+          "3 tema (Sistem, Açık, Koyu), 4 palet ve daraltılabilir kenar çubuğu.",
+          "15 tam çevrimdışı dil, bölgesel biçimler ve IEC/SI veya bit/s birimleri.",
+          "Yönetici izni olmadan yalnızca toplayıcı için isteğe bağlı otomatik başlatma."
+        ]
+      },
+      {
+        "title": "Gizlilik ve yerel depolama",
+        "desc": "Verileriniz yalnızca makinenize aittir ve tamamen kontrolünüz altındadır.",
+        "bullets": [
+          "Yalıtılmış SQLite veritabanları (octelyo.db, octelyo-apps.db, octelyo-budgets.db).",
+          "SHA-256 doğrulamalı WAL uyumlu ZIP yedekleme ve güvenli geri yükleme.",
+          "Seçmeli silme, saklama süresi ve anonimleştirilmiş yerel tanılama."
+        ]
+      }
+    ],
+    "highlightsTitle": "Günlük güvenilirlik için tasarlandı",
+    "highlights": [
+      ["Sessiz toplayıcı", "Pencere kapandıktan sonra da çalışır; TCP/UDP portu açmaz."],
+      ["Akıllı arayüz yönetimi", "VPN ve sanal bağdaştırıcıları otomatik dışlar veya manuel seçim sunar."],
+      ["Yedekleme ve geri yükleme", "Bütünlük kontrollü, güvenlik kopyalı ve otomatik döndürmeli ZIP arşivleri."],
+      ["Çok dilli arayüz", "İngilizce yedekli, Unicode NFC uyumlu 15 tam dil."],
+      ["Düşük kaynak kullanımı", "Yazılım çizimli widget, UI dışı SQLite sorguları ve kompakt RLE."],
+      ["Özgür ve denetlenebilir", "Octelyo GPL-3.0, ortak motor OctetLedger.Core MIT lisanslı."]
+    ]
+  },
+  "download": {
+    "lead": "Kararlı Windows 1.0.0 son doğrulama aşamasında. Herkese açık indirme bağlantıları henüz etkin değil.",
+    "qualifyingTitle": "Son doğrulama sürüyor (1.0.0-rc.3)",
+    "qualifyingText": "Resmi Windows MSI ve ZIP paketleri Octelyo 1.0.0 yayınlandığında otomatik olarak etkinleşecek. Sahte bağlantı yoktur.",
+    "winSummary": "x64 ve ARM64 · MSI yükleyiciler ve taşınabilir ZIP arşivleri.",
+    "linuxSummary": "x64 ve ARM64 · dağıtım biçimleri doğrulama sırasında kesinleşecek.",
+    "macosSummary": "Apple Silicon ve Intel · macOS doğrulamasında DMG ve ZIP planlanıyor.",
+    "winSetup": "Windows 10/11'de kullanıcı bazlı MSI (önerilen) veya taşınabilir ZIP seçebilirsiniz.",
+    "linuxSetup": "Linux desteği (x64 ve ARM64) Windows kararlı sürümünden sonra planlanıyor.",
+    "macosSetup": "macOS desteği (Apple Silicon ve Intel) Linux'tan sonra planlanıyor.",
+    "sizePending": "Boyut ve özet sürümde yayımlanacak",
+    "formatTbd": "Biçim belirlenecek",
+    "recommended": "Önerilen",
+    "installGuide": "Kurulum kılavuzu",
+    "integrityTitle": "Bütünlük ve sistem uyarıları",
+    "integrityText": "Yayımlanan her paket kesin boyut ve SHA-256 özetiyle sunulacaktır.",
+    "smartscreenText": "Ücretli ticari Authenticode sertifikası olmadan Windows SmartScreen ilk açılışta uyarı gösterebilir. Sistem korumalarını daima açık tutun."
+  },
+  "privacy": {
+    "kicker": "Tasarımdan gizlilik",
+    "lead": "Octelyo %100 yerel çalışır. Hesap, reklam, telemetri ve bulut yok.",
+    "updated": "Son güncelleme",
+    "sections": [
+      {
+        "title": "Yerel olarak saklanan veriler",
+        "items": [
+          "Arayüz bazında ağ sayaçları (kimlik, ad, tür, UTC zaman, alınan/gönderilen bayt).",
+          "Uygulama izleme manuel açıldığında: karma kimlik, ad, dosya adı, TCP/UDP ve dakikalık toplamlar.",
+          "settings.json içindeki yerel tercihler (dil, tema, birimler, bütçeler ve saklama)."
+        ]
+      },
+      {
+        "title": "Asla toplanmayan veya gönderilmeyenler",
+        "items": [
+          "Paket içeriği, URL, DNS sorgusu, uzak IP veya komut satırı argümanı yok.",
+          "Telemetri, izleyici, reklam veya kullanıcı hesabı yok.",
+          "OctetLedger veritabanıyla otomatik paylaşım veya arka plan yüklemesi yok."
+        ]
+      },
+      {
+        "title": "Dışa aktarma, yedekleme ve silme",
+        "p": "Ayarlar → Veriler bölümünden istatistikleri, uygulama trafiğini ve bütçeleri CSV/JSON olarak dışa aktarabilir, tam ZIP yedeği alabilir veya geçmişi seçmeli silebilirsiniz."
+      },
+      {
+        "title": "Site gizliliği",
+        "p": "Bu statik site harici betik, reklam çerezi veya analiz yüklemez. Tarayıcıda yalnızca dil ve tema tercihiniz saklanır."
+      }
+    ],
+    "pathsTitle": "Verilerin bilgisayardaki konumu"
+  },
+  "releases": {
+    "lead": "Tek bir merkezi kaynaktan Octelyo sürüm geçmişi.",
+    "entries": {
+      "rc3": ["OctetLedger.Core v0.14.0 (şema v7) ve hızlı başlangıç", "RLE sıfır sıkıştırmalı v6→v7 geçişi (VACUUM sonrası -%93), IPC bekleme düzeltmesi ve dürüst grafik ipuçları."],
+      "rc2": ["Büyük başlangıç hızlanması", "İsteğe bağlı sayfa yükleme, UI dışı SQLite, uyarlanabilir sorgu ve ReadyToRun."],
+      "rc1": ["İlk 1.0.0 sürüm adayı", "Uyumlu 15 dil, tutarlı çoklu veritabanı yedekleri ve dayanıklılık testi başlangıcı."],
+      "beta1": ["Bütünleşme, Windows MSI/ZIP ve hafif widget", "OctetLedger.Core v0.13.0, güçlendirilmiş yedekler, kesin bütçe hesabı ve otomatik başlatma."],
+      "alpha6": ["Taşınabilir yedekler ve 15 tam dil", "WAL uyumlu ZIP arşivleri, günlük destekli geri yükleme ve 15 dilde 508 anahtar."],
+      "alpha5": ["Bütçeler, bildirimler ve widget", "Günlük/haftalık/aylık bütçeler, temkinli tahminler ve bağımsız widget."],
+      "alpha4": ["Uygulama izleme (Windows ETW)", "Sürücüsüz TCP/UDP izleme, VPN ayrımı ve yalıtılmış octelyo-apps.db."],
+      "alpha3": ["Bağımsız toplayıcı ve tam istatistik", "ACL korumalı Named Pipe IPC, monoton hızlar, 10 dönem ve CSV/JSON dışa aktarma."],
+      "alpha2": ["Resmi logo ve Tasarım Sistemi", "Vektör logo (Premium/Minimal), 3 tema, 4 WCAG AA palet ve demo modu."],
+      "alpha1": ["Modüler temel ve ortak motor", ".NET 10 / Avalonia 12 çözümü, OctetLedger.Core alt modülü, VPN denetimi ve 15 dil."]
+    }
+  },
+  "about": {
+    "lead": "Octelyo, ağ tüketimini anlaşılır, dürüst ve gizliliğe saygılı hale getiren özgür bir yazılımdır.",
+    "philosophyTitle": "Proje felsefesi",
+    "philosophyText": "Pek çok ağ aracı hesap, abonelik, müdahaleci sürücü veya şeffaf olmayan telemetri ister. Octelyo tersini savunur: ücretsiz, yerel, hafif ve şeffaf.",
+    "engineText": "Octelyo GNU GPL v3.0 altındadır ve kod tekrarı yapmadan paylaşılan OctetLedger.Core (MIT) motorunu kullanır.",
+    "ecosystemTitle": "Aynı ekosistemde",
+    "ecoMcw": "Gizlilik kontrollü yerel mikrofon ve kamera izleme.",
+    "ecoEngine": "Açık kaynak (MIT) ağ sayım motoru ve kompakt SQLite deposu.",
+    "ecoDev": "Roman Cuisset'in özgür ve yerel öncelikli yazılımlarını tanıttığı kişisel sitesi.",
+    "visit": "Aç",
+    "contactTitle": "İletişim ve hata bildirimi",
+    "contactText": "Soru veya hata bildirimi göndermeden önce lütfen kişisel verilerinizi kaldırın."
+  },
+  "docs": {
+    "kicker": "Belge Merkezi",
+    "title": "Belgeler ve destek",
+    "lead": "Octelyo'yu kurmak, anlamak ve yönetmek için pratik kılavuzlar.",
+    "hubNav": "Genel bakış",
+    "groups": {
+      "start": "Başlarken",
+      "features": "Ölçümleri anlama",
+      "help": "Veriler ve destek"
+    },
+    "ui": {
+      "menuLabel": "Belge menüsü",
+      "onThisPage": "Bu sayfada",
+      "searchLabel": "Belgelerde ara",
+      "searchPlaceholder": "Ara…",
+      "searchEmpty": "Sonuç bulunamadı.",
+      "readGuide": "Kılavuzu oku",
+      "startHere": "Buradan başla",
+      "previous": "Önceki",
+      "next": "Sonraki",
+      "pagination": "Sayfalama",
+      "copy": "Kopyala",
+      "copied": "Kopyalandı"
+    },
+    "pages": {
+      "getting-started": {
+        "nav": "Kurulum ve başlangıç",
+        "title": "Kurulum ve ilk kullanım",
+        "desc": "Octelyo'yu temiz kurun ve toplama onayını ayarlayın.",
+        "sections": [
+          {
+            "id": "install",
+            "title": "Windows kurulumu",
+            "p": "Kararlı 1.0.0 sürümü henüz yayımlanmadı. Yayımlandığında x64 ve ARM64 için iki biçim sunulacak:",
+            "items": [
+              "Yönetici izni gerektirmeyen kullanıcı bazlı MSI (%LOCALAPPDATA%\\Programs\\Octelyo).",
+              "Kendi klasörünüze çıkarabileceğiniz taşınabilir ZIP arşivi."
+            ]
+          },
+          {
+            "id": "first-run",
+            "title": "İlk açılış ve onay",
+            "p": "Açık onayınız olmadan sürekli toplama başlamaz. Yalıtılmış demo modunu da deneyebilirsiniz."
+          }
+        ]
+      },
+      "collector-and-stats": {
+        "nav": "Toplayıcı ve istatistik",
+        "title": "Toplayıcı ve istatistiklerin çalışması",
+        "desc": "octelyo-collector'ın arka planda nasıl ölçtüğü ve grafiklerin nasıl okunduğu.",
+        "sections": [
+          {
+            "id": "collector",
+            "title": "Bağımsız toplayıcı",
+            "p": "octelyo-collector ana pencereden bağımsız çalışır ve TCP/UDP portu açmaz.",
+            "items": [
+              "ACL korumalı Windows Named Pipe üzerinden yerel iletişim.",
+              "Kesintisiz geçmiş için pencere kapandığında çalışmaya devam eder.",
+              "Toplamayı kapatmak geçmişi koruyarak süreci durdurur."
+            ]
+          },
+          {
+            "id": "stats",
+            "title": "İstatistikleri anlama",
+            "p": "Eksik dönemlerde grafik çizgileri bilerek kesilir. Uzun kesintilerden sonraki aralıklar ipuçlarında açıkça belirtilir."
+          }
+        ]
+      },
+      "vpn-interfaces": {
+        "nav": "VPN ve arayüzler",
+        "title": "VPN ve sanal arayüzler",
+        "desc": "Fiziksel kartlar ve VPN tünelleri arasında çift sayımı önleyin.",
+        "sections": [
+          {
+            "id": "dedup",
+            "title": "Çift sayımı önleme",
+            "p": "Otomatik mod, doğru toplamlar için VPN ve sanal bağdaştırıcıları (WireGuard, Tailscale, OpenVPN, loopback, köprüler) hariç tutar."
+          },
+          {
+            "id": "apps-vpn",
+            "title": "Uygulamalar ve VPN",
+            "p": "ETW etkinse, yüzdelerin doğru kalması için VPN tünel süreci trafiği ayrı gösterilir."
+          }
+        ]
+      },
+      "budgets-widget": {
+        "nav": "Bütçeler ve widget",
+        "title": "Bütçeler ve masaüstü widget'ı",
+        "desc": "Günlük veya aylık kotaları takip edin ve hızları ekranda tutun.",
+        "sections": [
+          {
+            "id": "budgets",
+            "title": "Bütçe ayarlama",
+            "p": "Bütçeler yalnızca bilgilendiricidir: Octelyo bağlantınızı asla engellemez.",
+            "items": [
+              "IEC (GiB) veya SI (GB) ile günlük, haftalık veya aylık dönem seçin.",
+              "Uyarı eşiklerini ayarlayın (varsayılan %50 / 80 / 100).",
+              "Tahminler yalnızca yeterli ölçüm varsa gösterilir."
+            ]
+          },
+          {
+            "id": "widget",
+            "title": "Widget'ı kullanma",
+            "p": "Varsayılan olarak kapalı; Ayarlar → Genel üzerinden açabilirsiniz."
+          }
+        ]
+      },
+      "backup-restore": {
+        "nav": "Yedek ve kaldırma",
+        "title": "Yedekleme, geri yükleme ve kaldırma",
+        "desc": "Geçmişinizi koruyun veya Octelyo'yu temizce kaldırın.",
+        "sections": [
+          {
+            "id": "backup",
+            "title": "Yedekleme ve geri yükleme",
+            "p": "Ayarlar → Veriler bölümünden tam WAL uyumlu ZIP yedeği oluşturun.",
+            "items": [
+              "İsteğe bağlı haftalık otomatik yedekler (son 5 arşivi tutar).",
+              "Güvenlik kopyasıyla doğrulanmış geri yükleme (biçim, boyut, SHA-256, SQLite)."
+            ]
+          },
+          {
+            "id": "uninstall",
+            "title": "Temiz kaldırma",
+            "p": "MSI'yi Windows Ayarlar → Uygulamalar'dan kaldırın. %LOCALAPPDATA%\\Octelyo siz silmedikçe korunur."
+          }
+        ]
+      },
+      "faq-support": {
+        "nav": "SSS ve destek",
+        "title": "Sık sorulan sorular ve destek",
+        "desc": "Hızlı yanıtlar ve iletişim bilgileri.",
+        "sections": [
+          {
+            "id": "faq",
+            "title": "Sık sorulan sorular",
+            "faq": [
+              ["Octelyo ziyaret edilen siteleri veya mesajları kaydeder mi?", "Hayır. Yalnızca toplu bayt miktarları ve sayaçlar yerel kaydedilir."],
+              ["Uygulamalar neden yetersiz izin bildiriyor?", "Windows ETW, Yönetici veya Performance Log Users gerektirir."],
+              ["Bütçe aşılırsa internet kesilir mi?", "Hayır. Bütçeler yalnızca bilgilendirme ve uyarı amaçlıdır."],
+              ["OctetLedger ile birlikte kullanabilir miyim?", "Evet. Her iki uygulama tamamen yalıtılmış veritabanları kullanır."]
+            ]
+          },
+          {
+            "id": "contact",
+            "title": "Hata bildirimi ve iletişim",
+            "p": "Kişisel veri eklemeden sürüm, Windows sürümü ve yeniden üretme adımlarını paylaşın."
+          }
+        ]
+      }
+    }
+  },
+  "notFound": {
+    "title": "Sayfa bulunamadı",
+    "lead": "Bu adres mevcut değil veya taşınmış.",
+    "backHome": "Ana sayfaya dön"
+  }
+}

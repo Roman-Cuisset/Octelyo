@@ -1,0 +1,395 @@
+{
+  "nav": {
+    "home": "Domů",
+    "features": "Funkce",
+    "download": "Stáhnout",
+    "docs": "Dokumentace",
+    "privacy": "Soukromí",
+    "releases": "Verze",
+    "about": "O aplikaci"
+  },
+  "a11y": {
+    "skip": "Přejít na hlavní obsah",
+    "mainNav": "Hlavní navigace",
+    "langNav": "Vybrat jazyk"
+  },
+  "theme": {
+    "system": "Systémový motiv",
+    "light": "Světlý motiv",
+    "dark": "Tmavý motiv"
+  },
+  "status": {
+    "stable": "Stabilní",
+    "qualifying": "Závěrečná kvalifikace",
+    "rc": "Kandidát",
+    "available": "Dostupné",
+    "preparing": "V přípravě",
+    "comingSoon": "Již brzy",
+    "privateRepo": "Repozitář se připravuje"
+  },
+  "cta": {
+    "download": "Stáhnout Octelyo",
+    "viewDownloads": "Zobrazit soubory ke stažení",
+    "exploreFeatures": "Prozkoumat funkce",
+    "seeAll": "Zobrazit vše"
+  },
+  "footer": {
+    "tagline": "Lokální monitor síťové spotřeby. Svobodný software pod GPL-3.0, bez účtů a bez telemetrie.",
+    "ecosystem": "Ekosystém",
+    "contact": "Kontakt"
+  },
+  "home": {
+    "metaTitle": "Sledujte spotřebu sítě, 100 % lokálně",
+    "heroA": "Vaše síť.",
+    "heroB": "Vaše data.",
+    "lead": "Sledujte spotřebu internetu, rychlosti v reálném čase a podrobnou historii v přehledné, lehké a plně lokální aplikaci — bez účtu, předplatného a telemetrie.",
+    "metaPlatforms": "Windows (závěrečná kvalifikace) · Linux a macOS v přípravě",
+    "metaLicense": "Zdarma a open source (GPL-3.0)",
+    "heroCaption": "Octelyo v1.0.0-rc.3 na Windows v demo režimu. Automaticky se přizpůsobí světlému nebo tmavému motivu.",
+    "whyTitle": "Proč zvolit Octelyo?",
+    "benefits": [
+      ["Živě i historie", "Sledujte rychlost stahování/odesílání a celkovou spotřebu za zvolená období."],
+      ["Bez dvojího počítání VPN", "Chytré rozlišení fyzických, virtuálních a VPN adaptérů."],
+      ["100 % lokálně a soukromě", "Žádný účet, reklamy, cloud ani telemetrie. Data zůstávají v počítači."],
+      ["Lehký a nenápadný", "Samostatný kolektor bez ovladače jádra a bez otevřených portů."]
+    ],
+    "keyFeatures": [
+      ["Živý přehled", "Okamžité rychlosti, denní i měsíční spotřeba a poměr stahování/odesílání."],
+      ["Interaktivní statistiky", "10 období, zoomovatelné grafy a export do CSV nebo JSON."],
+      ["Aplikace (Windows)", "Volitelné měření po aplikacích přes nativní Windows ETW bez ovladače."],
+      ["Rozpočty a upozornění", "Denní, týdenní i měsíční limity s nativními notifikacemi."],
+      ["Widget na plochu", "Nezávislý kompaktní nebo grafický mini-monitor, ve výchozím stavu vypnutý."],
+      ["Plné soukromí", "Izolované databáze SQLite, zálohy ZIP WAL-safe a bezpečné obnovení."]
+    ],
+    "galleryTitle": "Prohlédněte si aplikaci",
+    "platformsTitle": "Platformy",
+    "privacyTitle": "Vaše data nikdy neopustí váš počítač",
+    "privacyText": "Octelyo čte jen systémové síťové čítače a vše ukládá do izolovaných lokálních databází SQLite. Obsah paketů, adresy URL ani historie se nikdy neodesílají.",
+    "factOpen": "Open source",
+    "factNoTelemetry": "Žádné reklamy · Žádné účty · Žádná telemetrie",
+    "factEngine": "Sdílený, kontrolovatelný síťový engine (schéma v7)",
+    "ctaTitle": "Připraveni sledovat spotřebu sítě?",
+    "ctaLead": "Windows 10/11 v závěrečné kvalifikaci k verzi 1.0.0. Zdarma, otevřeně a bez cloudu."
+  },
+  "gallery": [
+    ["Domů · Tmavý", "Hlavní přehled s rychlostmi, denním grafem a poměrem provozu."],
+    ["Domů · Světlý", "Stejná přehlednost a kontrast WCAG AA ve světlém motivu."],
+    ["Statistiky", "Analýza za různá období s filtry rozhraní a exportem."],
+    ["Aplikace", "Rozpis podle aplikací (demo data) se samostatným počítáním VPN."],
+    ["Rozpočty", "Nastavitelné limity se stavy, prahy a automatickou obnovou."],
+    ["Widget", "Nezávislý widget v grafickém i kompaktním režimu."],
+    ["Nastavení", "15 offline jazyků, jednotky IEC/SI, upozornění a volitelný autostart."]
+  ],
+  "features": {
+    "lead": "Moderní, přesné a přístupné rozhraní s tichým kolektorem a enginem OctetLedger.Core.",
+    "items": [
+      {
+        "title": "Přehled",
+        "desc": "Okamžitě vidíte stav připojení, aktuální rychlosti a denní i měsíční spotřebu.",
+        "bullets": [
+          "Rychlosti z monotónních hodin s ošetřením spánku a resetů čítačů.",
+          "Denní graf poctivě přeruší čáru při chybějících datech.",
+          "Rychlý přehled aktivních rozpočtů a hlavních aplikací."
+        ]
+      },
+      {
+        "title": "Interaktivní statistiky",
+        "desc": "Analyzujte dlouhodobý provoz z jednoho konzistentního zdroje.",
+        "bullets": [
+          "10 předvoleb období a vlastní rozsah s adaptivní podrobností.",
+          "Plošné, čárové a sloupcové grafy se zoomem kolečkem.",
+          "Bezpečný export CSV UTF-8 a verzovaný JSON."
+        ]
+      },
+      {
+        "title": "Sledování podle aplikací",
+        "desc": "Zjistěte nejnáročnější programy přes nativní Windows ETW bez ovladačů třetích stran.",
+        "bullets": [
+          "Volitelné a ve výchozím stavu vypnuté; vyžaduje Administrátora nebo Performance Log Users.",
+          "Oddělené zobrazení VPN tunelů a neidentifikovaných událostí.",
+          "Neukládá URL, DNS dotazy, vzdálené IP ani obsah paketů."
+        ]
+      },
+      {
+        "title": "Rozpočty a upozornění",
+        "desc": "Hlídejte pevné i mobilní limity pomocí informativních rozpočtů.",
+        "bullets": [
+          "Denní, týdenní nebo měsíční limity globálně či pro konkrétní adaptér.",
+          "Vlastní prahy (výchozí 50 / 80 / 100 %) a opatrné místní odhady.",
+          "Nativní upozornění fungují i při zavřeném hlavním okně."
+        ]
+      },
+      {
+        "title": "Widget na plochu",
+        "desc": "Mějte rychlosti stále na očích díky lehkému plovoucímu widgetu.",
+        "bullets": [
+          "Okamžité přepnutí mezi kompaktním a grafickým režimem.",
+          "Paměť pozice pro více monitorů a volba vždy navrchu.",
+          "Sdílí jediný kolektor bez druhého enginu."
+        ]
+      },
+      {
+        "title": "Nastavení a vzhled",
+        "desc": "Přizpůsobte si Octelyo bez ztráty čitelnosti a přístupnosti.",
+        "bullets": [
+          "3 motivy (Systém, Světlý, Tmavý), 4 palety a sbalitelný panel.",
+          "15 kompletních offline jazyků, regionální formáty a jednotky IEC/SI.",
+          "Volitelné automatické spuštění pouze kolektoru bez admin práv."
+        ]
+      },
+      {
+        "title": "Soukromí a lokální úložiště",
+        "desc": "Vaše data patří jen vašemu počítači a jsou plně pod kontrolou.",
+        "bullets": [
+          "Izolované databáze SQLite (octelyo.db, octelyo-apps.db, octelyo-budgets.db).",
+          "Přenosné zálohy ZIP WAL-safe s SHA-256 a ověřeným obnovením.",
+          "Selektivní mazání, doba uchování a anonymní diagnostika."
+        ]
+      }
+    ],
+    "highlightsTitle": "Navrženo pro každodenní spolehlivost",
+    "highlights": [
+      ["Diskrétní kolektor", "Běží i po zavření okna bez otevřených portů TCP/UDP."],
+      ["Chytrá síťová rozhraní", "Automatické vyloučení VPN/virtuálních adaptérů nebo ruční volba."],
+      ["Zálohy a obnova", "Konzistentní ZIP archivy s kontrolou, bezpečnostní kopií a rotací."],
+      ["Vícejazyčnost", "15 plných jazyků v Unicode NFC s angličtinou jako zálohou."],
+      ["Nízká zátěž", "Softwarový widget, SQLite mimo UI vlákno a RLE ukládání."],
+      ["Svobodné a ověřitelné", "Octelyo pod GPL-3.0, engine OctetLedger.Core pod MIT."]
+    ]
+  },
+  "download": {
+    "lead": "Stabilní Windows 1.0.0 prochází závěrečnou kvalifikací. Veřejné odkazy ještě nejsou aktivní.",
+    "qualifyingTitle": "Probíhá závěrečná kvalifikace (1.0.0-rc.3)",
+    "qualifyingText": "Oficiální instalátory MSI a archivy ZIP pro Windows se aktivují automaticky po vydání Octelyo 1.0.0. Žádné falešné odkazy.",
+    "winSummary": "x64 a ARM64 · instalátory MSI a přenosné ZIP archivy.",
+    "linuxSummary": "x64 a ARM64 · formáty balíčků se potvrdí během kvalifikace.",
+    "macosSummary": "Apple Silicon a Intel · DMG a ZIP plánované pro macOS.",
+    "winSetup": "Na Windows 10/11 zvolíte uživatelské MSI (doporučeno) nebo přenosný ZIP.",
+    "linuxSetup": "Podpora Linuxu (x64 a ARM64) je plánována po stabilním Windows. Finální formáty budou potvrzeny později.",
+    "macosSetup": "Podpora macOS (Apple Silicon a Intel) je plánována po Linuxu. DMG a ZIP budou potvrzeny později.",
+    "sizePending": "Velikost a kontrolní součet při vydání",
+    "formatTbd": "Formát k potvrzení",
+    "recommended": "Doporučeno",
+    "installGuide": "Návod k instalaci",
+    "integrityTitle": "Integrita a systémová varování",
+    "integrityText": "Každý vydaný balíček bude mít přesnou velikost a kontrolní součet SHA-256.",
+    "smartscreenText": "Bez placeného certifikátu Authenticode může Windows SmartScreen při prvním spuštění varovat. Nechte ochranu systému zapnutou."
+  },
+  "privacy": {
+    "kicker": "Soukromí od návrhu",
+    "lead": "Octelyo běží 100 % lokálně. Žádný účet, reklamy, telemetrie ani cloud.",
+    "updated": "Poslední aktualizace",
+    "sections": [
+      {
+        "title": "Lokálně ukládaná data",
+        "items": [
+          "Síťové čítače podle rozhraní (ID, název, typ, čas UTC, přijaté/odeslané bajty).",
+          "Při ručně zapnutém měření aplikací: hashované ID, název, soubor, TCP/UDP a minutové součty.",
+          "Lokální předvolby (jazyk, motiv, jednotky, rozpočty a uchování) v settings.json."
+        ]
+      },
+      {
+        "title": "Co se nikdy nesbírá ani neodesílá",
+        "items": [
+          "Žádný obsah paketů, URL, DNS dotazy, vzdálené IP ani argumenty.",
+          "Žádná telemetrie, trackery, reklamy ani účty.",
+          "Žádné automatické sdílení s databází OctetLedger ani odesílání na pozadí."
+        ]
+      },
+      {
+        "title": "Export, záloha a mazání",
+        "p": "Exportujte statistiky, data aplikací i rozpočty do CSV/JSON, vytvořte plnou zálohu ZIP nebo selektivně mažte historii v Nastavení → Data."
+      },
+      {
+        "title": "Soukromí webu",
+        "p": "Tento statický web nenačítá externí skripty, reklamní cookies ani analytiku. V prohlížeči se ukládá pouze jazyk a motiv."
+      }
+    ],
+    "pathsTitle": "Umístění dat v počítači"
+  },
+  "releases": {
+    "lead": "Kompletní historie verzí Octelyo z jednoho centralizovaného zdroje.",
+    "entries": {
+      "rc3": ["OctetLedger.Core v0.14.0 (schéma v7) a rychlý start", "Migrace v6→v7 s RLE kompresí (-93 % po VACUUM), oprava IPC a poctivé popisky grafů."],
+      "rc2": ["Výrazné zrychlení startu", "Načítání pohledů na vyžádání, SQLite mimo UI vlákno a ReadyToRun."],
+      "rc1": ["První kandidát 1.0.0", "Sjednocených 15 jazyků, lepší zálohy a start vytrvalostního testu."],
+      "beta1": ["Konsolidace, balíčky MSI/ZIP a lehký widget", "OctetLedger.Core v0.13.0, odolné zálohy, přesné rozpočty a autostart kolektoru."],
+      "alpha6": ["Přenosné zálohy a 15 úplných jazyků", "ZIP archivy WAL-safe, bezpečná obnova a 508 klíčů v 15 jazycích."],
+      "alpha5": ["Rozpočty, upozornění a widget", "Denní/týdenní/měsíční rozpočty, opatrné odhady a samostatný widget."],
+      "alpha4": ["Měření aplikací (Windows ETW)", "Sledování TCP/UDP bez ovladače, oddělení VPN a databáze octelyo-apps.db."],
+      "alpha3": ["Samostatný kolektor a statistiky", "IPC Named Pipe s ACL, monotónní rychlosti, 10 období a CSV/JSON."],
+      "alpha2": ["Oficiální logo a Design System", "Vektorové logo (Premium/Minimal), 3 motivy, 4 palety WCAG AA a demo režim."],
+      "alpha1": ["Modulární základ a sdílený engine", "Řešení .NET 10 / Avalonia 12, OctetLedger.Core, audit VPN a 15 jazyků."]
+    }
+  },
+  "about": {
+    "lead": "Octelyo je svobodný software pro jasné, poctivé a soukromé sledování síťového provozu.",
+    "philosophyTitle": "Filozofie projektu",
+    "philosophyText": "Příliš mnoho nástrojů vyžaduje účty, předplatné, ovladače nebo skrytou telemetrii. Octelyo volí opačnou cestu: zdarma, lokálně a transparentně.",
+    "engineText": "Octelyo je pod GNU GPL v3.0 a používá sdílený engine OctetLedger.Core (MIT) bez duplikace kódu.",
+    "ecosystemTitle": "Ve stejném ekosystému",
+    "ecoMcw": "Lokální sledování mikrofonu a kamery s ochranou soukromí.",
+    "ecoEngine": "Open source engine (MIT) pro počítání provozu a kompaktní SQLite.",
+    "ecoDev": "Osobní web Romana Cuisseta se svobodným lokálním softwarem.",
+    "visit": "Otevřít",
+    "contactTitle": "Kontakt a hlášení chyb",
+    "contactText": "Před odesláním dotazu nebo hlášení odstraňte osobní údaje."
+  },
+  "docs": {
+    "kicker": "Centrum dokumentace",
+    "title": "Dokumentace a podpora",
+    "lead": "Praktické návody pro instalaci, pochopení a údržbu Octelyo.",
+    "hubNav": "Přehled",
+    "groups": {
+      "start": "Začínáme",
+      "features": "Pochopení měření",
+      "help": "Data a pomoc"
+    },
+    "ui": {
+      "menuLabel": "Menu dokumentace",
+      "onThisPage": "Na této stránce",
+      "searchLabel": "Hledat v dokumentaci",
+      "searchPlaceholder": "Hledat…",
+      "searchEmpty": "Žádné výsledky.",
+      "readGuide": "Číst průvodce",
+      "startHere": "Začít",
+      "previous": "Předchozí",
+      "next": "Další",
+      "pagination": "Stránkování",
+      "copy": "Kopírovat",
+      "copied": "Zkopírováno"
+    },
+    "pages": {
+      "getting-started": {
+        "nav": "Instalace a start",
+        "title": "Instalace a první spuštění",
+        "desc": "Čistá instalace Octelyo a nastavení souhlasu se sběrem.",
+        "sections": [
+          {
+            "id": "install",
+            "title": "Instalace na Windows",
+            "p": "Verze 1.0.0 ještě není vydána. Poté budou k dispozici dva formáty pro x64 a ARM64:",
+            "items": [
+              "Uživatelské MSI (%LOCALAPPDATA%\\Programs\\Octelyo) bez práv správce.",
+              "Přenosný archiv ZIP k rozbalení do vlastní složky."
+            ]
+          },
+          {
+            "id": "first-run",
+            "title": "První spuštění a souhlas",
+            "p": "Sběr se nespustí bez vašeho potvrzení. Vyzkoušet můžete i izolovaný demo režim."
+          }
+        ]
+      },
+      "collector-and-stats": {
+        "nav": "Kolektor a statistiky",
+        "title": "Jak funguje kolektor a statistiky",
+        "desc": "Jak octelyo-collector měří na pozadí a jak číst grafy.",
+        "sections": [
+          {
+            "id": "collector",
+            "title": "Samostatný kolektor",
+            "p": "octelyo-collector běží nezávisle na okně bez otevřených portů TCP/UDP.",
+            "items": [
+              "Bezpečná lokální komunikace Windows Named Pipe (jen aktuální uživatel).",
+              "Pokračuje i po zavření okna pro souvislou historii.",
+              "Vypnutí sběru zastaví kolektor se zachováním historie."
+            ]
+          },
+          {
+            "id": "stats",
+            "title": "Jak rozumět statistikám",
+            "p": "Grafy přerušují čáru při výpadcích. Po delších pauzách jsou souhrnné intervaly poctivě označeny."
+          }
+        ]
+      },
+      "vpn-interfaces": {
+        "nav": "VPN a rozhraní",
+        "title": "VPN a virtuální rozhraní",
+        "desc": "Zamezení dvojímu počítání mezi fyzickými kartami a VPN.",
+        "sections": [
+          {
+            "id": "dedup",
+            "title": "Ochrana před dvojím počítáním",
+            "p": "Automatický režim vynechává VPN a virtuální adaptéry (WireGuard, Tailscale, OpenVPN, loopback, mosty)."
+          },
+          {
+            "id": "apps-vpn",
+            "title": "Aplikace a VPN",
+            "p": "Při zapnutém ETW je provoz VPN procesů zobrazen zvlášť kvůli přesným procentům."
+          }
+        ]
+      },
+      "budgets-widget": {
+        "nav": "Rozpočty a widget",
+        "title": "Rozpočty a widget na plochu",
+        "desc": "Hlídejte limity a mějte rychlosti stále na obrazovce.",
+        "sections": [
+          {
+            "id": "budgets",
+            "title": "Nastavení rozpočtu",
+            "p": "Rozpočty jsou jen informativní: Octelyo nikdy neblokuje připojení.",
+            "items": [
+              "Denní, týdenní nebo měsíční období v IEC (GiB) nebo SI (GB).",
+              "Vlastní prahy upozornění (výchozí 50 / 80 / 100 %).",
+              "Odhad se zobrazí jen při dostatečném pokrytí."
+            ]
+          },
+          {
+            "id": "widget",
+            "title": "Použití widgetu",
+            "p": "Ve výchozím stavu vypnutý; zapíná se v Nastavení → Obecné."
+          }
+        ]
+      },
+      "backup-restore": {
+        "nav": "Zálohy a odinstalace",
+        "title": "Záloha, obnova a odinstalace",
+        "desc": "Chraňte historii nebo Octelyo čistě odstraňte.",
+        "sections": [
+          {
+            "id": "backup",
+            "title": "Zálohování a obnova",
+            "p": "V Nastavení → Data vytvořte plný konzistentní ZIP (WAL-safe).",
+            "items": [
+              "Volitelné týdenní zálohy (drží 5 posledních automatických).",
+              "Ověřená obnova (formát, velikost, SHA-256, SQLite) s pojistnou kopií."
+            ]
+          },
+          {
+            "id": "uninstall",
+            "title": "Čistá odinstalace",
+            "p": "Odinstalujte MSI přes Nastavení Windows → Aplikace. %LOCALAPPDATA%\\Octelyo zůstává do ručního smazání."
+          }
+        ]
+      },
+      "faq-support": {
+        "nav": "FAQ a podpora",
+        "title": "Časté dotazy a podpora",
+        "desc": "Rychlé odpovědi a kontakty.",
+        "sections": [
+          {
+            "id": "faq",
+            "title": "Časté dotazy",
+            "faq": [
+              ["Ukládá Octelyo navštívené weby nebo zprávy?", "Ne. Lokálně ukládá jen souhrnné bajty a čítače."],
+              ["Proč aplikace hlásí nedostatečná oprávnění?", "Windows ETW vyžaduje Administrátora nebo Performance Log Users."],
+              ["Blokuje Octelyo internet po překročení limitu?", "Ne. Rozpočty jsou čistě informativní."],
+              ["Mohu Octelyo používat spolu s OctetLedger?", "Ano. Obě aplikace mají izolované databáze SQLite."]
+            ]
+          },
+          {
+            "id": "contact",
+            "title": "Hlášení chyb a kontakt",
+            "p": "Uveďte verzi, edici Windows a postup reprodukce bez osobních údajů."
+          }
+        ]
+      }
+    }
+  },
+  "notFound": {
+    "title": "Stránka nenalezena",
+    "lead": "Tato adresa neexistuje nebo byla přesunuta.",
+    "backHome": "Zpět na úvod"
+  }
+}

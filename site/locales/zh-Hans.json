@@ -1,0 +1,395 @@
+{
+  "nav": {
+    "home": "首页",
+    "features": "功能",
+    "download": "下载",
+    "docs": "文档",
+    "privacy": "隐私",
+    "releases": "版本",
+    "about": "关于"
+  },
+  "a11y": {
+    "skip": "跳至主要内容",
+    "mainNav": "主导航",
+    "langNav": "选择语言"
+  },
+  "theme": {
+    "system": "跟随系统",
+    "light": "浅色主题",
+    "dark": "深色主题"
+  },
+  "status": {
+    "stable": "稳定版",
+    "qualifying": "最终测试中",
+    "rc": "候选版本",
+    "available": "可用",
+    "preparing": "准备中",
+    "comingSoon": "即将推出",
+    "privateRepo": "仓库准备中"
+  },
+  "cta": {
+    "download": "下载 Octelyo",
+    "viewDownloads": "查看下载",
+    "exploreFeatures": "探索功能",
+    "seeAll": "查看全部"
+  },
+  "footer": {
+    "tagline": "本地网络流量监控工具。GPL-3.0 自由开源软件，无需账户，无遥测。",
+    "ecosystem": "生态系统",
+    "contact": "联系"
+  },
+  "home": {
+    "metaTitle": "100% 本地监控您的网络流量",
+    "heroA": "您的网络。",
+    "heroB": "您的数据。",
+    "lead": "在简洁、轻量且完全本地的应用中查看上网流量、实时速率与详细历史记录——无需账户、无需订阅、无任何遥测。",
+    "metaPlatforms": "Windows（最终测试中）· Linux 与 macOS 准备中",
+    "metaLicense": "免费且开源（GPL-3.0）",
+    "heroCaption": "Windows 上的 Octelyo v1.0.0-rc.3 演示模式。自动匹配浅色或深色主题。",
+    "whyTitle": "为什么选择 Octelyo？",
+    "benefits": [
+      ["实时与历史", "在自定义时间范围内追踪下载、上传速率与累计流量。"],
+      ["防止 VPN 重复计数", "智能区分物理网卡、虚拟适配器与 VPN 隧道，统计更准确。"],
+      ["100% 本地与隐私", "无账户、无广告、无云服务、无遥测，数据始终留在本地。"],
+      ["轻量且低调", "独立后台采集器，无自定义内核驱动，不开放网络端口。"]
+    ],
+    "keyFeatures": [
+      ["实时仪表盘", "查看当前速率、今日与本月消耗以及下载/上传占比。"],
+      ["交互式统计", "支持 10 个时间段、面积/折线/柱状图缩放及 CSV/JSON 导出。"],
+      ["应用统计（Windows）", "通过原生 Windows ETW 可选监控各应用流量，无需内核驱动。"],
+      ["预算与提醒", "设置每日、每周或每月流量上限，提供原生阈值通知。"],
+      ["桌面小组件", "独立的紧凑或图表悬浮监控条，默认关闭。"],
+      ["全面隐私", "隔离的 SQLite 数据库、WAL 安全备份、校验恢复与选择性删除。"]
+    ],
+    "galleryTitle": "界面预览",
+    "platformsTitle": "支持平台",
+    "privacyTitle": "您的数据从不离开您的电脑",
+    "privacyText": "Octelyo 仅读取系统暴露的网络计数器，并将所有记录存入独立的本地 SQLite 数据库，绝不传输数据包内容、URL 或历史记录。",
+    "factOpen": "开源软件",
+    "factNoTelemetry": "零广告 · 零账户 · 零遥测",
+    "factEngine": "共享且可审计的网络引擎（模式 v7）",
+    "ctaTitle": "准备好掌握您的网络流量了吗？",
+    "ctaLead": "Windows 10/11 正在进行 1.0.0 最终验证。免费、开源、无云依赖。"
+  },
+  "gallery": [
+    ["首页 · 深色", "主仪表盘显示实时速率、今日图表与收发占比。"],
+    ["首页 · 浅色", "浅色主题下同样清晰，符合 WCAG AA 对比度标准。"],
+    ["统计", "多周期分析，支持网卡筛选、图表切换与导出。"],
+    ["应用", "按应用分布（演示数据），单独区分 VPN 隧道流量。"],
+    ["预算", "自定义流量上限、状态指示、阈值与自动重置。"],
+    ["桌面小组件", "独立悬浮小组件，支持图表与紧凑模式以及明暗主题。"],
+    ["设置", "内置 15 种离线语言、IEC/SI 单位、提醒与可选自启动。"]
+  ],
+  "features": {
+    "lead": "专为日常用户打造的现代、精准且无障碍界面，由轻量采集器与 OctetLedger.Core 驱动。",
+    "items": [
+      {
+        "title": "仪表盘",
+        "desc": "一目了然地查看连接状态、实时下载与上传速率以及今日与本月流量。",
+        "bullets": [
+          "使用单调时钟计算速率，正确处理休眠与计数器重置。",
+          "数据缺失时图表诚实断开，不伪造曲线。",
+          "快速预览活跃预算和主要应用。"
+        ]
+      },
+      {
+        "title": "交互式统计",
+        "desc": "基于统一数据源深入分析长期流量趋势。",
+        "bullets": [
+          "10 个预设周期及自定义日期范围，自适应粒度。",
+          "面积、折线与柱状图，支持滚轮缩放与本地化提示。",
+          "防公式注入的 UTF-8 CSV 及带版本信息的 JSON 导出。"
+        ]
+      },
+      {
+        "title": "应用级监控",
+        "desc": "通过原生 Windows ETW 识别高流量应用，无需第三方内核驱动。",
+        "bullets": [
+          "可选且默认关闭；需要管理员权限或加入 Performance Log Users 组。",
+          "明确区分 VPN 隧道进程流量与未识别事件。",
+          "绝不存储 URL、DNS 查询、远程 IP 或数据包内容。"
+        ]
+      },
+      {
+        "title": "流量预算与提醒",
+        "desc": "通过纯提示性的预算轻松管理宽带或移动流量。",
+        "bullets": [
+          "支持按全局或指定网卡设置日、周、月上限。",
+          "自定义阈值（默认 50 / 80 / 100%）与保守本地预测。",
+          "主窗口关闭时仍可由采集器发送原生通知。"
+        ]
+      },
+      {
+        "title": "桌面监控小组件",
+        "desc": "轻量独立的悬浮小组件，随时查看实时速率。",
+        "bullets": [
+          "即时切换紧凑与图表模式，支持浅色、深色与跟随系统。",
+          "多显示器位置记忆及置顶选项。",
+          "复用单一采集器，不启动第二个监控引擎。"
+        ]
+      },
+      {
+        "title": "设置与个性化",
+        "desc": "在不牺牲清晰度与无障碍体验的前提下自由定制 Octelyo。",
+        "bullets": [
+          "3 种主题、4 套独立配色与可折叠侧边栏。",
+          "15 种完整离线语言、独立区域格式及 IEC/SI 或 bit/s 单位。",
+          "可选仅随系统启动采集器，无需管理员权限。"
+        ]
+      },
+      {
+        "title": "隐私与本地存储",
+        "desc": "您的数据完全属于本地设备并可随时掌控。",
+        "bullets": [
+          "独立隔离的 SQLite 数据库（octelyo.db、octelyo-apps.db、octelyo-budgets.db）。",
+          "支持 WAL 安全快照的 ZIP 备份与 SHA-256 校验恢复。",
+          "支持选择性删除、自定义保留期与匿名本地诊断。"
+        ]
+      }
+    ],
+    "highlightsTitle": "为日常稳定运行而生",
+    "highlights": [
+      ["安静的采集器", "关闭主窗口后继续后台运行，不打开任何 TCP/UDP 端口。"],
+      ["智能网卡管理", "自动排除 VPN 与虚拟网卡防止重复计数，也支持手动选择。"],
+      ["备份与恢复", "一致性 ZIP 归档，附带完整性校验、恢复前安全备份与自动轮换。"],
+      ["多语言支持", "15 种完整 Unicode NFC 语言，英文作为默认回退。"],
+      ["低资源占用", "软件渲染小组件、非 UI 线程 SQLite 查询与紧凑 RLE 存储。"],
+      ["自由可审计", "Octelyo 采用 GPL-3.0，共享引擎 OctetLedger.Core 采用 MIT。"]
+    ]
+  },
+  "download": {
+    "lead": "Windows 稳定版 1.0.0 正在进行最终验证，暂未开放公开下载链接。",
+    "qualifyingTitle": "最终验证进行中（1.0.0-rc.3）",
+    "qualifyingText": "官方 Windows MSI 安装包与 ZIP 便携版将在 Octelyo 1.0.0 正式发布后自动启用，不提供虚假链接。",
+    "winSummary": "x64 与 ARM64 · MSI 安装包与 ZIP 便携版。",
+    "linuxSummary": "x64 与 ARM64 · 分发格式将在验证时确认。",
+    "macosSummary": "Apple Silicon 与 Intel · 计划提供 DMG 与 ZIP。",
+    "winSetup": "Windows 10/11 将提供单用户 MSI 安装包（推荐）与独立 ZIP 便携归档。",
+    "linuxSetup": "Linux（x64 与 ARM64）计划在 Windows 稳定版后推出，最终格式于原生测试时确认。",
+    "macosSetup": "macOS（Apple Silicon 与 Intel）计划在 Linux 之后推出，DMG 与 ZIP 将在原生测试时确认。",
+    "sizePending": "文件大小与校验和将在发布时公布",
+    "formatTbd": "格式待定",
+    "recommended": "推荐",
+    "installGuide": "安装指南",
+    "integrityTitle": "完整性与系统提示",
+    "integrityText": "每个正式发布的安装包均会附带精确大小与 SHA-256 校验和。",
+    "smartscreenText": "由于没有付费商业 Authenticode 证书，首次运行时 Windows SmartScreen 可能显示提示。请始终保持系统防护开启。"
+  },
+  "privacy": {
+    "kicker": "隐私优先设计",
+    "lead": "Octelyo 100% 本地运行。无账户、无广告、无遥测、无云服务。",
+    "updated": "最后更新",
+    "sections": [
+      {
+        "title": "本地收集的数据",
+        "items": [
+          "按网卡统计的网络计数器（ID、名称、类型、UTC 时间戳、收发字节数）。",
+          "手动启用应用监控时：哈希标识、显示名、可执行文件名、TCP/UDP 与每分钟流量。",
+          "settings.json 中的本地偏好（语言、主题、单位、预算与保留策略）。"
+        ]
+      },
+      {
+        "title": "绝不收集或发送的内容",
+        "items": [
+          "不记录数据包内容、URL、DNS 请求、远程 IP 或启动参数。",
+          "不含任何遥测、统计追踪器、广告或用户账户。",
+          "不会自动读取 OctetLedger 数据库，也不会在后台联网上传。"
+        ]
+      },
+      {
+        "title": "导出、备份与删除",
+        "p": "您可以随时在「设置 → 数据」中将统计、应用与预算导出为 CSV/JSON，创建完整 ZIP 备份，或选择性删除历史记录。"
+      },
+      {
+        "title": "网站隐私",
+        "p": "本静态网站不加载任何外部脚本、广告 Cookie 或分析工具。仅在浏览器本地保存您的语言与主题偏好。"
+      }
+    ],
+    "pathsTitle": "数据在电脑上的存储位置"
+  },
+  "releases": {
+    "lead": "来自统一配置源的 Octelyo 完整版本历史。",
+    "entries": {
+      "rc3": ["OctetLedger.Core v0.14.0（模式 v7）与快速启动", "支持事务性 v6→v7 迁移与 RLE 零区间压缩（VACUUM 后减少 93%），修复 IPC 启动等待并完善图表提示。"],
+      "rc2": ["启动速度与界面响应大幅优化", "二级页面按需加载、SQLite 查询移出 UI 线程、自适应轮询与 ReadyToRun。"],
+      "rc1": ["首个 1.0.0 候选版本", "统一 15 种语言目录、强化多数据库备份一致性并启动耐久测试。"],
+      "beta1": ["功能整合、Windows MSI/ZIP 打包与轻量小组件", "集成 OctetLedger.Core v0.13.0、加固备份恢复、精确预算计算与采集器自启动。"],
+      "alpha6": ["便携备份与完整 15 种语言", "WAL 安全 ZIP 归档、带恢复日志的安全还原与 15 种语言 508 个词条。"],
+      "alpha5": ["流量预算、原生通知与桌面小组件", "支持日/周/月多实例预算、保守预测与独立桌面小组件。"],
+      "alpha4": ["应用级监控（Windows ETW）", "无内核驱动的 TCP/UDP 追踪、VPN 隔离与独立的 octelyo-apps.db。"],
+      "alpha3": ["独立采集器与完整统计", "ACL 加固的命名管道 IPC、单调时钟速率、10 个周期与 CSV/JSON 导出。"],
+      "alpha2": ["官方视觉识别与设计系统", "官方矢量标志（Premium/Minimal）、3 主题、4 套 WCAG AA 配色与演示模式。"],
+      "alpha1": ["模块化基础与共享引擎", ".NET 10 / Avalonia 12 架构、OctetLedger.Core 子模块、VPN 审计与 15 语言框架。"]
+    }
+  },
+  "about": {
+    "lead": "Octelyo 是一款自由软件，旨在让网络流量监控变得清晰、诚实且保护隐私。",
+    "philosophyTitle": "项目理念",
+    "philosophyText": "太多网络工具要求账户、订阅、侵入式驱动或不透明的遥测。Octelyo 坚持相反理念：免费、本地、轻量且透明。",
+    "engineText": "Octelyo 基于 GNU GPL v3.0 协议发布，直接复用共享引擎 OctetLedger.Core（MIT），不重复代码，也无需安装 OctetLedger。",
+    "ecosystemTitle": "同一生态系统",
+    "ecoMcw": "本地麦克风与摄像头监控工具，提供隐私控制。",
+    "ecoEngine": "开源（MIT）网络计数引擎与紧凑 SQLite 存储。",
+    "ecoDev": "Roman Cuisset 的个人网站，展示自由且本地优先的软件。",
+    "visit": "访问",
+    "contactTitle": "联系与问题反馈",
+    "contactText": "发送问题或漏洞报告前，请务必移除任何个人敏感信息。"
+  },
+  "docs": {
+    "kicker": "文档中心",
+    "title": "文档与支持",
+    "lead": "帮助您安装、理解并自主维护 Octelyo 的实用指南。",
+    "hubNav": "概览",
+    "groups": {
+      "start": "快速开始",
+      "features": "理解统计",
+      "help": "数据与支持"
+    },
+    "ui": {
+      "menuLabel": "文档菜单",
+      "onThisPage": "本页目录",
+      "searchLabel": "搜索文档",
+      "searchPlaceholder": "搜索…",
+      "searchEmpty": "未找到相关结果。",
+      "readGuide": "阅读指南",
+      "startHere": "开始使用",
+      "previous": "上一页",
+      "next": "下一页",
+      "pagination": "分页导航",
+      "copy": "复制",
+      "copied": "已复制"
+    },
+    "pages": {
+      "getting-started": {
+        "nav": "安装与首次使用",
+        "title": "安装与首次使用",
+        "desc": "正确安装 Octelyo 并在首次启动时设置采集同意。",
+        "sections": [
+          {
+            "id": "install",
+            "title": "Windows 安装",
+            "p": "稳定版 1.0.0 尚未发布。发布后将提供 x64 与 ARM64 两种格式：",
+            "items": [
+              "单用户 MSI 安装包（%LOCALAPPDATA%\\Programs\\Octelyo），无需管理员权限。",
+              "独立 ZIP 便携版，解压至您自己的文件夹即可使用。"
+            ]
+          },
+          {
+            "id": "first-run",
+            "title": "首次启动与授权",
+            "p": "在您在引导界面明确确认之前，不会启动持续采集。也可以随时体验隔离的演示模式。"
+          }
+        ]
+      },
+      "collector-and-stats": {
+        "nav": "采集器与统计",
+        "title": "采集器原理与统计解读",
+        "desc": "了解 octelyo-collector 如何在后台采集及如何阅读图表。",
+        "sections": [
+          {
+            "id": "collector",
+            "title": "独立采集器",
+            "p": "octelyo-collector 独立于主窗口运行，不开放任何 TCP/UDP 端口。",
+            "items": [
+              "通过受 ACL 保护的 Windows 命名管道通信（仅当前用户）。",
+              "关闭主窗口后继续运行，保证历史连续。",
+              "关闭采集后进程停止，已有历史完整保留。"
+            ]
+          },
+          {
+            "id": "stats",
+            "title": "理解统计图表",
+            "p": "遇到未采集时段时图表会主动断开线条。长时间中断后的补记时段会在提示中如实标注。"
+          }
+        ]
+      },
+      "vpn-interfaces": {
+        "nav": "VPN 与虚拟网卡",
+        "title": "VPN 与虚拟网络接口",
+        "desc": "避免物理网卡与 VPN 隧道之间的重复统计。",
+        "sections": [
+          {
+            "id": "dedup",
+            "title": "防止重复计数",
+            "p": "自动模式会排除 VPN 与虚拟接口（WireGuard、Tailscale、OpenVPN、回环与网桥），确保物理总流量准确。"
+          },
+          {
+            "id": "apps-vpn",
+            "title": "应用统计与 VPN",
+            "p": "启用 ETW 时，VPN 隧道进程流量会单独显示，避免扭曲应用百分比。"
+          }
+        ]
+      },
+      "budgets-widget": {
+        "nav": "预算与小组件",
+        "title": "流量预算与桌面小组件",
+        "desc": "跟踪流量上限并常驻显示实时速率。",
+        "sections": [
+          {
+            "id": "budgets",
+            "title": "配置预算",
+            "p": "预算仅作提示之用，Octelyo 绝不会拦截或限制您的网络。",
+            "items": [
+              "选择日、周或月周期，支持 IEC（GiB）或 SI（GB）。",
+              "自定义提醒阈值（默认 50 / 80 / 100%）。",
+              "仅在采样覆盖充足时显示本地预测。"
+            ]
+          },
+          {
+            "id": "widget",
+            "title": "使用桌面小组件",
+            "p": "默认关闭；可在「设置 → 常规」启用，并实时切换紧凑或图表模式。"
+          }
+        ]
+      },
+      "backup-restore": {
+        "nav": "备份与卸载",
+        "title": "备份、恢复与卸载",
+        "desc": "保护历史记录、迁移数据或彻底移除 Octelyo。",
+        "sections": [
+          {
+            "id": "backup",
+            "title": "备份与恢复",
+            "p": "在「设置 → 数据」中创建完整的 WAL 安全 ZIP 备份。",
+            "items": [
+              "可选每周自动备份（保留最近 5 份自动归档）。",
+              "校验格式、大小、SHA-256 与 SQLite 完整性，并先创建回滚备份。"
+            ]
+          },
+          {
+            "id": "uninstall",
+            "title": "干净卸载",
+            "p": "通过 Windows「设置 → 应用」卸载 MSI。自启动项会自动清理，%LOCALAPPDATA%\\Octelyo 数据默认保留。"
+          }
+        ]
+      },
+      "faq-support": {
+        "nav": "常见问题与支持",
+        "title": "常见问题与技术支持",
+        "desc": "常见疑问解答与联系方式。",
+        "sections": [
+          {
+            "id": "faq",
+            "title": "常见问题",
+            "faq": [
+              ["Octelyo 会记录我访问的网站或消息吗？", "不会。本地仅保存汇总字节数和网络计数器。"],
+              ["为何应用监控提示权限不足？", "Windows ETW 需要管理员权限或 Performance Log Users 组，Octelyo 不会自动修改权限。"],
+              ["超出预算会断网吗？", "不会。预算仅用于提示和通知。"],
+              ["可以与 OctetLedger 同时运行吗？", "可以。两者使用完全隔离的 SQLite 数据库和进程。"]
+            ]
+          },
+          {
+            "id": "contact",
+            "title": "问题反馈与联系",
+            "p": "反馈问题时请附上版本号、Windows 版本和复现步骤，勿包含个人隐私信息。"
+          }
+        ]
+      }
+    }
+  },
+  "notFound": {
+    "title": "页面未找到",
+    "lead": "该地址不存在或已被移动。",
+    "backHome": "返回首页"
+  }
+}
