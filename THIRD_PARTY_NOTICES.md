@@ -7,7 +7,7 @@ Toutes les bibliothèques tierces utilisées en M1/M2 (`0.2.0-alpha`) utilisent 
 
 | Composant | Version | Licence | Compatibilité GPL-3.0 | Usage |
 |---|---|---|---|---|
-| **OctetLedger.Core** (`Roman-Cuisset/octet-ledger`) | `v0.13.0` (`0670772`) | MIT | Compatible | Moteur partagé de collecte, classification (`NetworkInterfaceClassifier`) et stockage SQLite (via sous-module Git) |
+| **OctetLedger.Core** (`Roman-Cuisset/octet-ledger`) | `v0.14.0` (`cdb8038`) | MIT | Compatible | Moteur partagé de collecte, classification (`NetworkInterfaceClassifier`) et stockage SQLite v7 (via sous-module Git) |
 | **Avalonia** / `Desktop` / `Themes.Fluent` / `Fonts.Inter` / `Headless.XUnit` | `12.2.2` | MIT | Compatible | Framework graphique multiplateforme (open source) |
 | **CommunityToolkit.Mvvm** | `8.4.2` | MIT | Compatible | Infrastructure MVVM |
 | **Microsoft.Data.Sqlite** (+ `Core`) | `10.0.16` | MIT | Compatible | Accès SQLite (via `OctetLedger.Core`) |

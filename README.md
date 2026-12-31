@@ -45,7 +45,7 @@ Most network monitoring tools require accounts, subscriptions, cloud dashboards,
 
 Built with **.NET 10**, **Avalonia UI**, and the shared **`OctetLedger.Core`** engine, Octelyo pairs a quiet background collector with a clean desktop interface — with **no account, no ads, no subscription, and no telemetry**.
 
-> **Current status:** `v1.0.0-rc.3` — **final qualification on Windows**. Stable version `1.0.0` has not yet been released.
+> **Current status:** `v1.0.0-rc.3` — **Under active development — Final qualification in progress** (Windows x64 & ARM64). Linux and macOS are in preparation. Stable version `1.0.0` has not yet been released.
 
 <br />
 

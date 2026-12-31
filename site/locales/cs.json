@@ -31,7 +31,8 @@
     "download": "Stáhnout Octelyo",
     "viewDownloads": "Zobrazit soubory ke stažení",
     "exploreFeatures": "Prozkoumat funkce",
-    "seeAll": "Zobrazit vše"
+    "seeAll": "Zobrazit vše",
+    "viewSource": "Zdrojový kód na GitHubu"
   },
   "footer": {
     "tagline": "Lokální monitor síťové spotřeby. Svobodný software pod GPL-3.0, bez účtů a bez telemetrie.",
@@ -48,18 +49,48 @@
     "heroCaption": "Octelyo v1.0.0-rc.3 na Windows v demo režimu. Automaticky se přizpůsobí světlému nebo tmavému motivu.",
     "whyTitle": "Proč zvolit Octelyo?",
     "benefits": [
-      ["Živě i historie", "Sledujte rychlost stahování/odesílání a celkovou spotřebu za zvolená období."],
-      ["Bez dvojího počítání VPN", "Chytré rozlišení fyzických, virtuálních a VPN adaptérů."],
-      ["100 % lokálně a soukromě", "Žádný účet, reklamy, cloud ani telemetrie. Data zůstávají v počítači."],
-      ["Lehký a nenápadný", "Samostatný kolektor bez ovladače jádra a bez otevřených portů."]
+      [
+        "Živě i historie",
+        "Sledujte rychlost stahování/odesílání a celkovou spotřebu za zvolená období."
+      ],
+      [
+        "Bez dvojího počítání VPN",
+        "Chytré rozlišení fyzických, virtuálních a VPN adaptérů."
+      ],
+      [
+        "100 % lokálně a soukromě",
+        "Žádný účet, reklamy, cloud ani telemetrie. Data zůstávají v počítači."
+      ],
+      [
+        "Lehký a nenápadný",
+        "Samostatný kolektor bez ovladače jádra a bez otevřených portů."
+      ]
     ],
     "keyFeatures": [
-      ["Živý přehled", "Okamžité rychlosti, denní i měsíční spotřeba a poměr stahování/odesílání."],
-      ["Interaktivní statistiky", "10 období, zoomovatelné grafy a export do CSV nebo JSON."],
-      ["Aplikace (Windows)", "Volitelné měření po aplikacích přes nativní Windows ETW bez ovladače."],
-      ["Rozpočty a upozornění", "Denní, týdenní i měsíční limity s nativními notifikacemi."],
-      ["Widget na plochu", "Nezávislý kompaktní nebo grafický mini-monitor, ve výchozím stavu vypnutý."],
-      ["Plné soukromí", "Izolované databáze SQLite, zálohy ZIP WAL-safe a bezpečné obnovení."]
+      [
+        "Živý přehled",
+        "Okamžité rychlosti, denní i měsíční spotřeba a poměr stahování/odesílání."
+      ],
+      [
+        "Interaktivní statistiky",
+        "10 období, zoomovatelné grafy a export do CSV nebo JSON."
+      ],
+      [
+        "Aplikace (Windows)",
+        "Volitelné měření po aplikacích přes nativní Windows ETW bez ovladače."
+      ],
+      [
+        "Rozpočty a upozornění",
+        "Denní, týdenní i měsíční limity s nativními notifikacemi."
+      ],
+      [
+        "Widget na plochu",
+        "Nezávislý kompaktní nebo grafický mini-monitor, ve výchozím stavu vypnutý."
+      ],
+      [
+        "Plné soukromí",
+        "Izolované databáze SQLite, zálohy ZIP WAL-safe a bezpečné obnovení."
+      ]
     ],
     "galleryTitle": "Prohlédněte si aplikaci",
     "platformsTitle": "Platformy",
@@ -72,13 +103,34 @@
     "ctaLead": "Windows 10/11 v závěrečné kvalifikaci k verzi 1.0.0. Zdarma, otevřeně a bez cloudu."
   },
   "gallery": [
-    ["Domů · Tmavý", "Hlavní přehled s rychlostmi, denním grafem a poměrem provozu."],
-    ["Domů · Světlý", "Stejná přehlednost a kontrast WCAG AA ve světlém motivu."],
-    ["Statistiky", "Analýza za různá období s filtry rozhraní a exportem."],
-    ["Aplikace", "Rozpis podle aplikací (demo data) se samostatným počítáním VPN."],
-    ["Rozpočty", "Nastavitelné limity se stavy, prahy a automatickou obnovou."],
-    ["Widget", "Nezávislý widget v grafickém i kompaktním režimu."],
-    ["Nastavení", "15 offline jazyků, jednotky IEC/SI, upozornění a volitelný autostart."]
+    [
+      "Domů · Tmavý",
+      "Hlavní přehled s rychlostmi, denním grafem a poměrem provozu."
+    ],
+    [
+      "Domů · Světlý",
+      "Stejná přehlednost a kontrast WCAG AA ve světlém motivu."
+    ],
+    [
+      "Statistiky",
+      "Analýza za různá období s filtry rozhraní a exportem."
+    ],
+    [
+      "Aplikace",
+      "Rozpis podle aplikací (demo data) se samostatným počítáním VPN."
+    ],
+    [
+      "Rozpočty",
+      "Nastavitelné limity se stavy, prahy a automatickou obnovou."
+    ],
+    [
+      "Widget",
+      "Nezávislý widget v grafickém i kompaktním režimu."
+    ],
+    [
+      "Nastavení",
+      "15 offline jazyků, jednotky IEC/SI, upozornění a volitelný autostart."
+    ]
   ],
   "features": {
     "lead": "Moderní, přesné a přístupné rozhraní s tichým kolektorem a enginem OctetLedger.Core.",
@@ -149,12 +201,30 @@
     ],
     "highlightsTitle": "Navrženo pro každodenní spolehlivost",
     "highlights": [
-      ["Diskrétní kolektor", "Běží i po zavření okna bez otevřených portů TCP/UDP."],
-      ["Chytrá síťová rozhraní", "Automatické vyloučení VPN/virtuálních adaptérů nebo ruční volba."],
-      ["Zálohy a obnova", "Konzistentní ZIP archivy s kontrolou, bezpečnostní kopií a rotací."],
-      ["Vícejazyčnost", "15 plných jazyků v Unicode NFC s angličtinou jako zálohou."],
-      ["Nízká zátěž", "Softwarový widget, SQLite mimo UI vlákno a RLE ukládání."],
-      ["Svobodné a ověřitelné", "Octelyo pod GPL-3.0, engine OctetLedger.Core pod MIT."]
+      [
+        "Diskrétní kolektor",
+        "Běží i po zavření okna bez otevřených portů TCP/UDP."
+      ],
+      [
+        "Chytrá síťová rozhraní",
+        "Automatické vyloučení VPN/virtuálních adaptérů nebo ruční volba."
+      ],
+      [
+        "Zálohy a obnova",
+        "Konzistentní ZIP archivy s kontrolou, bezpečnostní kopií a rotací."
+      ],
+      [
+        "Vícejazyčnost",
+        "15 plných jazyků v Unicode NFC s angličtinou jako zálohou."
+      ],
+      [
+        "Nízká zátěž",
+        "Softwarový widget, SQLite mimo UI vlákno a RLE ukládání."
+      ],
+      [
+        "Svobodné a ověřitelné",
+        "Octelyo pod GPL-3.0, engine OctetLedger.Core pod MIT."
+      ]
     ]
   },
   "download": {
@@ -210,16 +280,46 @@
   "releases": {
     "lead": "Kompletní historie verzí Octelyo z jednoho centralizovaného zdroje.",
     "entries": {
-      "rc3": ["OctetLedger.Core v0.14.0 (schéma v7) a rychlý start", "Migrace v6→v7 s RLE kompresí (-93 % po VACUUM), oprava IPC a poctivé popisky grafů."],
-      "rc2": ["Výrazné zrychlení startu", "Načítání pohledů na vyžádání, SQLite mimo UI vlákno a ReadyToRun."],
-      "rc1": ["První kandidát 1.0.0", "Sjednocených 15 jazyků, lepší zálohy a start vytrvalostního testu."],
-      "beta1": ["Konsolidace, balíčky MSI/ZIP a lehký widget", "OctetLedger.Core v0.13.0, odolné zálohy, přesné rozpočty a autostart kolektoru."],
-      "alpha6": ["Přenosné zálohy a 15 úplných jazyků", "ZIP archivy WAL-safe, bezpečná obnova a 508 klíčů v 15 jazycích."],
-      "alpha5": ["Rozpočty, upozornění a widget", "Denní/týdenní/měsíční rozpočty, opatrné odhady a samostatný widget."],
-      "alpha4": ["Měření aplikací (Windows ETW)", "Sledování TCP/UDP bez ovladače, oddělení VPN a databáze octelyo-apps.db."],
-      "alpha3": ["Samostatný kolektor a statistiky", "IPC Named Pipe s ACL, monotónní rychlosti, 10 období a CSV/JSON."],
-      "alpha2": ["Oficiální logo a Design System", "Vektorové logo (Premium/Minimal), 3 motivy, 4 palety WCAG AA a demo režim."],
-      "alpha1": ["Modulární základ a sdílený engine", "Řešení .NET 10 / Avalonia 12, OctetLedger.Core, audit VPN a 15 jazyků."]
+      "rc3": [
+        "OctetLedger.Core v0.14.0 (schéma v7) a rychlý start",
+        "Migrace v6→v7 s RLE kompresí (-93 % po VACUUM), oprava IPC a poctivé popisky grafů."
+      ],
+      "rc2": [
+        "Výrazné zrychlení startu",
+        "Načítání pohledů na vyžádání, SQLite mimo UI vlákno a ReadyToRun."
+      ],
+      "rc1": [
+        "První kandidát 1.0.0",
+        "Sjednocených 15 jazyků, lepší zálohy a start vytrvalostního testu."
+      ],
+      "beta1": [
+        "Konsolidace, balíčky MSI/ZIP a lehký widget",
+        "OctetLedger.Core v0.13.0, odolné zálohy, přesné rozpočty a autostart kolektoru."
+      ],
+      "alpha6": [
+        "Přenosné zálohy a 15 úplných jazyků",
+        "ZIP archivy WAL-safe, bezpečná obnova a 508 klíčů v 15 jazycích."
+      ],
+      "alpha5": [
+        "Rozpočty, upozornění a widget",
+        "Denní/týdenní/měsíční rozpočty, opatrné odhady a samostatný widget."
+      ],
+      "alpha4": [
+        "Měření aplikací (Windows ETW)",
+        "Sledování TCP/UDP bez ovladače, oddělení VPN a databáze octelyo-apps.db."
+      ],
+      "alpha3": [
+        "Samostatný kolektor a statistiky",
+        "IPC Named Pipe s ACL, monotónní rychlosti, 10 období a CSV/JSON."
+      ],
+      "alpha2": [
+        "Oficiální logo a Design System",
+        "Vektorové logo (Premium/Minimal), 3 motivy, 4 palety WCAG AA a demo režim."
+      ],
+      "alpha1": [
+        "Modulární základ a sdílený engine",
+        "Řešení .NET 10 / Avalonia 12, OctetLedger.Core, audit VPN a 15 jazyků."
+      ]
     }
   },
   "about": {
@@ -372,10 +472,22 @@
             "id": "faq",
             "title": "Časté dotazy",
             "faq": [
-              ["Ukládá Octelyo navštívené weby nebo zprávy?", "Ne. Lokálně ukládá jen souhrnné bajty a čítače."],
-              ["Proč aplikace hlásí nedostatečná oprávnění?", "Windows ETW vyžaduje Administrátora nebo Performance Log Users."],
-              ["Blokuje Octelyo internet po překročení limitu?", "Ne. Rozpočty jsou čistě informativní."],
-              ["Mohu Octelyo používat spolu s OctetLedger?", "Ano. Obě aplikace mají izolované databáze SQLite."]
+              [
+                "Ukládá Octelyo navštívené weby nebo zprávy?",
+                "Ne. Lokálně ukládá jen souhrnné bajty a čítače."
+              ],
+              [
+                "Proč aplikace hlásí nedostatečná oprávnění?",
+                "Windows ETW vyžaduje Administrátora nebo Performance Log Users."
+              ],
+              [
+                "Blokuje Octelyo internet po překročení limitu?",
+                "Ne. Rozpočty jsou čistě informativní."
+              ],
+              [
+                "Mohu Octelyo používat spolu s OctetLedger?",
+                "Ano. Obě aplikace mají izolované databáze SQLite."
+              ]
             ]
           },
           {

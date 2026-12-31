@@ -244,7 +244,7 @@ function renderHome(t, lang, config) {
       <div class="actions">
         <a class="action action-primary" href="${route(lang, 'download')}">${icon('download')}${e(primaryCta)}</a>
         <a class="action action-secondary" href="${route(lang, 'features')}">${e(t.cta.exploreFeatures)}</a>
-        ${config.githubPublic ? `<a class="action action-secondary" href="${e(config.githubRepo)}" rel="noopener noreferrer">GitHub${icon('ext')}</a>` : ''}
+        ${config.githubPublic ? `<a class="action action-secondary" href="${e(config.githubRepo)}" rel="noopener noreferrer">${e(t.cta.viewSource)}${icon('ext')}</a>` : ''}
       </div>
       <div class="hero-meta">
         <span>${e(t.home.metaPlatforms)}</span>

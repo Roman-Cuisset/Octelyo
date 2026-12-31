@@ -29,7 +29,7 @@ test('centralized config matches safe pre-release state', async () => {
   assert.equal(cfg.engine.license, 'MIT');
   assert.equal(cfg.stablePublished, false);
   assert.equal(cfg.downloadsEnabled, false);
-  assert.equal(cfg.githubPublic, false);
+  assert.equal(cfg.githubPublic, true);
 });
 
 test('built site-dist has all localized pages, SEO tags, sitemap, robots, headers, and zero fake download URLs', async () => {

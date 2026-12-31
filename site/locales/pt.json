@@ -31,7 +31,8 @@
     "download": "Transferir Octelyo",
     "viewDownloads": "Ver transferências",
     "exploreFeatures": "Explorar funcionalidades",
-    "seeAll": "Ver tudo"
+    "seeAll": "Ver tudo",
+    "viewSource": "Ver código no GitHub"
   },
   "footer": {
     "tagline": "Monitor local de consumo de rede. Software livre GPL-3.0, sem contas nem telemetria.",
@@ -48,18 +49,48 @@
     "heroCaption": "Octelyo v1.0.0-rc.3 no Windows em modo de demonstração. Adapta-se automaticamente ao tema claro ou escuro.",
     "whyTitle": "Porquê escolher o Octelyo?",
     "benefits": [
-      ["Tempo real e histórico", "Acompanhe velocidades de download/upload e consumo acumulado em períodos flexíveis."],
-      ["Sem dupla contagem VPN", "Classificação inteligente separa interfaces físicas, virtuais e túneis VPN."],
-      ["100% local e privado", "Sem conta, anúncios, nuvem nem telemetria. Os dados ficam no seu computador."],
-      ["Leve e discreto", "Coletor autónomo de baixo consumo, sem driver de kernel nem portas abertas."]
+      [
+        "Tempo real e histórico",
+        "Acompanhe velocidades de download/upload e consumo acumulado em períodos flexíveis."
+      ],
+      [
+        "Sem dupla contagem VPN",
+        "Classificação inteligente separa interfaces físicas, virtuais e túneis VPN."
+      ],
+      [
+        "100% local e privado",
+        "Sem conta, anúncios, nuvem nem telemetria. Os dados ficam no seu computador."
+      ],
+      [
+        "Leve e discreto",
+        "Coletor autónomo de baixo consumo, sem driver de kernel nem portas abertas."
+      ]
     ],
     "keyFeatures": [
-      ["Painel em direto", "Velocidades instantâneas, consumo diário e mensal e divisão download/upload."],
-      ["Estatísticas interativas", "10 períodos, gráficos de áreas, linhas ou barras com zoom e exportação CSV/JSON."],
-      ["Aplicações (Windows)", "Monitorização opcional por aplicação via Windows ETW nativo, sem driver."],
-      ["Orçamentos e alertas", "Limites diários, semanais ou mensais com notificações nativas."],
-      ["Widget de ambiente de trabalho", "Mini-monitor flutuante compacto ou gráfico, desativado por omissão."],
-      ["Privacidade total", "Bases SQLite isoladas, cópias ZIP WAL-safe, restauro verificado e eliminação."]
+      [
+        "Painel em direto",
+        "Velocidades instantâneas, consumo diário e mensal e divisão download/upload."
+      ],
+      [
+        "Estatísticas interativas",
+        "10 períodos, gráficos de áreas, linhas ou barras com zoom e exportação CSV/JSON."
+      ],
+      [
+        "Aplicações (Windows)",
+        "Monitorização opcional por aplicação via Windows ETW nativo, sem driver."
+      ],
+      [
+        "Orçamentos e alertas",
+        "Limites diários, semanais ou mensais com notificações nativas."
+      ],
+      [
+        "Widget de ambiente de trabalho",
+        "Mini-monitor flutuante compacto ou gráfico, desativado por omissão."
+      ],
+      [
+        "Privacidade total",
+        "Bases SQLite isoladas, cópias ZIP WAL-safe, restauro verificado e eliminação."
+      ]
     ],
     "galleryTitle": "Ver a aplicação",
     "platformsTitle": "Plataformas",
@@ -72,13 +103,34 @@
     "ctaLead": "Windows 10/11 em qualificação final para a versão 1.0.0. Gratuito, livre e sem nuvem."
   },
   "gallery": [
-    ["Início · Escuro", "Painel principal com velocidades, gráfico diário e repartição."],
-    ["Início · Claro", "A mesma clareza visual e contraste WCAG AA no tema claro."],
-    ["Estatísticas", "Análise multiperíodo com filtros de interface, tipos de gráfico e exportações."],
-    ["Aplicações", "Detalhe por app (dados demo) com separação de túneis VPN."],
-    ["Orçamentos", "Limites configuráveis com estados, limiares e renovação automática."],
-    ["Widget", "Widget independente em modo gráfico e compacto, claro e escuro."],
-    ["Definições", "15 idiomas offline, unidades IEC/SI, alertas e arranque automático opcional."]
+    [
+      "Início · Escuro",
+      "Painel principal com velocidades, gráfico diário e repartição."
+    ],
+    [
+      "Início · Claro",
+      "A mesma clareza visual e contraste WCAG AA no tema claro."
+    ],
+    [
+      "Estatísticas",
+      "Análise multiperíodo com filtros de interface, tipos de gráfico e exportações."
+    ],
+    [
+      "Aplicações",
+      "Detalhe por app (dados demo) com separação de túneis VPN."
+    ],
+    [
+      "Orçamentos",
+      "Limites configuráveis com estados, limiares e renovação automática."
+    ],
+    [
+      "Widget",
+      "Widget independente em modo gráfico e compacto, claro e escuro."
+    ],
+    [
+      "Definições",
+      "15 idiomas offline, unidades IEC/SI, alertas e arranque automático opcional."
+    ]
   ],
   "features": {
     "lead": "Uma interface moderna, precisa e acessível apoiada num coletor discreto e no motor OctetLedger.Core.",
@@ -149,12 +201,30 @@
     ],
     "highlightsTitle": "Feito para o uso diário",
     "highlights": [
-      ["Coletor discreto", "Continua ativo ao fechar a janela sem abrir portas TCP/UDP."],
-      ["Rede inteligente", "Exclusão automática de VPN e adaptadores virtuais ou escolha manual."],
-      ["Cópias e restauro", "Arquivos ZIP coerentes com verificação, cópia prévia e rotação."],
-      ["Multilingue", "15 idiomas completos em Unicode NFC com inglês como recurso."],
-      ["Baixo consumo", "Widget em renderização software, SQLite fora da UI e compactação RLE."],
-      ["Livre e auditável", "Octelyo sob GPL-3.0, motor OctetLedger.Core sob MIT."]
+      [
+        "Coletor discreto",
+        "Continua ativo ao fechar a janela sem abrir portas TCP/UDP."
+      ],
+      [
+        "Rede inteligente",
+        "Exclusão automática de VPN e adaptadores virtuais ou escolha manual."
+      ],
+      [
+        "Cópias e restauro",
+        "Arquivos ZIP coerentes com verificação, cópia prévia e rotação."
+      ],
+      [
+        "Multilingue",
+        "15 idiomas completos em Unicode NFC com inglês como recurso."
+      ],
+      [
+        "Baixo consumo",
+        "Widget em renderização software, SQLite fora da UI e compactação RLE."
+      ],
+      [
+        "Livre e auditável",
+        "Octelyo sob GPL-3.0, motor OctetLedger.Core sob MIT."
+      ]
     ]
   },
   "download": {
@@ -210,16 +280,46 @@
   "releases": {
     "lead": "Histórico completo de versões do Octelyo a partir de uma fonte centralizada.",
     "entries": {
-      "rc3": ["OctetLedger.Core v0.14.0 (esquema v7) e arranque rápido", "Migração v6→v7 com compactação RLE (-93% após VACUUM), correção de IPC e dicas honestas."],
-      "rc2": ["Grande melhoria no arranque", "Vistas carregadas a pedido, SQLite fora da UI, polling adaptativo e ReadyToRun."],
-      "rc1": ["Primeira candidata 1.0.0", "15 idiomas harmonizados, cópias multibase coerentes e início dos testes de resistência."],
-      "beta1": ["Consolidação, MSI/ZIP Windows e widget leve", "OctetLedger.Core v0.13.0, cópias reforçadas, orçamentos exatos e arranque automático do coletor."],
-      "alpha6": ["Cópias portáteis e 15 idiomas completos", "Arquivos ZIP WAL-safe, restauro seguro com diário e 508 chaves em 15 idiomas."],
-      "alpha5": ["Orçamentos, notificações e widget", "Orçamentos diários/semanais/mensais, previsões prudentes e widget independente."],
-      "alpha4": ["Monitorização por app (Windows ETW)", "Recolha TCP/UDP sem driver, separação VPN e base isolada octelyo-apps.db."],
-      "alpha3": ["Coletor autónomo e estatísticas completas", "IPC Named Pipe com ACL, velocidades monotónicas, 10 períodos, CSV/JSON e importação OctetLedger."],
-      "alpha2": ["Identidade visual oficial e Design System", "Logótipo vetorial (Premium/Minimal), 3 temas, 4 paletas WCAG AA e modo demo isolado."],
-      "alpha1": ["Base modular e motor partilhado", "Solução .NET 10 / Avalonia 12, submódulo OctetLedger.Core, auditoria VPN e i18n 15 idiomas."]
+      "rc3": [
+        "OctetLedger.Core v0.14.0 (esquema v7) e arranque rápido",
+        "Migração v6→v7 com compactação RLE (-93% após VACUUM), correção de IPC e dicas honestas."
+      ],
+      "rc2": [
+        "Grande melhoria no arranque",
+        "Vistas carregadas a pedido, SQLite fora da UI, polling adaptativo e ReadyToRun."
+      ],
+      "rc1": [
+        "Primeira candidata 1.0.0",
+        "15 idiomas harmonizados, cópias multibase coerentes e início dos testes de resistência."
+      ],
+      "beta1": [
+        "Consolidação, MSI/ZIP Windows e widget leve",
+        "OctetLedger.Core v0.13.0, cópias reforçadas, orçamentos exatos e arranque automático do coletor."
+      ],
+      "alpha6": [
+        "Cópias portáteis e 15 idiomas completos",
+        "Arquivos ZIP WAL-safe, restauro seguro com diário e 508 chaves em 15 idiomas."
+      ],
+      "alpha5": [
+        "Orçamentos, notificações e widget",
+        "Orçamentos diários/semanais/mensais, previsões prudentes e widget independente."
+      ],
+      "alpha4": [
+        "Monitorização por app (Windows ETW)",
+        "Recolha TCP/UDP sem driver, separação VPN e base isolada octelyo-apps.db."
+      ],
+      "alpha3": [
+        "Coletor autónomo e estatísticas completas",
+        "IPC Named Pipe com ACL, velocidades monotónicas, 10 períodos, CSV/JSON e importação OctetLedger."
+      ],
+      "alpha2": [
+        "Identidade visual oficial e Design System",
+        "Logótipo vetorial (Premium/Minimal), 3 temas, 4 paletas WCAG AA e modo demo isolado."
+      ],
+      "alpha1": [
+        "Base modular e motor partilhado",
+        "Solução .NET 10 / Avalonia 12, submódulo OctetLedger.Core, auditoria VPN e i18n 15 idiomas."
+      ]
     }
   },
   "about": {
@@ -372,10 +472,22 @@
             "id": "faq",
             "title": "Perguntas frequentes",
             "faq": [
-              ["O Octelyo regista sites visitados ou mensagens?", "Não. Apenas guarda volumes agregados de bytes e contadores localmente."],
-              ["Porque aparece privilégios insuficientes nas Aplicações?", "No Windows, o ETW requer Administrador ou Performance Log Users. O Octelyo nunca altera permissões sozinho."],
-              ["O Octelyo bloqueia a Internet ao ultrapassar um orçamento?", "Não. Os orçamentos são estritamente informativos."],
-              ["Posso usar o Octelyo com o OctetLedger?", "Sim. Ambas as apps usam bases SQLite e processos totalmente isolados."]
+              [
+                "O Octelyo regista sites visitados ou mensagens?",
+                "Não. Apenas guarda volumes agregados de bytes e contadores localmente."
+              ],
+              [
+                "Porque aparece privilégios insuficientes nas Aplicações?",
+                "No Windows, o ETW requer Administrador ou Performance Log Users. O Octelyo nunca altera permissões sozinho."
+              ],
+              [
+                "O Octelyo bloqueia a Internet ao ultrapassar um orçamento?",
+                "Não. Os orçamentos são estritamente informativos."
+              ],
+              [
+                "Posso usar o Octelyo com o OctetLedger?",
+                "Sim. Ambas as apps usam bases SQLite e processos totalmente isolados."
+              ]
             ]
           },
           {

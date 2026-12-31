@@ -10,7 +10,7 @@
   "rcDate": "2026-12-30",
   "productionOrigin": "https://octelyo.pages.dev",
   "githubRepo": "https://github.com/Roman-Cuisset/Octelyo",
-  "githubPublic": false,
+  "githubPublic": true,
   "license": "GPL-3.0",
   "licenseUrl": "https://www.gnu.org/licenses/gpl-3.0.html",
   "engine": {

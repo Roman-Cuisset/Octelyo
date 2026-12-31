@@ -31,7 +31,8 @@
     "download": "Download Octelyo",
     "viewDownloads": "View downloads",
     "exploreFeatures": "Explore features",
-    "seeAll": "See all"
+    "seeAll": "See all",
+    "viewSource": "View source on GitHub"
   },
   "footer": {
     "tagline": "Local network consumption monitor. Free and open source under GPL-3.0, with zero accounts and zero telemetry.",
@@ -48,18 +49,48 @@
     "heroCaption": "Octelyo v1.0.0-rc.3 on Windows in demo mode. Automatically matches your light or dark theme.",
     "whyTitle": "Why choose Octelyo?",
     "benefits": [
-      ["Real-time and history", "Track download, upload, and cumulative usage across flexible time ranges."],
-      ["VPN double-count prevention", "Smart classification separates physical, virtual, and VPN adapters for trustworthy totals."],
-      ["100% local and private", "No account, no ads, no cloud, and no telemetry. Your data stays on your device."],
-      ["Light and discreet", "Standalone low-footprint collector with no custom kernel driver and no open network ports."]
+      [
+        "Real-time and history",
+        "Track download, upload, and cumulative usage across flexible time ranges."
+      ],
+      [
+        "VPN double-count prevention",
+        "Smart classification separates physical, virtual, and VPN adapters for trustworthy totals."
+      ],
+      [
+        "100% local and private",
+        "No account, no ads, no cloud, and no telemetry. Your data stays on your device."
+      ],
+      [
+        "Light and discreet",
+        "Standalone low-footprint collector with no custom kernel driver and no open network ports."
+      ]
     ],
     "keyFeatures": [
-      ["Live dashboard", "Check real-time speeds, today's and this month's totals, and the download/upload split."],
-      ["Interactive statistics", "Explore 10 time ranges, zoom area, line, or bar charts, and export CSV or JSON."],
-      ["Applications (Windows)", "Optional per-app monitoring via native Windows ETW traces with no kernel driver."],
-      ["Budgets and alerts", "Set daily, weekly, or monthly limits with native threshold notifications."],
-      ["Desktop widget", "An independent floating monitor in compact or graph mode, disabled by default."],
-      ["Full privacy", "Isolated SQLite storage, WAL-safe portable backups, verified restore, and selective deletion."]
+      [
+        "Live dashboard",
+        "Check real-time speeds, today's and this month's totals, and the download/upload split."
+      ],
+      [
+        "Interactive statistics",
+        "Explore 10 time ranges, zoom area, line, or bar charts, and export CSV or JSON."
+      ],
+      [
+        "Applications (Windows)",
+        "Optional per-app monitoring via native Windows ETW traces with no kernel driver."
+      ],
+      [
+        "Budgets and alerts",
+        "Set daily, weekly, or monthly limits with native threshold notifications."
+      ],
+      [
+        "Desktop widget",
+        "An independent floating monitor in compact or graph mode, disabled by default."
+      ],
+      [
+        "Full privacy",
+        "Isolated SQLite storage, WAL-safe portable backups, verified restore, and selective deletion."
+      ]
     ],
     "galleryTitle": "See the app",
     "platformsTitle": "Platforms",
@@ -72,13 +103,34 @@
     "ctaLead": "Windows 10/11 in final qualification toward version 1.0.0. Free, open source, and cloud-free."
   },
   "gallery": [
-    ["Home · Dark", "Main dashboard with live speeds, daily chart, and download/upload split."],
-    ["Home · Light", "Same visual clarity and WCAG AA contrast in light theme."],
-    ["Statistics", "Multi-period analysis with interface filters, chart styles, and exports."],
-    ["Applications", "Per-app breakdown (demo data) with separate VPN tunnel accounting."],
-    ["Budgets", "Configurable caps with status indicators, thresholds, and automatic renewals."],
-    ["Desktop widget", "Independent floating widget in graph and compact modes, light and dark themes."],
-    ["Settings", "15 offline languages, IEC/SI units, notifications, and optional autostart."]
+    [
+      "Home · Dark",
+      "Main dashboard with live speeds, daily chart, and download/upload split."
+    ],
+    [
+      "Home · Light",
+      "Same visual clarity and WCAG AA contrast in light theme."
+    ],
+    [
+      "Statistics",
+      "Multi-period analysis with interface filters, chart styles, and exports."
+    ],
+    [
+      "Applications",
+      "Per-app breakdown (demo data) with separate VPN tunnel accounting."
+    ],
+    [
+      "Budgets",
+      "Configurable caps with status indicators, thresholds, and automatic renewals."
+    ],
+    [
+      "Desktop widget",
+      "Independent floating widget in graph and compact modes, light and dark themes."
+    ],
+    [
+      "Settings",
+      "15 offline languages, IEC/SI units, notifications, and optional autostart."
+    ]
   ],
   "features": {
     "lead": "A modern, precise, and accessible interface built for everyday users, powered by a quiet collector and OctetLedger.Core.",
@@ -149,12 +201,30 @@
     ],
     "highlightsTitle": "Built for everyday reliability",
     "highlights": [
-      ["Discreet collector", "Standalone background process that survives closing the window, with zero open TCP/UDP ports."],
-      ["Smart interface handling", "Automatic anti-double-count mode excluding VPN and virtual adapters, or manual selection."],
-      ["Backup and restore", "Consistent ZIP archives with integrity checks, pre-restore safety backup, and automatic rotation."],
-      ["Multilingual interface", "15 complete Unicode NFC-normalized languages with English fallback."],
-      ["Low footprint", "Software-rendered widget, off-UI-thread SQLite queries, and compact RLE storage."],
-      ["Open and auditable", "Octelyo under GPL-3.0, shared network engine OctetLedger.Core under MIT."]
+      [
+        "Discreet collector",
+        "Standalone background process that survives closing the window, with zero open TCP/UDP ports."
+      ],
+      [
+        "Smart interface handling",
+        "Automatic anti-double-count mode excluding VPN and virtual adapters, or manual selection."
+      ],
+      [
+        "Backup and restore",
+        "Consistent ZIP archives with integrity checks, pre-restore safety backup, and automatic rotation."
+      ],
+      [
+        "Multilingual interface",
+        "15 complete Unicode NFC-normalized languages with English fallback."
+      ],
+      [
+        "Low footprint",
+        "Software-rendered widget, off-UI-thread SQLite queries, and compact RLE storage."
+      ],
+      [
+        "Open and auditable",
+        "Octelyo under GPL-3.0, shared network engine OctetLedger.Core under MIT."
+      ]
     ]
   },
   "download": {
@@ -210,16 +280,46 @@
   "releases": {
     "lead": "Full Octelyo release history powered by a single centralized source.",
     "entries": {
-      "rc3": ["OctetLedger.Core v0.14.0 (schema v7) and instant startup", "Transactional v6→v7 migration with RLE zero-span compaction (-93% after VACUUM), IPC startup stall fix, and honest catch-up chart tooltips."],
-      "rc2": ["Major startup speedup and UI responsiveness", "Lazy-loaded secondary views, off-UI-thread SQLite queries, adaptive polling, and ReadyToRun compilation."],
-      "rc1": ["First 1.0.0 release candidate", "Harmonized 15-language catalog, multi-database backup consistency, clarified onboarding, and endurance qualification launch."],
-      "beta1": ["Consolidation, Windows MSI/ZIP packaging, and lightweight widget", "OctetLedger.Core v0.13.0 integration, hardened backups/restores, exact Int128 budget comparisons, software-rendered widget, and collector autostart."],
-      "alpha6": ["Portable backups and 15 complete languages", "WAL-safe ZIP archives, hardened restore with recovery journal, configurable retention, anonymized diagnostics, and 508 keys across 15 languages."],
-      "alpha5": ["Network budgets, native notifications, and desktop widget", "Multi-instance daily/weekly/monthly budgets, conservative forecasts, native Windows notifications, and independent desktop widget."],
-      "alpha4": ["Per-application monitoring (Windows ETW)", "Driverless TCP/UDP IPv4/IPv6 tracing, VPN tunnel separation, isolated octelyo-apps.db store, and verified ETW ABI."],
-      "alpha3": ["Standalone collector and full statistics", "ACL-hardened Named Pipe IPC server, monotonic live rates, 10 periods, gap-aware charts, CSV/JSON exports, and OctetLedger import."],
-      "alpha2": ["Official visual identity and Design System", "Official vector logo (Premium/Minimal), 3 themes, 4 WCAG AA palettes, native chart controls, and isolated demo mode."],
-      "alpha1": ["Modular foundation and shared engine", ".NET 10 / Avalonia 12 solution, OctetLedger.Core submodule, VPN double-count audit, and 15-language i18n framework."]
+      "rc3": [
+        "OctetLedger.Core v0.14.0 (schema v7) and instant startup",
+        "Transactional v6→v7 migration with RLE zero-span compaction (-93% after VACUUM), IPC startup stall fix, and honest catch-up chart tooltips."
+      ],
+      "rc2": [
+        "Major startup speedup and UI responsiveness",
+        "Lazy-loaded secondary views, off-UI-thread SQLite queries, adaptive polling, and ReadyToRun compilation."
+      ],
+      "rc1": [
+        "First 1.0.0 release candidate",
+        "Harmonized 15-language catalog, multi-database backup consistency, clarified onboarding, and endurance qualification launch."
+      ],
+      "beta1": [
+        "Consolidation, Windows MSI/ZIP packaging, and lightweight widget",
+        "OctetLedger.Core v0.13.0 integration, hardened backups/restores, exact Int128 budget comparisons, software-rendered widget, and collector autostart."
+      ],
+      "alpha6": [
+        "Portable backups and 15 complete languages",
+        "WAL-safe ZIP archives, hardened restore with recovery journal, configurable retention, anonymized diagnostics, and 508 keys across 15 languages."
+      ],
+      "alpha5": [
+        "Network budgets, native notifications, and desktop widget",
+        "Multi-instance daily/weekly/monthly budgets, conservative forecasts, native Windows notifications, and independent desktop widget."
+      ],
+      "alpha4": [
+        "Per-application monitoring (Windows ETW)",
+        "Driverless TCP/UDP IPv4/IPv6 tracing, VPN tunnel separation, isolated octelyo-apps.db store, and verified ETW ABI."
+      ],
+      "alpha3": [
+        "Standalone collector and full statistics",
+        "ACL-hardened Named Pipe IPC server, monotonic live rates, 10 periods, gap-aware charts, CSV/JSON exports, and OctetLedger import."
+      ],
+      "alpha2": [
+        "Official visual identity and Design System",
+        "Official vector logo (Premium/Minimal), 3 themes, 4 WCAG AA palettes, native chart controls, and isolated demo mode."
+      ],
+      "alpha1": [
+        "Modular foundation and shared engine",
+        ".NET 10 / Avalonia 12 solution, OctetLedger.Core submodule, VPN double-count audit, and 15-language i18n framework."
+      ]
     }
   },
   "about": {
@@ -372,10 +472,22 @@
             "id": "faq",
             "title": "Frequently asked questions",
             "faq": [
-              ["Does Octelyo record visited websites or messages?", "No. Only aggregated byte volumes and network counters are saved locally."],
-              ["Why does per-app monitoring report insufficient privileges?", "On Windows, ETW capture requires Administrator rights or Performance Log Users membership. Octelyo never modifies system permissions automatically."],
-              ["Does Octelyo block my Internet when a budget is exceeded?", "No. Budgets are strictly informational for tracking and threshold notifications."],
-              ["Can I run Octelyo alongside OctetLedger?", "Yes. Both applications use completely isolated SQLite databases and separate processes."]
+              [
+                "Does Octelyo record visited websites or messages?",
+                "No. Only aggregated byte volumes and network counters are saved locally."
+              ],
+              [
+                "Why does per-app monitoring report insufficient privileges?",
+                "On Windows, ETW capture requires Administrator rights or Performance Log Users membership. Octelyo never modifies system permissions automatically."
+              ],
+              [
+                "Does Octelyo block my Internet when a budget is exceeded?",
+                "No. Budgets are strictly informational for tracking and threshold notifications."
+              ],
+              [
+                "Can I run Octelyo alongside OctetLedger?",
+                "Yes. Both applications use completely isolated SQLite databases and separate processes."
+              ]
             ]
           },
           {

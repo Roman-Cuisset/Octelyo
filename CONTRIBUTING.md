@@ -1,6 +1,8 @@
 # Contribuer à Octelyo
 
-Merci de votre intérêt pour **Octelyo**. Le dépôt est actuellement **privé** durant la phase Alpha (`0.1.0-alpha`).
+Merci de votre intérêt pour **Octelyo** (`1.0.0-rc.3`, **en cours de développement actif — qualification finale Windows**).
+
+Le code source est désormais **public** sur GitHub. Les signalements de bugs et suggestions sont ouverts via GitHub Issues (retirez toute donnée personnelle des journaux et captures avant envoi).
 
 ## Prérequis
 
