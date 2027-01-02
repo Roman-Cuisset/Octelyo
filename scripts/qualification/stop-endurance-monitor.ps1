@@ -1,5 +1,6 @@
 param(
     [string]$OutputDir = "",
+    [string]$TaskName = "Octelyo-M8-EnduranceMonitor",
     [switch]$RemoveScheduledTask
 )
 
@@ -24,8 +25,7 @@ if (Test-Path $pidFile) {
     }
     $still = Get-Process -Id $mpid -ErrorAction SilentlyContinue
     if ($still) {
-        Write-Warning "Monitor PID $mpid did not exit within 15s; stopping it cleanly."
-        Stop-Process -Id $mpid -Force -ErrorAction SilentlyContinue
+        Write-Warning "Monitor PID $mpid is still visible after 15s. The stop signal remains in place."
     } else {
         Write-Host "Monitor PID $mpid stopped cleanly." -ForegroundColor Green
     }
@@ -34,7 +34,6 @@ if (Test-Path $pidFile) {
 }
 
 if ($RemoveScheduledTask) {
-    $taskName = "Octelyo-M8-EnduranceMonitor"
     $task = Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
     if ($task) {
         Unregister-ScheduledTask -TaskName $taskName -Confirm:$false

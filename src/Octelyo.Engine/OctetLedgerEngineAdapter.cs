@@ -7,14 +7,14 @@ using OctetLedger.Core;
 namespace Octelyo.Engine;
 
 /// <summary>
-/// Thin adapter over the shared <c>OctetLedger.Core</c> engine (pinned commit v0.14.0).
+/// Thin adapter over the shared <c>OctetLedger.Core</c> engine (pinned commit v0.17.0).
 /// Avoids duplicating counter reading, physical/virtual filtering, rate math, and SQLite storage.
 /// </summary>
 public sealed class OctetLedgerEngineInfo
 {
     public const string SourceRepository = "https://github.com/Roman-Cuisset/octet-ledger";
-    public const string PinnedTag = "v0.14.0";
-    public const string PinnedCommit = "cdb803818c984640f0724449afc852d52142a2de";
+    public const string PinnedTag = "v0.17.0";
+    public const string PinnedCommit = "bb43e8318bf800553b7a3aa4e1aa332c7091b025";
     public const int SchemaVersion = TrafficStore.CurrentSchemaVersion;
 
     public static string ProductVersion { get; } = ResolveProductVersion();
@@ -23,7 +23,7 @@ public sealed class OctetLedgerEngineInfo
     {
         var attr = typeof(OctetLedgerEngineInfo).Assembly
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
-        if (string.IsNullOrWhiteSpace(attr)) return "1.0.0-rc.3";
+        if (string.IsNullOrWhiteSpace(attr)) return "1.0.0-rc.4";
         var plus = attr.IndexOf('+');
         return plus > 0 ? attr[..plus] : attr;
     }
@@ -245,7 +245,7 @@ public sealed class OctetLedgerTrafficHistoryStore : ITrafficHistoryStore
         string Description,
         string Type);
 
-    /// <summary>Lists registered adapters via OctetLedger.Core v0.14.0 without scanning traffic rows.</summary>
+    /// <summary>Lists registered adapters via OctetLedger.Core v0.17.0 without scanning traffic rows.</summary>
     public IReadOnlyList<StoredAdapterMetadata> ReadAdapters() =>
         inner.ListInterfaces()
             .Select(a => new StoredAdapterMetadata(a.InterfaceId, a.Name, a.Description, a.Type))
@@ -254,7 +254,7 @@ public sealed class OctetLedgerTrafficHistoryStore : ITrafficHistoryStore
     public IReadOnlyList<TrafficBucketInfo> ReadBuckets(DateTimeOffset fromUtc) =>
         ReadBucketsInRange(fromUtc, toUtcExclusive: null, interfaceIds: null);
 
-    /// <summary>Reads bounded traffic buckets via OctetLedger.Core v0.14.0 indexed query API.</summary>
+    /// <summary>Reads bounded traffic buckets via OctetLedger.Core v0.17.0 indexed query API.</summary>
     public IReadOnlyList<TrafficBucketInfo> ReadBucketsInRange(
         DateTimeOffset fromUtc,
         DateTimeOffset? toUtcExclusive = null,
@@ -293,7 +293,7 @@ public sealed class OctetLedgerTrafficHistoryStore : ITrafficHistoryStore
             .ToArray();
     }
 
-    /// <summary>Streams traffic buckets via OctetLedger.Core v0.14.0 indexed query API without duplicating SQL.</summary>
+    /// <summary>Streams traffic buckets via OctetLedger.Core v0.17.0 indexed query API without duplicating SQL.</summary>
     public int StreamBucketsInRange(
         DateTimeOffset fromUtc,
         DateTimeOffset? toUtcExclusive,
@@ -331,11 +331,11 @@ public sealed class OctetLedgerTrafficHistoryStore : ITrafficHistoryStore
         return buckets.Count;
     }
 
-    /// <summary>Returns the earliest recorded timestamp using OctetLedger.Core v0.14.0 indexed bounds probe.</summary>
+    /// <summary>Returns the earliest recorded timestamp using OctetLedger.Core v0.17.0 indexed bounds probe.</summary>
     public DateTimeOffset? ReadEarliestBucketUtc() =>
         inner.GetFirstAvailableDateUtc(includeDailyArchives: true);
 
-    /// <summary>Returns detailed storage statistics via OctetLedger.Core v0.14.0.</summary>
+    /// <summary>Returns detailed storage statistics via OctetLedger.Core v0.17.0.</summary>
     public TrafficStorageStatistics GetStorageStatistics() =>
         inner.GetStorageStatistics();
 

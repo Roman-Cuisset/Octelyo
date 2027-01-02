@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <RootNamespace>Octelyo.Engine</RootNamespace>
-    <Description>Adapter layer reusing OctetLedger.Core (pinned v0.13.0) with isolated Octelyo paths and cross-platform abstractions.</Description>
+    <Description>Adapter layer reusing OctetLedger.Core (pinned v0.17.0) with isolated Octelyo paths and cross-platform abstractions.</Description>
   </PropertyGroup>
 
   <ItemGroup>

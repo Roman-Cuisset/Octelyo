@@ -1,11 +1,34 @@
 param(
-    [string]$Version = "1.0.0-rc.3",
-    [string]$MsiVersion = "1.0.0",
+    [string]$Version = "",
+    [string]$MsiVersion = "",
     [string]$OutputDir = "artifacts/release"
 )
 
 $ErrorActionPreference = "Stop"
 $repoRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
+if (-not $Version) {
+    $Version = ([xml](Get-Content (Join-Path $repoRoot "Directory.Build.props") -Raw)).Project.PropertyGroup.Version
+}
+if (-not $MsiVersion) {
+    # MSI compares three numeric fields. Build 0 belongs to the earlier release candidates.
+    $MsiVersion = switch -Regex ($Version) {
+        '^1\.0\.0-rc\.[1-3]$' { '1.0.0'; break }
+        '^1\.0\.0-rc\.[4-9][0-9]*$|^1\.0\.0-rc\.[1-3][0-9]+$' {
+            $slot = [int]($Version.Split('.')[-1]) - 3
+            if ($slot -ge 99) { throw "Release candidate exceeds the reserved MSI version range." }
+            "1.0.$slot"
+            break
+        }
+        '^1\.0\.0$' { '1.0.99'; break }
+        '^(\d+)\.(\d+)\.(\d+)$' {
+            $build = [int]$Matches[3] * 100 + 99
+            if ($build -gt 65535) { throw "Stable version exceeds the reserved MSI version range." }
+            "$($Matches[1]).$($Matches[2]).$build"
+            break
+        }
+        default { throw "Specify the MSI version explicitly for $Version." }
+    }
+}
 $outRoot = Join-Path $repoRoot $OutputDir
 New-Item -ItemType Directory -Force -Path $outRoot | Out-Null
 
@@ -34,14 +57,14 @@ foreach ($rid in $rids) {
                elseif ($rid -eq "win-arm64" -and [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture -eq [System.Runtime.InteropServices.Architecture]::Arm64) { "true" } `
                else { "false" }
     dotnet publish (Join-Path $repoRoot "src\Octelyo.App\Octelyo.App.csproj") `
-        -c Release -r $rid --self-contained true `
+        -c Release -r $rid --self-contained true -p:Version=$Version `
         -p:PublishSingleFile=false -p:PublishReadyToRun=$r2rFlag -p:DebugType=none -p:DebugSymbols=false `
         -o $stage
     if ($LASTEXITCODE -ne 0) { throw "Octelyo.App publish failed for $rid" }
 
     Write-Host "=== Publishing Octelyo.Collector ($rid, self-contained Release) ===" -ForegroundColor Cyan
     dotnet publish (Join-Path $repoRoot "src\Octelyo.Collector\Octelyo.Collector.csproj") `
-        -c Release -r $rid --self-contained true `
+        -c Release -r $rid --self-contained true -p:Version=$Version `
         -p:PublishSingleFile=false -p:DebugType=none -p:DebugSymbols=false `
         -o $stage
     if ($LASTEXITCODE -ne 0) { throw "Octelyo.Collector publish failed for $rid" }
@@ -49,6 +72,7 @@ foreach ($rid in $rids) {
     # Copy license & third-party notices into distribution bundle
     Copy-Item (Join-Path $repoRoot "LICENSE") (Join-Path $stage "LICENSE.txt") -Force
     Copy-Item (Join-Path $repoRoot "THIRD_PARTY_NOTICES.md") (Join-Path $stage "THIRD_PARTY_NOTICES.md") -Force
+    Copy-Item (Join-Path $repoRoot "deps/octet-ledger/LICENSE") (Join-Path $stage "OctetLedger-MIT-LICENSE.txt") -Force
 
     # Build portable ZIP
     $zipName = "Octelyo-$Version-$rid.zip"

@@ -7,10 +7,11 @@ All third-party libraries used by Octelyo use permissive licenses compatible wit
 
 | Component | Version | License | GPL-3.0 Compatibility | Purpose |
 | --- | --- | --- | --- | --- |
-| **OctetLedger.Core** (`Roman-Cuisset/octet-ledger`) | `v0.14.0` (`cdb8038`) | MIT | Compatible | Shared network counter engine, interface classification (`NetworkInterfaceClassifier`), and SQLite v7 store (Git submodule) |
+| **OctetLedger.Core** (`Roman-Cuisset/octet-ledger`) | `v0.17.0` (`bb43e83`) | MIT | Compatible | Shared network counter engine, interface classification (`NetworkInterfaceClassifier`), and SQLite v7 store (Git submodule) |
 | **Avalonia** / `Desktop` / `Themes.Fluent` / `Fonts.Inter` / `Headless.XUnit` | `12.2.2` | MIT | Compatible | Cross-platform desktop UI framework |
 | **CommunityToolkit.Mvvm** | `8.4.2` | MIT | Compatible | MVVM infrastructure |
 | **Microsoft.Data.Sqlite** (+ `Core`) | `10.0.16` | MIT | Compatible | SQLite access (via `OctetLedger.Core`) |
+| **Microsoft.Diagnostics.Tracing.TraceEvent** | `3.2.6` | MIT | Compatible | ETW infrastructure dependency of OctetLedger.Core |
 | **SQLitePCLRaw** (`bundle_e_sqlite3`, `core`, `lib.e_sqlite3`, `provider.e_sqlite3`) | `2.1.14` | Apache-2.0 | Compatible | Cross-platform native SQLite bindings |
 | **SQLite** (native `e_sqlite3`) | Bundled via SQLitePCLRaw | Public Domain | Compatible | Local database engine |
 | **Microsoft.NET.Test.Sdk** | `18.10.0` | MIT | Tests only | .NET test execution |

@@ -45,7 +45,7 @@ Most network monitoring tools require accounts, subscriptions, cloud dashboards,
 
 Built with **.NET 10**, **Avalonia UI**, and the shared **`OctetLedger.Core`** engine, Octelyo pairs a quiet background collector with a clean desktop interface — with **no account, no ads, no subscription, and no telemetry**.
 
-> **Current status:** `v1.0.0-rc.3` — **Under active development — Final qualification in progress** (Windows x64 & ARM64). Linux and macOS are in preparation. Stable version `1.0.0` has not yet been released.
+> **Current candidate:** `v1.0.0-rc.4` — **Under active development — Final qualification in progress** (Windows x64 & ARM64). Linux and macOS are in preparation. Stable version `1.0.0` has not yet been released.
 
 <br />
 
@@ -141,7 +141,7 @@ See [PRIVACY.md](PRIVACY.md) or the [public privacy policy](https://octelyo.page
 
 | Platform | Architecture | Planned Formats | Status |
 | --- | --- | --- | --- |
-| **Windows 10 / 11** | x64, ARM64 | MSI (per-user), portable ZIP | **Final qualification (`1.0.0-rc.3`)** |
+| **Windows 10 / 11** | x64, ARM64 | MSI (per-user), portable ZIP | **Final qualification (`1.0.0-rc.4`)** |
 | **Linux** | x64, ARM64 | To be confirmed during qualification | In preparation |
 | **macOS** | Apple Silicon, Intel | DMG, ZIP (planned) | In preparation |
 
@@ -195,7 +195,7 @@ Octelyo is organized as a modular **.NET 10** solution with strict separation be
 
 | Component | Technology / Role |
 | --- | --- |
-| **`OctetLedger.Core`** *(submodule)* | Shared, auditable network counting and compact SQLite engine (`v0.14.0`, schema v7, MIT license) |
+| **`OctetLedger.Core`** *(submodule)* | Shared, auditable network counting and compact SQLite engine (`v0.17.0`, schema v7, MIT license) |
 | **`Octelyo.Abstractions`** | Cross-platform contracts, domain models, and interfaces |
 | **`Octelyo.Engine`** | Engine adapter, local IPC transport, ETW per-app collector, budgets, backups, exports, and notifications |
 | **`Octelyo.Collector`** | Standalone background collector process with no UI dependency and zero open network ports |

@@ -21,10 +21,14 @@
     [int]$MaxLogFileBytes = 52428800, # 50 MiB cap per JSONL file
 
     [Parameter(Mandatory = $false)]
-    [int]$MaxIterations = 0 # 0 = run until stop.signal or target met
+    [int]$MaxIterations = 0,
+
+    [ValidateRange(1, 3600)]
+    [int]$CollectorIntervalSeconds = 60
 )
 
 $ErrorActionPreference = "Stop"
+. (Join-Path $PSScriptRoot "endurance-common.ps1")
 
 if ([string]::IsNullOrWhiteSpace($OutputDir)) {
     $repoRoot = Resolve-Path (Join-Path $PSScriptRoot "..\..")
@@ -41,21 +45,6 @@ $eventsFile = Join-Path $OutputDir "events.jsonl"
 $statusJsonFile = Join-Path $OutputDir "STATUS.json"
 $statusTxtFile = Join-Path $OutputDir "STATUS.txt"
 $stateFile = Join-Path $OutputDir "monitor-state.json"
-
-# Single-instance check
-if (Test-Path $pidFile) {
-    try {
-        $existingPid = [int](Get-Content $pidFile -Raw).Trim()
-        $existingProc = Get-Process -Id $existingPid -ErrorAction SilentlyContinue
-        if ($existingProc -and $existingProc.Id -ne $PID -and $existingProc.ProcessName -match "pwsh|powershell") {
-            Write-Output "Monitor already running with PID $existingPid"
-            exit 0
-        }
-    } catch { }
-}
-Set-Content -Path $pidFile -Value "$PID" -Encoding ASCII
-
-if (Test-Path $stopFile) { Remove-Item -Force $stopFile -ErrorAction SilentlyContinue }
 
 $normalizedInstall = [System.IO.Path]::GetFullPath($InstallDir).TrimEnd('\')
 $collectorExe = Join-Path $normalizedInstall "octelyo-collector.exe"
@@ -113,7 +102,7 @@ function Get-OctelyoProcesses {
         $exePath = $c.ExecutablePath
         if ([string]::IsNullOrWhiteSpace($exePath)) { continue }
         $fullExe = [System.IO.Path]::GetFullPath($exePath)
-        if (-not $fullExe.StartsWith($normalizedInstall, [System.StringComparison]::OrdinalIgnoreCase)) { continue }
+        if ([IO.Path]::GetDirectoryName($fullExe) -ine $normalizedInstall) { continue }
 
         # Privacy rule: ONLY inspect command line of Octelyo's own executable for the "--widget" flag; NEVER log CommandLine!
         $role = $null
@@ -210,49 +199,15 @@ function Send-AlertNotification([string]$title, [string]$body) {
     } catch { }
 }
 
-function Get-SqliteV7Snapshot([bool]$includeIntegrity = $false) {
+function Get-SqliteV7Snapshot([bool]$detailed, [bool]$includeIntegrity) {
     $dbPath = Join-Path $DataDir "octelyo.db"
-    if (-not (Test-Path $dbPath)) { return $null }
-    $py = Get-Command python -ErrorAction SilentlyContinue
-    if (-not $py) { return $null }
+    if (-not (Test-Path -LiteralPath $dbPath)) { return $null }
     try {
-        $integrityFlag = if ($includeIntegrity) { "1" } else { "0" }
-        $script = @'
-import json, sqlite3, sys, time
-db = sys.argv[1].replace("\\", "/")
-chk = sys.argv[2] == "1"
-con = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=5)
-try:
-    out = {}
-    out["userVersion"] = con.execute("PRAGMA user_version").fetchone()[0]
-    out["pageCount"] = con.execute("PRAGMA page_count").fetchone()[0]
-    out["freelistCount"] = con.execute("PRAGMA freelist_count").fetchone()[0]
-    out["pageSize"] = con.execute("PRAGMA page_size").fetchone()[0]
-    row = con.execute("SELECT COUNT(*), MAX(minute_epoch) FROM traffic_minute").fetchone()
-    out["trafficMinuteRows"] = row[0] or 0
-    out["lastMinuteEpoch"] = row[1]
-    out["lastMinuteAgeSec"] = round(time.time() - row[1], 1) if row[1] else None
-    try:
-        z = con.execute("SELECT COUNT(*), COALESCE(SUM(interval_count), 0), MAX(end_minute_epoch) FROM traffic_zero_span").fetchone()
-        out["zeroSpanRows"] = z[0] or 0
-        out["zeroIntervalsCovered"] = z[1] or 0
-        out["lastZeroEndEpoch"] = z[2]
-    except Exception:
-        out["zeroSpanRows"] = None
-    try:
-        out["archiveDayRows"] = con.execute("SELECT COUNT(*) FROM traffic_archive_day").fetchone()[0]
-    except Exception:
-        out["archiveDayRows"] = None
-    if chk:
-        out["integrity"] = con.execute("PRAGMA integrity_check").fetchone()[0]
-    print(json.dumps(out))
-finally:
-    con.close()
-'@
-        $raw = & $py.Source -c $script $dbPath $integrityFlag 2>$null
-        if ($LASTEXITCODE -eq 0 -and -not [string]::IsNullOrWhiteSpace($raw)) {
-            return ($raw | ConvertFrom-Json)
-        }
+        $arguments = @('-B', (Join-Path $PSScriptRoot 'endurance-sqlite.py'), $dbPath,
+            [long]$state.observationId, [long]$state.observationEpoch, ($CollectorIntervalSeconds * 1000),
+            [int]$detailed, [int]$includeIntegrity)
+        $raw = & $python.Source @arguments 2>$null
+        if ($LASTEXITCODE -eq 0 -and $raw) { return ($raw | ConvertFrom-Json) }
     } catch { }
     return $null
 }
@@ -284,101 +239,137 @@ function Scan-CollectorLog([string]$logPath, [ref]$lastLength) {
     }
 }
 
-# Initialize or resume metadata/state
-$nowUtc = [DateTimeOffset]::UtcNow
-$state = $null
-if (Test-Path $stateFile) {
-    try { $state = Get-Content $stateFile -Raw | ConvertFrom-Json } catch { $state = $null }
-}
-
-if (-not $state) {
-    $runId = "m8-" + $nowUtc.ToString("yyyyMMdd-HHmmss") + "-" + ([guid]::NewGuid().ToString("N").Substring(0, 8))
-    $gitCommit = "unknown"
-    $subCommit = "unknown"
-    try {
-        $repoRoot = Resolve-Path (Join-Path $PSScriptRoot "..\..")
-        $gitCommit = (git -C $repoRoot rev-parse HEAD 2>$null).Trim()
-        $subCommit = (git -C $repoRoot submodule status 2>$null).Trim()
-    } catch { }
-
-    $meta = [ordered]@{
-        runId = $runId
-        version = Get-OctelyoVersionFromExe $appExe
-        collectorVersion = Get-OctelyoVersionFromExe $collectorExe
-        gitCommit = $gitCommit
-        submoduleStatus = $subCommit
-        architecture = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
-        osDescription = [System.Runtime.InteropServices.RuntimeInformation]::OSDescription
-        installDir = $normalizedInstall
-        dataDir = $DataDir
-        collectorSha256 = Get-FileSha256 $collectorExe
-        appSha256 = Get-FileSha256 $appExe
-        startUtc = $nowUtc.ToString("O")
-        targetEffectiveHours = $TargetEffectiveHours
-        sampleIntervalSeconds = $SampleIntervalSeconds
-        dbSampleEveryNSamples = $DbSampleEveryNSamples
-        privacyGuarantee = "No URLs, DNS, remote IPs, traffic payloads, general app lists, window titles, keystrokes, screenshots, or private command lines are recorded."
-        networkPortsOpened = 0
-    }
-    [System.IO.File]::WriteAllText($metaFile, ($meta | ConvertTo-Json -Depth 5), (New-Object System.Text.UTF8Encoding($false)))
-
-    $state = [pscustomobject]@{
-        runId = $runId
-        startUtc = $nowUtc.ToString("O")
-        lastSampleUtc = $null
-        lastEventCheckUtc = $nowUtc.ToString("O")
-        lastCollectorPid = $null
-        lastCollectorStartUtc = $null
-        lastCollectorCpu = $null
-        lastGuiPid = $null
-        lastGuiCpu = $null
-        lastWidgetPid = $null
-        lastWidgetCpu = $null
-        lastLogOffset = 0
-        monitoredSeconds = 0.0
-        collectorActiveSeconds = 0.0
-        guiActiveSeconds = 0.0
-        widgetActiveSeconds = 0.0
-        gapSeconds = 0.0
-        samplesCount = 0
-        anomaliesCount = 0
-        collectorRestarts = 0
-        collectorDisappearances = 0
-        lastAdapterKey = ""
-        maintenanceRuns = 0
-        lastMaintenanceUtc = $null
-        lastIntegrityCheckUtc = $null
-        alertActive = $false
-        completed = $false
-    }
-    Write-Event "monitor_started" "info" "Autonomous M8 endurance monitor started." @{ runId = $runId; pid = $PID }
-} else {
-    if ($null -eq $state.PSObject.Properties["maintenanceRuns"]) { $state | Add-Member -NotePropertyName maintenanceRuns -NotePropertyValue 0 }
-    if ($null -eq $state.PSObject.Properties["lastMaintenanceUtc"]) { $state | Add-Member -NotePropertyName lastMaintenanceUtc -NotePropertyValue $null }
-    if ($null -eq $state.PSObject.Properties["lastIntegrityCheckUtc"]) { $state | Add-Member -NotePropertyName lastIntegrityCheckUtc -NotePropertyValue $null }
-    if ($null -eq $state.PSObject.Properties["alertActive"]) { $state | Add-Member -NotePropertyName alertActive -NotePropertyValue $false }
-    Write-Event "monitor_resumed" "info" "Autonomous M8 endurance monitor resumed after interruption/reboot." @{ runId = $state.runId; pid = $PID }
-}
-
-$logicalCpus = [Math]::Max(1, [Environment]::ProcessorCount)
-$iter = 0
-$gapThresholdSec = [Math]::Max(180, $SampleIntervalSeconds * 3)
-$lastEventLogPoll = [DateTimeOffset]::UtcNow
-$alertFile = Join-Path $OutputDir "ALERT.txt"
-
-# Record initial DB snapshot immediately (including read-only integrity check)
-$initialDb = Get-DbSnapshot
-$initialV7 = Get-SqliteV7Snapshot -includeIntegrity $true
-$state.lastIntegrityCheckUtc = [DateTimeOffset]::UtcNow.ToString("O")
-Append-JsonLine $dbSamplesFile ([ordered]@{
-    utc = [DateTimeOffset]::UtcNow.ToString("O")
-    kind = "initial_or_resume"
-    dbs = $initialDb
-    sqliteV7 = $initialV7
-    adapters = Get-AnonymizedAdapterCounts
-})
-
 try {
+    $runLock = [IO.File]::Open((Join-Path $OutputDir 'monitor.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
+} catch [IO.IOException] {
+    if (($_.Exception.HResult -band 0xffff) -notin 32,33) { throw }
+    Write-Output "Another monitor holds the run lock."
+    return
+}
+$statusObj = $null
+try {
+    Write-EnduranceFile $pidFile "$PID"
+    $monitorStartUtc = (Get-Process -Id $PID).StartTime.ToUniversalTime().ToString('O')
+    $python = Get-Command python -CommandType Application -ErrorAction Stop | Select-Object -First 1
+    & $python.Source -B -c 'import sqlite3'
+    if ($LASTEXITCODE -ne 0) { throw "The first Python interpreter on PATH cannot load SQLite." }
+
+    # Initialize or resume metadata/state
+    $nowUtc = [DateTimeOffset]::UtcNow
+    $state = $null
+    if (Test-Path $stateFile) {
+        $state = Get-Content $stateFile -Raw | ConvertFrom-Json -DateKind String
+        if (-not $state.runId -or -not $state.startUtc) { throw "Invalid endurance state." }
+        $original = Get-Content $metaFile -Raw | ConvertFrom-Json -DateKind String
+        if ($original.installDir -ine $normalizedInstall -or
+            [IO.Path]::GetFullPath($original.dataDir) -ine [IO.Path]::GetFullPath($DataDir) -or
+            $original.collectorSha256 -ne (Get-FileSha256 $collectorExe) -or
+            $original.appSha256 -ne (Get-FileSha256 $appExe) -or
+            $original.targetEffectiveHours -ne $TargetEffectiveHours -or
+            $original.sampleIntervalSeconds -ne $SampleIntervalSeconds -or
+            ($original.collectorIntervalSeconds -and $original.collectorIntervalSeconds -ne $CollectorIntervalSeconds)) {
+            throw "The run configuration or executable identity changed. Use a new output directory."
+        }
+        if ($state.completed) { return }
+    }
+
+    if (-not $state) {
+        $runId = "m8-" + $nowUtc.ToString("yyyyMMdd-HHmmss") + "-" + ([guid]::NewGuid().ToString("N").Substring(0, 8))
+        $gitCommit = "unknown"
+        $subCommit = "unknown"
+        try {
+            $repoRoot = Resolve-Path (Join-Path $PSScriptRoot "..\..")
+            $gitCommit = (git -C $repoRoot rev-parse HEAD 2>$null).Trim()
+            $subCommit = (git -C $repoRoot submodule status 2>$null).Trim()
+        } catch { }
+
+        $meta = [ordered]@{
+            runId = $runId
+            version = Get-OctelyoVersionFromExe $appExe
+            collectorVersion = Get-OctelyoVersionFromExe $collectorExe
+            gitCommit = $gitCommit
+            submoduleStatus = $subCommit
+            architecture = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
+            osDescription = [System.Runtime.InteropServices.RuntimeInformation]::OSDescription
+            installDir = $normalizedInstall
+            dataDir = $DataDir
+            collectorSha256 = Get-FileSha256 $collectorExe
+            appSha256 = Get-FileSha256 $appExe
+            startUtc = $nowUtc.ToString("O")
+            targetEffectiveHours = $TargetEffectiveHours
+            sampleIntervalSeconds = $SampleIntervalSeconds
+            collectorIntervalSeconds = $CollectorIntervalSeconds
+            dbSampleEveryNSamples = $DbSampleEveryNSamples
+            privacyGuarantee = "No URLs, DNS, remote IPs, traffic payloads, general app lists, window titles, keystrokes, screenshots, or private command lines are recorded."
+            networkPortsOpened = 0
+        }
+        Write-EnduranceFile $metaFile ($meta | ConvertTo-Json -Depth 5)
+
+        $state = [pscustomobject]@{
+            runId = $runId
+            startUtc = $nowUtc.ToString("O")
+            lastSampleUtc = $null
+            lastEventCheckUtc = $nowUtc.ToString("O")
+            lastCollectorPid = $null
+            lastCollectorStartUtc = $null
+            lastCollectorCpu = $null
+            lastGuiPid = $null
+            lastGuiCpu = $null
+            lastWidgetPid = $null
+            lastWidgetCpu = $null
+            lastLogOffset = 0
+            monitoredSeconds = 0.0
+            collectorActiveSeconds = 0.0
+            guiActiveSeconds = 0.0
+            widgetActiveSeconds = 0.0
+            gapSeconds = 0.0
+            samplesCount = 0
+            anomaliesCount = 0
+            collectorRestarts = 0
+            collectorDisappearances = 0
+            lastAdapterKey = ""
+            maintenanceRuns = 0
+            lastMaintenanceUtc = $null
+            lastIntegrityCheckUtc = $null
+            alertActive = $false
+            completed = $false
+        }
+        Write-Event "monitor_started" "info" "Autonomous M8 endurance monitor started." @{ runId = $runId; pid = $PID }
+    } else {
+        if ($null -eq $state.PSObject.Properties["maintenanceRuns"]) { $state | Add-Member -NotePropertyName maintenanceRuns -NotePropertyValue 0 }
+        if ($null -eq $state.PSObject.Properties["lastMaintenanceUtc"]) { $state | Add-Member -NotePropertyName lastMaintenanceUtc -NotePropertyValue $null }
+        if ($null -eq $state.PSObject.Properties["lastIntegrityCheckUtc"]) { $state | Add-Member -NotePropertyName lastIntegrityCheckUtc -NotePropertyValue $null }
+        if ($null -eq $state.PSObject.Properties["alertActive"]) { $state | Add-Member -NotePropertyName alertActive -NotePropertyValue $false }
+        Write-Event "monitor_resumed" "info" "Autonomous M8 endurance monitor resumed after interruption/reboot." @{ runId = $state.runId; pid = $PID }
+    }
+
+    $defaults = @{
+        observationId = 0L; observationEpoch = 0L; verifiedCollectorSeconds = 0.0
+        collectionHealth = ''; collectionAlert = ''; monitorResumes = 0
+    }
+    foreach ($key in $defaults.Keys) {
+        if (-not $state.PSObject.Properties[$key]) { $state | Add-Member -NotePropertyName $key -NotePropertyValue $defaults[$key] }
+    }
+    $resuming = [bool]$state.lastSampleUtc
+    if ($resuming) { $state.monitorResumes++ }
+    $logicalCpus = [Math]::Max(1, [Environment]::ProcessorCount)
+    $iter = 0
+    $gapThresholdSec = [Math]::Max(180, $SampleIntervalSeconds * 3)
+    $lastEventLogPoll = [DateTimeOffset]::UtcNow
+    $alertFile = Join-Path $OutputDir "ALERT.txt"
+
+    # Record initial DB snapshot immediately (including read-only integrity check)
+    $initialDb = Get-DbSnapshot
+    $initialV7 = Get-SqliteV7Snapshot -detailed $true -includeIntegrity $true
+    $state.lastIntegrityCheckUtc = [DateTimeOffset]::UtcNow.ToString("O")
+    Append-JsonLine $dbSamplesFile ([ordered]@{
+        utc = [DateTimeOffset]::UtcNow.ToString("O")
+        kind = "initial_or_resume"
+        dbs = $initialDb
+        sqliteV7 = $initialV7
+        adapters = Get-AnonymizedAdapterCounts
+    })
+
     while ($true) {
         if (Test-Path $stopFile) {
             Write-Event "monitor_stopped" "info" "Stop signal received; exiting cleanly."
@@ -390,13 +381,14 @@ try {
         $isGap = $false
 
         if ($state.lastSampleUtc) {
-            $prevUtc = [DateTimeOffset]::Parse($state.lastSampleUtc)
+            $prevUtc = (ConvertTo-EnduranceUtc $state.lastSampleUtc)
             $deltaSec = ($sampleUtc - $prevUtc).TotalSeconds
             if ($deltaSec -lt 0) {
+                $isGap = $true
                 Write-Event "clock_jump_backward" "warning" "System clock moved backward." @{ deltaSec = [Math]::Round($deltaSec, 2) }
                 $state.anomaliesCount++
                 $deltaSec = $null
-            } elseif ($deltaSec -gt $gapThresholdSec) {
+            } elseif ($resuming -or $deltaSec -gt $gapThresholdSec) {
                 $isGap = $true
                 $state.gapSeconds += $deltaSec
                 Write-Event "gap_detected" "info" "Monitoring gap detected (sleep, hibernation, shutdown, or monitor pause)." @{ gapSeconds = [Math]::Round($deltaSec, 1) }
@@ -418,25 +410,12 @@ try {
                 $state.collectorRestarts++
                 Write-Event "collector_restarted" "warning" "Collector PID changed." @{ oldPid = $state.lastCollectorPid; newPid = $procs.collector.pid }
             }
-            if ($state.alertActive) {
-                $state.alertActive = $false
-                if (Test-Path $alertFile) { Remove-Item -Force $alertFile -ErrorAction SilentlyContinue }
-                Write-Event "collector_recovered" "info" "Collector is running again." @{ pid = $procs.collector.pid }
-            }
             $state.lastCollectorPid = $procs.collector.pid
             $state.lastCollectorStartUtc = $procs.collector.startUtc
             $state.lastCollectorCpu = $procs.collector.cpuSeconds
         } else {
             if ($state.lastCollectorPid) {
                 $state.collectorDisappearances++
-                $state.anomaliesCount++
-                Write-Event "collector_absent" "warning" "Collector process not running during sample." @{ previousPid = $state.lastCollectorPid }
-            }
-            if (-not $state.alertActive) {
-                $state.alertActive = $true
-                $alertMsg = "ALERT ($($sampleUtc.ToString('O'))): octelyo-collector.exe is NOT running (previous PID: $($state.lastCollectorPid))."
-                [System.IO.File]::WriteAllText($alertFile, $alertMsg, (New-Object System.Text.UTF8Encoding($false)))
-                Send-AlertNotification "Octelyo Endurance Monitor" "Le collecteur Octelyo s'est arrêté pendant la qualification 48h."
             }
             $state.lastCollectorPid = $null
             $state.lastCollectorCpu = $null
@@ -502,10 +481,46 @@ try {
             collectorLogErrors = $newLogErrors
             selfPrivateBytes = $selfPriv
             selfCpuSeconds = $selfCpu
+            selfWorkingSetBytes = if ($selfProc) { $selfProc.WorkingSet64 }
+            sequence = $state.samplesCount + 1
         }
-        Append-JsonLine $samplesFile $sample
         $state.samplesCount++
         $state.lastSampleUtc = $sampleUtc.ToString("O")
+
+        $detailed = $state.samplesCount % $DbSampleEveryNSamples -eq 0
+        $runIntegrity = $detailed -and ($sampleUtc - (ConvertTo-EnduranceUtc $state.lastIntegrityCheckUtc)).TotalHours -ge 6
+        $v7 = Get-SqliteV7Snapshot -detailed $detailed -includeIntegrity $runIntegrity
+        $sample.sqliteObservation = if ($v7) { $v7.observation }
+        $stallThreshold = [Math]::Max(300, $CollectorIntervalSeconds * 3)
+        $health = Get-EnduranceCollectionHealth $procs.collector $v7 ([DateTimeOffset]::UtcNow) ($isGap -or $resuming) $stallThreshold
+        $sample.collectionHealth = $health
+        $advanced = $v7 -and $v7.observation -and $v7.observation.id -gt $state.observationId
+        $healthy = $health -in 'collecting_traffic','collecting_zero','interfaces_disconnected','collector_waiting_for_counters'
+        if ($advanced -and $healthy) { $state.verifiedCollectorSeconds += $v7.effectiveSeconds }
+        if ($v7) {
+            $state.observationId = if ($v7.observation) { $v7.observation.id } else { 0L }
+            $state.observationEpoch = if ($v7.observation) { $v7.observation.epochMs } else { 0L }
+        }
+        if ($health -ne $state.collectionHealth) {
+            Write-Event "collection_health_changed" "info" "Collection health changed." @{
+                previous = $state.collectionHealth; current = $health; collectorPid = $procs.collector.pid
+                observation = $sample.sqliteObservation; collectorLogErrors = $newLogErrors
+            }
+            $state.collectionHealth = $health
+        }
+        if (($health -in 'collector_absent','collector_stalled') -and $state.collectionAlert -ne $health) {
+            $state.collectionAlert = $health
+            $state.anomaliesCount++
+            Write-Event $health "warning" "Collection health requires attention." @{ collectorPid = $procs.collector.pid }
+            Write-EnduranceFile $alertFile "$health ($($sampleUtc.ToString('O')))"
+            Send-AlertNotification "Octelyo Endurance Monitor" $health
+        } elseif ($state.collectionAlert -and $advanced -and $healthy) {
+            Write-Event "collector_recovered" "info" "A new committed observation confirms recovery."
+            $state.collectionAlert = ''
+            if (Test-Path $alertFile) { Remove-Item -LiteralPath $alertFile }
+        }
+        $state.alertActive = [bool]$state.collectionAlert
+        $resuming = $false
 
         # Periodic DB sizes + SQLite v7 telemetry + anonymized adapter counts
         if (($state.samplesCount % $DbSampleEveryNSamples) -eq 0) {
@@ -515,20 +530,11 @@ try {
                 Write-Event "adapter_state_changed" "info" "Anonymized active adapter counts changed." $adapters
             }
             $state.lastAdapterKey = $aKey
-            $runIntegrity = $false
-            if (-not $state.lastIntegrityCheckUtc -or ($sampleUtc - [DateTimeOffset]::Parse($state.lastIntegrityCheckUtc)).TotalHours -ge 6) {
-                $runIntegrity = $true
-                $state.lastIntegrityCheckUtc = $sampleUtc.ToString("O")
-            }
-            $v7 = Get-SqliteV7Snapshot -includeIntegrity $runIntegrity
+            if ($runIntegrity -and $v7.integrity) { $state.lastIntegrityCheckUtc = $sampleUtc.ToString("O") }
             if ($v7 -and $v7.integrity -and $v7.integrity -ne "ok") {
                 $state.anomaliesCount++
                 Write-Event "sqlite_integrity_error" "critical" "SQLite integrity_check failed!" @{ integrity = $v7.integrity }
                 Send-AlertNotification "Octelyo Endurance Monitor" "Alerte SQLite: integrity_check != ok."
-            }
-            if ($v7 -and $null -ne $v7.lastMinuteAgeSec -and $v7.lastMinuteAgeSec -gt 300 -and $procs.collector -and -not $isGap) {
-                $state.anomaliesCount++
-                Write-Event "collector_stalled" "warning" "Collector running but latest traffic_minute is stale." @{ ageSec = $v7.lastMinuteAgeSec }
             }
             Append-JsonLine $dbSamplesFile ([ordered]@{
                 utc = $sampleUtc.ToString("O")
@@ -543,7 +549,7 @@ try {
         if (($sampleUtc - $lastEventLogPoll).TotalMinutes -ge 10) {
             $lastEventLogPoll = $sampleUtc
             try {
-                $since = [DateTimeOffset]::Parse($state.lastEventCheckUtc).LocalDateTime
+                $since = (ConvertTo-EnduranceUtc $state.lastEventCheckUtc).LocalDateTime
                 $appErrors = Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Id = 1000, 1026; StartTime = $since } -ErrorAction SilentlyContinue |
                     Where-Object { $_.Message -match 'Octelyo\.exe|octelyo-collector\.exe' }
                 foreach ($e in $appErrors) {
@@ -555,22 +561,27 @@ try {
         }
 
         # Compute elapsed/remaining summaries
-        $startUtcDt = [DateTimeOffset]::Parse($state.startUtc)
+        $startUtcDt = (ConvertTo-EnduranceUtc $state.startUtc)
         $calendarHours = [Math]::Round(($sampleUtc - $startUtcDt).TotalHours, 3)
         $monitoredHours = [Math]::Round($state.monitoredSeconds / 3600.0, 3)
-        $collectorHours = [Math]::Round($state.collectorActiveSeconds / 3600.0, 3)
+        $collectorHours = [Math]::Round($state.verifiedCollectorSeconds / 3600.0, 3)
         $guiHours = [Math]::Round($state.guiActiveSeconds / 3600.0, 3)
         $widgetHours = [Math]::Round($state.widgetActiveSeconds / 3600.0, 3)
         $gapHours = [Math]::Round($state.gapSeconds / 3600.0, 3)
         $remainingHours = [Math]::Round([Math]::Max(0, $TargetEffectiveHours - $collectorHours), 3)
 
-        $done = ($collectorHours -ge $TargetEffectiveHours)
+        $done = ($state.verifiedCollectorSeconds -ge $TargetEffectiveHours * 3600)
         $state.completed = $done
 
         $statusObj = [ordered]@{
             runId = $state.runId
             status = if ($done) { "completed" } else { "running" }
             monitorPid = $PID
+            monitorStartUtc = $monitorStartUtc
+            sampleIntervalSeconds = $SampleIntervalSeconds
+            collectionHealth = $health
+            collectorProcessHours = [Math]::Round($state.collectorActiveSeconds / 3600.0, 3)
+            monitorResumes = $state.monitorResumes
             lastSampleUtc = $state.lastSampleUtc
             startUtc = $state.startUtc
             calendarElapsedHours = $calendarHours
@@ -596,18 +607,19 @@ try {
             widgetPrivateMiB = if ($procs.widget) { [Math]::Round($procs.widget.privateBytes / 1MB, 2) } else { $null }
             monitorPrivateMiB = [Math]::Round($selfPriv / 1MB, 2)
         }
-        [System.IO.File]::WriteAllText($stateFile, ($state | ConvertTo-Json -Depth 5), (New-Object System.Text.UTF8Encoding($false)))
-        [System.IO.File]::WriteAllText($statusJsonFile, ($statusObj | ConvertTo-Json -Depth 5), (New-Object System.Text.UTF8Encoding($false)))
+        Write-EnduranceFile $stateFile ($state | ConvertTo-Json -Depth 5)
+        Append-JsonLine $samplesFile $sample
+        Write-EnduranceFile $statusJsonFile ($statusObj | ConvertTo-Json -Depth 5)
 
         $statusTxt = @"
-Octelyo M8 Endurance Monitor — $($statusObj.status.ToUpperInvariant())
+Octelyo M8 Endurance Monitor — last recorded sample
 Run ID                  : $($statusObj.runId)
 Monitor PID             : $PID (self RAM: $($statusObj.monitorPrivateMiB) MiB)
 Start (UTC)             : $($statusObj.startUtc)
 Last sample (UTC)       : $($statusObj.lastSampleUtc)
 Calendar elapsed        : $calendarHours h
 Effective monitored     : $monitoredHours h
-Collector active        : $collectorHours h / $TargetEffectiveHours h (remaining: $remainingHours h)
+Verified collection     : $collectorHours h / $TargetEffectiveHours h (remaining: $remainingHours h)
 GUI active              : $guiHours h
 Widget active           : $widgetHours h
 Sleep/gap duration      : $gapHours h
@@ -620,7 +632,7 @@ Collector state         : $(if ($statusObj.collectorRunning) { "RUNNING ($($stat
 GUI state               : $(if ($statusObj.guiRunning) { "OPEN ($($statusObj.guiPrivateMiB) MiB priv)" } else { "closed" })
 Widget state            : $(if ($statusObj.widgetRunning) { "OPEN ($($statusObj.widgetPrivateMiB) MiB priv)" } else { "closed" })
 "@
-        [System.IO.File]::WriteAllText($statusTxtFile, $statusTxt, (New-Object System.Text.UTF8Encoding($false)))
+        Write-EnduranceFile $statusTxtFile $statusTxt
 
         if ($done) {
             Write-Event "target_reached" "info" "Target effective collector duration reached ($TargetEffectiveHours h)."
@@ -641,11 +653,25 @@ Widget state            : $(if ($statusObj.widgetRunning) { "OPEN ($($statusObj.
             $slept += $chunk
         }
     }
+} catch {
+    Write-Event "monitor_fatal" "critical" "The monitor terminated with an exception." @{
+        errorId = $_.FullyQualifiedErrorId
+        type = $_.Exception.GetType().FullName
+        line = $_.InvocationInfo.ScriptLineNumber
+    }
+    if ($statusObj) {
+        $statusObj.status = 'failed'
+        Write-EnduranceFile $statusJsonFile ($statusObj | ConvertTo-Json -Depth 5)
+    }
+    throw
 } finally {
-    if (Test-Path $pidFile) {
-        try {
-            $cur = [int](Get-Content $pidFile -Raw).Trim()
-            if ($cur -eq $PID) { Remove-Item -Force $pidFile -ErrorAction SilentlyContinue }
-        } catch { }
+    try {
+        if ($statusObj -and $statusObj.status -eq 'running') {
+            $statusObj.status = 'stopped'
+            Write-EnduranceFile $statusJsonFile ($statusObj | ConvertTo-Json -Depth 5)
+        }
+        if (Test-Path $pidFile) { Remove-Item -LiteralPath $pidFile -ErrorAction SilentlyContinue }
+    } finally {
+        $runLock.Dispose()
     }
 }

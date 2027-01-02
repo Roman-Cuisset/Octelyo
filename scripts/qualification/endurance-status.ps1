@@ -1,10 +1,12 @@
 param(
     [string]$OutputDir = "",
     [string]$Annotate = "",
+    [string]$TaskName = "",
     [switch]$Summary
 )
 
 $ErrorActionPreference = "Stop"
+. (Join-Path $PSScriptRoot "endurance-common.ps1")
 $repoRoot = Resolve-Path (Join-Path $PSScriptRoot "..\..")
 if ([string]::IsNullOrWhiteSpace($OutputDir)) {
     $OutputDir = Join-Path $repoRoot "artifacts\m8-endurance"
@@ -20,26 +22,34 @@ if (-not [string]::IsNullOrWhiteSpace($Annotate)) {
 }
 
 $statusTxt = Join-Path $OutputDir "STATUS.txt"
-$pidFile = Join-Path $OutputDir "monitor.pid"
+$statusJson = Join-Path $OutputDir "STATUS.json"
 $samplesFile = Join-Path $OutputDir "samples.jsonl"
 $dbSamplesFile = Join-Path $OutputDir "db-samples.jsonl"
 $eventsFile = Join-Path $OutputDir "events.jsonl"
 
-if (Test-Path $pidFile) {
-    $mpid = [int](Get-Content $pidFile -Raw).Trim()
-    $p = Get-Process -Id $mpid -ErrorAction SilentlyContinue
-    if ($p) {
-        Write-Host "[Monitor process alive: PID $mpid]" -ForegroundColor Green
-    } else {
-        Write-Host "[Monitor PID file exists ($mpid) but process is NOT running]" -ForegroundColor Yellow
-    }
+if (Test-Path $statusJson) {
+    $snapshot = Get-Content $statusJson -Raw | ConvertFrom-Json -DateKind String
+    $process = Get-Process -Id $snapshot.monitorPid -ErrorAction SilentlyContinue
+    $interval = if ($snapshot.sampleIntervalSeconds) { $snapshot.sampleIntervalSeconds } else { 60 }
+    $live = Get-EnduranceMonitorStatus $snapshot $process ([DateTimeOffset]::UtcNow) $interval
+    Write-Host "Monitor: $live (last recorded PID $($snapshot.monitorPid))"
+    if ($snapshot.collectionHealth) { Write-Host "Last recorded collection health: $($snapshot.collectionHealth)" }
 } else {
-    Write-Host "[No active monitor PID file]" -ForegroundColor Yellow
+    Write-Host "Monitor: no recorded state"
+}
+if ($TaskName) {
+    $task = Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
+    if ($task) {
+        $info = Get-ScheduledTaskInfo -InputObject $task
+        Write-Host "Scheduled task: $($task.State), last result $($info.LastTaskResult)"
+    } else {
+        Write-Host "Scheduled task: unavailable"
+    }
 }
 
 if (Test-Path $statusTxt) {
     Write-Host ""
-    Get-Content $statusTxt
+    Get-Content $statusTxt | Select-Object -Skip 1
 } else {
     Write-Host "No STATUS.txt found yet in $OutputDir" -ForegroundColor Yellow
 }

@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, qualification/m8-d2]
   pull_request:
     branches: [main]
 
@@ -25,6 +25,15 @@ jobs:
 
       - name: Restore
         run: dotnet restore Octelyo.slnx
+
+      - name: Set up Python for endurance checks
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Test the endurance monitor
+        shell: pwsh
+        run: ./scripts/qualification/test-endurance-monitor.ps1
 
       - name: Build (Release)
         run: dotnet build Octelyo.slnx --configuration Release --no-restore

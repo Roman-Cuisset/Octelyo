@@ -5,6 +5,8 @@ param(
     [int]$SampleIntervalSeconds = 60,
     [int]$DbSampleEveryNSamples = 10,
     [int]$TargetEffectiveHours = 72,
+    [ValidateRange(1, 3600)]
+    [int]$CollectorIntervalSeconds = 60,
     [string]$TaskName = "Octelyo-M8-EnduranceMonitor",
     [switch]$RegisterScheduledTask
 )
@@ -31,6 +33,7 @@ $argList = @(
     "-InstallDir", "`"$InstallDir`"",
     "-DataDir", "`"$DataDir`"",
     "-SampleIntervalSeconds", "$SampleIntervalSeconds",
+    "-CollectorIntervalSeconds", "$CollectorIntervalSeconds",
     "-DbSampleEveryNSamples", "$DbSampleEveryNSamples",
     "-TargetEffectiveHours", "$TargetEffectiveHours"
 )
@@ -38,7 +41,7 @@ $argList = @(
 if ($RegisterScheduledTask) {
     $action = New-ScheduledTaskAction -Execute $pwshExe -Argument ($argList -join " ")
     $trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
-    $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 5)
+    $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 5)
     $principal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel Limited
     Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Force | Out-Null
     Start-ScheduledTask -TaskName $TaskName

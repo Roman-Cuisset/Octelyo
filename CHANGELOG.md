@@ -3,6 +3,12 @@
 All notable changes to Octelyo are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Semantic Versioning.
 
+## [1.0.0-rc.4] — Windows qualification candidate
+
+- Update the shared engine directly to OctetLedger.Core v0.17.0. The network history remains OLDG v7. Existing Octelyo application and budget stores keep their formats.
+- Verify endurance from committed SQLite observations, including recorded zero traffic. Persist monitor state atomically and report interruptions and recoveries.
+- Give RC4 a higher numeric Windows Installer version than RC1–RC3 to support in-place upgrades and reject downgrade through the older MSI packages.
+
 ## [1.0.0-rc.3] - 2026-12-30
 
 ### Changed / Integrated
