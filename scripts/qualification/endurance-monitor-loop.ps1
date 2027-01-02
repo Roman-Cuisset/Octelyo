@@ -568,7 +568,7 @@ try {
         $guiHours = [Math]::Round($state.guiActiveSeconds / 3600.0, 3)
         $widgetHours = [Math]::Round($state.widgetActiveSeconds / 3600.0, 3)
         $gapHours = [Math]::Round($state.gapSeconds / 3600.0, 3)
-        $remainingHours = [Math]::Round([Math]::Max(0, $TargetEffectiveHours - $collectorHours), 3)
+        $remainingHours = [Math]::Round([Math]::Max(0.0, $TargetEffectiveHours - $state.verifiedCollectorSeconds / 3600.0), 3)
 
         $done = ($state.verifiedCollectorSeconds -ge $TargetEffectiveHours * 3600)
         $state.completed = $done

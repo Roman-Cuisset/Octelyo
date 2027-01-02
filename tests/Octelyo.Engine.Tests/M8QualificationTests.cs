@@ -11,6 +11,12 @@ using Xunit;
 
 namespace Octelyo.Engine.Tests;
 
+[CollectionDefinition("Windows M8 qualification", DisableParallelization = true)]
+public sealed class WindowsM8Qualification
+{
+}
+
+[Collection("Windows M8 qualification")]
 public sealed class M8QualificationTests : IDisposable
 {
     private readonly string tempDir;

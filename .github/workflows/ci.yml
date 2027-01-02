@@ -44,7 +44,7 @@ jobs:
           DOTNET_CLI_UI_LANGUAGE: en-US
         run: |
           if ($env:RUNNER_ARCH -ne 'X64') { throw "Expected X64 runner, got $env:RUNNER_ARCH" }
-          dotnet test Octelyo.slnx --configuration Release --no-build --results-directory artifacts/ci --logger "trx;LogFileName=release-win-x64.trx"
+          dotnet test Octelyo.slnx --configuration Release --no-build -m:1 --results-directory artifacts/ci --logger "trx;LogFileName=release-win-x64.trx"
 
       - name: Smoke test standalone collector
         shell: pwsh
@@ -83,7 +83,7 @@ jobs:
           DOTNET_CLI_UI_LANGUAGE: en-US
         run: |
           if ($env:RUNNER_ARCH -ne 'ARM64') { throw "Expected ARM64 runner, got $env:RUNNER_ARCH" }
-          dotnet test Octelyo.slnx --configuration Release --no-build --results-directory artifacts/ci --logger "trx;LogFileName=release-win-arm64.trx"
+          dotnet test Octelyo.slnx --configuration Release --no-build -m:1 --results-directory artifacts/ci --logger "trx;LogFileName=release-win-arm64.trx"
 
       - name: Smoke test standalone collector (ARM64)
         shell: pwsh
