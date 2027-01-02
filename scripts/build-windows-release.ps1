@@ -6,9 +6,9 @@ param(
 
 $ErrorActionPreference = "Stop"
 $repoRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
-if (-not $Version) {
-    $Version = ([xml](Get-Content (Join-Path $repoRoot "Directory.Build.props") -Raw)).Project.PropertyGroup.Version
-}
+$sourceVersion = ([xml](Get-Content (Join-Path $repoRoot "Directory.Build.props") -Raw)).Project.PropertyGroup.Version
+if (-not $Version) { $Version = $sourceVersion }
+if ($Version -ne $sourceVersion) { throw "The package version must match Directory.Build.props ($sourceVersion)." }
 if (-not $MsiVersion) {
     # MSI compares three numeric fields. Build 0 belongs to the earlier release candidates.
     $MsiVersion = switch -Regex ($Version) {
@@ -57,14 +57,14 @@ foreach ($rid in $rids) {
                elseif ($rid -eq "win-arm64" -and [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture -eq [System.Runtime.InteropServices.Architecture]::Arm64) { "true" } `
                else { "false" }
     dotnet publish (Join-Path $repoRoot "src\Octelyo.App\Octelyo.App.csproj") `
-        -c Release -r $rid --self-contained true -p:Version=$Version `
+        -c Release -r $rid --self-contained true `
         -p:PublishSingleFile=false -p:PublishReadyToRun=$r2rFlag -p:DebugType=none -p:DebugSymbols=false `
         -o $stage
     if ($LASTEXITCODE -ne 0) { throw "Octelyo.App publish failed for $rid" }
 
     Write-Host "=== Publishing Octelyo.Collector ($rid, self-contained Release) ===" -ForegroundColor Cyan
     dotnet publish (Join-Path $repoRoot "src\Octelyo.Collector\Octelyo.Collector.csproj") `
-        -c Release -r $rid --self-contained true -p:Version=$Version `
+        -c Release -r $rid --self-contained true `
         -p:PublishSingleFile=false -p:DebugType=none -p:DebugSymbols=false `
         -o $stage
     if ($LASTEXITCODE -ne 0) { throw "Octelyo.Collector publish failed for $rid" }
