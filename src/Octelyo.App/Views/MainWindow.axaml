@@ -281,12 +281,12 @@
               <!-- Header row -->
               <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                  <Button Classes="secondaryBtn" Command="{Binding RefreshStatusCommand}"
+                  <Button x:Name="RefreshButton" Classes="secondaryBtn refreshBtn" Command="{Binding RefreshStatusCommand}"
                           AutomationProperties.Name="{Binding CommonRefresh}">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                      <Path Classes="icon" Width="13" Height="13" Data="{StaticResource IconRefresh}"
+                    <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                      <Path Classes="icon" Width="17" Height="17" VerticalAlignment="Center" Data="{StaticResource IconRefresh}"
                             Stroke="{DynamicResource OctelyoTextSecondaryBrush}" />
-                      <TextBlock Text="{Binding CommonRefresh}" />
+                      <TextBlock VerticalAlignment="Center" Text="{Binding CommonRefresh}" />
                     </StackPanel>
                   </Button>
                   <Button Classes="secondaryBtn" Command="{Binding OpenOnboardingCommand}"

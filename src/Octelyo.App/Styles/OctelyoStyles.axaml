@@ -203,6 +203,9 @@
   <Style Selector="Button.secondaryBtn:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource OctelyoControlHoverBrush}" />
   </Style>
+  <Style Selector="Button.refreshBtn:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource OctelyoAccentTintBrush}" />
+  </Style>
   <Style Selector="Button.secondaryBtn.selected">
     <Setter Property="Background" Value="{DynamicResource OctelyoAccentTintBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource OctelyoAccentPrimaryBrush}" />

@@ -1,5 +1,8 @@
 using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
@@ -16,6 +19,97 @@ namespace Octelyo.App.Tests;
 
 public sealed class AppShellTests
 {
+    [AvaloniaFact]
+    public static void RefreshButtonKeepsVectorAndLabelAlignedAcrossInputStates()
+    {
+        var tempDir = Path.Combine(Path.GetTempPath(), $"octelyo-refresh-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(tempDir);
+        try
+        {
+            var paths = new OctelyoPlatformPaths(tempDir);
+            var store = new OctelyoSettingsStore(paths.SettingsPath);
+            var settings = new AppSettings(LanguageCode: "en-US", OnboardingCompleted: true);
+            L.Initialize("en-US");
+            using var vm = new MainWindowViewModel(paths, store, new FakeNetworkMonitor(), settings,
+                allowAutoOnboarding: false, enableLiveRuntime: false);
+            var window = new MainWindow { DataContext = vm, Width = 1280, Height = 920 };
+            window.Show();
+            try
+            {
+                var button = window.FindControl<Button>("RefreshButton")!;
+                var panel = Assert.IsType<StackPanel>(button.Content);
+                var icon = Assert.IsType<Avalonia.Controls.Shapes.Path>(panel.Children[0]);
+                var label = Assert.IsType<TextBlock>(panel.Children[1]);
+                var captureDir = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..",
+                    "artifacts", "m8-d2", "refresh-screenshots"));
+                Directory.CreateDirectory(captureDir);
+                vm.ToggleDemoMode();
+
+                foreach (var theme in new[] { AppThemeMode.Light, AppThemeMode.Dark })
+                {
+                    vm.SelectTheme(theme);
+                    vm.Navigate(AppSection.Home);
+                    window.UpdateLayout();
+                    var position = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value;
+                    var away = new Point(2, window.Height / 2);
+                    window.MouseMove(away);
+                    Assert.False(button.IsPointerOver);
+                    Assert.Equal(17, icon.Bounds.Width);
+                    Assert.Equal(17, icon.Bounds.Height);
+                    Assert.Equal(7, label.Bounds.Left - icon.Bounds.Right, precision: 1);
+                    Assert.InRange(Math.Abs(icon.Bounds.Center.Y - label.Bounds.Center.Y), 0, 0.5);
+                    Assert.Equal(vm.CommonRefresh, label.Text);
+                    SaveRefreshFrames(window, captureDir, theme, "normal");
+
+                    window.MouseMove(position);
+                    Assert.True(button.IsPointerOver);
+                    SaveRefreshFrames(window, captureDir, theme, "hover");
+
+                    window.MouseDown(position, MouseButton.Left);
+                    Assert.True(button.IsPressed);
+                    SaveRefreshFrames(window, captureDir, theme, "pressed");
+                    window.MouseMove(away, RawInputModifiers.LeftMouseButton);
+                    window.MouseUp(away, MouseButton.Left);
+
+                    button.IsEnabled = false;
+                    Assert.False(button.IsEffectivelyEnabled);
+                    SaveRefreshFrames(window, captureDir, theme, "disabled");
+                    button.IsEnabled = true;
+
+                    foreach (var page in new[] { AppSection.Statistics, AppSection.Applications, AppSection.Budgets, AppSection.Settings })
+                    {
+                        vm.Navigate(page);
+                        SaveRefreshFrame(window, captureDir, theme, page.ToString(), 1);
+                    }
+                }
+            }
+            finally
+            {
+                window.Close();
+            }
+        }
+        finally
+        {
+            Directory.Delete(tempDir, recursive: true);
+        }
+    }
+
+    private static void SaveRefreshFrames(Window window, string directory, AppThemeMode theme, string state)
+    {
+        foreach (var scale in new[] { 1.0, 1.25, 1.5 })
+            SaveRefreshFrame(window, directory, theme, state, scale);
+    }
+
+    private static void SaveRefreshFrame(Window window, string directory, AppThemeMode theme, string state, double scale)
+    {
+        window.UpdateLayout();
+        var size = new PixelSize((int)(window.Width * scale), (int)(window.Height * scale));
+        using var bitmap = new RenderTargetBitmap(size, new Vector(96 * scale, 96 * scale));
+        bitmap.Render(window);
+        var name = $"{theme}-{state}-{(int)(scale * 100)}.png";
+        bitmap.Save(Path.Combine(directory, name), new PngBitmapEncoderOptions());
+    }
+
     [AvaloniaFact]
     public static void WindowNavigatesAllSectionsPersistsPreferencesSwitches12ThemePaletteCombosAndIsolatesDemo()
     {
